@@ -320,6 +320,7 @@ namespace LabyrinthOfEndless.Enemies.Editor
         {
             material.SetTexture("_BaseMap", baseMap);
             material.SetColor("_BaseColor", tint);
+            material.SetColor("_Color", tint);
             material.SetTexture("_BumpMap", normalMap);
             material.SetFloat("_BumpScale", 1f);
             material.EnableKeyword("_NORMALMAP");
