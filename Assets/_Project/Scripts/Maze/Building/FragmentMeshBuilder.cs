@@ -14,13 +14,26 @@ namespace LabyrinthOfEndless.Maze.Building
     /// Vertex colour: r = ambient / sky openness (ground: the openness of the tiles around the
     /// vertex; wall sides: that value at the base rising to 1 at the top; tops: 1),
     /// g = a random tint per tile, b = low-frequency world-space noise meant as a moss or
-    /// wetness mask, a = 1.
+    /// wetness mask.
+    /// </para>
+    /// <para>
+    /// Vertex alpha is read by the world shaders (Shaders/Include). On wall sides it is the
+    /// distance below the top of that wall in metres divided by <see cref="TopDepthRange"/>,
+    /// and 0 on wall tops. On the ground it is the clearance from the walls: 0 where a vertex
+    /// touches a wall and 1 elsewhere, which between the vertices of the 2 m lattice comes out
+    /// as the distance to the nearest wall divided by two metres.
     /// </para>
     /// </summary>
     public sealed class FragmentMeshBuilder
     {
         /// <summary>No quad is larger than this along either side, in metres.</summary>
         public const float MaxQuadSize = 2f;
+
+        /// <summary>
+        /// Metres below the wall top that a vertex alpha of 1 stands for. The shaders know it
+        /// as LABYRINTH_TOP_DEPTH_RANGE (LabyrinthCommon.hlsl).
+        /// </summary>
+        public const float TopDepthRange = 16f;
 
         private const int TintSalt = 0x54494E54;
         private const int MossSalt = 0x4D4F5353;
@@ -116,7 +129,7 @@ namespace LabyrinthOfEndless.Maze.Building
                 {
                     float x = x0 + column * stepX;
                     float z = z0 + row * stepZ;
-                    var color = new Color32(ToByte(SampleOpenness(x, z)), tint, Moss(x, 0f, z), 255);
+                    var color = new Color32(ToByte(SampleOpenness(x, z)), tint, Moss(x, 0f, z), Clearance(x, z));
                     _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color);
                 }
             }
@@ -150,7 +163,7 @@ namespace LabyrinthOfEndless.Maze.Building
                 {
                     float x = x0 + column * stepX;
                     float z = z0 + row * stepZ;
-                    var color = new Color32(255, tint, Moss(x, height, z), 255);
+                    var color = new Color32(255, tint, Moss(x, height, z), 0);
                     _buffer.AddVertex(new Vector3(x - origin.x, height, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color);
                 }
             }
@@ -258,7 +271,7 @@ namespace LabyrinthOfEndless.Maze.Building
                     }
 
                     var world = new Vector3(foot.x, y, foot.z);
-                    var color = new Color32(ToByte(openness), tint, Moss(world.x, y, world.z), 255);
+                    var color = new Color32(ToByte(openness), tint, Moss(world.x, y, world.z), ToByte((height - y) / TopDepthRange));
                     _buffer.AddVertex(world - origin, normal, tangent, new Vector2(u, y), color);
                 }
             }
@@ -345,6 +358,21 @@ namespace LabyrinthOfEndless.Maze.Building
 
             sum += _region.GetSkyOpenness(tx, ty);
             count++;
+        }
+
+        // Clearance of a point of the 2 m lattice from the walls: 0 when a wall tile touches it.
+        // Every other lattice point is at least 2 m away from the nearest wall.
+        private byte Clearance(float x, float z)
+        {
+            AxisTiles(Mathf.RoundToInt(x), out int ax, out int bx);
+            AxisTiles(Mathf.RoundToInt(z), out int az, out int bz);
+            bool touchesWall = IsWall(ax, az) || IsWall(bx, az) || IsWall(ax, bz) || IsWall(bx, bz);
+            return touchesWall ? (byte)0 : (byte)255;
+        }
+
+        private bool IsWall(int tx, int ty)
+        {
+            return tx != int.MinValue && ty != int.MinValue && _region.IsWallTile(tx, ty);
         }
 
         // Tiles whose closed range contains a whole-metre coordinate: two on a tile boundary,

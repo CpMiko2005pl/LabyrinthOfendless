@@ -114,6 +114,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         {
             var total = Stopwatch.StartNew();
 
+            // The stone and ground shaders read this global; the weather takes it over later.
+            WorldWetness.ResetToDefault();
+
             Seed = SeedOverride ?? DefaultSeed;
             var watch = Stopwatch.StartNew();
             Region = RegionGenerator.Generate(Seed, SettingsOverride);

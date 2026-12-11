@@ -45,6 +45,12 @@ namespace LabyrinthOfEndless.Maze.Building
         /// Adds the quads of a regular grid of vertices that were added row by row, starting
         /// at <paramref name="first"/>. Columns run along the face's right, rows along its up;
         /// the winding makes the face look toward cross(up, right).
+        /// <para>
+        /// Each quad is split along the diagonal whose two vertices have the larger alpha sum.
+        /// The ground stores its clearance from the walls there, and this split keeps the
+        /// interpolated value at zero along both walls of an inner corner and rounds it off
+        /// around an outer one. Quads with equal sums are all split the same way.
+        /// </para>
         /// </summary>
         public void AddGridQuads(int first, int columns, int rows)
         {
@@ -58,13 +64,26 @@ namespace LabyrinthOfEndless.Maze.Building
                     int v01 = v00 + stride;
                     int v11 = v01 + 1;
 
-                    _indices.Add(v00);
-                    _indices.Add(v01);
-                    _indices.Add(v11);
+                    if (_colors[v10].a + _colors[v01].a > _colors[v00].a + _colors[v11].a)
+                    {
+                        _indices.Add(v00);
+                        _indices.Add(v01);
+                        _indices.Add(v10);
 
-                    _indices.Add(v00);
-                    _indices.Add(v11);
-                    _indices.Add(v10);
+                        _indices.Add(v10);
+                        _indices.Add(v01);
+                        _indices.Add(v11);
+                    }
+                    else
+                    {
+                        _indices.Add(v00);
+                        _indices.Add(v01);
+                        _indices.Add(v11);
+
+                        _indices.Add(v00);
+                        _indices.Add(v11);
+                        _indices.Add(v10);
+                    }
                 }
             }
         }

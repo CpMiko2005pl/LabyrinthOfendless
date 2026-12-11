@@ -43,7 +43,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Vector3[] positions = mesh.vertices;
             Vector3[] normals = mesh.normals;
             Vector2[] uvs = mesh.uv;
+            Color32[] colors = mesh.colors32;
             Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
+            int atWalls = 0;
 
             for (int i = 0; i < positions.Length; i++)
             {
@@ -51,7 +53,13 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 Assert.That(normals[i], Is.EqualTo(Vector3.up));
                 Assert.That(uvs[i].x, Is.EqualTo(positions[i].x + origin.x).Within(Tolerance), "uv0.x is world x");
                 Assert.That(uvs[i].y, Is.EqualTo(positions[i].z + origin.z).Within(Tolerance), "uv0.y is world z");
+
+                bool touchesWall = TouchesWall(uvs[i].x, uvs[i].y);
+                Assert.That(colors[i].a, Is.EqualTo(touchesWall ? 0 : 255), "alpha is the clearance from the walls");
+                atWalls += touchesWall ? 1 : 0;
             }
+
+            Assert.That(atWalls, Is.InRange(1, positions.Length - 1), "the fragment has ground both at the walls and away from them");
 
             AssertTriangles(mesh, positions, normals);
             Assert.That(mesh.bounds.min.x, Is.GreaterThanOrEqualTo(-Tolerance));
@@ -79,6 +87,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 if (normals[i].y > 0.5f)
                 {
                     Assert.That(colors[i].r, Is.EqualTo(255), "wall tops are fully open to the sky");
+                    Assert.That(colors[i].a, Is.Zero, "wall tops lie at depth zero below the top");
                 }
                 else
                 {
@@ -87,6 +96,69 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             }
 
             AssertTriangles(mesh, positions, normals);
+
+            // Side faces: alpha is the distance below the top of the wall the face belongs to.
+            Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
+            int[] indices = mesh.triangles;
+            int sideVertices = 0;
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                Vector3 normal = normals[indices[i]];
+                if (normal.y > 0.5f)
+                {
+                    continue;
+                }
+
+                Vector3 inside = (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3f + origin - normal * 0.5f;
+                float wallHeight = _region.GetWallHeight(MazeMetrics.WorldToTile(inside.x), MazeMetrics.WorldToTile(inside.z));
+                Assert.That(wallHeight, Is.GreaterThan(0f), "a side face has its wall behind it");
+
+                for (int corner = 0; corner < 3; corner++)
+                {
+                    int vertex = indices[i + corner];
+                    int expected = Mathf.Clamp(Mathf.RoundToInt((wallHeight - positions[vertex].y) / FragmentMeshBuilder.TopDepthRange * 255f), 0, 255);
+                    Assert.That(colors[vertex].a, Is.EqualTo(expected), "alpha is the depth below the wall top / TopDepthRange");
+                    sideVertices++;
+                }
+            }
+
+            Assert.That(sideVertices, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void Ground_QuadsAreSplitSoThatClearanceFollowsTheWalls([Values(0, 3, 7)] int fragmentX, [Values(0, 4, 7)] int fragmentY)
+        {
+            // A diagonal that joined two wall-touching vertices across open floor would draw a
+            // strip of "wall foot" through the corner of a room. With the split the builder
+            // chooses, such a diagonal only exists where all three vertices touch walls.
+            Mesh mesh = Track(_builder.BuildGround(fragmentX, fragmentY));
+            Color32[] colors = mesh.colors32;
+            Vector2[] uvs = mesh.uv;
+            int[] indices = mesh.triangles;
+            int diagonals = 0;
+
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                for (int e = 0; e < 3; e++)
+                {
+                    int a = indices[i + e];
+                    int b = indices[i + (e + 1) % 3];
+                    int c = indices[i + (e + 2) % 3];
+                    bool diagonal = Mathf.Abs(uvs[a].x - uvs[b].x) > Tolerance && Mathf.Abs(uvs[a].y - uvs[b].y) > Tolerance;
+                    if (!diagonal)
+                    {
+                        continue;
+                    }
+
+                    diagonals++;
+                    if (colors[a].a == 0 && colors[b].a == 0)
+                    {
+                        Assert.That(colors[c].a, Is.Zero, $"a diagonal of zero clearance crosses open floor between {uvs[a]} and {uvs[b]}");
+                    }
+                }
+            }
+
+            Assert.That(diagonals, Is.EqualTo(indices.Length / 3), "every triangle has exactly one diagonal");
         }
 
         [Test]
@@ -225,6 +297,23 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             return ((long)u << 32) ^ (uint)v;
         }
 
+        // True when a wall tile touches the point (a point of the 2 m lattice, in region metres).
+        private bool TouchesWall(float x, float z)
+        {
+            for (int dz = -1; dz <= 1; dz += 2)
+            {
+                for (int dx = -1; dx <= 1; dx += 2)
+                {
+                    if (_region.IsWallTile(MazeMetrics.WorldToTile(x + dx * 0.1f), MazeMetrics.WorldToTile(z + dz * 0.1f)))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         private Mesh Track(Mesh mesh)
         {
             if (mesh != null)
@@ -243,12 +332,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(mesh.tangents.Length, Is.EqualTo(count));
             Assert.That(mesh.uv.Length, Is.EqualTo(count));
 
-            Color32[] colors = mesh.colors32;
-            Assert.That(colors.Length, Is.EqualTo(count));
-            foreach (Color32 color in colors)
-            {
-                Assert.That(color.a, Is.EqualTo(255));
-            }
+            Assert.That(mesh.colors32.Length, Is.EqualTo(count));
         }
 
         // Every triangle faces the way its vertex normals say, and no edge is longer than 2 m.
