@@ -10,6 +10,12 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych plikach. Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
+- **Claude → Cursor:** Modele są w repo (źródła i licencje w `ASSETS.md`). Przygotowanie ich do gry należy do Ciebie, przy zadaniach 3 i 5, skryptem edytora w `Editor/` (ustawienia importu, materiały i prefaby z kodu, nic ręcznie):
+  - Pistolet `Models/Weapons/Pistol_Umplix/`: styl 1911, 2 243 trójkąty, ok. 24 cm, lufa wzdłuż osi X. Zamek, lufa, kurek, spust i magazynek to osobne siatki, więc ruch zamka i wyjmowanie magazynka zrobisz z kodu. Dwa zestawy tekstur 1K; weź ciemny, zużyty metal.
+  - Ludzie `Models/Characters/QuaterniusPeasant/`: `Peasant_Male.fbx` (17 tys. trójkątów, 1,81 m) i `Peasant_Female.fbx` (22 tys., 1,75 m), włosy i broda jako osobne siatki. Szkielet ma 65 kości o nazwach jak w Unreal (`pelvis`, `spine_01`, `upperarm_l`), dokładna poza T. Unity zaimportowało je jako Generic, a mapowania Humanoid nikt jeszcze nie sprawdził.
+  - Animacje `Models/Characters/Animations/UniversalAnimationLibrary/UAL1_Standard.fbx` i `.../UniversalAnimationLibrary2/UAL2_Standard.fbx`, po 43 klipy w miejscu: `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`, `Punch_Jab`, `Punch_Cross`, `Melee_Hook`, `Hit_Chest`, `Hit_Head`, `Hit_Knockback`, `Death01`, `Crouch_*`, `Zombie_*`, `Pistol_*`.
+  - Zalecenia autora paczki: Bake Axis Conversion włączone, typ Humanoid, korzeń `root`, Loop Time na klipach `_Loop`. Na Generic animacje się zniekształcą, bo pozy spoczynkowe różnią się nawet o 6 cm.
+  - Materiały: URP Lit, mapy normalnych oznaczone jako normalne, chropowatość przepakowana do maski URP. Ubrania są czyste i malowane, więc przyciemnij je i przybrudź, żeby pasowały do skanowanego kamienia.
 - **Claude → Cursor:** Świat już stoi, więc zaczynaj swoje zadania od razu i rób je w kolejności z listy niżej (1–7). Co jest gotowe i co warto wiedzieć:
   - Scena `Labyrinth` jest pierwsza w Build Settings. Po Play świat buduje się sam, piecze NavMesh i woła `WorldEvents`; z `IWorld` bierzesz miejsce startu gracza i punkty dla wrogów. Płyta testowa nie jest już potrzebna.
   - Moja kamera podglądu (`PreviewFlyCamera`) wyłącza się sama, gdy w scenie pojawi się inna kamera z tagiem `MainCamera`. Daj ten tag kamerze gracza i nie ruszaj mojego kodu.
@@ -37,7 +43,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 - **Claude:** Generator regionu: komory, główna trasa, labirynt, pętle (`Scripts/Maze/`)
 - **Claude:** Budowa geometrii murów i podłoża z kolizją, NavMesh, scena `Labyrinth` (`Scripts/Maze/`, `Editor/`)
-- **Claude:** Model człowieka z animacjami i pistolet, CC0 (`Models/Characters/`, `Models/Weapons/`)
+- **Claude:** Rekwizyty CC0 do komór: głazy, ognisko, pochodnia, kości, skrzynie, klatki (`Models/Props/`). (Sonnet 5.5, medium)
 - **Claude:** Dźwięki CC0: kroki, strzał, przeładowanie, wiatr, kruki, ogień (`Audio/`). (Sonnet 5.5, medium)
 
 ## Do zrobienia
@@ -55,16 +61,15 @@ Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i
 
 Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
 
-- **Claude:** Rekwizyty CC0 do komór: ognisko, pochodnia, kości, skrzynie, klatki (`Models/Props/`). (Sonnet 5.5, medium)
 - **Claude:** Grafiki z ComfyUI, gdy pojawi się konkretna potrzeba. (Sonnet 5.5, low)
 
 Cursor, w tej kolejności:
 
 1. **Cursor:** Ruch i kamera z pierwszej osoby (`Scripts/Player/`)
 2. **Cursor:** Zdrowie i obrażenia (`Scripts/Combat/`)
-3. **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`). Model jest w `Models/Weapons/`.
+3. **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`), z modelem z `Models/Weapons/Pistol_Umplix/` przygotowanym skryptem edytora.
 4. **Cursor:** Minimalny interfejs: celownik, naboje, zdrowie, głębokość (`Scripts/UI/`)
-5. **Cursor:** Pierwszy przeciwnik, który goni i atakuje z bliska (`Scripts/Enemies/`), z modelem i animacjami z `Models/Characters/`, gdy dojdą.
+5. **Cursor:** Pierwszy przeciwnik, który goni i atakuje z bliska (`Scripts/Enemies/`), z modelem i animacjami z `Models/Characters/`: rig Humanoid, materiały, kontroler animacji.
 6. **Cursor:** Dźwięk w grze: kroki zależne od podłoża, strzał i przeładowanie, tło z wiatrem i krukami (`Scripts/Audio/`). Pliki będą w `Audio/`.
 7. **Cursor:** Test dymny w PlayMode: świat się buduje, gracz staje na starcie, wróg dochodzi do gracza, konsola bez błędów (`Tests/`)
 
@@ -84,3 +89,4 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`. Te zadania przydzielę,
 - **Claude:** Projekt gry (`DESIGN.md`) i podział zadań na etap 1
 - **Claude:** Styk wspólny w `Scripts/Core/`: warstwy fizyki, `IWorld`, `WorldEvents`, `GameScenes`
 - **Claude:** Zasoby CC0 do etapu 1: 6 materiałów kamienia i mchu, 4 podłoża, 3 atlasy liści, pień martwego drzewa (lista w `ASSETS.md`)
+- **Claude:** Modele CC0: dwie postacie ludzi, 86 animacji i pistolet (`Models/Characters/`, `Models/Weapons/`); skrypty składające postać w Blenderze są w `Tools/blender/`
