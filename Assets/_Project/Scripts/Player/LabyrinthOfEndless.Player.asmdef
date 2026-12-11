@@ -3,6 +3,7 @@
     "rootNamespace": "LabyrinthOfEndless.Player",
     "references": [
         "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"

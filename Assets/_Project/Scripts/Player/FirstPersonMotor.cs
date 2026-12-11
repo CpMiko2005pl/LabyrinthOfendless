@@ -31,6 +31,7 @@ namespace LabyrinthOfEndless.Player
         private float _timeSinceGrounded = float.MaxValue;
         private float _timeSinceJumpPressed = float.MaxValue;
         private float _stepDistance;
+        private bool _groundStateStale;
 
         private bool _mantling;
         private Vector3 _mantleFrom;
@@ -102,6 +103,11 @@ namespace LabyrinthOfEndless.Player
             _height = _settings.StandingHeight;
             ApplyHeight();
             Velocity = Vector3.zero;
+
+            // The controller keeps reporting where it stood before until it moves again.
+            IsGrounded = false;
+            _timeSinceGrounded = float.MaxValue;
+            _groundStateStale = true;
         }
 
         public void Tick(in PlayerInputFrame input, float deltaTime)
@@ -119,7 +125,8 @@ namespace LabyrinthOfEndless.Player
                 return;
             }
 
-            bool grounded = _controller.isGrounded;
+            bool grounded = _controller.isGrounded && !_groundStateStale;
+            _groundStateStale = false;
             _timeSinceGrounded = grounded ? 0f : _timeSinceGrounded + deltaTime;
 
             UpdateCrouch(input, deltaTime);

@@ -31,8 +31,7 @@ namespace LabyrinthOfEndless.Player
                 return;
             }
 
-            PlayerMovementSettings settings = PlayerMovementSettings.LoadOrDefault(out bool isNewInstance);
-            PlayerCharacter.Spawn(world.PlayerSpawnPosition, world.PlayerSpawnRotation, settings, isNewInstance);
+            PlayerCharacter.Spawn(world.PlayerSpawnPosition, world.PlayerSpawnRotation);
         }
 
         private static void OnWorldUnloaded()

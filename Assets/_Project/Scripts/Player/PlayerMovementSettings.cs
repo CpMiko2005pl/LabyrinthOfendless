@@ -143,23 +143,5 @@ namespace LabyrinthOfEndless.Player
         public float LandingDipPerFallSpeed => _landingDipPerFallSpeed;
 
         public float MaxLandingDipSpeed => _maxLandingDipSpeed;
-
-        /// <summary>
-        /// The asset from Resources if there is one, otherwise a new instance with the defaults.
-        /// <paramref name="isNewInstance"/> tells the caller it owns the instance and should destroy it.
-        /// </summary>
-        public static PlayerMovementSettings LoadOrDefault(out bool isNewInstance)
-        {
-            var settings = Resources.Load<PlayerMovementSettings>(ResourceName);
-            isNewInstance = settings == null;
-            if (isNewInstance)
-            {
-                settings = CreateInstance<PlayerMovementSettings>();
-                settings.name = ResourceName + " (defaults)";
-                settings.hideFlags = HideFlags.DontSave;
-            }
-
-            return settings;
-        }
     }
 }
