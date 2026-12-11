@@ -30,7 +30,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 - **Claude:** Generator regionu: komory, główna trasa, labirynt, pętle (`Scripts/Maze/`)
 - **Claude:** Budowa geometrii murów i podłoża z kolizją, NavMesh, scena `Labyrinth` (`Scripts/Maze/`, `Editor/`)
-- **Claude:** Zasoby CC0 do etapu 1: tekstury murów i podłoża, liście, modele (`Textures/`, `Models/`, `ASSETS.md`)
 
 ## Do zrobienia
 
@@ -61,3 +60,4 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`. Te zadania przydzielę,
 
 - **Claude:** Projekt gry (`DESIGN.md`) i podział zadań na etap 1
 - **Claude:** Styk wspólny w `Scripts/Core/`: warstwy fizyki, `IWorld`, `WorldEvents`, `GameScenes`
+- **Claude:** Zasoby CC0 do etapu 1: 6 materiałów kamienia i mchu, 4 podłoża, 3 atlasy liści, pień martwego drzewa (lista w `ASSETS.md`)
