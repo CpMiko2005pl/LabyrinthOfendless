@@ -1,6 +1,6 @@
 # LabyrinthOfendless
 
-Survival horror z perspektywy pierwszej osoby o ucieczce z nieskończonego labiryntu: walka z innymi uwięzionymi ludźmi, zdobywanie broni, ciemność i coś nieludzkiego w głębi. Pełna koncepcja gry i plan prac są w `README.md`.
+Survival horror z perspektywy pierwszej osoby o nieskończonym labiryncie pod gołym niebem: ucieczka przed innymi uwięzionymi ludźmi, pistolet z garścią naboi, mgła i coś nieludzkiego w głębi. Szczegółowy projekt gry, etapy prac i zasady techniczne są w `DESIGN.md`. Przeczytaj go przed pierwszym zadaniem. `README.md` to krótka wizytówka i lista postępów; jeśli różni się od `DESIGN.md`, obowiązuje `DESIGN.md`.
 
 Autor: Mikolaj Staniaszek (GitHub `CpMiko2005pl`, konto Unity `donmikolaj`). Odpowiadaj po polsku.
 
@@ -39,12 +39,16 @@ Własne pliki gry trzymamy w `Assets/_Project/`, oddzielnie od paczek z Asset St
 - `Scripts/Core/`: rzeczy wspólne (np. `GameManager`, zdrowie, interfejsy)
 - `Scripts/Player/`: ruch, kamera, latarka
 - `Scripts/Maze/`: generator labiryntu
+- `Scripts/Environment/`: niebo, mgła, pogoda, pora dnia
 - `Scripts/Enemies/`: AI przeciwników
 - `Scripts/Combat/`: zadawanie i przyjmowanie obrażeń
 - `Scripts/Weapons/`: broń biała i palna
 - `Scripts/Items/`: ekwipunek i przedmioty
 - `Scripts/UI/`: HUD i menu
 - `Scripts/Audio/`: dźwięk i ambient
+- `Shaders/`: shadery pisane w HLSL
+- `Editor/`: narzędzia edytora i skrypty ustawiające projekt
+- `Data/`: pliki konfiguracji (`ScriptableObject`)
 - `Prefabs/`, `Materials/`, `Models/`, `Audio/`, `Textures/`: zasoby
 
 Folder twórz dopiero wtedy, gdy wkładasz do niego pierwszy plik.

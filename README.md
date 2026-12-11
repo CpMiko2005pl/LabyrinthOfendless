@@ -2,23 +2,26 @@
 
 > Nie ma wyjścia. Jest tylko kolejny korytarz.
 
-Mroczny survival horror z perspektywy pierwszej osoby o ucieczce z labiryntu, który nie ma końca.
+Mroczny survival horror z perspektywy pierwszej osoby o labiryncie pod gołym niebem, który nie ma końca ani wyjścia.
+
+Szczegółowy projekt gry jest w [DESIGN.md](DESIGN.md).
 
 ## O grze
 
-Budzisz się na zimnej, betonowej posadzce w świetle migoczącej jarzeniówki. Nie pamiętasz, jak się tu znalazłeś. Przed tobą ciągnie się korytarz, a za tobą stoi ściana, której przed chwilą jeszcze nie było.
+Budzisz się na mokrym kamieniu z pistoletem w dłoni. Nie pamiętasz, jak się tu znalazłeś. Po obu stronach stoją mury wysokie jak kamienice, obrośnięte bluszczem, a nad nimi widać wąski pas nieba. Przed tobą ciągnie się korytarz, a za tobą stoi ściana, której przed chwilą jeszcze nie było.
 
-Labirynt nie ma końca. Korytarze przebudowują się, kiedy nikt na nie nie patrzy, a drzwi, przez które przed chwilą przeszedłeś, mogą już prowadzić gdzie indziej. Nie jesteś tu sam. W ciemności żyją inni uwięzieni ludzie: jedni dawno postradali zmysły, inni zbili się w bandy, które polują na nowo przybyłych. Nikomu nie można ufać.
+Labirynt nie ma końca. Korytarze przebudowują się, kiedy nikt na nie nie patrzy, a brama, przez którą przed chwilą przeszedłeś, może już prowadzić gdzie indziej. Nie jesteś tu sam. Między murami żyją inni uwięzieni ludzie: jedni dawno postradali zmysły, inni zbili się w bandy, które polują na nowo przybyłych. Nikomu nie można ufać.
 
 A gdzieś w głębi labiryntu jest coś, co nie jest człowiekiem. Zwykle słychać to wcześniej, niż widać.
 
-Masz jeden cel: przetrwać i znaleźć wyjście, o ile ono w ogóle istnieje.
+Daleko na horyzoncie stoi słup bladego światła. Wszyscy idą w jego stronę, bo wierzą, że tam jest wyjście. Nikt jeszcze nie doszedł. Masz jeden cel: przetrwać i zajść dalej niż ci, których kości mijasz po drodze.
 
 ## Klimat
 
-- Ciasne, ciemne korytarze, zalane piwnice i opuszczone obozowiska po tych, którym się nie udało.
+- Otwarte niebo nad głową i mury, których nie da się przejść: zarośnięte korytarze, komory z martwymi drzewami, zalane dziedzińce i opuszczone obozowiska po tych, którym się nie udało.
+- Mgła, deszcz i zmierzch zmieniają to samo miejsce nie do poznania.
 - Latarka jest twoim najlepszym przyjacielem, dopóki nie skończą się baterie.
-- Strach budzi przede wszystkim dźwięk: kroki za ścianą, szepty, brzęczenie świetlówek, które nagle cichnie.
+- Strach budzi przede wszystkim dźwięk: kroki za murem, szepty, kruki, które nagle milkną.
 - Nigdy nie masz pewności, czy postać w oddali to człowiek.
 - Mniej tanich jump scare'ów, więcej narastającego niepokoju.
 
@@ -26,7 +29,7 @@ Masz jeden cel: przetrwać i znaleźć wyjście, o ile ono w ogóle istnieje.
 
 ### Nieskończony labirynt
 
-Labirynt jest generowany proceduralnie i rozbudowuje się wokół gracza bez końca. Każda rozgrywka wygląda inaczej. Im dalej zajdziesz, tym robi się ciemniej, wrogów jest więcej, a miejsca stają się coraz dziwniejsze: pokoje, które nie powinny istnieć, i korytarze zapętlone same w siebie.
+Labirynt jest generowany proceduralnie i rozbudowuje się wokół gracza bez końca. Każda rozgrywka wygląda inaczej. Korytarze prowadzą do komór: dziedzińców, ogrodów, rumowisk, cystern i obozowisk. Im dalej zajdziesz, tym robi się groźniej, wrogów jest więcej, a miejsca stają się coraz dziwniejsze: komory, które nie powinny istnieć, i korytarze zapętlone same w siebie.
 
 ### Walka z ludźmi
 
@@ -39,7 +42,7 @@ Walka jest ciężka i zawsze ryzykowna. Czasem lepiej się przekraść albo omin
 
 ### Broń
 
-Broń zdobywa się w labiryncie: znajduje się ją, odbiera pokonanym albo składa z tego, co wpadnie w ręce.
+Zaczynasz z pistoletem i garścią naboi. Resztę zdobywa się w labiryncie: znajduje się ją, odbiera pokonanym albo składa z tego, co wpadnie w ręce.
 
 - **Improwizowana:** metalowa rurka, cegła, deska z gwoździami.
 - **Biała:** nóż, siekiera, maczeta.
@@ -55,18 +58,30 @@ Broń zdobywa się w labiryncie: znajduje się ją, odbiera pokonanym albo skła
 
 ## Plan prac
 
+Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
+
+- [x] Projekt gry i podział zadań
+
+**Etap 1: pierwszy rzut oka**
+
+- [ ] Generator regionu: komory, główna trasa, labirynt, pętle
+- [ ] Geometria murów i podłoża z kolizją, NavMesh
+- [ ] Wygląd świata: niebo, mgła, światło, materiały
+- [ ] Roślinność i kamienie
 - [ ] Ruch i kamera z pierwszej osoby
-- [ ] Proceduralny generator labiryntu, dobudowywany fragmentami w nieskończoność
-- [ ] Latarka, baterie i oświetlenie
-- [ ] Walka wręcz
-- [ ] Przeciwnicy z AI: patrol, pościg, walka
-- [ ] Ekwipunek i podnoszenie przedmiotów
-- [ ] Broń palna i amunicja
-- [ ] Dźwięk przestrzenny i ambient
-- [ ] System poczytalności
-- [ ] Notatki i fabuła
-- [ ] Ono
-- [ ] Menu i zapis gry
+- [ ] Zdrowie i obrażenia
+- [ ] Pistolet
+- [ ] Minimalny interfejs
+- [ ] Pierwszy przeciwnik
+
+**Później**
+
+- [ ] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
+- [ ] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
+- [ ] Etap 4: łup, ekwipunek, amunicja, latarka, noc, zapis gry
+- [ ] Etap 5: krainy, pogoda, dźwięk przestrzenny i tło
+- [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła
+- [ ] Etap 7: menu, ustawienia, optymalizacja
 
 ## Technologia
 
@@ -89,4 +104,4 @@ Następnie w Unity Hub wybierz **Add → Add project from disk**, wskaż sklonow
 
 ## Status
 
-Projekt jest na bardzo wczesnym etapie. Na razie powstaje fundament.
+Projekt jest na bardzo wczesnym etapie. Gotowy jest projekt gry, a kod jeszcze nie powstał.
