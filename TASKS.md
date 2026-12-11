@@ -42,7 +42,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 - **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high)
-- **Claude:** Dźwięki CC0: kroki, strzał, przeładowanie, wiatr, kruki, ogień (`Audio/`). (Sonnet 5.5, medium)
 
 ## Do zrobienia
 
@@ -89,3 +88,4 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`. Te zadania przydzielę,
 - **Claude:** Modele CC0: dwie postacie ludzi, 86 animacji i pistolet (`Models/Characters/`, `Models/Weapons/`); skrypty składające postać w Blenderze są w `Tools/blender/`
 - **Claude:** Generator regionu i budowa świata (`Scripts/Maze/`, `Editor/`, `Tests/`): region 64×64 węzły (386 m), komory, główna trasa do bramy, mury 7–12 m z kolizją, NavMesh, scena `Labyrinth`, mapa w `Tools/Labyrinth/Region Map`, 125 testów. Świat gotowy 1,6 s po Play. Dekoracje podpina się przez `IFragmentDecorator` i `FragmentDecorators.Register`. Długie ścieżki przez cały region `NavMesh.CalculatePath` zwraca częściowe, więc dalekie cele planuj po węzłach z `MazeWorld.Instance.Region`.
 - **Claude:** Rekwizyty CC0 do komór: w `Models/Props/` leży 18 rekwizytów Poly Haven (FBX, tekstury 1K/2K): 6 głazów i kamieni (do 12 tys. trójkątów, zredukowane w Blenderze) i zestaw luźnych kamieni, palenisko z kamieni, 2 skrzynie, wiadro, lampa naftowa i latarnia, martwe drzewo, 2 pnie i suche gałęzie, drabina. Brak: gruz z cegieł i kolumn, ściana pochodni, kości i czaszki, klatki, łańcuchy, wóz.
+- **Claude:** Dźwięki CC0 w `Assets/_Project/Audio/` (86 plików, ok. 24 MB): kroki (kamień, trawa, liście, żwir, błoto), pistolet (strzały, suchy spust, magazynek, przeładowanie), trafienia i rykoszety, wiatr, deszcz, grzmot, kruki, ogień, kapanie wody, drony, odgłosy ludzi (upadek, uderzenia, jęki, oddech); źródła w `ASSETS.md`. (Sonnet 5.5, medium)
