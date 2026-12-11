@@ -42,6 +42,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 - **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high)
+- **Cursor:** Ruch i kamera z pierwszej osoby (`Scripts/Player/`, testy w `Tests/Editor/Player/`)
 
 ## Do zrobienia
 
@@ -61,7 +62,6 @@ Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
 
 Cursor, w tej kolejności:
 
-1. **Cursor:** Ruch i kamera z pierwszej osoby (`Scripts/Player/`)
 2. **Cursor:** Zdrowie i obrażenia (`Scripts/Combat/`)
 3. **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`), z modelem z `Models/Weapons/Pistol_Umplix/` przygotowanym skryptem edytora.
 4. **Cursor:** Minimalny interfejs: celownik, naboje, zdrowie, głębokość (`Scripts/UI/`)
