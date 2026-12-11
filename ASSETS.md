@@ -14,5 +14,8 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Textures/Ground/rocks_ground_02/` | Rocks Ground 02 (ubita ziemia z kamykami) | https://polyhaven.com/a/rocks_ground_02 | CC0 | `col`, `nor_gl`, `arm`, `height` |
 | `Assets/_Project/Textures/Ground/forest_leaves_02/` | Forest Leaves 02 (ściółka z liśćmi i gałązkami) | https://polyhaven.com/a/forest_leaves_02 | CC0 | `diffuse`, `nor_gl`, `arm`, `disp` |
 | `Assets/_Project/Textures/Ground/brown_mud_03/` | Brown Mud 03 (mokre błoto) | https://polyhaven.com/a/brown_mud_03 | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
+| `Assets/_Project/Textures/Foliage/LeafSet017/` | Leaf Set 017 (atlas: 6 liści bluszczu) | https://ambientcg.com/a/LeafSet017 | CC0 | `Color`, `Opacity`, `NormalGL`, `Roughness`, `Displacement` |
+| `Assets/_Project/Textures/Foliage/Foliage001/` | Foliage 001 (atlas: pojedyncze źdźbła trawy) | https://ambientcg.com/a/Foliage001 | CC0 | `Color`, `Opacity`, `NormalGL`, `Roughness`, `Displacement` |
+| `Assets/_Project/Textures/Foliage/fern_02/` | Fern 02 (atlas: liście paproci, tekstury modelu) | https://polyhaven.com/a/fern_02 | CC0 | `diff`, `alpha` (PNG), `nor_gl`, `arm` |
 
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
