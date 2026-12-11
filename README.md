@@ -69,7 +69,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Wygląd świata: niebo, mgła, światło, materiały
 - [ ] Roślinność i kamienie
 - [x] Ruch i kamera z pierwszej osoby
-- [ ] Zdrowie i obrażenia
+- [x] Zdrowie i obrażenia
 - [ ] Pistolet
 - [ ] Minimalny interfejs
 - [ ] Pierwszy przeciwnik
