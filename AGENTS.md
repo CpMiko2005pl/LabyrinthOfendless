@@ -90,6 +90,7 @@ Do codziennej pracy służy skrypt `Tools/unity.py`. Jedno wywołanie robi cały
 | Play (odmawia, gdy drugi agent już testuje) | `python Tools/unity.py play`, potem `python Tools/unity.py stop` |
 | Zrzut ekranu z gry w 960×540 do `Screenshots/` | `python Tools/unity.py shot <nazwa>` |
 | Stan edytora w jednej linii | `python Tools/unity.py status` |
+| Uruchomienie edytora po awarii i włączenie pracy w tle | `python Tools/unity.py open` |
 | Wszystko inne: ustawienia, warstwy, pakiety, sceny | `unity command` pokazuje grupy, `unity command <grupa>` polecenia |
 
 Surowe polecenia `unity command ...` zawsze z `--result-only`. W tej wersji nie działają `unity command script recompile --wait` ani `unity wait ready`; skrypt zastępuje je odświeżeniem zasobów i czekaniem na `status: ready`.
@@ -108,6 +109,7 @@ Edytor jest jeden na dwóch agentów, więc:
 - W przestrzeniach nazw `LabyrinthOfEndless.*` sama nazwa `Editor` oznacza naszą przestrzeń `LabyrinthOfEndless.Editor`, więc własne inspektory dziedziczą po `UnityEditor.Editor`.
 - Przed każdym commitem kod musi się kompilować, a konsola nie może mieć błędów.
 - Jeśli kompilację psuje plik drugiego agenta, nie poprawiaj go. Odczekaj chwilę i spróbuj jeszcze raz, a gdy błąd nie znika, napisz w „Wiadomościach” w `TASKS.md`.
+- Awaria edytora zatrzymuje obu agentów, więc w skryptach uruchamianych w edytorze nie wołaj wewnętrznych ani niepublicznych API Unity przez refleksję. 11 grudnia `ShaderUtil.GetSRPBatcherCompatibilityCode` z indeksem spoza zakresu wywaliło edytor. Po awarii: `python Tools/unity.py open`, sprawdź, czy otwarta jest scena `Labyrinth`, i od razu zatwierdź swoje pliki.
 - Pliki w `Assets` zapisuj od razu w całości. Niedokończony plik wstrzymuje kompilację obu agentom.
 
 ## Zasoby: grafika, modele, dźwięk

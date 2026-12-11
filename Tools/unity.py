@@ -7,6 +7,8 @@ Run from anywhere:  python Tools/unity.py <command>
   play | stop        enter / leave Play Mode (play refuses if it is already on)
   shot <name> [w h]  save the Game view to Screenshots/<name>.png (960x540)
   status             one line with the editor state
+  open               start the Editor on this project if it is not running
+                     (for example after a crash) and turn auto tick on
 
 Exit code 0 means success; 1 means errors, failed tests or a busy editor.
 """
@@ -218,6 +220,19 @@ def cmd_shot(name, width, height):
     return 1
 
 
+def cmd_open():
+    state = status()
+    if state.get("status") != "ready":
+        done = subprocess.run([cli(), "open", PROJECT, "--until-ready"], cwd=PROJECT,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=900)
+        if done.returncode != 0:
+            print("FAILED to open the Editor: " + ((done.stdout or "") + (done.stderr or ""))[-400:])
+            return 1
+    run("editor", "set_auto_tick", "--enabled", "true", timeout=60)
+    return cmd_status()
+
+
 def cmd_status():
     state = status()
     print("status=%s compiling=%s playMode=%s autoTick=%s" % (
@@ -244,6 +259,8 @@ def main(argv):
         return cmd_shot(rest[0], width, height)
     if command == "status":
         return cmd_status()
+    if command == "open":
+        return cmd_open()
     print(__doc__)
     return 1
 
