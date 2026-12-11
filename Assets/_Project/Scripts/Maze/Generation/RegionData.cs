@@ -1,0 +1,504 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Maze.Generation
+{
+    /// <summary>
+    /// A generated region: pure, read-only data with no GameObjects behind it.
+    /// <para>
+    /// Nodes are the cells of the maze graph (6 m pitch). Tiles are the rasterised grid of
+    /// (2N+1) x (2N+1) alternating wall and cell strips; see <see cref="MazeMetrics"/>.
+    /// Positions are in metres from the region's minimum corner, which is the world origin
+    /// while there is a single region; +Z points at the Beacon.
+    /// </para>
+    /// </summary>
+    public sealed class RegionData
+    {
+        private const byte DeadEndFlag = 1;
+        private const byte MainRouteFlag = 2;
+
+        private readonly byte[] _openMask;
+        private readonly short[] _chamberIndex;
+        private readonly int[] _pathSteps;
+        private readonly byte[] _nodeFlags;
+        private readonly bool[] _floor;
+        private readonly float[] _wallHeight;
+        private readonly float[] _skyOpenness;
+
+        internal RegionData(RegionDraft draft)
+        {
+            Seed = draft.Seed;
+            Settings = draft.Settings;
+            NodesX = draft.NodesX;
+            NodesY = draft.NodesY;
+            TilesX = draft.TilesX;
+            TilesY = draft.TilesY;
+
+            _openMask = draft.OpenMask;
+            _chamberIndex = draft.ChamberIndex;
+            _pathSteps = draft.PathSteps;
+            _floor = draft.Floor;
+            _wallHeight = draft.WallHeight;
+            _skyOpenness = draft.SkyOpenness;
+
+            _nodeFlags = new byte[draft.NodeCount];
+            for (int i = 0; i < _nodeFlags.Length; i++)
+            {
+                byte flags = 0;
+                if (draft.DeadEnd[i])
+                {
+                    flags |= DeadEndFlag;
+                }
+
+                if (draft.OnMainRoute[i])
+                {
+                    flags |= MainRouteFlag;
+                }
+
+                _nodeFlags[i] = flags;
+            }
+
+            Chambers = Array.AsReadOnly(draft.Chambers.ToArray());
+            MainRoute = Array.AsReadOnly(draft.MainRoute.ToArray());
+            DeadEnds = Array.AsReadOnly(draft.DeadEnds.ToArray());
+            EnemySpawnNodes = Array.AsReadOnly(draft.EnemySpawnNodes.ToArray());
+            LootNodes = Array.AsReadOnly(draft.LootNodes.ToArray());
+
+            StartNode = draft.StartNode;
+            StartFacing = draft.StartFacing;
+            GateNode = draft.GateNode;
+            GateTile = new Vector2Int(MazeMetrics.NodeToTile(GateNode.x), TilesY - 1);
+            DeadEndCountBeforeLoops = draft.DeadEndCountBeforeLoops;
+
+            for (int i = 0; i < Chambers.Count; i++)
+            {
+                if (Chambers[i].Kind == ChamberKind.Start)
+                {
+                    StartChamber = Chambers[i];
+                    break;
+                }
+            }
+
+            Checksum = ComputeChecksum();
+        }
+
+        /// <summary>Seed the region was generated from.</summary>
+        public int Seed { get; }
+
+        /// <summary>The settings used, already sanitised. Treat as read-only.</summary>
+        public RegionSettings Settings { get; }
+
+        public int NodesX { get; }
+
+        public int NodesY { get; }
+
+        public int TilesX { get; }
+
+        public int TilesY { get; }
+
+        /// <summary>Extent along X in metres, including the closing wall strip.</summary>
+        public float SizeX => MazeMetrics.TileMax(TilesX - 1);
+
+        /// <summary>Extent along Z in metres, including the closing wall strip.</summary>
+        public float SizeZ => MazeMetrics.TileMax(TilesY - 1);
+
+        public int FragmentsX => (NodesX + MazeMetrics.FragmentNodes - 1) / MazeMetrics.FragmentNodes;
+
+        public int FragmentsY => (NodesY + MazeMetrics.FragmentNodes - 1) / MazeMetrics.FragmentNodes;
+
+        /// <summary>Every chamber, the start chamber included.</summary>
+        public IReadOnlyList<Chamber> Chambers { get; }
+
+        /// <summary>The small chamber at the south edge in which the player wakes.</summary>
+        public Chamber StartChamber { get; }
+
+        /// <summary>Node the player stands on at the beginning.</summary>
+        public Vector2Int StartNode { get; }
+
+        /// <summary>Direction from the start node to the exit of the start chamber.</summary>
+        public MazeDirection StartFacing { get; }
+
+        /// <summary>Node on the north edge behind which the way out of the region lies.</summary>
+        public Vector2Int GateNode { get; }
+
+        /// <summary>
+        /// The boundary wall tile north of <see cref="GateNode"/>. It is closed in stage 1 and
+        /// only lower than the rest of the boundary; later stages open it.
+        /// </summary>
+        public Vector2Int GateTile { get; }
+
+        /// <summary>Shortest way from the start node to the gate node, both included.</summary>
+        public IReadOnlyList<Vector2Int> MainRoute { get; }
+
+        /// <summary>Corridor nodes with a single way out, after loops were made.</summary>
+        public IReadOnlyList<Vector2Int> DeadEnds { get; }
+
+        /// <summary>Number of dead ends the maze had before some were turned into loops.</summary>
+        public int DeadEndCountBeforeLoops { get; }
+
+        /// <summary>
+        /// Nodes where enemies may appear, ordered by walking distance from the start,
+        /// nearest first. None is closer than <see cref="RegionSettings.MinEnemyPathDistance"/>.
+        /// </summary>
+        public IReadOnlyList<Vector2Int> EnemySpawnNodes { get; }
+
+        /// <summary>Dead ends that hold loot. Data only for now.</summary>
+        public IReadOnlyList<Vector2Int> LootNodes { get; }
+
+        /// <summary>Hash of the whole content; equal regions have equal checksums.</summary>
+        public ulong Checksum { get; }
+
+        // ---- Nodes ----
+
+        public bool ContainsNode(int x, int y)
+        {
+            return x >= 0 && y >= 0 && x < NodesX && y < NodesY;
+        }
+
+        /// <summary>True when one can walk from the node in the given direction.</summary>
+        public bool IsOpen(int x, int y, MazeDirection direction)
+        {
+            return ContainsNode(x, y) && (_openMask[y * NodesX + x] & (1 << (int)direction)) != 0;
+        }
+
+        public bool IsOpen(Vector2Int node, MazeDirection direction)
+        {
+            return IsOpen(node.x, node.y, direction);
+        }
+
+        /// <summary>Number of ways out of a node.</summary>
+        public int GetOpenCount(int x, int y)
+        {
+            if (!ContainsNode(x, y))
+            {
+                return 0;
+            }
+
+            int mask = _openMask[y * NodesX + x];
+            return (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1) + ((mask >> 3) & 1);
+        }
+
+        /// <summary>Index into <see cref="Chambers"/>, or -1 for a corridor node.</summary>
+        public int GetChamberIndex(int x, int y)
+        {
+            return ContainsNode(x, y) ? _chamberIndex[y * NodesX + x] : -1;
+        }
+
+        /// <summary>The chamber a node belongs to, or null for a corridor node.</summary>
+        public Chamber GetChamber(int x, int y)
+        {
+            int index = GetChamberIndex(x, y);
+            return index >= 0 ? Chambers[index] : null;
+        }
+
+        /// <summary>Walking distance from the start in nodes, or -1 outside the region.</summary>
+        public int GetPathSteps(int x, int y)
+        {
+            return ContainsNode(x, y) ? _pathSteps[y * NodesX + x] : -1;
+        }
+
+        /// <summary>Walking distance from the start in metres, or -1 outside the region.</summary>
+        public float GetPathDistance(int x, int y)
+        {
+            int steps = GetPathSteps(x, y);
+            return steps < 0 ? -1f : steps * MazeMetrics.NodePitch;
+        }
+
+        public float GetPathDistance(Vector2Int node)
+        {
+            return GetPathDistance(node.x, node.y);
+        }
+
+        public bool IsDeadEnd(int x, int y)
+        {
+            return ContainsNode(x, y) && (_nodeFlags[y * NodesX + x] & DeadEndFlag) != 0;
+        }
+
+        public bool IsOnMainRoute(int x, int y)
+        {
+            return ContainsNode(x, y) && (_nodeFlags[y * NodesX + x] & MainRouteFlag) != 0;
+        }
+
+        /// <summary>Centre of a node on the ground.</summary>
+        public Vector3 GetNodeCenter(int x, int y)
+        {
+            return new Vector3(MazeMetrics.NodeCenter(x), 0f, MazeMetrics.NodeCenter(y));
+        }
+
+        public Vector3 GetNodeCenter(Vector2Int node)
+        {
+            return GetNodeCenter(node.x, node.y);
+        }
+
+        /// <summary>Node whose 6 m band contains a position. May lie outside the region.</summary>
+        public Vector2Int WorldToNode(Vector3 position)
+        {
+            return new Vector2Int(MazeMetrics.WorldToNode(position.x), MazeMetrics.WorldToNode(position.z));
+        }
+
+        // ---- Tiles ----
+
+        public bool ContainsTile(int tileX, int tileY)
+        {
+            return tileX >= 0 && tileY >= 0 && tileX < TilesX && tileY < TilesY;
+        }
+
+        /// <summary>True for walkable tiles. Everything outside the region is not floor.</summary>
+        public bool IsFloorTile(int tileX, int tileY)
+        {
+            return ContainsTile(tileX, tileY) && _floor[tileY * TilesX + tileX];
+        }
+
+        /// <summary>True for tiles that hold a wall. Everything outside the region is not wall.</summary>
+        public bool IsWallTile(int tileX, int tileY)
+        {
+            return ContainsTile(tileX, tileY) && !_floor[tileY * TilesX + tileX];
+        }
+
+        /// <summary>Height of the wall on a tile in metres; zero for floor and outside the region.</summary>
+        public float GetWallHeight(int tileX, int tileY)
+        {
+            return ContainsTile(tileX, tileY) ? _wallHeight[tileY * TilesX + tileX] : 0f;
+        }
+
+        /// <summary>
+        /// How much sky a floor tile sees, 0..1: low in a corridor between tall walls, high in
+        /// a chamber. Wall tiles and everything outside the region report 1.
+        /// </summary>
+        public float GetSkyOpenness(int tileX, int tileY)
+        {
+            return ContainsTile(tileX, tileY) ? _skyOpenness[tileY * TilesX + tileX] : 1f;
+        }
+
+        /// <summary>
+        /// Chamber a tile lies in, or -1. Doorways and corridor tiles report -1; the slabs and
+        /// pillars inside a chamber report the chamber.
+        /// </summary>
+        public int GetChamberIndexAtTile(int tileX, int tileY)
+        {
+            if (!ContainsTile(tileX, tileY))
+            {
+                return -1;
+            }
+
+            int x1 = tileX >> 1;
+            int x0 = (tileX & 1) == 0 ? x1 - 1 : x1;
+            int y1 = tileY >> 1;
+            int y0 = (tileY & 1) == 0 ? y1 - 1 : y1;
+
+            int chamber = GetChamberIndex(x0, y0);
+            if (chamber < 0)
+            {
+                return -1;
+            }
+
+            if (GetChamberIndex(x1, y0) != chamber || GetChamberIndex(x0, y1) != chamber || GetChamberIndex(x1, y1) != chamber)
+            {
+                return -1;
+            }
+
+            return chamber;
+        }
+
+        /// <summary>Centre of a tile on the ground.</summary>
+        public Vector3 GetTileCenter(int tileX, int tileY)
+        {
+            return new Vector3(MazeMetrics.TileCenter(tileX), 0f, MazeMetrics.TileCenter(tileY));
+        }
+
+        /// <summary>Tile that contains a position. May lie outside the region.</summary>
+        public Vector2Int WorldToTile(Vector3 position)
+        {
+            return new Vector2Int(MazeMetrics.WorldToTile(position.x), MazeMetrics.WorldToTile(position.z));
+        }
+
+        // ---- Fragments ----
+
+        /// <summary>Nodes covered by a fragment.</summary>
+        public RectInt GetFragmentNodeRange(int fragmentX, int fragmentY)
+        {
+            int x = fragmentX * MazeMetrics.FragmentNodes;
+            int y = fragmentY * MazeMetrics.FragmentNodes;
+            int width = Mathf.Min(MazeMetrics.FragmentNodes, NodesX - x);
+            int height = Mathf.Min(MazeMetrics.FragmentNodes, NodesY - y);
+            return new RectInt(x, y, width, height);
+        }
+
+        /// <summary>
+        /// Tiles owned by a fragment. The last fragment along an axis also owns the closing
+        /// wall strip, so the ranges of all fragments cover the tile grid exactly once.
+        /// </summary>
+        public RectInt GetFragmentTileRange(int fragmentX, int fragmentY)
+        {
+            RectInt nodes = GetFragmentNodeRange(fragmentX, fragmentY);
+            int width = nodes.width * 2 + (fragmentX == FragmentsX - 1 ? 1 : 0);
+            int height = nodes.height * 2 + (fragmentY == FragmentsY - 1 ? 1 : 0);
+            return new RectInt(nodes.x * 2, nodes.y * 2, width, height);
+        }
+
+        /// <summary>Minimum corner of a fragment; its meshes are built relative to this point.</summary>
+        public Vector3 GetFragmentOrigin(int fragmentX, int fragmentY)
+        {
+            return new Vector3(fragmentX * MazeMetrics.FragmentSize, 0f, fragmentY * MazeMetrics.FragmentSize);
+        }
+
+        /// <summary>Seed for anything random that belongs to one fragment.</summary>
+        public int GetFragmentSeed(int fragmentX, int fragmentY)
+        {
+            return unchecked((int)MazeHash.Hash(Seed, fragmentX, fragmentY, 0x46524147));
+        }
+
+        // ---- Comparison ----
+
+        /// <summary>True when the other region has exactly the same content.</summary>
+        public bool ContentEquals(RegionData other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            if (Seed != other.Seed || NodesX != other.NodesX || NodesY != other.NodesY || Checksum != other.Checksum)
+            {
+                return false;
+            }
+
+            if (StartNode != other.StartNode || StartFacing != other.StartFacing || GateNode != other.GateNode
+                || DeadEndCountBeforeLoops != other.DeadEndCountBeforeLoops || Chambers.Count != other.Chambers.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < Chambers.Count; i++)
+            {
+                Chamber a = Chambers[i];
+                Chamber b = other.Chambers[i];
+                if (a.Kind != b.Kind || !a.Nodes.Equals(b.Nodes) || a.Doors.Count != b.Doors.Count)
+                {
+                    return false;
+                }
+
+                for (int d = 0; d < a.Doors.Count; d++)
+                {
+                    if (!a.Doors[d].Equals(b.Doors[d]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return ArraysEqual(_openMask, other._openMask)
+                && ArraysEqual(_chamberIndex, other._chamberIndex)
+                && ArraysEqual(_pathSteps, other._pathSteps)
+                && ArraysEqual(_nodeFlags, other._nodeFlags)
+                && ArraysEqual(_floor, other._floor)
+                && ArraysEqual(_wallHeight, other._wallHeight)
+                && ArraysEqual(_skyOpenness, other._skyOpenness)
+                && ListsEqual(MainRoute, other.MainRoute)
+                && ListsEqual(DeadEnds, other.DeadEnds)
+                && ListsEqual(EnemySpawnNodes, other.EnemySpawnNodes)
+                && ListsEqual(LootNodes, other.LootNodes);
+        }
+
+        private static bool ArraysEqual<T>(T[] a, T[] b) where T : struct, IEquatable<T>
+        {
+            if (a.Length != b.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < a.Length; i++)
+            {
+                if (!a[i].Equals(b[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool ListsEqual(IReadOnlyList<Vector2Int> a, IReadOnlyList<Vector2Int> b)
+        {
+            if (a.Count != b.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (a[i] != b[i])
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private ulong ComputeChecksum()
+        {
+            ulong hash = 14695981039346656037UL;
+            hash = Mix(hash, (uint)NodesX);
+            hash = Mix(hash, (uint)NodesY);
+
+            for (int i = 0; i < _openMask.Length; i++)
+            {
+                uint node = _openMask[i] | ((uint)_nodeFlags[i] << 4) | ((uint)(ushort)_chamberIndex[i] << 8);
+                hash = Mix(hash, node);
+                hash = Mix(hash, (uint)_pathSteps[i]);
+            }
+
+            for (int i = 0; i < _floor.Length; i++)
+            {
+                uint height = (uint)Mathf.RoundToInt(_wallHeight[i] * 16f);
+                uint openness = (uint)Mathf.RoundToInt(_skyOpenness[i] * 65535f);
+                hash = Mix(hash, (_floor[i] ? 1u : 0u) | (height << 1) | (openness << 12));
+            }
+
+            hash = MixList(hash, MainRoute);
+            hash = MixList(hash, DeadEnds);
+            hash = MixList(hash, EnemySpawnNodes);
+            hash = MixList(hash, LootNodes);
+
+            for (int i = 0; i < Chambers.Count; i++)
+            {
+                Chamber chamber = Chambers[i];
+                hash = Mix(hash, (uint)chamber.Kind | ((uint)chamber.X << 4) | ((uint)chamber.Y << 12)
+                    | ((uint)chamber.Width << 20) | ((uint)chamber.Height << 26));
+                hash = Mix(hash, (uint)chamber.Doors.Count);
+            }
+
+            hash = Mix(hash, (uint)StartNode.x | ((uint)StartNode.y << 10) | ((uint)StartFacing << 20));
+            hash = Mix(hash, (uint)GateNode.x | ((uint)GateNode.y << 10));
+            return hash;
+        }
+
+        private static ulong MixList(ulong hash, IReadOnlyList<Vector2Int> nodes)
+        {
+            hash = Mix(hash, (uint)nodes.Count);
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                hash = Mix(hash, (uint)nodes[i].x | ((uint)nodes[i].y << 16));
+            }
+
+            return hash;
+        }
+
+        private static ulong Mix(ulong hash, uint value)
+        {
+            unchecked
+            {
+                hash ^= value;
+                hash *= 1099511628211UL;
+                return hash;
+            }
+        }
+    }
+}
