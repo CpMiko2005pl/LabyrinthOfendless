@@ -68,7 +68,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Geometria murów i podłoża z kolizją, NavMesh
 - [ ] Wygląd świata: niebo, mgła, światło, materiały
 - [ ] Roślinność i kamienie
-- [ ] Ruch i kamera z pierwszej osoby
+- [x] Ruch i kamera z pierwszej osoby
 - [ ] Zdrowie i obrażenia
 - [ ] Pistolet
 - [ ] Minimalny interfejs
