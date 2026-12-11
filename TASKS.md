@@ -58,6 +58,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Cursor:** Dźwięk w grze: kroki zależne od podłoża, strzał i przeładowanie, tło z wiatrem i krukami (`Scripts/Audio/`). Pliki są w `Audio/` (86 sztuk). Nikt ich nie odsłuchał: pętle wiatru, ognia i deszczu mogą stukać na szwie, więc zapętlaj je z przenikaniem dwóch źródeł; `bullet_stone_*` to uderzenia kamienia, nie trafienia pocisku; `pistol_slide_rack_01` i kroki w błocie mogą zawierać po kilka dźwięków w jednym pliku.
 - **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high) Stan na 11 grudnia 22:20: shadery są w repo (commit `6fbf72d`), kompilują się, ale nikt ich nie widział w grze. Zostało: zasady importu tekstur, spakowane maski 1K i tekstura szumu, materiały, `MazeVisualSettings.asset`, menu `Tools/Labyrinth/`, `_LabyrinthWetness` = 0,55 ustawiane z C#, zrzuty i strojenie. Uwaga: shadery oczekują w kanale alfa wierzchołków odległości od szczytu muru (metry / 16) na murach i odstępu od muru na podłożu, a `FragmentMeshBuilder` wciąż zapisuje tam 255 i ma na to test.
 
 ## Do zrobienia
@@ -78,7 +79,6 @@ Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
 
 Cursor, w tej kolejności:
 
-6. **Cursor:** Dźwięk w grze: kroki zależne od podłoża, strzał i przeładowanie, tło z wiatrem i krukami (`Scripts/Audio/`). Pliki są w `Audio/` (86 sztuk). Nikt ich nie odsłuchał: pętle wiatru, ognia i deszczu mogą stukać na szwie, więc zapętlaj je z przenikaniem dwóch źródeł; `bullet_stone_*` to uderzenia kamienia, nie trafienia pocisku; `pistol_slide_rack_01` i kroki w błocie mogą zawierać po kilka dźwięków w jednym pliku.
 7. **Cursor:** Test dymny w PlayMode: świat się buduje, gracz staje na starcie, wróg dochodzi do gracza, konsola bez błędów (`Tests/`)
 
 ### Później
