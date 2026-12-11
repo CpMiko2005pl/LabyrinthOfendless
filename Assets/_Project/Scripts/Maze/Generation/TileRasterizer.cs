@@ -1,0 +1,192 @@
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Maze.Generation
+{
+    /// <summary>
+    /// Step 6 of generation: turns the node graph into the tile grid. Marks floor and wall
+    /// tiles, gives every wall tile a height and every floor tile a measure of how much sky
+    /// it sees.
+    /// </summary>
+    internal static class TileRasterizer
+    {
+        private const int HeightSalt = 0x48454947;
+        private const float OpennessStep = 1f;
+
+        // Eight directions around a floor tile, unit length.
+        private static readonly float[] s_rayX = { 1f, 0.70710678f, 0f, -0.70710678f, -1f, -0.70710678f, 0f, 0.70710678f };
+        private static readonly float[] s_rayZ = { 0f, 0.70710678f, 1f, 0.70710678f, 0f, -0.70710678f, -1f, -0.70710678f };
+
+        public static void Rasterize(RegionDraft draft)
+        {
+            MarkFloor(draft);
+            ComputeWallHeights(draft);
+            ComputeSkyOpenness(draft);
+        }
+
+        private static void MarkFloor(RegionDraft draft)
+        {
+            int tilesX = draft.TilesX;
+            int tilesY = draft.TilesY;
+            var floor = new bool[tilesX * tilesY];
+
+            for (int ty = 1; ty < tilesY - 1; ty++)
+            {
+                for (int tx = 1; tx < tilesX - 1; tx++)
+                {
+                    bool oddX = (tx & 1) != 0;
+                    bool oddY = (ty & 1) != 0;
+                    if (oddX && oddY)
+                    {
+                        floor[ty * tilesX + tx] = true;
+                    }
+                    else if (!oddX && oddY)
+                    {
+                        floor[ty * tilesX + tx] = draft.IsOpen(tx / 2 - 1, ty / 2, MazeDirection.East);
+                    }
+                    else if (oddX)
+                    {
+                        floor[ty * tilesX + tx] = draft.IsOpen(tx / 2, ty / 2 - 1, MazeDirection.North);
+                    }
+                }
+            }
+
+            // A pillar disappears only when all four slabs around it are open.
+            for (int ty = 2; ty < tilesY - 1; ty += 2)
+            {
+                for (int tx = 2; tx < tilesX - 1; tx += 2)
+                {
+                    int index = ty * tilesX + tx;
+                    floor[index] = floor[index - 1] && floor[index + 1] && floor[index - tilesX] && floor[index + tilesX];
+                }
+            }
+
+            draft.Floor = floor;
+        }
+
+        private static void ComputeWallHeights(RegionDraft draft)
+        {
+            RegionSettings settings = draft.Settings;
+            int tilesX = draft.TilesX;
+            int tilesY = draft.TilesY;
+            var heights = new float[tilesX * tilesY];
+            int seed = MazeHash.Combine(draft.Seed, HeightSalt);
+            float scale = 1f / settings.WallHeightNoiseScale;
+            int gateTileX = MazeMetrics.NodeToTile(draft.GateNode.x);
+
+            for (int ty = 0; ty < tilesY; ty++)
+            {
+                for (int tx = 0; tx < tilesX; tx++)
+                {
+                    int index = ty * tilesX + tx;
+                    if (draft.Floor[index])
+                    {
+                        continue;
+                    }
+
+                    if (ty == tilesY - 1 && tx == gateTileX)
+                    {
+                        heights[index] = settings.GateWallHeight;
+                    }
+                    else if (tx == 0 || ty == 0 || tx == tilesX - 1 || ty == tilesY - 1)
+                    {
+                        heights[index] = settings.BoundaryWallHeight;
+                    }
+                    else
+                    {
+                        float noise = MazeHash.Fractal2(seed, MazeMetrics.TileCenter(tx) * scale, MazeMetrics.TileCenter(ty) * scale, 2);
+
+                        // Two octaves of value noise crowd around the middle; stretch them out.
+                        noise = Mathf.Clamp01((noise - 0.5f) * 1.7f + 0.5f);
+                        float height = Mathf.Lerp(settings.MinWallHeight, settings.MaxWallHeight, noise);
+                        height = Mathf.Round(height / settings.WallHeightStep) * settings.WallHeightStep;
+                        heights[index] = Mathf.Clamp(height, settings.MinWallHeight, settings.MaxWallHeight);
+                    }
+                }
+            }
+
+            draft.WallHeight = heights;
+        }
+
+        // For every floor tile, look in eight directions for the nearest wall. A wall of
+        // height h at distance d hides the sky up to the angle atan(h / d); the visible share
+        // of a cosine-weighted sky in that direction is d^2 / (d^2 + h^2).
+        private static void ComputeSkyOpenness(RegionDraft draft)
+        {
+            RegionSettings settings = draft.Settings;
+            int tilesX = draft.TilesX;
+            int tilesY = draft.TilesY;
+            var openness = new float[tilesX * tilesY];
+
+            // Tile boundaries fall on whole metres, so a per-metre lookup replaces the division.
+            int metresX = Mathf.RoundToInt(MazeMetrics.TileMax(tilesX - 1));
+            int metresY = Mathf.RoundToInt(MazeMetrics.TileMax(tilesY - 1));
+            var tileOfMetreX = new int[metresX];
+            var tileOfMetreY = new int[metresY];
+            for (int m = 0; m < metresX; m++)
+            {
+                tileOfMetreX[m] = MazeMetrics.WorldToTile(m + 0.5f);
+            }
+
+            for (int m = 0; m < metresY; m++)
+            {
+                tileOfMetreY[m] = MazeMetrics.WorldToTile(m + 0.5f);
+            }
+
+            int steps = Mathf.CeilToInt(settings.SkyOpennessRange / OpennessStep);
+
+            for (int ty = 0; ty < tilesY; ty++)
+            {
+                for (int tx = 0; tx < tilesX; tx++)
+                {
+                    int index = ty * tilesX + tx;
+                    if (!draft.Floor[index])
+                    {
+                        openness[index] = 1f;
+                        continue;
+                    }
+
+                    float centerX = MazeMetrics.TileCenter(tx);
+                    float centerZ = MazeMetrics.TileCenter(ty);
+                    float sum = 0f;
+
+                    for (int ray = 0; ray < s_rayX.Length; ray++)
+                    {
+                        float visible = 1f;
+                        for (int step = 1; step <= steps; step++)
+                        {
+                            float distance = step * OpennessStep;
+                            int mx = (int)(centerX + s_rayX[ray] * distance);
+                            int mz = (int)(centerZ + s_rayZ[ray] * distance);
+                            float height;
+                            if (mx < 0 || mz < 0 || mx >= metresX || mz >= metresY)
+                            {
+                                height = settings.BoundaryWallHeight;
+                            }
+                            else
+                            {
+                                int hit = tileOfMetreY[mz] * tilesX + tileOfMetreX[mx];
+                                if (draft.Floor[hit])
+                                {
+                                    continue;
+                                }
+
+                                height = draft.WallHeight[hit];
+                            }
+
+                            // The wall face lies about half a step before the sample that hit it.
+                            float reach = distance - OpennessStep * 0.5f;
+                            visible = reach * reach / (reach * reach + height * height);
+                            break;
+                        }
+
+                        sum += visible;
+                    }
+
+                    openness[index] = sum / s_rayX.Length;
+                }
+            }
+
+            draft.SkyOpenness = openness;
+        }
+    }
+}
