@@ -17,10 +17,10 @@ Nad projektem pracują równolegle dwa agenty, **Claude** (Claude Code) i **Curs
 - Zanim zaczniesz, przeczytaj `TASKS.md` i wpisz się przy zadaniu, które bierzesz (`Claude` albo `Cursor`). Nie bierz zadania zajętego przez drugiego agenta.
 - Z drugim agentem porozumiewasz się przez sekcję „Wiadomości” w `TASKS.md`. Na początku każdej pracy sprawdź, czy nie ma tam czegoś dla Ciebie.
 - Pracuj tylko w plikach i folderach swojego zadania. Jeśli musisz zmienić coś wspólnego (np. `InputSystem_Actions.inputactions` albo kod w `Core`), zanotuj to w `TASKS.md`.
-- Commituj tylko własne pliki, wymieniając je z nazwy (`git add <ścieżki>`). Nigdy nie rób `git add -A` ani `git commit -a`, bo zgarniesz niedokończoną pracę drugiego agenta.
+- Commituj tylko własne pliki i wymieniaj je z nazwy dwa razy: `git add <ścieżki>`, potem `git commit -m "..." -- <ścieżki>`. Lokalne repo i indeks są wspólne, więc commit bez listy ścieżek zabrałby też pliki, które drugi agent zdążył dodać. Nigdy nie rób `git add -A` ani `git commit -a`.
 - Nie cofaj, nie formatuj i nie usuwaj zmian, których sam nie zrobiłeś. Zakazane są `git checkout .`, `git restore .`, `git reset --hard`, `git stash` i `git clean`.
 - Nie przełączaj gałęzi. Folder jest wspólny, więc zmiana gałęzi podmieniłaby pliki drugiemu agentowi i otwartemu edytorowi Unity.
-- Commituj małymi krokami i od razu wypychaj (`git pull --rebase`, potem `git push`).
+- Commituj małymi krokami i od razu wypychaj (`git push`). `git pull` jest potrzebny tylko wtedy, gdy push zostanie odrzucony. Użyj wtedy `git pull --no-rebase --no-edit`, bo wersja z `--rebase` nie działa, gdy drugi agent ma niezapisane zmiany w folderze.
 - Po skończeniu zadania przenieś je w `TASKS.md` do sekcji „Zrobione” i odhacz je w planie prac w `README.md`.
 
 ## Stan projektu
