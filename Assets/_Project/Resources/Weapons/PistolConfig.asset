@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d08d3e2c44c30cb4aad4f97563252e14, type: 3}
+  m_Name: PistolConfig
+  m_EditorClassIdentifier: LabyrinthOfEndless.Weapons::LabyrinthOfEndless.Weapons.PistolConfig
+  _viewModelPrefab: {fileID: 3921291005075585124, guid: 6c6bbdceab342a3429eb11a194805642, type: 3}
+  _magazineSize: 8
+  _startingReserve: 8
+  _minDamage: 40
+  _maxDamage: 55
+  _range: 120
+  _fireInterval: 0.2
+  _reloadDuration: 1.9
+  _emptyReloadExtra: 0.35
+  _ammoCheckHoldTime: 0.35
+  _aimTime: 0.18
+  _aimFieldOfView: 55
+  _hipSpread: 1.5
+  _aimSpread: 0.25
+  _heatSpread: 3
+  _heatPerShot: 0.35
+  _heatDecayPerSecond: 1
+  _movingSpread: 1.2
+  _airborneSpread: 3
+  _tremorSpread: 2
+  _tremorBuildUp: 3
+  _tremorDuration: 4
+  _recoilPitch: 1.4
+  _recoilYaw: 0.5
+  _aimRecoilMultiplier: 0.6
+  _meleeDamage: 25
+  _meleeRange: 1.6
+  _meleeRadius: 0.3
+  _meleeInterval: 0.7
+  _meleeImpactDelay: 0.15
+  _shotNoiseRadius: 80
+  _meleeNoiseRadius: 8
+  _dryFireNoiseRadius: 3
+  _shotClips:
+  - {fileID: 8300000, guid: 49d288a87c6048f4cb6414b8bc737cdc, type: 3}
+  - {fileID: 8300000, guid: 361180077cb6afd498ad8b7a6a437b88, type: 3}
+  - {fileID: 8300000, guid: f8ef2ef7d1bddc94da1205735d239a7c, type: 3}
+  _dryFireClips:
+  - {fileID: 8300000, guid: 271da041b577d3e4e9678cd113d1bb56, type: 3}
+  - {fileID: 8300000, guid: 54c23314869e2ca49babb1ec10de4c81, type: 3}
+  _magazineOutClip: {fileID: 8300000, guid: 4e277df9a37517d4f91a7b8a77de460f, type: 3}
+  _magazineOutLeadIn: 0.54
+  _magazineInClip: {fileID: 8300000, guid: 4d55fd5ac9bfe794396ebee60f532aa2, type: 3}
+  _magazineInLeadIn: 1.24
+  _slideReleaseClip: {fileID: 0}
+  _meleeHitClips:
+  - {fileID: 8300000, guid: 73864bbaaf06dce4fab42ecf272166af, type: 3}
+  - {fileID: 8300000, guid: d096235c80a82544c93174bda0469ca3, type: 3}
+  - {fileID: 8300000, guid: 882ebb4e35fab914fb8a69e7ac84c90f, type: 3}
+  - {fileID: 8300000, guid: 7ad47cf8bb582494a86336db2258ce66, type: 3}
+  - {fileID: 8300000, guid: 135df84f414b91141aee0b89fbbb98c4, type: 3}
+  _shotVolume: 0.9
+  _handlingVolume: 0.7

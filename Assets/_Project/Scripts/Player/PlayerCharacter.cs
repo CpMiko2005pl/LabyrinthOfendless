@@ -1,3 +1,4 @@
+using System;
 using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
 using UnityEngine;
@@ -19,6 +20,9 @@ namespace LabyrinthOfEndless.Player
         private bool _ownsMovementSettings;
         private bool _ownsHealthSettings;
         private Transform _cameraPivot;
+
+        /// <summary>Raised once a new player is fully built, so other systems can equip or follow it.</summary>
+        public static event Action<PlayerCharacter> Spawned;
 
         /// <summary>The player that exists right now, or null.</summary>
         public static PlayerCharacter Instance { get; private set; }
@@ -105,6 +109,7 @@ namespace LabyrinthOfEndless.Player
             character.Death = death;
             character.Camera = camera;
             character.InputSource = new InputSystemPlayerInput(movement.MouseDegreesPerPixel, movement.StickDegreesPerSecond);
+            Spawned?.Invoke(character);
             return character;
         }
 
@@ -170,6 +175,7 @@ namespace LabyrinthOfEndless.Player
         private static void ResetStatics()
         {
             Instance = null;
+            Spawned = null;
         }
     }
 }

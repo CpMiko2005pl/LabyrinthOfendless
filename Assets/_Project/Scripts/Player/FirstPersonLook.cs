@@ -35,6 +35,13 @@ namespace LabyrinthOfEndless.Player
             _pitchPivot.localRotation = Quaternion.Euler(-_pitch, 0f, 0f);
         }
 
+        /// <summary>Turns the view by an extra amount, as recoil does. Positive pitch looks up.</summary>
+        public void AddRotation(float yawDegrees, float pitchDegrees)
+        {
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + yawDegrees, 0f);
+            SetPitch(_pitch + pitchDegrees);
+        }
+
         public void Tick(in PlayerInputFrame input)
         {
             UpdateCursor();
