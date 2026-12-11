@@ -63,6 +63,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Cursor:** Test dymny w PlayMode: świat się buduje, gracz staje na starcie, wróg dochodzi do gracza, konsola bez błędów (`Tests/`)
 - **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high) Stan na 11 grudnia 22:20: shadery są w repo (commit `6fbf72d`), kompilują się, ale nikt ich nie widział w grze. Zostało: zasady importu tekstur, spakowane maski 1K i tekstura szumu, materiały, `MazeVisualSettings.asset`, menu `Tools/Labyrinth/`, `_LabyrinthWetness` = 0,55 ustawiane z C#, zrzuty i strojenie. Uwaga: shadery oczekują w kanale alfa wierzchołków odległości od szczytu muru (metry / 16) na murach i odstępu od muru na podłożu, a `FragmentMeshBuilder` wciąż zapisuje tam 255 i ma na to test.
 
 ## Do zrobienia
@@ -82,8 +83,6 @@ Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
 - **Claude:** Grafiki z ComfyUI, gdy pojawi się konkretna potrzeba. (Sonnet 5.5, low)
 
 Cursor, w tej kolejności:
-
-7. **Cursor:** Test dymny w PlayMode: świat się buduje, gracz staje na starcie, wróg dochodzi do gracza, konsola bez błędów (`Tests/`)
 
 ### Później
 
