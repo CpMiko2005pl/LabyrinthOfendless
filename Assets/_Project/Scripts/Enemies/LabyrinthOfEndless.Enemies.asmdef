@@ -1,0 +1,18 @@
+{
+    "name": "LabyrinthOfEndless.Enemies",
+    "rootNamespace": "LabyrinthOfEndless.Enemies",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
