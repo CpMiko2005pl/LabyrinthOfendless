@@ -112,3 +112,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Agent tooling: screenshots and scratch scripts used to check work, local Unity skills
+/Screenshots/
+/AgentScripts/
+/.claude/skills/

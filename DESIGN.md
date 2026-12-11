@@ -285,7 +285,8 @@ Uzupełniają `AGENTS.md` o rzeczy, które wynikają z tego projektu gry.
 
 - **Scena powstaje z kodu.** Agenty nie mogą ręcznie edytować scen ani prefabów, więc scena zawiera jeden obiekt startowy, a świat, gracza, światła i interfejs tworzy kod po wciśnięciu Play. Jednorazowe ustawienia projektu (warstwy, dodatki do renderera, materiały) robi skrypt edytora uruchamiany z menu.
 - **Shadery piszemy w HLSL.** Plik `.shader` to zwykły tekst, a Shader Graphu nie da się wyklikać z zewnątrz.
-- **Zasoby tylko własne albo na licencji CC0.** Repozytorium jest publiczne, więc paczek z Asset Store nie wolno do niego wrzucać. Tekstury, modele i dźwięki bierzemy z bibliotek CC0, takich jak Poly Haven i ambientCG, albo generujemy z kodu. Przy każdym zasobie zapisujemy źródło i licencję.
+- **Zasoby tylko własne albo na licencji CC0.** Repozytorium jest publiczne, więc paczek z Asset Store nie wolno do niego wrzucać. Tekstury, modele i dźwięki bierzemy z bibliotek CC0, takich jak Poly Haven i ambientCG, generujemy z kodu albo w lokalnym ComfyUI autora (obrazy koncepcyjne, atlasy liści, dekale, notatki, grafika menu). Źródło i licencję każdego zasobu zapisujemy w `ASSETS.md`.
+- **Pracę sprawdzamy sami.** Kompilację, konsolę, testy, Play i zrzuty ekranu obsługuje Unity CLI. Szczegóły są w `AGENTS.md`.
 - **Postacie i broń.** Na pierwszy etap wystarczą proste bryły. Docelowe modele ludzi, animacje i pistolet też pochodzą z bibliotek CC0.
 - **Konfiguracja w `ScriptableObject`.** Parametry krain, komór, broni i przeciwników leżą w plikach konfiguracji, a nie w kodzie.
 - **Nowe foldery w `Assets/_Project/`:** `Scripts/Environment/` (niebo, mgła, pogoda, pora dnia), `Shaders/`, `Editor/` (narzędzia edytora) i `Data/` (pliki konfiguracji).

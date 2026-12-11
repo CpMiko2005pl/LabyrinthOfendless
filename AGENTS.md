@@ -76,3 +76,38 @@ Folder twórz dopiero wtedy, gdy wkładasz do niego pierwszy plik.
 - Edytor Unity jest zwykle otwarty podczas pracy i sam rekompiluje skrypty po zmianach. Nie uruchamiaj Unity z wiersza poleceń na tym projekcie, gdy edytor jest otwarty, bo projekt jest wtedy zablokowany.
 - `Library/`, `Temp/`, `Logs/` i `UserSettings/` są w `.gitignore` i nie trafiają do repo.
 - Grafiki, modele, dźwięki i inne binaria idą przez Git LFS (reguły są w `.gitattributes`).
+
+## Sprawdzanie pracy w edytorze
+
+Otwartym edytorem Unity steruje się z terminala przez Unity CLI (polecenie `unity`, zainstalowane w `%LOCALAPPDATA%\Unity\bin`) i pakiet `com.unity.pipeline`, który jest już w projekcie. Każdy agent sam sprawdza swoją pracę, zanim odda zadanie, i nie prosi autora o klikanie. Polecenia uruchamiaj z folderu projektu.
+
+| Po co | Polecenie |
+|---|---|
+| Kompilacja z listą błędów | `unity command script recompile --wait` |
+| Stan i błędy konsoli | `unity command console status`, `unity command console get --level error` |
+| Testy | `unity command test run --mode editor --filter <nazwa>` |
+| Play | `unity command editor.playmode start`, potem `unity command editor.playmode stop` |
+| Zrzut ekranu z gry | `unity command capture game_view --output-path Screenshots/<nazwa>.png` |
+| Ustawienia projektu, warstwy, pakiety, sceny | `unity command` pokazuje grupy, `unity command <grupa>` polecenia |
+
+- Pełna instrukcja jest w skillu `unity-pipeline` (Claude: `.claude/skills/`, Cursor: `~/.cursor/skills/`).
+- Jeśli terminal nie zna polecenia `unity`, był otwarty przed instalacją. W Git Bash pomaga `export PATH="/c/Users/user/AppData/Local/Unity/bin:$PATH"`.
+- Zanim zaczniesz sterować edytorem, włącz `unity command editor set_auto_tick --enabled true`, bo edytor w tle zwalnia. Po pracy wyłącz.
+- Zrzut ekranu zawsze z `--output-path`, inaczej obraz wraca jako tekst i zjada tokeny. Oglądaj je oszczędnie: jeden po większej zmianie.
+- `Screenshots/` i `AgentScripts/` (skrypty do `script eval`) leżą poza `Assets` i są w `.gitignore`.
+
+Edytor jest jeden na dwóch agentów, więc:
+
+- Zanim włączysz Play, sprawdź `unity command editor status`. Jeśli `playMode` nie jest `stopped`, drugi agent właśnie testuje i trzeba poczekać.
+- Po teście zawsze wyłącz Play.
+- Przed każdym commitem kod musi się kompilować, a konsola nie może mieć błędów.
+- Jeśli kompilację psuje plik drugiego agenta, nie poprawiaj go. Odczekaj chwilę i spróbuj jeszcze raz, a gdy błąd nie znika, napisz w „Wiadomościach” w `TASKS.md`.
+- Pliki w `Assets` zapisuj od razu w całości. Niedokończony plik wstrzymuje kompilację obu agentom.
+
+## Zasoby: grafika, modele, dźwięk
+
+- Autor zgodził się na pobieranie zasobów z internetu i generowanie ich lokalnie.
+- Repozytorium jest publiczne, więc trafiają do niego tylko zasoby na licencji CC0 albo wykonane przez nas. Tekstury PBR, modele i HDRI bierzemy z Poly Haven i ambientCG.
+- Każdy dodany zasób dopisz do `ASSETS.md`: plik, źródło i licencja.
+- Tekstury mają najwyżej 2K. Dysk F: jest prawie pełny, a miejsce na duże pliki w Git LFS jest ograniczone.
+- Lokalne ComfyUI jest w `F:\AI\ComfyUI-Easy-Install` (modele Z-Image Turbo, FLUX.2 Klein, FLUX.1 dev). Służy do obrazów koncepcyjnych, atlasów liści, dekali, notatek i grafiki menu. Materiałów murów i podłoża nim nie robimy, bo skany z bibliotek CC0 wyglądają lepiej. Obsługuje je Claude. Przed uruchomieniem trzeba mieć około 12 GB wolnego RAM-u.
