@@ -81,19 +81,23 @@ Folder twórz dopiero wtedy, gdy wkładasz do niego pierwszy plik.
 
 Otwartym edytorem Unity steruje się z terminala przez Unity CLI (polecenie `unity`, zainstalowane w `%LOCALAPPDATA%\Unity\bin`) i pakiet `com.unity.pipeline`, który jest już w projekcie. Każdy agent sam sprawdza swoją pracę, zanim odda zadanie, i nie prosi autora o klikanie. Polecenia uruchamiaj z folderu projektu.
 
+Do codziennej pracy służy skrypt `Tools/unity.py`. Jedno wywołanie robi cały krok i wypisuje tylko to, co potrzebne, więc zużywa mało tokenów:
+
 | Po co | Polecenie |
 |---|---|
-| Kompilacja z listą błędów | `unity command script recompile --wait` |
-| Stan i błędy konsoli | `unity command console status`, `unity command console get --level error` |
-| Testy | `unity command test run --mode editor --filter <nazwa>` |
-| Play | `unity command editor.playmode start`, potem `unity command editor.playmode stop` |
-| Zrzut ekranu z gry | `unity command capture game_view --output-path Screenshots/<nazwa>.png` |
-| Ustawienia projektu, warstwy, pakiety, sceny | `unity command` pokazuje grupy, `unity command <grupa>` polecenia |
+| Import nowych plików, kompilacja i lista błędów | `python Tools/unity.py check` |
+| Testy EditMode, sam wynik i lista nieudanych | `python Tools/unity.py test [filtr]` |
+| Play (odmawia, gdy drugi agent już testuje) | `python Tools/unity.py play`, potem `python Tools/unity.py stop` |
+| Zrzut ekranu z gry w 960×540 do `Screenshots/` | `python Tools/unity.py shot <nazwa>` |
+| Stan edytora w jednej linii | `python Tools/unity.py status` |
+| Wszystko inne: ustawienia, warstwy, pakiety, sceny | `unity command` pokazuje grupy, `unity command <grupa>` polecenia |
+
+Surowe polecenia `unity command ...` zawsze z `--result-only`. W tej wersji nie działają `unity command script recompile --wait` ani `unity wait ready`; skrypt zastępuje je odświeżeniem zasobów i czekaniem na `status: ready`.
 
 - Pełna instrukcja jest w skillu `unity-pipeline` (Claude: `.claude/skills/`, Cursor: `~/.cursor/skills/`).
 - Jeśli terminal nie zna polecenia `unity`, był otwarty przed instalacją. W Git Bash pomaga `export PATH="/c/Users/user/AppData/Local/Unity/bin:$PATH"`.
 - Zanim zaczniesz sterować edytorem, włącz `unity command editor set_auto_tick --enabled true`, bo edytor w tle zwalnia. Po pracy wyłącz.
-- Zrzut ekranu zawsze z `--output-path`, inaczej obraz wraca jako tekst i zjada tokeny. Oglądaj je oszczędnie: jeden po większej zmianie.
+- Zrzut ekranu zawsze do pliku (`shot` albo `--output-path`), inaczej obraz wraca jako tekst i zjada tokeny. Oglądaj je oszczędnie i w małym rozmiarze: jeden po większej zmianie. Co się da, sprawdzaj liczbami (testy, liczniki, czas klatki), a nie obrazem.
 - `Screenshots/` i `AgentScripts/` (skrypty do `script eval`) leżą poza `Assets` i są w `.gitignore`.
 
 Edytor jest jeden na dwóch agentów, więc:

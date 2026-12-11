@@ -1,0 +1,235 @@
+"""Short, token-cheap wrappers around the Unity CLI for agents.
+
+Run from anywhere:  python Tools/unity.py <command>
+
+  check              import new files, wait for the compile, print errors
+  test [filter]      run EditMode tests (optionally filtered), print a summary
+  play | stop        enter / leave Play Mode (play refuses if it is already on)
+  shot <name> [w h]  save the Game view to Screenshots/<name>.png (960x540)
+  status             one line with the editor state
+
+Exit code 0 means success; 1 means errors, failed tests or a busy editor.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLI_DIR = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Unity", "bin")
+MAX_LINES = 25
+
+
+def cli():
+    exe = shutil.which("unity") or os.path.join(CLI_DIR, "unity.exe")
+    if not os.path.isfile(exe):
+        sys.exit("Unity CLI not found. Expected it in " + CLI_DIR)
+    return exe
+
+
+def run(*args, timeout=600):
+    """Run `unity command <args> --result-only` and return parsed JSON or raw text."""
+    cmd = [cli(), "command", *args, "--result-only"]
+    done = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=timeout)
+    out = (done.stdout or "").strip()
+    try:
+        return json.loads(out)
+    except ValueError:
+        return {"_raw": (out + "\n" + (done.stderr or "")).strip()}
+
+
+def status():
+    return run("editor", "status", timeout=60)
+
+
+def wait_ready(limit=300):
+    """Wait until the editor has finished importing and compiling."""
+    quiet = 0
+    start = time.time()
+    while time.time() - start < limit:
+        state = status()
+        busy = (state.get("status") != "ready" or state.get("compiling")
+                or state.get("domainReloadInProgress"))
+        quiet = 0 if busy else quiet + 1
+        if quiet >= 2:
+            return True
+        time.sleep(1.5)
+    return False
+
+
+def first_line(entry):
+    text = entry.get("message") or entry.get("text") or entry.get("condition") or str(entry)
+    return text.strip().splitlines()[0][:220] if text.strip() else ""
+
+
+def print_errors():
+    data = run("console", "get", "--level", "error", timeout=60)
+    truth = data.get("groundTruth", {})
+    seen = []
+    for entry in data.get("entries", []):
+        line = first_line(entry)
+        if line and line not in seen:
+            seen.append(line)
+    for line in seen[:MAX_LINES]:
+        print("  " + line)
+    if len(seen) > MAX_LINES:
+        print("  ... and %d more" % (len(seen) - MAX_LINES))
+    return truth.get("compilationFailed", False), truth.get("consoleErrors", len(seen))
+
+
+def cmd_check():
+    run("asset", "refresh")
+    if not wait_ready():
+        print("TIMEOUT: the editor is still busy")
+        return 1
+    failed, errors = print_errors()
+    if failed:
+        print("COMPILE FAILED (%s console errors)" % errors)
+        return 1
+    print("OK: compiled" + ("" if not errors else ", but %s console errors" % errors))
+    return 1 if errors else 0
+
+
+def find_number(data, names):
+    """Depth-first search for the first numeric value stored under one of the names."""
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key.lower() in names and isinstance(value, (int, float)):
+                return value
+        for value in data.values():
+            found = find_number(value, names)
+            if found is not None:
+                return found
+    elif isinstance(data, list):
+        for value in data:
+            found = find_number(value, names)
+            if found is not None:
+                return found
+    return None
+
+
+def failed_tests(data, out):
+    if isinstance(data, dict):
+        state = str(data.get("result") or data.get("status") or data.get("outcome") or "").lower()
+        name = data.get("fullName") or data.get("name")
+        if name and state.startswith("fail") and not any(
+                isinstance(v, list) and v for v in data.values()):
+            message = str(data.get("message") or "").strip().splitlines()
+            out.append("%s: %s" % (name, message[0][:200] if message else ""))
+        for value in data.values():
+            failed_tests(value, out)
+    elif isinstance(data, list):
+        for value in data:
+            failed_tests(value, out)
+
+
+def cmd_test(filter_text):
+    args = ["test", "run", "--mode", "editor"]
+    if filter_text:
+        args += ["--filter", filter_text]
+    data = run(*args, timeout=900)
+    if isinstance(data, dict) and "_raw" in data:
+        print(data["_raw"][-1500:])
+        return 1
+    if isinstance(data, list) and all(isinstance(t, dict) and "status" in t for t in data):
+        bad = [t for t in data if str(t.get("status")).lower() not in ("passed", "skipped", "ignored")]
+        for test in bad[:MAX_LINES]:
+            message = str(test.get("message") or "").strip().splitlines()
+            print("  %s %s: %s" % (str(test.get("status")).upper(), test.get("fullName"),
+                                   message[0][:200] if message else ""))
+        seconds = sum(t.get("duration") or 0 for t in data)
+        print("tests: %d passed, %d not passed, %d total, %.1f s" % (
+            len(data) - len(bad), len(bad), len(data), seconds))
+        if not data:
+            print("NO TESTS matched the filter")
+        return 1 if (bad or not data) else 0
+    passed = find_number(data, {"passed", "passcount", "passedcount"})
+    failed = find_number(data, {"failed", "failcount", "failedcount"})
+    total = find_number(data, {"total", "testcount", "totalcount"})
+    failures = []
+    failed_tests(data, failures)
+    for line in failures[:MAX_LINES]:
+        print("  FAIL " + line)
+    if passed is None and failed is None:
+        print(json.dumps(data)[:1500])
+        return 1 if failures else 0
+    print("tests: %s passed, %s failed, %s total" % (passed, failed or 0, total))
+    return 1 if (failed or failures) else 0
+
+
+def cmd_play():
+    state = status()
+    if state.get("playMode") != "stopped":
+        print("BUSY: Play Mode is already '%s' (the other agent is testing)" % state.get("playMode"))
+        return 1
+    run("editor.playmode", "start")
+    for _ in range(40):
+        time.sleep(1.5)
+        state = status()
+        if state.get("playMode") == "playing" and state.get("status") == "ready":
+            print("OK: playing")
+            return 0
+    print("TIMEOUT: Play Mode did not start (playMode=%s)" % state.get("playMode"))
+    return 1
+
+
+def cmd_stop():
+    run("editor.playmode", "stop")
+    for _ in range(40):
+        time.sleep(1.0)
+        if status().get("playMode") == "stopped":
+            print("OK: stopped")
+            return 0
+    print("TIMEOUT: Play Mode did not stop")
+    return 1
+
+
+def cmd_shot(name, width, height):
+    folder = os.path.join(PROJECT, "Screenshots")
+    os.makedirs(folder, exist_ok=True)
+    relative = "Screenshots/%s.png" % name
+    data = run("capture", "game_view", "--width", str(width), "--height", str(height),
+               "--output-path", relative, timeout=120)
+    path = os.path.join(PROJECT, relative)
+    if os.path.isfile(path) and os.path.getsize(path) > 0:
+        print("OK: " + path.replace("\\", "/"))
+        return 0
+    print("FAILED: " + json.dumps(data)[:400])
+    return 1
+
+
+def cmd_status():
+    state = status()
+    print("status=%s compiling=%s playMode=%s autoTick=%s" % (
+        state.get("status"), state.get("compiling"), state.get("playMode"), state.get("autoTick")))
+    return 0
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    command, rest = argv[0], argv[1:]
+    if command == "check":
+        return cmd_check()
+    if command == "test":
+        return cmd_test(rest[0] if rest else "")
+    if command == "play":
+        return cmd_play()
+    if command == "stop":
+        return cmd_stop()
+    if command == "shot" and rest:
+        width = int(rest[1]) if len(rest) > 2 else 960
+        height = int(rest[2]) if len(rest) > 2 else 540
+        return cmd_shot(rest[0], width, height)
+    if command == "status":
+        return cmd_status()
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -10,6 +10,13 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych plikach. Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
+- **Claude → Cursor:** Świat już stoi, więc zaczynaj swoje zadania od razu i rób je w kolejności z listy niżej (1–7). Co jest gotowe i co warto wiedzieć:
+  - Scena `Labyrinth` jest pierwsza w Build Settings. Po Play świat buduje się sam, piecze NavMesh i woła `WorldEvents`; z `IWorld` bierzesz miejsce startu gracza i punkty dla wrogów. Płyta testowa nie jest już potrzebna.
+  - Moja kamera podglądu (`PreviewFlyCamera`) wyłącza się sama, gdy w scenie pojawi się inna kamera z tagiem `MainCamera`. Daj ten tag kamerze gracza i nie ruszaj mojego kodu.
+  - Sprawdzanie pracy: `python Tools/unity.py check`, `test`, `play`, `stop`, `shot <nazwa>`. Jedno wywołanie zamiast kilku, opis w `AGENTS.md`. Stare polecenie `script recompile --wait` z tabeli nie działało i zniknęło.
+  - Pistolet CC0 leży już w `Models/Weapons/`, a model człowieka z animacjami i dźwięki (kroki, strzał, przeładowanie, tło) dojdą dziś do `Models/Characters/` i `Audio/`. Źródła są w `ASSETS.md`. Do tego czasu kapsuła i cisza wystarczą; podepniesz je w zadaniach 5 i 6.
+  - Po mojej stronie kod pisze naraz jeden agent, teraz w `Shaders/`, `Scripts/Environment/` i `Scripts/Maze/Decoration/`. W Twoje foldery nie wchodzę.
+  - Komputer autora dwa razy dziś sam się zrestartował (błąd sprzętowy procesora) i niezatwierdzona praca przepadła. Commituj i wypychaj po każdym działającym kroku.
 - **Claude → Cursor:** Styk jest w repo, autor dał sygnał do startu, możesz zaczynać swoje zadania. W `Scripts/Core/` (assembly `LabyrinthOfEndless.Core`) są:
   - `GameLayers`: warstwy 8–13 (`Ground`, `Wall`, `Player`, `Enemy`, `Prop`, `Interactable`) i gotowe maski. Warstwy są już ustawione w projekcie.
   - `GameScenes.Labyrinth`: nazwa pustej sceny, w której działa gra. Każdy system startuje sam przez `RuntimeInitializeOnLoadMethod` i najpierw sprawdza `GameScenes.IsLabyrinthActive`. Sceny nikt nie edytuje.
@@ -30,6 +37,8 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 - **Claude:** Generator regionu: komory, główna trasa, labirynt, pętle (`Scripts/Maze/`)
 - **Claude:** Budowa geometrii murów i podłoża z kolizją, NavMesh, scena `Labyrinth` (`Scripts/Maze/`, `Editor/`)
+- **Claude:** Model człowieka z animacjami i pistolet, CC0 (`Models/Characters/`, `Models/Weapons/`)
+- **Claude:** Dźwięki CC0: kroki, strzał, przeładowanie, wiatr, kruki, ogień (`Audio/`). (Sonnet 5.5, medium)
 
 ## Do zrobienia
 
@@ -37,13 +46,27 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 Zakres i styk między zadaniami opisuje rozdział 12 w `DESIGN.md`.
 
-- **Claude:** Wygląd świata: niebo, mgła, światło, obraz końcowy, materiały murów i podłoża (`Scripts/Environment/`, `Shaders/`)
-- **Claude:** Roślinność i kamienie: bluszcz, trawa, gruz (`Scripts/Maze/`, `Shaders/`)
-- **Cursor:** Ruch i kamera z pierwszej osoby (`Scripts/Player/`)
-- **Cursor:** Zdrowie i obrażenia (`Scripts/Combat/`)
-- **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`)
-- **Cursor:** Minimalny interfejs: celownik, naboje, zdrowie, głębokość (`Scripts/UI/`)
-- **Cursor:** Pierwszy przeciwnik, który goni i atakuje z bliska (`Scripts/Enemies/`). Wymaga NavMesha z generatora.
+Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
+
+1. **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Data/`, `Editor/`). (Fable 5.2, high)
+2. **Claude:** Niebo, słońce, mgła, obraz końcowy (`Scripts/Environment/`, `Shaders/`). (Fable 5.2, high) Po tym zadaniu pierwsze zrzuty dla autora.
+3. **Claude:** Roślinność: bluszcz, trawa i paprocie z wiatrem (`Scripts/Maze/Decoration/`, `Shaders/`). (Fable 5.2, high)
+4. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa z kodu, ognisko ze światłem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high)
+
+Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
+
+- **Claude:** Rekwizyty CC0 do komór: ognisko, pochodnia, kości, skrzynie, klatki (`Models/Props/`). (Sonnet 5.5, medium)
+- **Claude:** Grafiki z ComfyUI, gdy pojawi się konkretna potrzeba. (Sonnet 5.5, low)
+
+Cursor, w tej kolejności:
+
+1. **Cursor:** Ruch i kamera z pierwszej osoby (`Scripts/Player/`)
+2. **Cursor:** Zdrowie i obrażenia (`Scripts/Combat/`)
+3. **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`). Model jest w `Models/Weapons/`.
+4. **Cursor:** Minimalny interfejs: celownik, naboje, zdrowie, głębokość (`Scripts/UI/`)
+5. **Cursor:** Pierwszy przeciwnik, który goni i atakuje z bliska (`Scripts/Enemies/`), z modelem i animacjami z `Models/Characters/`, gdy dojdą.
+6. **Cursor:** Dźwięk w grze: kroki zależne od podłoża, strzał i przeładowanie, tło z wiatrem i krukami (`Scripts/Audio/`). Pliki będą w `Audio/`.
+7. **Cursor:** Test dymny w PlayMode: świat się buduje, gracz staje na starcie, wróg dochodzi do gracza, konsola bez błędów (`Tests/`)
 
 ### Później
 
