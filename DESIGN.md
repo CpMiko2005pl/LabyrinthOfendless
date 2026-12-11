@@ -122,6 +122,8 @@ Głęboko w labiryncie mury ruszają się też na oczach gracza. Korytarz potraf
 - Człowiek pada po 2–3 trafieniach w korpus albo po jednym w głowę.
 - Strzał słychać na około 80 m drogi korytarzami, a błysk z lufy na ułamek sekundy oświetla okolicę.
 - Kula zostawia ślad na kamieniu, wzbija pył i płoszy kruki.
+- Po sprincie ręce drżą i celownik pływa przez kilka sekund. Trzeba wybrać: biec albo strzelać.
+- Liczby naboi nie widać na stałe. Przytrzymanie R pokazuje magazynek.
 - Bez naboi zostaje uderzenie kolbą.
 - Pistolet na start to decyzja na teraz. Pozostała broń z `README.md` (improwizowana, biała, obrzyn, flary, koktajle Mołotowa) dochodzi w późniejszych etapach jako łup.
 
@@ -344,3 +346,51 @@ Pytania, które nie blokują etapu 1:
 
 - Czy gra ma mieć kiedyś tryb dla dwóch osób? Jeśli tak, trzeba to uwzględnić w generatorze już w etapie 2.
 - Czy wolno wydać pieniądze na płatne paczki z Asset Store? Dałyby lepsze postacie i animacje, ale repozytorium musiałoby stać się prywatne albo trzymać je poza Gitem.
+
+## 14. Dodatki
+
+Pomysły dopisane po drugim przemyśleniu. Nie zmieniają zakresu etapu 1 poza dwoma drobiazgami przy pistolecie (rozdział 4.2). Etap przy każdym wynika z tego, ile pomysł daje w stosunku do pracy.
+
+### 14.1 Ucieczka i walka
+
+| Dodatek | Na czym polega | Etap |
+|---|---|---|
+| Zamykanie drogi za sobą | Kraty do zatrzaśnięcia, belki do wybicia, rusztowania do zawalenia, kładki do odcięcia. Pościg wygrywa się głową, nie tylko nogami. | 3 |
+| Rzut kamieniem | Kamień albo butelka robi hałas tam, gdzie upadnie. Odciąga patrol albo ściąga jedną frakcję na drugą. | 3 |
+| Trupy zostawiają ślad | Nad ciałami krążą kruki, a zwłoki ściągają Zagubionych. Każdy zabity zdradza, którędy szedłeś. | 3 |
+| Pułapki w obie strony | Pułapkę łowców da się rozbroić, zabrać i zastawić na nich. | 4 |
+| Lina z hakiem | Rzadki przedmiot na jeden raz: wchodzisz na koronę muru, przechodzisz kawałek górą i schodzisz gdzie indziej. Na górze widzi cię cała okolica. | 5 |
+| Ogień | Koktajl Mołotowa i pochodnia podpalają suchą trawę i bluszcz, a ogień idzie dalej po roślinności. Odcina korytarz i wypłasza wrogów, ale może też zamknąć drogę tobie. W deszczu gaśnie. | 6 |
+
+### 14.2 Ludzie
+
+| Dodatek | Na czym polega | Etap |
+|---|---|---|
+| Głosy | Łowcy nawołują się, wołają do ciebie i kłamią („wyjdź, nic ci nie zrobimy”). Zagubieni mamroczą. Kwestie nagrywamy lokalnym modelem mowy po sprawdzeniu jego licencji. | 3 i 5 |
+| Handlarz zza muru | Przez szczelinę w murze wysuwa się ręka. Wymieniasz łup na naboje i bandaże, a twarzy nigdy nie widzisz. Daje handel bez animowania całej postaci. | 4 |
+| Psy łowców | Tropią po zapachu krwi i po śladach. Woda urywa trop. Wymagają modelu i animacji psa. | 5 |
+| Nocne pukanie | Nocą ktoś puka do drzwi kryjówki i prosi, żeby go wpuścić. Czasem to prawdziwy więzień z czymś cennym, a czasem przynęta. | 6 |
+| Klatki łowców | W obozach siedzą schwytani. Uwolniony może pomóc, uciec albo cię okraść. | 6 |
+
+### 14.3 Orientacja i pamięć
+
+| Dodatek | Na czym polega | Etap |
+|---|---|---|
+| Szkicownik | Bohater rysuje mapę odwiedzonych korytarzy bieżącego regionu. Ogląda się ją w rękach, więc nie da się wtedy strzelać. Po Przesunięciu szkic zostaje, ale świat już nie, i mapa zaczyna kłamać. | 4 |
+| Winiety | Małe, ułożone ręcznie scenki, które generator wstawia w zaułki i komory: szkielet sięgający do kraty, obóz z dwoma ciałami i jednym nabojem. Opowiadają historie bez słów. | 5 |
+| Bramy pamiętają | Na kamieniu przy każdej bramie są kreski za twoje poprzednie podejścia, które tu dotarły. | 7 |
+| Labirynt dnia | Ziarno z daty: każdego dnia wszyscy grają w ten sam labirynt i porównują głębokość. | 7 |
+| Tryb spaceru | Labirynt bez wrogów, do zwiedzania i robienia zdjęć. | 7 |
+
+### 14.4 Obraz
+
+- Promienie światła przebijające mgłę między murami. Wchodzą w etapie 1, jeśli nie opóźnią reszty, a najpóźniej w etapie 5.
+- Para z ust w zimną noc, mokry kamień po deszczu, ślady stóp w błocie i popiele (etap 5).
+- Podmuchy wiatru widoczne jednocześnie w trawie, bluszczu i mgle (etap 5).
+- Ulewa zalewa najniższe korytarze i na jakiś czas zmienia drogi (etap 5, jeśli starczy sił).
+
+### 14.5 Czego nie dodajemy
+
+- Głodu i pragnienia. To pilnowanie pasków, które odciąga od ucieczki.
+- Rozbudowanego wytwarzania przedmiotów, drzewek umiejętności i budowy bazy. Gra jest o marszu naprzód, a nie o siedzeniu w miejscu.
+- Filmowych przerywników. Historię opowiadają notatki, winiety i głosy.

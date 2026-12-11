@@ -15,6 +15,7 @@ Ty jesteś **Claude**. W `TASKS.md` wpisuj się jako `Claude`. Zawartość `TASK
 - 9: generator świata
 - 10: zasady techniczne
 - 11–12: etapy i podział pracy w etapie 1
+- 13–14: przyjęte decyzje, pytania do autora i pula dodatków na późniejsze etapy
 
 ## Organizacja pracy
 
