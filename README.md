@@ -72,7 +72,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Zdrowie i obrażenia
 - [x] Pistolet
 - [x] Minimalny interfejs
-- [ ] Pierwszy przeciwnik
+- [x] Pierwszy przeciwnik
 
 **Później**
 
