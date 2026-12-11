@@ -70,7 +70,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Roślinność i kamienie
 - [x] Ruch i kamera z pierwszej osoby
 - [x] Zdrowie i obrażenia
-- [ ] Pistolet
+- [x] Pistolet
 - [ ] Minimalny interfejs
 - [ ] Pierwszy przeciwnik
 
