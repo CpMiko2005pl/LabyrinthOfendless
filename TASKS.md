@@ -47,6 +47,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 - **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high) Stan na 11 grudnia 22:20: shadery są w repo (commit `6fbf72d`), kompilują się, ale nikt ich nie widział w grze. Zostało: zasady importu tekstur, spakowane maski 1K i tekstura szumu, materiały, `MazeVisualSettings.asset`, menu `Tools/Labyrinth/`, `_LabyrinthWetness` = 0,55 ustawiane z C#, zrzuty i strojenie. Uwaga: shadery oczekują w kanale alfa wierzchołków odległości od szczytu muru (metry / 16) na murach i odstępu od muru na podłożu, a `FragmentMeshBuilder` wciąż zapisuje tam 255 i ma na to test.
+- **Cursor:** Zdrowie i obrażenia (`Scripts/Combat/`, śmierć gracza i obrażenia od upadku w `Scripts/Player/`, testy w `Tests/Editor/Combat/`)
 
 ## Do zrobienia
 
@@ -66,7 +67,6 @@ Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
 
 Cursor, w tej kolejności:
 
-2. **Cursor:** Zdrowie i obrażenia (`Scripts/Combat/`)
 3. **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`), z modelem z `Models/Weapons/Pistol_Umplix/` przygotowanym skryptem edytora.
 4. **Cursor:** Minimalny interfejs: celownik, naboje, zdrowie, głębokość (`Scripts/UI/`)
 5. **Cursor:** Pierwszy przeciwnik, który goni i atakuje z bliska (`Scripts/Enemies/`), z modelem i animacjami z `Models/Characters/`: rig Humanoid, materiały, kontroler animacji.
