@@ -71,7 +71,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Ruch i kamera z pierwszej osoby
 - [x] Zdrowie i obrażenia
 - [x] Pistolet
-- [ ] Minimalny interfejs
+- [x] Minimalny interfejs
 - [ ] Pierwszy przeciwnik
 
 **Później**
