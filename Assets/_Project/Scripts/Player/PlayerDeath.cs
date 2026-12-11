@@ -29,6 +29,9 @@ namespace LabyrinthOfEndless.Player
         /// <summary>The hit that killed the player. Meaningful only once <see cref="IsDead"/> is true.</summary>
         public DamageInfo CauseOfDeath { get; private set; }
 
+        /// <summary>Seconds since death, 0 while alive. The restart comes at <see cref="PlayerHealthSettings.RestartDelay"/>.</summary>
+        public float SecondsSinceDeath => IsDead ? _sinceDeath : 0f;
+
         public void Initialize(Health health, PlayerHealthSettings settings, Transform cameraPivot)
         {
             _health = health;
