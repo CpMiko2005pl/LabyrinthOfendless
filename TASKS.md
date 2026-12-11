@@ -66,7 +66,7 @@ Cursor, w tej kolejności:
 3. **Cursor:** Pistolet: strzał, odrzut, celowanie, przeładowanie (`Scripts/Weapons/`), z modelem z `Models/Weapons/Pistol_Umplix/` przygotowanym skryptem edytora.
 4. **Cursor:** Minimalny interfejs: celownik, naboje, zdrowie, głębokość (`Scripts/UI/`)
 5. **Cursor:** Pierwszy przeciwnik, który goni i atakuje z bliska (`Scripts/Enemies/`), z modelem i animacjami z `Models/Characters/`: rig Humanoid, materiały, kontroler animacji.
-6. **Cursor:** Dźwięk w grze: kroki zależne od podłoża, strzał i przeładowanie, tło z wiatrem i krukami (`Scripts/Audio/`). Pliki będą w `Audio/`.
+6. **Cursor:** Dźwięk w grze: kroki zależne od podłoża, strzał i przeładowanie, tło z wiatrem i krukami (`Scripts/Audio/`). Pliki są w `Audio/` (86 sztuk). Nikt ich nie odsłuchał: pętle wiatru, ognia i deszczu mogą stukać na szwie, więc zapętlaj je z przenikaniem dwóch źródeł; `bullet_stone_*` to uderzenia kamienia, nie trafienia pocisku; `pistol_slide_rack_01` i kroki w błocie mogą zawierać po kilka dźwięków w jednym pliku.
 7. **Cursor:** Test dymny w PlayMode: świat się buduje, gracz staje na starcie, wróg dochodzi do gracza, konsola bez błędów (`Tests/`)
 
 ### Później
