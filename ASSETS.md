@@ -8,5 +8,11 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Textures/Stone/broken_wall/` | Broken Wall (mur z łamanego kamienia) | https://polyhaven.com/a/broken_wall | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
 | `Assets/_Project/Textures/Stone/Rock064/` | Rock 064 (omszały mur z układanych kamieni) | https://ambientcg.com/a/Rock064 | CC0 | `Color`, `NormalGL`, `Roughness`, `AmbientOcclusion`, `Displacement` |
 | `Assets/_Project/Textures/Stone/Moss004/` | Moss 004 (sam mech, do mieszania na murach) | https://ambientcg.com/a/Moss004 | CC0 | `Color`, `NormalGL`, `Roughness`, `AmbientOcclusion`, `Displacement` |
+| `Assets/_Project/Textures/Stone/rock_boulder_dry/` | Rock Boulder Dry (szara skała na głazy i gruz) | https://polyhaven.com/a/rock_boulder_dry | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
+| `Assets/_Project/Textures/Stone/rock_face_03/` | Rock Face 03 (spękana ściana skalna) | https://polyhaven.com/a/rock_face_03 | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
+| `Assets/_Project/Textures/Ground/cobblestone_floor_08/` | Cobblestone Floor 08 (stary, wytarty bruk) | https://polyhaven.com/a/cobblestone_floor_08 | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
+| `Assets/_Project/Textures/Ground/rocks_ground_02/` | Rocks Ground 02 (ubita ziemia z kamykami) | https://polyhaven.com/a/rocks_ground_02 | CC0 | `col`, `nor_gl`, `arm`, `height` |
+| `Assets/_Project/Textures/Ground/forest_leaves_02/` | Forest Leaves 02 (ściółka z liśćmi i gałązkami) | https://polyhaven.com/a/forest_leaves_02 | CC0 | `diffuse`, `nor_gl`, `arm`, `disp` |
+| `Assets/_Project/Textures/Ground/brown_mud_03/` | Brown Mud 03 (mokre błoto) | https://polyhaven.com/a/brown_mud_03 | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
 
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
