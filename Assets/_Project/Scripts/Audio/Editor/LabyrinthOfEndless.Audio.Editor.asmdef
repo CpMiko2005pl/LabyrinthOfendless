@@ -1,0 +1,19 @@
+{
+    "name": "LabyrinthOfEndless.Audio.Editor",
+    "rootNamespace": "LabyrinthOfEndless.Audio.Editor",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Audio"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

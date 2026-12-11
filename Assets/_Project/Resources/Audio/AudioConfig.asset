@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d80edaec4c33b549b3f3ef232d540c6, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: LabyrinthOfEndless.Audio::LabyrinthOfEndless.Audio.AudioConfig
+  _stoneSteps:
+  - {fileID: 8300000, guid: 38238cc28af7b3f4997ea812da103f5e, type: 3}
+  - {fileID: 8300000, guid: 3c0e9a79fac561c47bb9fa2b8ac6d5b4, type: 3}
+  - {fileID: 8300000, guid: 5fea2481856a03d439282385825016f1, type: 3}
+  - {fileID: 8300000, guid: 52212f21e5b6cc342865a19483cb255c, type: 3}
+  - {fileID: 8300000, guid: 28bca4824fee6e940b00a21b5c95117d, type: 3}
+  - {fileID: 8300000, guid: 4f14a93056447694cb5ff0ebdca05457, type: 3}
+  - {fileID: 8300000, guid: e298adc6f0e2dfb488d49ab29e20e2b2, type: 3}
+  - {fileID: 8300000, guid: 5c79babd918e2e047a4f119668f5bb8c, type: 3}
+  - {fileID: 8300000, guid: 357dcb475527b674d858c150eeddc941, type: 3}
+  - {fileID: 8300000, guid: 4c49163ac3fdaa04482ed8579ca8c4c0, type: 3}
+  - {fileID: 8300000, guid: 30f2c88ebfd90124ba5d67f8dade170e, type: 3}
+  _gravelSteps:
+  - {fileID: 8300000, guid: e999778056d95ca4981721eb70d7a3a0, type: 3}
+  - {fileID: 8300000, guid: 4f14a93056447694cb5ff0ebdca05457, type: 3}
+  - {fileID: 8300000, guid: e298adc6f0e2dfb488d49ab29e20e2b2, type: 3}
+  - {fileID: 8300000, guid: 5c79babd918e2e047a4f119668f5bb8c, type: 3}
+  - {fileID: 8300000, guid: 357dcb475527b674d858c150eeddc941, type: 3}
+  - {fileID: 8300000, guid: 4c49163ac3fdaa04482ed8579ca8c4c0, type: 3}
+  - {fileID: 8300000, guid: 30f2c88ebfd90124ba5d67f8dade170e, type: 3}
+  _grassSteps:
+  - {fileID: 8300000, guid: e6dd6a1d3adf2f144bc4aa41b562f726, type: 3}
+  - {fileID: 8300000, guid: 3b270622d92781741a8bd564154c0dbd, type: 3}
+  - {fileID: 8300000, guid: c319af2e0f8c7ad4caf96927ae8814f4, type: 3}
+  - {fileID: 8300000, guid: c757d9f006d60a14ebcabc68bbf466fa, type: 3}
+  - {fileID: 8300000, guid: 8f14c53e4cf938e4cad2cac5131937e5, type: 3}
+  _leafSteps:
+  - {fileID: 8300000, guid: ed120a3a5e097ac408a4cb97895659ec, type: 3}
+  - {fileID: 8300000, guid: bce0ddbd55526a14bac23bc97d2695e5, type: 3}
+  _mudSteps:
+  - {fileID: 8300000, guid: 3ca307f0d9d568f489e6681e8ccff997, type: 3}
+  - {fileID: 8300000, guid: dbb0e94278d26c94392ba4681a0b5218, type: 3}
+  - {fileID: 8300000, guid: 7e864cfe5ffdf8a419a5ea891fce29f8, type: 3}
+  - {fileID: 8300000, guid: b19ab3c0bfcbe754e92ab1f03d8369cd, type: 3}
+  - {fileID: 8300000, guid: fbd8d5f33598d9149be610421b832fff, type: 3}
+  - {fileID: 8300000, guid: 6cab0fd1901b46a41b61eab70a84b2ec, type: 3}
+  _stoneVolume: 0.8
+  _gravelVolume: 0.9
+  _grassVolume: 0.7
+  _leafVolume: 0.8
+  _mudVolume: 0.9
+  _walkVolume: 0.28
+  _sprintVolume: 0.42
+  _crouchVolume: 0.12
+  _landingClips:
+  - {fileID: 8300000, guid: 53b6fa37e0cb93b45b1713d8dbe5598c, type: 3}
+  - {fileID: 8300000, guid: 4d5dbfd9d84d87a46bed8a8acf357636, type: 3}
+  _landingVolume: 0.6
+  _enemyStepVolume: 0.75
+  _enemyStepDistance: 22
+  _groundImpacts:
+  - {fileID: 8300000, guid: f2bfe667aefa6c241a725d01cf12f72e, type: 3}
+  _stoneImpacts:
+  - {fileID: 8300000, guid: 51cd6202c7025fc49882dcb42ac82004, type: 3}
+  - {fileID: 8300000, guid: 63f1a118a79bf0b4e99f981e6149deff, type: 3}
+  - {fileID: 8300000, guid: 215a2c2e6b516be49af7794e14fa187a, type: 3}
+  _ricochets:
+  - {fileID: 8300000, guid: 1ca227c0f4b7d224c842030d302fa538, type: 3}
+  - {fileID: 8300000, guid: 262567d02c4bd5c4d85a8cf582a0642f, type: 3}
+  - {fileID: 8300000, guid: 44728b49d7de0024a95758ed626ebcf5, type: 3}
+  _fleshImpacts:
+  - {fileID: 8300000, guid: 73864bbaaf06dce4fab42ecf272166af, type: 3}
+  - {fileID: 8300000, guid: d096235c80a82544c93174bda0469ca3, type: 3}
+  - {fileID: 8300000, guid: 882ebb4e35fab914fb8a69e7ac84c90f, type: 3}
+  - {fileID: 8300000, guid: 7ad47cf8bb582494a86336db2258ce66, type: 3}
+  - {fileID: 8300000, guid: 135df84f414b91141aee0b89fbbb98c4, type: 3}
+  _ricochetChance: 0.3
+  _impactVolume: 0.55
+  _impactDistance: 45
+  _slideRackClip: {fileID: 8300000, guid: 7238218f82208c94e8cfadccb9d461d8, type: 3}
+  _slideReleaseStart: 1.255
+  _slideReleaseLength: 0.435
+  _slideVolume: 0.6
+  _windLoop: {fileID: 8300000, guid: 30a3bf72d89e4bf4199c713d69cc8dd2, type: 3}
+  _windCorridorVolume: 0.22
+  _windChamberVolume: 0.5
+  _windCrossfade: 4
+  _crowCalls:
+  - {fileID: 8300000, guid: dc4979dac47fca34d95ad13d4bb65cf3, type: 3}
+  - {fileID: 8300000, guid: 4add66766c0cd594789452352f58eaf4, type: 3}
+  - {fileID: 8300000, guid: da0bd0496dad8cb49b75ea104f71d3f3, type: 3}
+  - {fileID: 8300000, guid: 10894be514775b541bdcf5e29a2ef92c, type: 3}
+  - {fileID: 8300000, guid: c98cd0a11a83490448044986419d1e60, type: 3}
+  - {fileID: 8300000, guid: 6b61020e2f437a34db3029ab1e03bf1e, type: 3}
+  _minCrowInterval: 9
+  _maxCrowInterval: 28
+  _minCrowDistance: 25
+  _maxCrowDistance: 70
+  _crowVolume: 0.5
+  _crowFlock: {fileID: 8300000, guid: ab5fe1f83100a794fa401b580edfb07e, type: 3}
+  _flockTriggerRadius: 50
+  _flockCooldown: 30
+  _flockVolume: 0.6
+  _corridorReverb: 15
+  _chamberReverb: 19
+  _chamberOpenness: {x: 0.35, y: 0.5}
