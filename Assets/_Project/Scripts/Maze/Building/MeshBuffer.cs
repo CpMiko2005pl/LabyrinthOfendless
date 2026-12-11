@@ -69,6 +69,14 @@ namespace LabyrinthOfEndless.Maze.Building
             }
         }
 
+        /// <summary>Adds one triangle; clockwise order faces the viewer.</summary>
+        public void AddTriangle(int a, int b, int c)
+        {
+            _indices.Add(a);
+            _indices.Add(b);
+            _indices.Add(c);
+        }
+
         /// <summary>Creates a mesh from the buffer, or returns null when the buffer is empty.</summary>
         public Mesh ToMesh(string name)
         {

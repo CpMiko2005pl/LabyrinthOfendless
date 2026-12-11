@@ -26,12 +26,17 @@ namespace LabyrinthOfEndless.Maze.Building
         private const int MossSalt = 0x4D4F5353;
         private const float MossNoiseScale = 1f / 11f;
         private const float StepFaceOpenness = 0.8f;
+        private const float LevelEpsilon = 0.01f;
+        private const int MaxLines = 4;
+        private const int MaxLevels = 64;
 
         private static readonly Vector4 s_tangentX = new Vector4(1f, 0f, 0f, -1f);
 
         private readonly RegionData _region;
         private readonly MeshBuffer _buffer = new MeshBuffer();
-        private readonly float[] _levels = new float[64];
+        private readonly float[][] _lineLevels = new float[MaxLines][];
+        private readonly int[] _lineCounts = new int[MaxLines];
+        private readonly int[] _lineStarts = new int[MaxLines];
         private readonly int _tintSeed;
         private readonly int _mossSeed;
 
@@ -40,6 +45,10 @@ namespace LabyrinthOfEndless.Maze.Building
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
             _tintSeed = MazeHash.Combine(region.Seed, TintSalt);
             _mossSeed = MazeHash.Combine(region.Seed, MossSalt);
+            for (int i = 0; i < MaxLines; i++)
+            {
+                _lineLevels[i] = new float[MaxLevels];
+            }
         }
 
         /// <summary>
@@ -188,31 +197,52 @@ namespace LabyrinthOfEndless.Maze.Building
             Vector3 normal = MazeDirections.ToVector3(side);
             Vector3 right = Vector3.Cross(normal, Vector3.up);
             var tangent = new Vector4(right.x, right.y, right.z, -1f);
+            int rightX = Mathf.RoundToInt(right.x);
+            int rightY = Mathf.RoundToInt(right.z);
 
             int columns = Mathf.CeilToInt(width / MaxQuadSize);
             float stepWidth = width / columns;
 
-            // Rows break on a world grid of 2 m, so neighbouring faces line up.
-            int levelCount = 0;
-            _levels[levelCount++] = baseHeight;
-            float next = (Mathf.Floor(baseHeight / MaxQuadSize) + 1f) * MaxQuadSize;
-            while (next < height - 0.001f)
+            // One vertical line of vertices per column boundary. Rows break on a world grid of
+            // 2 m. The two outer lines also get a vertex at the height of every wall that meets
+            // the face at that corner, so neighbouring faces share all their vertices there and
+            // no T-junction is left to flicker.
+            for (int line = 0; line <= columns; line++)
             {
-                _levels[levelCount++] = next;
-                next += MaxQuadSize;
-            }
-
-            _levels[levelCount++] = height;
-
-            int first = _buffer.VertexCount;
-            for (int level = 0; level < levelCount; level++)
-            {
-                float y = _levels[level];
-                for (int column = 0; column <= columns; column++)
+                float[] levels = _lineLevels[line];
+                int count = 0;
+                levels[count++] = baseHeight;
+                float next = (Mathf.Floor(baseHeight / MaxQuadSize) + 1f) * MaxQuadSize;
+                while (next < height - LevelEpsilon)
                 {
-                    Vector3 world = corner + right * (column * stepWidth);
-                    world.y = y;
+                    levels[count++] = next;
+                    next += MaxQuadSize;
+                }
 
+                levels[count++] = height;
+
+                if (line == 0)
+                {
+                    count = InsertLevel(levels, count, _region.GetWallHeight(tx - rightX, ty - rightY));
+                    count = InsertLevel(levels, count, _region.GetWallHeight(neighbourX - rightX, neighbourY - rightY));
+                }
+
+                if (line == columns)
+                {
+                    count = InsertLevel(levels, count, _region.GetWallHeight(tx + rightX, ty + rightY));
+                    count = InsertLevel(levels, count, _region.GetWallHeight(neighbourX + rightX, neighbourY + rightY));
+                }
+
+                _lineCounts[line] = count;
+                _lineStarts[line] = _buffer.VertexCount;
+
+                Vector3 foot = corner + right * (line * stepWidth);
+                float u = Vector3.Dot(foot, right);
+                float floorOpenness = againstFloor ? SampleOpenness(foot.x, foot.z) : 1f;
+
+                for (int level = 0; level < count; level++)
+                {
+                    float y = levels[level];
                     float openness;
                     if (outside)
                     {
@@ -220,20 +250,74 @@ namespace LabyrinthOfEndless.Maze.Building
                     }
                     else if (againstFloor)
                     {
-                        openness = Mathf.Lerp(SampleOpenness(world.x, world.z), 1f, y / height);
+                        openness = Mathf.Lerp(floorOpenness, 1f, y / height);
                     }
                     else
                     {
                         openness = Mathf.Lerp(StepFaceOpenness, 1f, (y - baseHeight) / (height - baseHeight));
                     }
 
-                    var uv = new Vector2(Vector3.Dot(world, right), y);
+                    var world = new Vector3(foot.x, y, foot.z);
                     var color = new Color32(ToByte(openness), tint, Moss(world.x, y, world.z), 255);
-                    _buffer.AddVertex(world - origin, normal, tangent, uv, color);
+                    _buffer.AddVertex(world - origin, normal, tangent, new Vector2(u, y), color);
                 }
             }
 
-            _buffer.AddGridQuads(first, columns, levelCount - 1);
+            // Stitch each pair of neighbouring lines, always advancing on the side whose next
+            // vertex is lower. With equal lines this gives ordinary quads.
+            for (int line = 0; line < columns; line++)
+            {
+                float[] left = _lineLevels[line];
+                float[] rightLevels = _lineLevels[line + 1];
+                int leftLast = _lineCounts[line] - 1;
+                int rightLast = _lineCounts[line + 1] - 1;
+                int leftStart = _lineStarts[line];
+                int rightStart = _lineStarts[line + 1];
+                int i = 0;
+                int j = 0;
+
+                while (i < leftLast || j < rightLast)
+                {
+                    if (j == rightLast || (i < leftLast && left[i + 1] <= rightLevels[j + 1]))
+                    {
+                        _buffer.AddTriangle(leftStart + i, leftStart + i + 1, rightStart + j);
+                        i++;
+                    }
+                    else
+                    {
+                        _buffer.AddTriangle(leftStart + i, rightStart + j + 1, rightStart + j);
+                        j++;
+                    }
+                }
+            }
+        }
+
+        // Inserts a height into a sorted line unless it lies outside the line or is there already.
+        private static int InsertLevel(float[] levels, int count, float value)
+        {
+            if (value <= levels[0] + LevelEpsilon || value >= levels[count - 1] - LevelEpsilon)
+            {
+                return count;
+            }
+
+            int index = 1;
+            while (levels[index] < value - LevelEpsilon)
+            {
+                index++;
+            }
+
+            if (Mathf.Abs(levels[index] - value) <= LevelEpsilon)
+            {
+                return count;
+            }
+
+            for (int i = count; i > index; i--)
+            {
+                levels[i] = levels[i - 1];
+            }
+
+            levels[index] = value;
+            return count + 1;
         }
 
         // Openness at a point of the 2 m lattice: the mean over the floor tiles that touch it.

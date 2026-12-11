@@ -13,6 +13,7 @@ namespace LabyrinthOfEndless.Maze.Generation
         private const float ChamberWeight = 1.2f;
         private const float DeadEndWeight = 1f;
         private const float CorridorWeight = 0.4f;
+        private const float CornerCuttingFactor = 1.4143f;
         private const int LootSalt = 0x4C4F4F54;
         private const int JitterSalt = 0x454E454D;
 
@@ -32,7 +33,11 @@ namespace LabyrinthOfEndless.Maze.Generation
             }
 
             int width = draft.NodesX;
-            int minSteps = Mathf.CeilToInt(settings.MinEnemyPathDistance / MazeMetrics.NodePitch);
+
+            // Steps along the node graph overestimate the real walk, which cuts corners: a
+            // staircase of steps is a diagonal on foot. The factor keeps the real walk above
+            // the minimum as well.
+            int minSteps = Mathf.CeilToInt(settings.MinEnemyPathDistance * CornerCuttingFactor / MazeMetrics.NodePitch);
 
             // Candidates: every corridor node far enough, plus the middle node of each chamber.
             var nodes = new List<int>(draft.NodeCount);
