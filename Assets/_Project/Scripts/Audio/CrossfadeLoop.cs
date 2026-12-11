@@ -24,8 +24,14 @@ namespace LabyrinthOfEndless.Audio
         /// <summary>True while the two sources overlap.</summary>
         public bool IsCrossfading => _fadeElapsed >= 0f;
 
-        public void Play(AudioClip clip, float crossfadeSeconds, float startSeconds)
+        /// <summary>
+        /// Starts the loop <paramref name="startSeconds"/> into the clip. With <paramref name="maxDistance"/>
+        /// above zero it is a 3D sound placed at this object, such as a fire, fading out at that
+        /// distance; otherwise it is heard everywhere alike, such as the wind.
+        /// </summary>
+        public void Play(AudioClip clip, float crossfadeSeconds, float startSeconds, float maxDistance = 0f)
         {
+            bool positional = maxDistance > 0f;
             for (int i = 0; i < _sources.Length; i++)
             {
                 if (_sources[i] == null)
@@ -33,12 +39,17 @@ namespace LabyrinthOfEndless.Audio
                     _sources[i] = gameObject.AddComponent<AudioSource>();
                     _sources[i].playOnAwake = false;
                     _sources[i].loop = false;
-                    _sources[i].spatialBlend = 0f;
-                    _sources[i].bypassReverbZones = true;
+                    _sources[i].dopplerLevel = 0f;
                 }
 
-                _sources[i].Stop();
-                _sources[i].clip = clip;
+                AudioSource source = _sources[i];
+                source.spatialBlend = positional ? 1f : 0f;
+                source.bypassReverbZones = !positional;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.minDistance = positional ? Mathf.Min(2f, maxDistance * 0.5f) : 1f;
+                source.maxDistance = positional ? maxDistance : 500f;
+                source.Stop();
+                source.clip = clip;
             }
 
             _clip = clip;
