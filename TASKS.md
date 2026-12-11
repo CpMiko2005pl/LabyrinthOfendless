@@ -41,8 +41,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
-- **Claude:** Generator regionu: komory, główna trasa, labirynt, pętle (`Scripts/Maze/`)
-- **Claude:** Budowa geometrii murów i podłoża z kolizją, NavMesh, scena `Labyrinth` (`Scripts/Maze/`, `Editor/`)
+- **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high)
 - **Claude:** Rekwizyty CC0 do komór: głazy, ognisko, pochodnia, kości, skrzynie, klatki (`Models/Props/`). (Sonnet 5.5, medium)
 - **Claude:** Dźwięki CC0: kroki, strzał, przeładowanie, wiatr, kruki, ogień (`Audio/`). (Sonnet 5.5, medium)
 
@@ -54,10 +53,9 @@ Zakres i styk między zadaniami opisuje rozdział 12 w `DESIGN.md`.
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-1. **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Data/`, `Editor/`). (Fable 5.2, high)
-2. **Claude:** Niebo, słońce, mgła, obraz końcowy (`Scripts/Environment/`, `Shaders/`). (Fable 5.2, high) Po tym zadaniu pierwsze zrzuty dla autora.
-3. **Claude:** Roślinność: bluszcz, trawa i paprocie z wiatrem (`Scripts/Maze/Decoration/`, `Shaders/`). (Fable 5.2, high)
-4. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa z kodu, ognisko ze światłem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high)
+1. **Claude:** Niebo, słońce, mgła, obraz końcowy (`Scripts/Environment/`, `Shaders/`). (Fable 5.2, high) Po tym zadaniu pierwsze zrzuty dla autora.
+2. **Claude:** Roślinność: bluszcz, trawa i paprocie z wiatrem (`Scripts/Maze/Decoration/`, `Shaders/`). (Fable 5.2, high)
+3. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa z kodu, ognisko ze światłem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high)
 
 Claude, zasoby. Bez kodu, równolegle, najwyżej dwa podagenty naraz:
 
@@ -90,3 +88,4 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`. Te zadania przydzielę,
 - **Claude:** Styk wspólny w `Scripts/Core/`: warstwy fizyki, `IWorld`, `WorldEvents`, `GameScenes`
 - **Claude:** Zasoby CC0 do etapu 1: 6 materiałów kamienia i mchu, 4 podłoża, 3 atlasy liści, pień martwego drzewa (lista w `ASSETS.md`)
 - **Claude:** Modele CC0: dwie postacie ludzi, 86 animacji i pistolet (`Models/Characters/`, `Models/Weapons/`); skrypty składające postać w Blenderze są w `Tools/blender/`
+- **Claude:** Generator regionu i budowa świata (`Scripts/Maze/`, `Editor/`, `Tests/`): region 64×64 węzły (386 m), komory, główna trasa do bramy, mury 7–12 m z kolizją, NavMesh, scena `Labyrinth`, mapa w `Tools/Labyrinth/Region Map`, 125 testów. Świat gotowy 1,6 s po Play. Dekoracje podpina się przez `IFragmentDecorator` i `FragmentDecorators.Register`. Długie ścieżki przez cały region `NavMesh.CalculatePath` zwraca częściowe, więc dalekie cele planuj po węzłach z `MazeWorld.Instance.Region`.

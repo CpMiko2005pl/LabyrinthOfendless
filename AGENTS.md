@@ -104,6 +104,8 @@ Edytor jest jeden na dwóch agentów, więc:
 
 - Zanim włączysz Play, sprawdź `unity command editor status`. Jeśli `playMode` nie jest `stopped`, drugi agent właśnie testuje i trzeba poczekać.
 - Po teście zawsze wyłącz Play.
+- Testy EditMode i Play wykluczają się. Uruchomienie jednego w trakcie drugiego zostawia edytor w tymczasowej scenie bez nazwy i z błędami Test Runnera w konsoli. Wtedy otwórz z powrotem scenę `Labyrinth` (menu `Tools/Labyrinth/Open Labyrinth Scene`) i powtórz swój krok.
+- W przestrzeniach nazw `LabyrinthOfEndless.*` sama nazwa `Editor` oznacza naszą przestrzeń `LabyrinthOfEndless.Editor`, więc własne inspektory dziedziczą po `UnityEditor.Editor`.
 - Przed każdym commitem kod musi się kompilować, a konsola nie może mieć błędów.
 - Jeśli kompilację psuje plik drugiego agenta, nie poprawiaj go. Odczekaj chwilę i spróbuj jeszcze raz, a gdy błąd nie znika, napisz w „Wiadomościach” w `TASKS.md`.
 - Pliki w `Assets` zapisuj od razu w całości. Niedokończony plik wstrzymuje kompilację obu agentom.

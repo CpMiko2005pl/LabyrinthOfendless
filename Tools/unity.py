@@ -127,6 +127,10 @@ def failed_tests(data, out):
 
 
 def cmd_test(filter_text):
+    mode = status().get("playMode")
+    if mode != "stopped":
+        print("BUSY: Play Mode is '%s'; EditMode tests cannot run now, try again in a minute" % mode)
+        return 1
     args = ["test", "run", "--mode", "editor"]
     if filter_text:
         args += ["--filter", filter_text]
