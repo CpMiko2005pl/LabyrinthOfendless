@@ -164,6 +164,8 @@ namespace LabyrinthOfEndless.Enemies
 
             if (_config.StaggerDuration > 0f)
             {
+                // A hit buys the player a moment before the next swing.
+                _attackCooldown = Mathf.Max(_attackCooldown, _config.StaggerDuration + _config.AttackCooldown);
                 Enter(EnemyState.Stagger);
             }
             else if (!IsAlerted)

@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22b5461062fa5a84e8d19cf77cdd3c3f, type: 3}
+  m_Name: EnemyConfig
+  m_EditorClassIdentifier: LabyrinthOfEndless.Enemies::LabyrinthOfEndless.Enemies.EnemyConfig
+  _bodies:
+  - _model: {fileID: 919132149155446097, guid: af3e3b04f7e02a943b5610a28bb241f7, type: 3}
+    _clothes:
+    - {fileID: 2100000, guid: fade7a177a67c234e9565a9445076a73, type: 2}
+    - {fileID: 2100000, guid: 3c76f20aa9f8aed40a14c4d820a9a90a, type: 2}
+    - {fileID: 2100000, guid: 3a43f6803be6d3b49ab110de412cf3aa, type: 2}
+    _skins:
+    - {fileID: 2100000, guid: d30dcc9445cef5a4598d9f35c9fcca89, type: 2}
+    - {fileID: 2100000, guid: 992daadb0b990d14abbcb3baf27a0bad, type: 2}
+    _hairStyles:
+    - Hair_Buzzed
+    - Hair_SimpleParted
+    - Hair_Long
+    - 
+    _beard: Hair_Beard
+    _beardChance: 0.5
+    _painClips:
+    - {fileID: 8300000, guid: 1bb38b8067fb4104fb6132b7728f8285, type: 3}
+    - {fileID: 8300000, guid: 4e9c41f9707d0dd4ab1f65748670d74a, type: 3}
+    _voicePitch: 1
+  - _model: {fileID: 919132149155446097, guid: f19ef6c4456f17d43b6ad10dd271bc12, type: 3}
+    _clothes:
+    - {fileID: 2100000, guid: fade7a177a67c234e9565a9445076a73, type: 2}
+    - {fileID: 2100000, guid: 3c76f20aa9f8aed40a14c4d820a9a90a, type: 2}
+    - {fileID: 2100000, guid: 3a43f6803be6d3b49ab110de412cf3aa, type: 2}
+    _skins:
+    - {fileID: 2100000, guid: 326e4c6520187cc41a0e7d4bf03a7c14, type: 2}
+    - {fileID: 2100000, guid: 52faeed8ad3ec4f48adf8bfe809ee9d1, type: 2}
+    _hairStyles:
+    - Hair_Buns
+    - Hair_BuzzedFemale
+    - Hair_Long
+    _beard: 
+    _beardChance: 0
+    _painClips: []
+    _voicePitch: 1
+  _animatorController: {fileID: 9100000, guid: 91491410e682bee44915e8d49f69b214, type: 2}
+  _hairMaterials:
+  - {fileID: 2100000, guid: 7584867dccc8dca44b7e63dd11709b50, type: 2}
+  - {fileID: 2100000, guid: 24240a6165d57494498905edf8cd814a, type: 2}
+  _hairColors:
+  - {r: 0.45, g: 0.31, b: 0.21, a: 1}
+  - {r: 0.23, g: 0.21, b: 0.19, a: 1}
+  - {r: 0.78, g: 0.75, b: 0.72, a: 1}
+  - {r: 0.92, g: 0.75, b: 0.52, a: 1}
+  - {r: 0.65, g: 0.35, b: 0.21, a: 1}
+  _count: 6
+  _maxHealth: 100
+  _headMultiplier: 3
+  _limbMultiplier: 0.6
+  _radius: 0.35
+  _height: 1.8
+  _walkSpeed: 1.1
+  _investigateSpeed: 2.4
+  _chaseSpeed: 4.4
+  _acceleration: 16
+  _turnSpeed: 540
+  _wanderRadius: 10
+  _minIdleTime: 2
+  _maxIdleTime: 6
+  _eyeHeight: 1.6
+  _sightRange: 28
+  _sightAngle: 120
+  _closeAwareness: 2.5
+  _sprintHearing: 12
+  _occludedHearing: 0.5
+  _senseInterval: 0.1
+  _loseSightTime: 1.5
+  _searchDuration: 8
+  _searchRadius: 6
+  _leashRadius: 45
+  _repathInterval: 0.25
+  _attackRange: 1.5
+  _attackReach: 1.9
+  _attackAngle: 60
+  _attackCooldown: 0.35
+  _attacks:
+  - _state: Attack_Jab
+    _duration: 1.0196079
+    _strikeTime: 0.23529413
+    _minDamage: 12
+    _maxDamage: 16
+  - _state: Attack_Cross
+    _duration: 1.1764705
+    _strikeTime: 0.34313723
+    _minDamage: 16
+    _maxDamage: 22
+  _staggerDuration: 0.4
+  _deathClips:
+  - {fileID: 8300000, guid: edccb1054a5d34841b8ae1b5c2a5d03a, type: 3}
+  - {fileID: 8300000, guid: 53b6fa37e0cb93b45b1713d8dbe5598c, type: 3}
+  - {fileID: 8300000, guid: 4d5dbfd9d84d87a46bed8a8acf357636, type: 3}
+  _deathSoundDelay: 1.1
+  _punchHitClips:
+  - {fileID: 8300000, guid: 73864bbaaf06dce4fab42ecf272166af, type: 3}
+  - {fileID: 8300000, guid: d096235c80a82544c93174bda0469ca3, type: 3}
+  - {fileID: 8300000, guid: 882ebb4e35fab914fb8a69e7ac84c90f, type: 3}
+  - {fileID: 8300000, guid: 7ad47cf8bb582494a86336db2258ce66, type: 3}
+  - {fileID: 8300000, guid: 135df84f414b91141aee0b89fbbb98c4, type: 3}
+  _voiceVolume: 0.9
+  _impactVolume: 0.8
+  _audioMaxDistance: 35
