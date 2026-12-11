@@ -40,5 +40,59 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Models/Props/tree_stump_02/` | Tree Stump 02 (model FBX: pień ściętego drzewa ok. 1,5 x 1,4 x 0,52 m, 38 000 trójkątów, zredukowany z 62 345; tekstury 2K) | https://polyhaven.com/a/tree_stump_02 | CC0 | `diff`, `nor_gl`, `arm` w podfolderze `textures/` |
 | `Assets/_Project/Models/Props/dry_branches_medium_01/` | Dry Branches Medium 01 (model FBX: kupa suchych gałęzi ok. 1,06 x 1,3 x 0,34 m, 16 803 trójkąty; tekstury 2K) | https://polyhaven.com/a/dry_branches_medium_01 | CC0 | `diff`, `nor_gl`, `arm` w podfolderze `textures/` |
 | `Assets/_Project/Models/Props/wooden_ladder/` | Wooden Ladder (model FBX: stara drewniana drabina ok. 0,96 x 0,5 x 1,33 m, 8492 trójkąty; tekstury 2K) | https://polyhaven.com/a/wooden_ladder | CC0 | `diff`, `nor_gl`, `arm` w podfolderze `textures/` |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_01-05, footstep_grass_01-05` | Kenney, Impact Sounds: kroki na betonie i trawie (pliki `footstep_concrete_000-004`, `footstep_grass_000-004`) | https://kenney.nl/assets/impact-sounds | CC0 (License.txt w paczce) | OGG |
+| `Assets/_Project/Audio/Impacts/bullet_stone_02-03; Human/body_fall_02-03, melee_punch_01-05` | Kenney, Impact Sounds: `impactMining_000-001` (trafienie w kamień), `impactSoft_heavy_000-001` (upadek ciała), `impactPunch_heavy_000-002` i `impactPunch_medium_000-001` (uderzenia) | https://kenney.nl/assets/impact-sounds | CC0 (License.txt w paczce) | OGG |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_06-11` | Fantozzi's Footsteps (Grass/Sand & Stone): kroki na kamieniu L/R 1-3 | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 | OGG |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_12, footstep_leaves_01-02, footstep_gravel_01, footstep_mud_06` | Different steps on wood, stone, leaves, gravel and mud (`stone01`, `leaves01-02`, `gravel`, `mud02`) | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | CC0 | OGG |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_01-02` | Gunshots (`22 Magnum`, `22 Pistol`) | https://opengameart.org/content/gunshots | CC0 | WAV 96 kHz |
+| `Assets/_Project/Audio/Weapons/pistol_reload_full_02` | Gun reload sounds (`gunreload1`) | https://opengameart.org/content/gun-reload-sounds | CC0 | WAV |
+| `Assets/_Project/Audio/Weapons/pistol_reload_full_03` | Handgun Reload Sound Effect (`reload`) | https://opengameart.org/content/handgun-reload-sound-effect | CC0 | WAV |
+| `Assets/_Project/Audio/Creatures/crow_caw_05` | Crow (`crow_0`) | https://opengameart.org/content/crow | CC0 | OGG |
+| `Assets/_Project/Audio/Creatures/crow_caw_06` | Crow caw | https://opengameart.org/content/crow-caw | CC0 | WAV |
+| `Assets/_Project/Audio/Creatures/crow_flock_02` | Crows singing | https://opengameart.org/content/crows-singing | CC0 | OGG |
+| `Assets/_Project/Audio/Ambience/wind_whoosh_loop_01` | wind whoosh loop | https://opengameart.org/content/wind-whoosh-loop | CC0 | OGG |
+| `Assets/_Project/Audio/Ambience/fire_crackle_loop_03` | Fire Crackling (`fire-1`) | https://opengameart.org/content/fire-crackling | CC0 | OGG |
+| `Assets/_Project/Audio/Ambience/rain_loop_02` | Rain (loopable), plik `1.ogg` | https://opengameart.org/content/rain-loopable | CC0 | OGG |
+| `Assets/_Project/Audio/Ambience/thunder_rain_02` | Rain + Long Thunder | https://opengameart.org/content/rain-long-thunder | CC0 | OGG |
+| `Assets/_Project/Audio/Human/breathing_tired_01` | Breathing Tired | https://opengameart.org/content/breathing-tired | CC0 | WAV |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_03` | Freesound: Glock 19X | https://freesound.org/s/828786/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_04` | Freesound: 9mm _Gunshot.mp3 | https://freesound.org/s/687398/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_05` | Freesound: 9mm.mp3 | https://freesound.org/s/233318/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_dry_fire_01` | Freesound: 9mm Handgun Being Dry Fired | https://freesound.org/s/674568/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_dry_fire_02` | Freesound: snub_nose_357_magnum_noisegate | https://freesound.org/s/645316/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_dry_fire_03` | Freesound: handgun-dryfire.wav | https://freesound.org/s/119168/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_mag_out_01` | Freesound: Magazine Removal | https://freesound.org/s/171208/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_mag_out_02` | Freesound: Airsoft 1911 Mag Release | https://freesound.org/s/880840/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_mag_in_01` | Freesound: Magazine Insert | https://freesound.org/s/171209/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_mag_in_02` | Freesound: Airsoft 1911 Mag Insert | https://freesound.org/s/880839/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_mag_change_01` | Freesound: Handgun clip change | https://freesound.org/s/812532/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_slide_rack_01` | Freesound: Sig Sauer P229 Handgun slide rack | https://freesound.org/s/442560/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Weapons/pistol_reload_full_01` | Freesound: A generic 9mm pistol being reloaded once | https://freesound.org/s/854499/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Impacts/bullet_ground_01` | Freesound: Bullet impact ground (subsonic) SFX | https://freesound.org/s/789388/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Impacts/ricochet_01` | Freesound: bullet ricochet.wav | https://freesound.org/s/30932/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Impacts/ricochet_02` | Freesound: Ricochet 4.wav | https://freesound.org/s/394187/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Impacts/ricochet_03` | Freesound: pistol_riccochet.ogg | https://freesound.org/s/213925/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_01-05` | Freesound: Mud Footsteps (pocięte ffmpeg-iem na 5 pojedynczych kroków) | https://freesound.org/s/840086/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/wind_calm_loop_01` | Freesound: loop smooth muffled rushing air tone ... distant wind trees forest | https://freesound.org/s/454072/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/wind_gusty_loop_01` | Freesound: Gusty Wind | https://freesound.org/s/817189/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/wind_strong_loop_01` | Freesound: Ambiance_Wind_Strong_Warehouse_Loop | https://freesound.org/s/591664/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Creatures/crow_caw_01` | Freesound: Unusual Crow Caw Call 1 | https://freesound.org/s/855095/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Creatures/crow_caw_02` | Freesound: Unusual Crow Caw Call 2 | https://freesound.org/s/855096/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Creatures/crow_caw_03` | Freesound: Crow Caw (qubodup) | https://freesound.org/s/813115/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Creatures/crow_caw_04` | Freesound: Crow Caw (Jofae) | https://freesound.org/s/361470/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Creatures/crow_flock_01` | Freesound: A Murder of Crows | https://freesound.org/s/214869/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/fire_crackle_loop_01` | Freesound: Crackling Flames (loop) | https://freesound.org/s/813328/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/fire_crackle_loop_02` | Freesound: Fireplace | https://freesound.org/s/852107/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/water_drip_stone_loop_01` | Freesound: Water Dripping (Large Echo) | https://freesound.org/s/162116/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/rain_loop_01` | Freesound: Slowly Raining Loop | https://freesound.org/s/177479/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/thunder_distant_01` | Freesound: Rain distant thunder.wav | https://freesound.org/s/478073/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Ambience/drone_dark_01` | Freesound: Dark Planet - Dark Horror Thriller Atmo Drone | https://freesound.org/s/609149/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/body_fall_01` | Freesound: BODY FALL - V HVY - DIRT | https://freesound.org/s/504626/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/melee_punch_06` | Freesound: Major punch | https://freesound.org/s/399183/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/grunt_pain_male_01` | Freesound: Voice_AdultMale_PainGrunts_09.wav | https://freesound.org/s/547209/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/grunt_pain_male_02` | Freesound: Male Grunting In Pain | https://freesound.org/s/464486/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/grunt_male_compilation_01` | Freesound: Male Grunts (kilka chrząknięć w jednym pliku) | https://freesound.org/s/256603/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/breathing_heavy_01` | Freesound: heavy breathing while running | https://freesound.org/s/456037/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Audio/Human/breathing_heavy_02` | Freesound: Heavy Breathing Man/Boy.WAV | https://freesound.org/s/321669/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
 
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
