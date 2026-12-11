@@ -65,8 +65,18 @@ def first_line(entry):
     return text.strip().splitlines()[0][:220] if text.strip() else ""
 
 
-def print_errors():
-    data = run("console", "get", "--level", "error", timeout=60)
+def console_mark():
+    """Remember where the console is now, so later reads can skip older entries."""
+    data = run("console", "status", timeout=60)
+    return data.get("cursor"), data.get("session")
+
+
+def print_errors(mark=None):
+    """Print error lines; with a mark, only those logged after it. Returns (compile failed, count)."""
+    args = ["console", "get", "--level", "error"]
+    if mark and mark[0] is not None and mark[1]:
+        args += ["--since", str(mark[0]), "--since-session", str(mark[1])]
+    data = run(*args, timeout=60)
     truth = data.get("groundTruth", {})
     seen = []
     for entry in data.get("entries", []):
@@ -77,19 +87,22 @@ def print_errors():
         print("  " + line)
     if len(seen) > MAX_LINES:
         print("  ... and %d more" % (len(seen) - MAX_LINES))
-    return truth.get("compilationFailed", False), truth.get("consoleErrors", len(seen))
+    return truth.get("compilationFailed", False), len(seen)
 
 
 def cmd_check():
+    mark = console_mark()
     run("asset", "refresh")
     if not wait_ready():
         print("TIMEOUT: the editor is still busy")
         return 1
-    failed, errors = print_errors()
-    if failed:
+    if run("console", "status", timeout=60).get("groundTruth", {}).get("compilationFailed"):
+        _, errors = print_errors()
         print("COMPILE FAILED (%s console errors)" % errors)
         return 1
-    print("OK: compiled" + ("" if not errors else ", but %s console errors" % errors))
+    # Errors already in the console before this check belong to earlier runs, so they are skipped.
+    _, errors = print_errors(mark)
+    print("OK: compiled" + ("" if not errors else ", but %s new console errors" % errors))
     return 1 if errors else 0
 
 
