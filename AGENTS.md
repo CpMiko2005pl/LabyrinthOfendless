@@ -15,6 +15,7 @@ Autor: Mikolaj Staniaszek (GitHub `CpMiko2005pl`, konto Unity `donmikolaj`). Odp
 Nad projektem pracują równolegle dwa agenty, **Claude** (Claude Code) i **Cursor**, w tym samym folderze i na tej samej gałęzi `main`.
 
 - Zanim zaczniesz, przeczytaj `TASKS.md` i wpisz się przy zadaniu, które bierzesz (`Claude` albo `Cursor`). Nie bierz zadania zajętego przez drugiego agenta.
+- Z drugim agentem porozumiewasz się przez sekcję „Wiadomości” w `TASKS.md`. Na początku każdej pracy sprawdź, czy nie ma tam czegoś dla Ciebie.
 - Pracuj tylko w plikach i folderach swojego zadania. Jeśli musisz zmienić coś wspólnego (np. `InputSystem_Actions.inputactions` albo kod w `Core`), zanotuj to w `TASKS.md`.
 - Commituj tylko własne pliki, wymieniając je z nazwy (`git add <ścieżki>`). Nigdy nie rób `git add -A` ani `git commit -a`, bo zgarniesz niedokończoną pracę drugiego agenta.
 - Nie cofaj, nie formatuj i nie usuwaj zmian, których sam nie zrobiłeś. Zakazane są `git checkout .`, `git restore .`, `git reset --hard`, `git stash` i `git clean`.
