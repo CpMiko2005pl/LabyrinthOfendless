@@ -1,0 +1,122 @@
+using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Enemies;
+using LabyrinthOfEndless.Player;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Audio
+{
+    /// <summary>
+    /// Gives every new player footsteps and impact sounds, every enemy its footsteps, and every
+    /// world its background, in the Labyrinth scene. Footstep sounds are prepared once per session.
+    /// </summary>
+    public static class AudioBootstrap
+    {
+        private static AudioConfig s_defaults;
+        private static FootstepBank s_bank;
+        private static AudioConfig s_bankConfig;
+        private static Ambience s_ambience;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Initialize()
+        {
+            WorldEvents.Unsubscribe(OnWorldReady);
+            WorldEvents.Subscribe(OnWorldReady);
+            WorldEvents.Unloaded -= OnWorldUnloaded;
+            WorldEvents.Unloaded += OnWorldUnloaded;
+            PlayerCharacter.Spawned -= OnPlayerSpawned;
+            PlayerCharacter.Spawned += OnPlayerSpawned;
+            EnemyCharacter.Spawned -= OnEnemySpawned;
+            EnemyCharacter.Spawned += OnEnemySpawned;
+
+            if (PlayerCharacter.Instance != null && PlayerCharacter.Instance.GetComponent<PlayerFootsteps>() == null)
+            {
+                OnPlayerSpawned(PlayerCharacter.Instance);
+            }
+
+            foreach (EnemyCharacter enemy in EnemyCharacter.All)
+            {
+                if (enemy.GetComponent<EnemyFootsteps>() == null)
+                {
+                    OnEnemySpawned(enemy);
+                }
+            }
+        }
+
+        /// <summary>The config from Resources, or one with no sounds while the asset does not exist.</summary>
+        public static AudioConfig LoadConfig()
+        {
+            var config = Resources.Load<AudioConfig>(AudioConfig.ResourcePath);
+            if (config != null)
+            {
+                return config;
+            }
+
+            if (s_defaults == null)
+            {
+                s_defaults = ScriptableObject.CreateInstance<AudioConfig>();
+                s_defaults.name = "AudioConfig (defaults)";
+                s_defaults.hideFlags = HideFlags.DontSave;
+            }
+
+            return s_defaults;
+        }
+
+        private static FootstepBank Bank(AudioConfig config)
+        {
+            if (s_bank == null || s_bankConfig != config)
+            {
+                s_bank = new FootstepBank(config);
+                s_bankConfig = config;
+            }
+
+            return s_bank;
+        }
+
+        private static void OnWorldReady(IWorld world)
+        {
+            if (!GameScenes.IsLabyrinthActive)
+            {
+                return;
+            }
+
+            if (s_ambience != null)
+            {
+                Object.Destroy(s_ambience.gameObject);
+            }
+
+            s_ambience = Ambience.Create(LoadConfig(), world.Seed);
+        }
+
+        private static void OnWorldUnloaded()
+        {
+            if (s_ambience != null)
+            {
+                Object.Destroy(s_ambience.gameObject);
+                s_ambience = null;
+            }
+        }
+
+        private static void OnPlayerSpawned(PlayerCharacter player)
+        {
+            AudioConfig config = LoadConfig();
+            player.gameObject.AddComponent<PlayerFootsteps>().Initialize(player, config, Bank(config));
+            player.gameObject.AddComponent<CombatAudio>().Initialize(config);
+        }
+
+        private static void OnEnemySpawned(EnemyCharacter enemy)
+        {
+            AudioConfig config = LoadConfig();
+            enemy.gameObject.AddComponent<EnemyFootsteps>().Initialize(enemy, config, Bank(config));
+        }
+
+        // Statics survive between Play sessions when domain reload is disabled.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_defaults = null;
+            s_bank = null;
+            s_bankConfig = null;
+            s_ambience = null;
+        }
+    }
+}

@@ -1,0 +1,84 @@
+using System;
+using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Runtime;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Audio
+{
+    /// <summary>
+    /// Tells what the ground is at a point. The ground shader blends its layers on the GPU, so this
+    /// guesses from the generator's layout instead: each kind of chamber has its own floor, and
+    /// leaves gather against the corridor walls. <see cref="Override"/> can replace the guess.
+    /// </summary>
+    public static class GroundSurfaces
+    {
+        /// <summary>Leaf litter lies this far out from the foot of a corridor wall.</summary>
+        public const float LeafBand = 0.6f;
+
+        /// <summary>Asked first; return null to fall back to the guess.</summary>
+        public static Func<Vector3, GroundSurface?> Override { get; set; }
+
+        /// <summary>The surface under <paramref name="feet"/>; <paramref name="ground"/> is the collider stood on, if known.</summary>
+        public static GroundSurface At(Vector3 feet, Collider ground)
+        {
+            GroundSurface? overridden = Override?.Invoke(feet);
+            if (overridden.HasValue)
+            {
+                return overridden.Value;
+            }
+
+            if (ground != null && ground.gameObject.layer == GameLayers.Prop)
+            {
+                return GroundSurface.Stone;
+            }
+
+            MazeWorld world = MazeWorld.Instance;
+            RegionData region = world != null ? world.Region : null;
+            if (region == null)
+            {
+                return GroundSurface.Stone;
+            }
+
+            Vector2Int tile = region.WorldToTile(feet);
+            int chamber = region.GetChamberIndexAtTile(tile.x, tile.y);
+            if (chamber >= 0)
+            {
+                return ForChamber(region.Chambers[chamber].Kind);
+            }
+
+            return IsNearWall(region, tile, feet) ? GroundSurface.Leaves : GroundSurface.Stone;
+        }
+
+        public static GroundSurface ForChamber(ChamberKind kind)
+        {
+            switch (kind)
+            {
+                case ChamberKind.Garden:
+                    return GroundSurface.Grass;
+                case ChamberKind.Cistern:
+                    return GroundSurface.Mud;
+                case ChamberKind.Rubble:
+                case ChamberKind.Camp:
+                    return GroundSurface.Gravel;
+                default:
+                    return GroundSurface.Stone;
+            }
+        }
+
+        private static bool IsNearWall(RegionData region, Vector2Int tile, Vector3 feet)
+        {
+            return (region.IsWallTile(tile.x - 1, tile.y) && feet.x - MazeMetrics.TileMin(tile.x) < LeafBand)
+                || (region.IsWallTile(tile.x + 1, tile.y) && MazeMetrics.TileMax(tile.x) - feet.x < LeafBand)
+                || (region.IsWallTile(tile.x, tile.y - 1) && feet.z - MazeMetrics.TileMin(tile.y) < LeafBand)
+                || (region.IsWallTile(tile.x, tile.y + 1) && MazeMetrics.TileMax(tile.y) - feet.z < LeafBand);
+        }
+
+        // Statics survive between Play sessions when domain reload is disabled.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Override = null;
+        }
+    }
+}

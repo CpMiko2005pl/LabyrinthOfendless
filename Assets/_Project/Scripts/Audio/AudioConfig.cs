@@ -1,0 +1,192 @@
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Audio
+{
+    /// <summary>
+    /// Which sounds the game plays and how loud (DESIGN.md 8). The game loads the asset at
+    /// Resources/<see cref="ResourcePath"/>; while there is none it stays silent apart from the
+    /// pistol and the enemies' own voices. Tools/Labyrinth/Audio/Build Audio Assets creates the asset.
+    /// Footsteps and impacts are cut into single sounds and evened out when the game starts, so
+    /// the volumes below compare like with like.
+    /// </summary>
+    [CreateAssetMenu(fileName = "AudioConfig", menuName = "Labyrinth/Audio Config")]
+    public sealed class AudioConfig : ScriptableObject
+    {
+        /// <summary>Path of the asset under a Resources folder, without extension.</summary>
+        public const string ResourcePath = "Audio/AudioConfig";
+
+        [Header("Footsteps")]
+        [SerializeField] private AudioClip[] _stoneSteps = new AudioClip[0];
+        [SerializeField] private AudioClip[] _gravelSteps = new AudioClip[0];
+        [SerializeField] private AudioClip[] _grassSteps = new AudioClip[0];
+        [SerializeField] private AudioClip[] _leafSteps = new AudioClip[0];
+        [SerializeField] private AudioClip[] _mudSteps = new AudioClip[0];
+        [SerializeField, Range(0f, 1f)] private float _stoneVolume = 0.8f;
+        [SerializeField, Range(0f, 1f)] private float _gravelVolume = 0.9f;
+        [SerializeField, Range(0f, 1f)] private float _grassVolume = 0.7f;
+        [SerializeField, Range(0f, 1f)] private float _leafVolume = 0.8f;
+        [SerializeField, Range(0f, 1f)] private float _mudVolume = 0.9f;
+
+        [Header("Player's own steps")]
+        [SerializeField, Range(0f, 1f)] private float _walkVolume = 0.28f;
+        [SerializeField, Range(0f, 1f)] private float _sprintVolume = 0.42f;
+        [SerializeField, Range(0f, 1f)] private float _crouchVolume = 0.12f;
+        [SerializeField] private AudioClip[] _landingClips = new AudioClip[0];
+        [SerializeField, Range(0f, 1f)] private float _landingVolume = 0.6f;
+
+        [Header("Enemies' steps (m)")]
+        [SerializeField, Range(0f, 1f)] private float _enemyStepVolume = 0.75f;
+        [SerializeField, Min(1f)] private float _enemyStepDistance = 22f;
+
+        [Header("Bullet impacts (m)")]
+        [SerializeField] private AudioClip[] _groundImpacts = new AudioClip[0];
+        [SerializeField] private AudioClip[] _stoneImpacts = new AudioClip[0];
+        [SerializeField] private AudioClip[] _ricochets = new AudioClip[0];
+        [SerializeField] private AudioClip[] _fleshImpacts = new AudioClip[0];
+        [SerializeField, Range(0f, 1f)] private float _ricochetChance = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float _impactVolume = 0.55f;
+        [SerializeField, Min(1f)] private float _impactDistance = 45f;
+
+        [Header("Pistol handling")]
+        [Tooltip("A file with the slide racked back and released; only the release is played.")]
+        [SerializeField] private AudioClip _slideRackClip;
+        [SerializeField, Min(0f)] private float _slideReleaseStart;
+        [SerializeField, Min(0f)] private float _slideReleaseLength;
+        [SerializeField, Range(0f, 1f)] private float _slideVolume = 0.6f;
+
+        [Header("Wind")]
+        [SerializeField] private AudioClip _windLoop;
+        [SerializeField, Range(0f, 1f)] private float _windCorridorVolume = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float _windChamberVolume = 0.5f;
+        [SerializeField, Min(0.1f)] private float _windCrossfade = 4f;
+
+        [Header("Crows (s, m)")]
+        [SerializeField] private AudioClip[] _crowCalls = new AudioClip[0];
+        [SerializeField, Min(1f)] private float _minCrowInterval = 9f;
+        [SerializeField, Min(1f)] private float _maxCrowInterval = 28f;
+        [SerializeField, Min(1f)] private float _minCrowDistance = 25f;
+        [SerializeField, Min(1f)] private float _maxCrowDistance = 70f;
+        [SerializeField, Range(0f, 1f)] private float _crowVolume = 0.5f;
+        [Tooltip("Crows taking off together, after a loud noise such as a shot.")]
+        [SerializeField] private AudioClip _crowFlock;
+        [SerializeField, Min(1f)] private float _flockTriggerRadius = 50f;
+        [SerializeField, Min(0f)] private float _flockCooldown = 30f;
+        [SerializeField, Range(0f, 1f)] private float _flockVolume = 0.6f;
+
+        [Header("Reverb")]
+        [SerializeField] private AudioReverbPreset _corridorReverb = AudioReverbPreset.Alley;
+        [SerializeField] private AudioReverbPreset _chamberReverb = AudioReverbPreset.Quarry;
+        [Tooltip("Sky openness above which a place counts as a chamber, and below which it counts as a corridor again.")]
+        [SerializeField] private Vector2 _chamberOpenness = new Vector2(0.35f, 0.5f);
+
+        public AudioClip[] Steps(GroundSurface surface)
+        {
+            switch (surface)
+            {
+                case GroundSurface.Gravel:
+                    return _gravelSteps;
+                case GroundSurface.Grass:
+                    return _grassSteps;
+                case GroundSurface.Leaves:
+                    return _leafSteps;
+                case GroundSurface.Mud:
+                    return _mudSteps;
+                default:
+                    return _stoneSteps;
+            }
+        }
+
+        public float StepVolume(GroundSurface surface)
+        {
+            switch (surface)
+            {
+                case GroundSurface.Gravel:
+                    return _gravelVolume;
+                case GroundSurface.Grass:
+                    return _grassVolume;
+                case GroundSurface.Leaves:
+                    return _leafVolume;
+                case GroundSurface.Mud:
+                    return _mudVolume;
+                default:
+                    return _stoneVolume;
+            }
+        }
+
+        public float WalkVolume => _walkVolume;
+        public float SprintVolume => _sprintVolume;
+        public float CrouchVolume => _crouchVolume;
+        public AudioClip[] LandingClips => _landingClips;
+        public float LandingVolume => _landingVolume;
+
+        public float EnemyStepVolume => _enemyStepVolume;
+
+        /// <summary>Distance at which an enemy's steps fade out.</summary>
+        public float EnemyStepDistance => _enemyStepDistance;
+
+        public AudioClip[] GroundImpacts => _groundImpacts;
+        public AudioClip[] StoneImpacts => _stoneImpacts;
+        public AudioClip[] Ricochets => _ricochets;
+        public AudioClip[] FleshImpacts => _fleshImpacts;
+        public float RicochetChance => _ricochetChance;
+        public float ImpactVolume => _impactVolume;
+        public float ImpactDistance => _impactDistance;
+
+        public AudioClip SlideRackClip => _slideRackClip;
+        public float SlideReleaseStart => _slideReleaseStart;
+        public float SlideReleaseLength => _slideReleaseLength;
+        public float SlideVolume => _slideVolume;
+
+        public AudioClip WindLoop => _windLoop;
+        public float WindCorridorVolume => _windCorridorVolume;
+        public float WindChamberVolume => _windChamberVolume;
+        public float WindCrossfade => _windCrossfade;
+
+        public AudioClip[] CrowCalls => _crowCalls;
+        public float MinCrowInterval => _minCrowInterval;
+        public float MaxCrowInterval => Mathf.Max(_minCrowInterval, _maxCrowInterval);
+        public float MinCrowDistance => _minCrowDistance;
+        public float MaxCrowDistance => Mathf.Max(_minCrowDistance, _maxCrowDistance);
+        public float CrowVolume => _crowVolume;
+        public AudioClip CrowFlock => _crowFlock;
+
+        /// <summary>Noises that carry at least this far scare the crows up.</summary>
+        public float FlockTriggerRadius => _flockTriggerRadius;
+
+        public float FlockCooldown => _flockCooldown;
+        public float FlockVolume => _flockVolume;
+
+        public AudioReverbPreset CorridorReverb => _corridorReverb;
+        public AudioReverbPreset ChamberReverb => _chamberReverb;
+
+        /// <summary>x: back to corridor below this openness; y: chamber above it.</summary>
+        public Vector2 ChamberOpenness => _chamberOpenness;
+
+#if UNITY_EDITOR
+        /// <summary>Fills in the clips the asset builder finds. Volumes and timings are left alone.</summary>
+        public void SetGeneratedContent(
+            AudioClip[] stone, AudioClip[] gravel, AudioClip[] grass, AudioClip[] leaves, AudioClip[] mud, AudioClip[] landing,
+            AudioClip[] groundImpacts, AudioClip[] stoneImpacts, AudioClip[] ricochets, AudioClip[] fleshImpacts,
+            AudioClip slideRack, float slideReleaseStart, float slideReleaseLength,
+            AudioClip windLoop, AudioClip[] crowCalls, AudioClip crowFlock)
+        {
+            _stoneSteps = stone;
+            _gravelSteps = gravel;
+            _grassSteps = grass;
+            _leafSteps = leaves;
+            _mudSteps = mud;
+            _landingClips = landing;
+            _groundImpacts = groundImpacts;
+            _stoneImpacts = stoneImpacts;
+            _ricochets = ricochets;
+            _fleshImpacts = fleshImpacts;
+            _slideRackClip = slideRack;
+            _slideReleaseStart = slideReleaseStart;
+            _slideReleaseLength = slideReleaseLength;
+            _windLoop = windLoop;
+            _crowCalls = crowCalls;
+            _crowFlock = crowFlock;
+        }
+#endif
+    }
+}
