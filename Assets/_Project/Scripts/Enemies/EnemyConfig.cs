@@ -58,7 +58,7 @@ namespace LabyrinthOfEndless.Enemies
         [SerializeField, Min(0f)] private float _closeAwareness = 2.5f;
         [Tooltip("A sprinting player is heard this far away.")]
         [SerializeField, Min(0f)] private float _sprintHearing = 12f;
-        [Tooltip("Sounds behind a wall carry only this part of their range.")]
+        [Tooltip("Footsteps behind a wall carry only this part of their range.")]
         [SerializeField, Range(0f, 1f)] private float _occludedHearing = 0.5f;
         [SerializeField, Min(0.02f)] private float _senseInterval = 0.1f;
 

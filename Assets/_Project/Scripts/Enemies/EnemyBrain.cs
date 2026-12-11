@@ -18,6 +18,10 @@ namespace LabyrinthOfEndless.Enemies
         private const float ReachedSlack = 0.25f;
         private const float DestinationSampleRadius = 2f;
         private const float RepathDistance = 1f;
+        private const float MinRepathMove = 0.1f;
+
+        // When no full path is known, a sound is taken to travel this many times the straight distance.
+        private const float DetourFactor = 1.5f;
         private const float ChaseStoppingFraction = 0.6f;
         private const float WaypointStoppingDistance = 0.3f;
         private const float PlayerChestHeight = 1.2f;
@@ -37,6 +41,7 @@ namespace LabyrinthOfEndless.Enemies
 
         private float _senseTimer;
         private bool _targetVisible;
+        private Vector3 _seenTargetPosition;
         private bool _heardNoise;
         private Vector3 _noisePosition;
         private bool _damaged;
@@ -46,6 +51,8 @@ namespace LabyrinthOfEndless.Enemies
         private int _appliedDestinationVersion = -1;
         private float _repathTimer;
         private Vector3 _lastChaseTarget;
+        private bool _forceRepath;
+        private NavMeshPath _hearingPath;
 
         private EnemyAttackMove _attack;
         private int _lastAttackIndex = -1;
@@ -74,6 +81,7 @@ namespace LabyrinthOfEndless.Enemies
             _animation = new EnemyAnimation(enemy.Animator);
             _random = new System.Random(seed);
             _senseTimer = (float)_random.NextDouble() * _config.SenseInterval;
+            _hearingPath = new NavMeshPath();
 
             Machine = new EnemyStateMachine(_config, transform.position, _random.Next(), PickPointNear);
             Machine.Changed += OnStateChanged;
@@ -106,7 +114,7 @@ namespace LabyrinthOfEndless.Enemies
             {
                 TargetVisible = targetAlive && _targetVisible,
                 TargetAlive = targetAlive,
-                TargetPosition = targetFeet,
+                TargetPosition = _seenTargetPosition,
                 TargetDistance = targetDistance,
                 HeardNoise = _heardNoise,
                 NoisePosition = _noisePosition,
@@ -140,6 +148,10 @@ namespace LabyrinthOfEndless.Enemies
             bool inView = targetDistance <= _config.CloseAwareness
                 || EnemyPerception.InSightCone(eye, transform.forward, targetEye, coneAngle, _config.SightRange);
             _targetVisible = inView && (HasLineOfSight(eye, targetEye) || HasLineOfSight(eye, targetChest));
+            if (_targetVisible)
+            {
+                _seenTargetPosition = player.transform.position;
+            }
 
             if (!_targetVisible && !Machine.IsAlerted && player.Motor.IsSprinting)
             {
@@ -175,10 +187,13 @@ namespace LabyrinthOfEndless.Enemies
 
             if (state == EnemyState.Chase)
             {
+                // A new path only when the target has moved: far at once, a little after a while.
                 _repathTimer -= deltaTime;
                 Vector3 target = Machine.MoveTarget;
-                if (_repathTimer <= 0f || (target - _lastChaseTarget).sqrMagnitude > RepathDistance * RepathDistance)
+                float moved = (target - _lastChaseTarget).sqrMagnitude;
+                if (_forceRepath || moved > RepathDistance * RepathDistance || (_repathTimer <= 0f && moved > MinRepathMove * MinRepathMove))
                 {
+                    _forceRepath = false;
                     _repathTimer = _config.RepathInterval;
                     _lastChaseTarget = target;
                     SetAgentDestination(target);
@@ -288,7 +303,7 @@ namespace LabyrinthOfEndless.Enemies
                     _animation.Play(_lastHitPart == BodyPart.Head ? EnemyAnimatorStates.HitHeadHash : EnemyAnimatorStates.HitBodyHash, HitFade);
                     break;
                 case EnemyState.Chase:
-                    _repathTimer = 0f;
+                    _forceRepath = true;
                     break;
             }
         }
@@ -342,12 +357,36 @@ namespace LabyrinthOfEndless.Enemies
                 return;
             }
 
-            bool behindWall = Physics.Linecast(ear, noise.Position, GameLayers.WallMask, QueryTriggerInteraction.Ignore);
-            if (EnemyPerception.CanHear(distance, noise.Radius, behindWall, _config.OccludedHearing))
+            // Sound travels along the corridors, so behind walls the walking distance counts.
+            if (Physics.Linecast(ear, noise.Position, GameLayers.WallMask, QueryTriggerInteraction.Ignore))
+            {
+                distance = CorridorDistance(noise.Position, distance);
+            }
+
+            if (distance <= noise.Radius)
             {
                 _heardNoise = true;
                 _noisePosition = noise.Position;
             }
+        }
+
+        private float CorridorDistance(Vector3 point, float straightDistance)
+        {
+            if (!NavMesh.SamplePosition(point, out NavMeshHit hit, DestinationSampleRadius, NavMesh.AllAreas)
+                || !NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, _hearingPath)
+                || _hearingPath.status != NavMeshPathStatus.PathComplete)
+            {
+                return straightDistance * DetourFactor;
+            }
+
+            Vector3[] corners = _hearingPath.corners;
+            float length = 0f;
+            for (int i = 1; i < corners.Length; i++)
+            {
+                length += Vector3.Distance(corners[i - 1], corners[i]);
+            }
+
+            return length;
         }
 
         private bool HasReachedDestination()
@@ -367,8 +406,16 @@ namespace LabyrinthOfEndless.Enemies
                 return false;
             }
 
-            return _agent.pathStatus == NavMeshPathStatus.PathInvalid
-                || _agent.remainingDistance <= _agent.stoppingDistance + ReachedSlack;
+            if (_agent.pathStatus == NavMeshPathStatus.PathInvalid)
+            {
+                return true;
+            }
+
+            // Long paths report an unknown remaining distance; the end of the path still tells.
+            float remaining = float.IsInfinity(_agent.remainingDistance)
+                ? Vector3.Distance(transform.position, _agent.pathEndPosition)
+                : _agent.remainingDistance;
+            return remaining <= _agent.stoppingDistance + ReachedSlack;
         }
 
         private void SetAgentDestination(Vector3 point)
