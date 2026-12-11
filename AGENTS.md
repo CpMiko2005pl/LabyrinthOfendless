@@ -87,6 +87,7 @@ Do codziennej pracy służy skrypt `Tools/unity.py`. Jedno wywołanie robi cały
 |---|---|
 | Import nowych plików, kompilacja i lista błędów | `python Tools/unity.py check` |
 | Testy EditMode, sam wynik i lista nieudanych | `python Tools/unity.py test [filtr]` |
+| Test dymny całej gry w PlayMode, około 4 s | `python Tools/unity.py smoke` |
 | Play (odmawia, gdy drugi agent już testuje) | `python Tools/unity.py play`, potem `python Tools/unity.py stop` |
 | Zrzut ekranu z gry w 960×540 do `Screenshots/` | `python Tools/unity.py shot <nazwa>` |
 | Stan edytora w jednej linii | `python Tools/unity.py status` |

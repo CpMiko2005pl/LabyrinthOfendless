@@ -4,6 +4,7 @@ Run from anywhere:  python Tools/unity.py <command>
 
   check              import new files, wait for the compile, print errors
   test [filter]      run EditMode tests (optionally filtered), print a summary
+  smoke              run the PlayMode tests (the game smoke test), print a summary
   play | stop        enter / leave Play Mode (play refuses if it is already on)
   shot <name> [w h]  save the Game view to Screenshots/<name>.png (960x540)
   status             one line with the editor state
@@ -179,6 +180,56 @@ def cmd_test(filter_text):
     return 1 if (failed or failures) else 0
 
 
+def cmd_smoke():
+    mode = status().get("playMode")
+    if mode != "stopped":
+        print("BUSY: Play Mode is '%s'; PlayMode tests cannot run now, try again in a minute" % mode)
+        return 1
+    started = run("test", "run", "--mode", "playmode", "--async-tests", "true", timeout=120)
+    operation = started.get("operation", {}) if isinstance(started, dict) else {}
+    op_id = operation.get("id") or (started.get("id") if isinstance(started, dict) else None)
+    if not op_id:
+        print("FAILED to start: " + json.dumps(started)[:400])
+        return 1
+    data = {}
+    for _ in range(120):
+        time.sleep(2.0)
+        data = run("test", "status", "--id", str(op_id), "--detail", "failures", timeout=60)
+        state = str(find_text(data, "status") or "").lower()
+        if state in ("completed", "failed", "cancelled", "canceled"):
+            break
+    else:
+        print("TIMEOUT: PlayMode tests did not finish")
+        return 1
+    passed = find_number(data, {"passed", "passcount", "passedcount"})
+    failed = find_number(data, {"failed", "failcount", "failedcount"})
+    total = find_number(data, {"total", "testcount", "totalcount"})
+    failures = []
+    failed_tests(data, failures)
+    for line in failures[:MAX_LINES]:
+        print("  FAIL " + line)
+    if passed is None and failed is None:
+        print(json.dumps(data)[:900])
+        return 1
+    print("smoke: %s passed, %s failed, %s total" % (passed, failed or 0, total))
+    return 1 if (failed or failures) else 0
+
+
+def find_text(data, name):
+    """Breadth-first search for the first string stored under the given key."""
+    queue = [data]
+    while queue:
+        item = queue.pop(0)
+        if isinstance(item, dict):
+            value = item.get(name)
+            if isinstance(value, str):
+                return value
+            queue.extend(item.values())
+        elif isinstance(item, list):
+            queue.extend(item)
+    return None
+
+
 def cmd_play():
     state = status()
     if state.get("playMode") != "stopped":
@@ -188,7 +239,7 @@ def cmd_play():
     for _ in range(40):
         time.sleep(1.5)
         state = status()
-        if state.get("playMode") == "playing" and state.get("status") == "ready":
+        if state.get("playMode") == "playing" and state.get("status") in ("ready", "playing"):
             print("OK: playing")
             return 0
     print("TIMEOUT: Play Mode did not start (playMode=%s)" % state.get("playMode"))
@@ -249,6 +300,8 @@ def main(argv):
         return cmd_check()
     if command == "test":
         return cmd_test(rest[0] if rest else "")
+    if command == "smoke":
+        return cmd_smoke()
     if command == "play":
         return cmd_play()
     if command == "stop":

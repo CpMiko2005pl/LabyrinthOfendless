@@ -64,8 +64,8 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 
 **Etap 1: pierwszy rzut oka**
 
-- [ ] Generator regionu: komory, główna trasa, labirynt, pętle
-- [ ] Geometria murów i podłoża z kolizją, NavMesh
+- [x] Generator regionu: komory, główna trasa, labirynt, pętle
+- [x] Geometria murów i podłoża z kolizją, NavMesh
 - [ ] Wygląd świata: niebo, mgła, światło, materiały
 - [ ] Roślinność i kamienie
 - [x] Ruch i kamera z pierwszej osoby
@@ -104,4 +104,4 @@ Następnie w Unity Hub wybierz **Add → Add project from disk**, wskaż sklonow
 
 ## Status
 
-Projekt jest na bardzo wczesnym etapie. Gotowy jest projekt gry, a kod jeszcze nie powstał.
+Trwa etap 1. Działa generator labiryntu z komorami, gracz z pistoletem, pierwszy przeciwnik, dźwięk i minimalny interfejs. Powstaje wygląd świata: materiały murów, niebo, mgła i roślinność, więc labirynt jest jeszcze szary.
