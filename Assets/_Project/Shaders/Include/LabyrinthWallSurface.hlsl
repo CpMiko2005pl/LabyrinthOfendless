@@ -1,0 +1,170 @@
+#ifndef LABYRINTH_WALL_SURFACE_INCLUDED
+#define LABYRINTH_WALL_SURFACE_INCLUDED
+
+// Surface of Labyrinth/Stone Wall. 13 texture reads per pixel:
+//   3 noise (macro, detail, streaks), 3 + 3 for the two stones, 1 far albedo, 3 moss.
+// No read depends on another one and there are no loops.
+
+// Noise scales in metres per tile of the 4-channel noise map. Its channels hold patterns
+// of 1/3, 1/8, 1/24 and 1/6 of a tile (r, g, b, a), each spread evenly over 0..1.
+#define WALL_MACRO_TILE 27.0
+#define WALL_DETAIL_TILE 3.7
+// Streak noise is squeezed sideways and stretched far down, which turns blobs into strands.
+#define WALL_STREAK_TILE float2(7.0, 350.0)
+
+LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
+{
+    LabyrinthProjection projection = LabyrinthProject(input.positionWS, input.normalWS);
+    float2 uv = projection.uv;
+
+    half openness = input.color.r;
+    half sectionTint = input.color.g;
+    half mossNoise = input.color.b;
+    half topDepth = input.color.a * LABYRINTH_TOP_DEPTH_RANGE;
+    half heightAboveGround = max(input.positionWS.y, 0.0);
+    half side = projection.side;
+    half shade = 1.0 - openness;
+    half wetness = saturate(_LabyrinthWetness);
+
+    // ---------------------------------------------------------------------------------
+    // Noise
+    // ---------------------------------------------------------------------------------
+    half4 macro = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / WALL_MACRO_TILE);
+    half4 detail = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / WALL_DETAIL_TILE + float2(0.37, 0.61));
+    half4 strands = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / WALL_STREAK_TILE + float2(0.13, 0.71));
+
+    // ---------------------------------------------------------------------------------
+    // The two stones
+    // ---------------------------------------------------------------------------------
+    float2 uvA = uv / _StoneATile;
+    half3 albedoA = SAMPLE_TEXTURE2D(_StoneAAlbedo, sampler_StoneAAlbedo, uvA).rgb;
+    half3 normalA = LabyrinthUnpackNormal(SAMPLE_TEXTURE2D(_StoneANormal, sampler_StoneAAlbedo, uvA), _StoneACalibration.xy, _StoneANormalStrength);
+    half3 maskA = SAMPLE_TEXTURE2D(_StoneAMask, sampler_StoneAAlbedo, uvA).rgb;
+
+    float2 uvB = uv / _StoneBTile + float2(0.31, 0.17);
+    half3 albedoB = SAMPLE_TEXTURE2D(_StoneBAlbedo, sampler_StoneAAlbedo, uvB).rgb;
+    half3 normalB = LabyrinthUnpackNormal(SAMPLE_TEXTURE2D(_StoneBNormal, sampler_StoneAAlbedo, uvB), _StoneBCalibration.xy, _StoneBNormalStrength);
+    half3 maskB = SAMPLE_TEXTURE2D(_StoneBMask, sampler_StoneAAlbedo, uvB).rgb;
+
+    // The same albedo once more at a scale that shares no period with the first read. Only
+    // its brightness is used, to vary block against block more and more with distance.
+    half3 albedoFar = SAMPLE_TEXTURE2D(_StoneAAlbedo, sampler_StoneAAlbedo, uvA * 0.283 + float2(0.21, 0.47)).rgb;
+
+    albedoA = LabyrinthGrade(albedoA, _StoneACalibration.z, _StoneAColor.rgb, _StoneASaturation);
+    albedoB = LabyrinthGrade(albedoB, _StoneBCalibration.z, _StoneBColor.rgb, _StoneBSaturation);
+
+    // The tint is constant over a wall section, so a section is mostly one stone; the noise
+    // lets patches of the other one in, and the height makes them follow the joints.
+    half sectionValue = sectionTint * 0.65 + macro.a * 0.35;
+    half secondAmount = smoothstep(0.94 - _SecondStoneAmount, 1.06 - _SecondStoneAmount, sectionValue) * step(0.001, _SecondStoneAmount);
+    half second = LabyrinthHeightBlend(secondAmount, maskA.b, 0.25);
+
+    half3 stoneAlbedo = lerp(albedoA, albedoB, second);
+    half3 normalTS = lerp(normalA, normalB, second);
+    half3 stoneMask = lerp(maskA, maskB, second);
+    half stoneHeight = stoneMask.b;
+
+    half farBlend = saturate((input.viewDistance - 6.0) / 40.0);
+    half farLuma = LabyrinthLuma(albedoFar) / max(_StoneACalibration.z, 0.01);
+    stoneAlbedo *= lerp(1.0, farLuma, lerp(0.35, 1.0, farBlend) * _FarVariation);
+    stoneAlbedo *= lerp(1.0 - _MacroVariation, 1.0 + _MacroVariation, macro.r);
+    stoneAlbedo *= lerp(0.92, 1.06, sectionTint);
+    stoneAlbedo *= lerp(half3(1.04, 1.0, 0.95), half3(0.96, 1.0, 1.05), macro.g);
+
+    // ---------------------------------------------------------------------------------
+    // Weathering streaks: strands that start at the wall top and die out on the way down,
+    // each column with its own length, plus a dirty band right under the top.
+    // ---------------------------------------------------------------------------------
+    half strand = strands.g * 0.6 + strands.b * 0.4;
+    half streakLength = lerp(0.15, 1.0, strands.r * strands.r) * _StreakLength;
+    half streakFade = saturate(1.0 - topDepth / streakLength);
+    half streakStart = 0.78 - 0.5 * _StreakAmount;
+    half streak = smoothstep(streakStart, streakStart + 0.25, strand) * streakFade * streakFade;
+    half topBand = exp2(-topDepth * 4.0) * (0.4 + 0.6 * detail.r);
+    half grime = saturate(streak + topBand * 0.6) * side * step(0.001, _StreakAmount);
+
+    stoneAlbedo *= lerp(half3(1.0, 1.0, 1.0), _StreakColor.rgb, grime);
+
+    // ---------------------------------------------------------------------------------
+    // Moss: where it is shaded and damp. At the base, under and on the wall tops, more in
+    // closed corridors, in patches given by the low-frequency noise of the mesh.
+    // ---------------------------------------------------------------------------------
+    half baseTerm = saturate(1.0 - heightAboveGround / _MossBaseHeight);
+    baseTerm *= baseTerm;
+    half topTerm = saturate(1.0 - topDepth / _MossTopReach);
+    topTerm = lerp(1.0, topTerm * topTerm * 0.6, side);
+    half patches = mossNoise * 0.6 + macro.g * 0.4;
+
+    half mossPotential = baseTerm * (0.55 + shade * _MossShadeBoost)
+        + topTerm * 0.8
+        + shade * shade * _MossShadeBoost * 0.35 * smoothstep(0.55, 0.85, patches)
+        + grime * shade * 0.25;
+    mossPotential *= (0.35 + 1.3 * patches) * _MossAmount * lerp(0.85, 1.2, wetness);
+    mossPotential = saturate(mossPotential);
+
+    // A green film stains the stone well before the moss itself closes over it.
+    half3 stained = stoneAlbedo * half3(0.72, 0.95, 0.58);
+    stoneAlbedo = lerp(stoneAlbedo, stained, saturate(mossPotential * 1.5) * 0.45);
+
+    // ---------------------------------------------------------------------------------
+    // Lichen: pale crusts on the drier, more open faces, on the raised parts of the stone.
+    // ---------------------------------------------------------------------------------
+    half lichenZone = smoothstep(0.35, 0.75, macro.b * 0.5 + macro.a * 0.5) * lerp(0.35, 1.0, openness);
+    half lichenDry = saturate(heightAboveGround / 1.5) * (1.0 - grime);
+    half lichenField = detail.a * 0.6 + detail.g * 0.4;
+    half lichen = LabyrinthHeightBlend(_LichenAmount * lichenZone * lichenDry, lichenField, 0.12);
+    lichen *= smoothstep(0.2, 0.5, stoneHeight);
+    half3 lichenAlbedo = _LichenColor.rgb * (0.7 + 0.6 * detail.b);
+    stoneAlbedo = lerp(stoneAlbedo, lichenAlbedo, lichen * 0.7);
+    half stoneRoughness = lerp(stoneMask.g, 0.95, lichen * 0.7);
+
+    // ---------------------------------------------------------------------------------
+    // Moss layer, height-blended: it fills the joints first and closes over the faces last.
+    // ---------------------------------------------------------------------------------
+    float2 uvMoss = uv / _MossTile;
+    half3 mossAlbedo = SAMPLE_TEXTURE2D(_MossAlbedo, sampler_StoneAAlbedo, uvMoss).rgb;
+    half3 mossNormal = LabyrinthUnpackNormal(SAMPLE_TEXTURE2D(_MossNormal, sampler_StoneAAlbedo, uvMoss), _MossCalibration.xy, _MossNormalStrength);
+    half3 mossMask = SAMPLE_TEXTURE2D(_MossMask, sampler_StoneAAlbedo, uvMoss).rgb;
+
+    mossAlbedo = LabyrinthGrade(mossAlbedo, _MossCalibration.z, _MossColor.rgb, _MossSaturation);
+    mossAlbedo *= lerp(0.7, 1.3, detail.r);
+    mossAlbedo = lerp(mossAlbedo, LabyrinthLuma(mossAlbedo) * half3(1.25, 1.05, 0.55), detail.a * 0.45 * (1.0 - wetness * 0.6));
+
+    half mossThreshold = lerp(stoneHeight, detail.g * 0.5 + detail.b * 0.5, 0.55);
+    half moss = LabyrinthHeightBlend(mossPotential, mossThreshold, _MossSoftness);
+
+    half3 albedo = lerp(stoneAlbedo, mossAlbedo, moss);
+    normalTS = lerp(normalTS, mossNormal, moss);
+    half roughness = lerp(stoneRoughness, mossMask.g, moss);
+    half occlusion = lerp(stoneMask.r, mossMask.r, moss);
+    // The rim of a moss cushion shades the stone next to it.
+    occlusion *= 1.0 - 0.35 * saturate(moss * (1.0 - moss) * 4.0);
+
+    // ---------------------------------------------------------------------------------
+    // Water: a damp base with a ragged upper edge, a film everywhere once it rains, more in
+    // the streaks, on the tops and in the joints.
+    // ---------------------------------------------------------------------------------
+    half soak = smoothstep(0.25, 1.0, wetness);
+    half damp = saturate(1.0 - heightAboveGround / (_WetBaseHeight * (0.55 + 0.9 * detail.r)));
+    damp = damp * damp * saturate(wetness * 2.5);
+    half wet = soak * 0.85 + damp + grime * wetness * 0.6 + shade * wetness * 0.25 + (1.0 - side) * wetness * 0.4;
+    wet = saturate(wet * (1.25 - 0.5 * stoneHeight));
+
+    half smoothness = 1.0 - roughness;
+    LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, lerp(_WetDarkening, 0.8, moss), lerp(_WetSmoothness, 0.45, moss));
+
+    // The foot of a wall never sees much sky.
+    half footOcclusion = lerp(0.65, 1.0, saturate(heightAboveGround * 2.0 + (1.0 - side)));
+
+    LabyrinthSurfaceOutput output;
+    output.albedo = albedo;
+    output.normalTS = normalTS;
+    output.smoothness = smoothness;
+    output.occlusion = lerp(1.0, occlusion, _OcclusionStrength) * footOcclusion;
+    output.skyOcclusion = lerp(_SkyOcclusionFloor, 1.0, openness);
+    output.tangentWS = projection.tangentWS;
+    output.bitangentWS = projection.bitangentWS;
+    return output;
+}
+
+#endif

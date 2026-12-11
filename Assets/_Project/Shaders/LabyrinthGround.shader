@@ -1,0 +1,235 @@
+// Ground of the labyrinth: worn cobbles that give way to packed dirt, mud in the hollows and
+// leaf litter along the walls, blended by height, with moss in the joints and puddles that
+// fill the low parts of the height map as the world gets wetter. Textures are projected in
+// world space, so the mesh needs no UVs and neighbouring fragments never show a seam.
+//
+// Vertex colour (see FragmentMeshBuilder): r = sky openness, b = low-frequency noise,
+// a = clearance from the walls (0 at a wall foot, 1 two metres away or more).
+// Global: _LabyrinthWetness (0 dry .. 1 soaked).
+//
+// The pass list and keywords follow URP 17.3 Lit.shader. Textures are assigned by
+// Tools/Labyrinth/Setup World Materials, which also fills the calibration vectors.
+Shader "Labyrinth/Ground"
+{
+    Properties
+    {
+        [Header(Cobbles)]
+        [NoScaleOffset] _CobbleAlbedo("Albedo", 2D) = "grey" {}
+        [NoScaleOffset] [Normal] _CobbleNormal("Normal", 2D) = "bump" {}
+        [NoScaleOffset] _CobbleMask("Mask (AO, roughness, height)", 2D) = "white" {}
+        _CobbleTile("Metres per tile", Float) = 2.0
+        _CobbleColor("Average colour", Color) = (0.46, 0.47, 0.47, 1)
+        _CobbleSaturation("Saturation kept", Range(0, 1)) = 0.35
+        [HideInInspector] _CobbleCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
+
+        [Header(Packed dirt)]
+        [NoScaleOffset] _DirtAlbedo("Albedo", 2D) = "grey" {}
+        [NoScaleOffset] [Normal] _DirtNormal("Normal", 2D) = "bump" {}
+        [NoScaleOffset] _DirtMask("Mask (AO, roughness, height)", 2D) = "white" {}
+        _DirtTile("Metres per tile", Float) = 2.0
+        _DirtColor("Average colour", Color) = (0.36, 0.33, 0.29, 1)
+        _DirtSaturation("Saturation kept", Range(0, 1)) = 0.6
+        [HideInInspector] _DirtCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
+        _DirtAmount("Amount", Range(0, 1)) = 0.3
+        _DirtInOpen("Extra in open chambers", Range(0, 1)) = 0.4
+
+        [Header(Leaf litter)]
+        [NoScaleOffset] _LeavesAlbedo("Albedo", 2D) = "grey" {}
+        [NoScaleOffset] [Normal] _LeavesNormal("Normal", 2D) = "bump" {}
+        [NoScaleOffset] _LeavesMask("Mask (AO, roughness, height)", 2D) = "white" {}
+        _LeavesTile("Metres per tile", Float) = 3.0
+        _LeavesColor("Average colour", Color) = (0.38, 0.33, 0.26, 1)
+        _LeavesSaturation("Saturation kept", Range(0, 1)) = 0.5
+        [HideInInspector] _LeavesCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
+        _LeavesAtWalls("Amount along the walls", Range(0, 1)) = 0.8
+        _LeavesScatter("Amount scattered elsewhere", Range(0, 1)) = 0.15
+
+        [Header(Mud)]
+        [NoScaleOffset] _MudAlbedo("Albedo", 2D) = "grey" {}
+        [NoScaleOffset] [Normal] _MudNormal("Normal", 2D) = "bump" {}
+        [NoScaleOffset] _MudMask("Mask (AO, roughness, height)", 2D) = "white" {}
+        _MudTile("Metres per tile", Float) = 1.3
+        _MudColor("Average colour", Color) = (0.27, 0.24, 0.21, 1)
+        _MudSaturation("Saturation kept", Range(0, 1)) = 0.7
+        [HideInInspector] _MudCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
+        _MudAmount("Amount", Range(0, 1)) = 0.25
+
+        [Header(Moss in the joints)]
+        _JointMossColor("Colour", Color) = (0.30, 0.37, 0.18, 1)
+        _JointMoss("Amount", Range(0, 1)) = 0.5
+
+        [Header(Water)]
+        _PuddleLevel("Puddle level when soaked", Range(0, 1)) = 0.48
+        _PuddleColor("Puddle colour", Color) = (0.10, 0.11, 0.10, 1)
+        _PuddleSmoothness("Puddle smoothness", Range(0, 1)) = 0.95
+        _WetDarkening("Albedo of soaked ground", Range(0.2, 1)) = 0.6
+        _WetSmoothness("Soaked smoothness (cobbles, dirt, mud, leaves)", Vector) = (0.7, 0.4, 0.75, 0.5)
+
+        [Header(Variation and light)]
+        _NormalStrength("Normal strength", Range(0, 3)) = 1.0
+        _MacroVariation("Large-scale brightness variation", Range(0, 0.5)) = 0.15
+        _SkyOcclusionFloor("Ambient light left where no sky is visible", Range(0, 1)) = 0.3
+        _OcclusionStrength("Texture occlusion strength", Range(0, 1)) = 1.0
+        _EdgeOcclusion("Ambient light left at a wall foot", Range(0, 1)) = 0.6
+        [NoScaleOffset] _NoiseMap("Noise (four frequencies)", 2D) = "grey" {}
+    }
+
+    SubShader
+    {
+        Tags
+        {
+            "RenderType" = "Opaque"
+            "Queue" = "Geometry"
+            "RenderPipeline" = "UniversalPipeline"
+            "UniversalMaterialType" = "Lit"
+            "IgnoreProjector" = "True"
+        }
+        LOD 300
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags
+            {
+                "LightMode" = "UniversalForward"
+            }
+
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 4.5
+
+            #pragma vertex LabyrinthForwardVertex
+            #pragma fragment LabyrinthForwardFragment
+
+            // -------------------------------------
+            // Universal Pipeline keywords (URP 17.3 Lit.shader, without lightmaps and probe volumes)
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE
+            #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
+            #pragma multi_compile _ _LIGHT_LAYERS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+
+            // -------------------------------------
+            // Unity defined keywords
+            #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
+            #pragma multi_compile_fragment _ DEBUG_DISPLAY
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+
+            //--------------------------------------
+            // GPU Instancing
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Include/LabyrinthCommon.hlsl"
+            #include "Include/LabyrinthGroundInput.hlsl"
+            #include "Include/LabyrinthGroundSurface.hlsl"
+            #include "Include/LabyrinthForwardPass.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags
+            {
+                "LightMode" = "ShadowCaster"
+            }
+
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 4.5
+
+            #pragma vertex LabyrinthShadowVertex
+            #pragma fragment LabyrinthShadowFragment
+
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
+            // Tells directional from punctual light shadows, which apply the normal bias differently.
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #define LABYRINTH_SHADOW_CASTER_PASS
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Include/LabyrinthGroundInput.hlsl"
+            #include "Include/LabyrinthDepthPasses.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags
+            {
+                "LightMode" = "DepthOnly"
+            }
+
+            ZWrite On
+            ColorMask R
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 4.5
+
+            #pragma vertex LabyrinthDepthOnlyVertex
+            #pragma fragment LabyrinthDepthOnlyFragment
+
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Include/LabyrinthGroundInput.hlsl"
+            #include "Include/LabyrinthDepthPasses.hlsl"
+            ENDHLSL
+        }
+
+        // Writes _CameraNormalsTexture, which SSAO reads.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags
+            {
+                "LightMode" = "DepthNormals"
+            }
+
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 4.5
+
+            #pragma vertex LabyrinthDepthNormalsVertex
+            #pragma fragment LabyrinthDepthNormalsFragment
+
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
+            #define LABYRINTH_DEPTH_NORMALS_PASS
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Include/LabyrinthGroundInput.hlsl"
+            #include "Include/LabyrinthDepthPasses.hlsl"
+            ENDHLSL
+        }
+    }
+
+    FallBack "Hidden/Universal Render Pipeline/FallbackError"
+}
