@@ -63,11 +63,12 @@ namespace LabyrinthOfEndless.Tests.PlayMode
             Assert.That(player.Motor.IsGrounded, Is.True, "the player stands on the ground");
             Assert.That(player.Health.IsDead, Is.False);
 
-            int expectedEnemies = Mathf.Min(EnemyBootstrap.LoadConfig().Count, world.EnemySpawnPoints.Count);
-            Assert.That(EnemyCharacter.All.Count, Is.EqualTo(expectedEnemies), "every spawn slot got its enemy");
+            int expectedLost = Mathf.Min(EnemyBootstrap.LoadConfig().Count, world.EnemySpawnPoints.Count);
+            EnemyCharacter[] lost = EnemyCharacter.All.Where(e => e.Faction == EnemyFaction.Lost).ToArray();
+            Assert.That(lost.Length, Is.EqualTo(expectedLost), "every Lost spawn slot got its enemy");
             Assert.That(EnemyCharacter.All.All(e => e.Agent.isOnNavMesh), Is.True, "every enemy stands on the NavMesh");
 
-            EnemyCharacter enemy = EnemyCharacter.All.OrderBy(e => Vector3.Distance(e.transform.position, player.transform.position)).First();
+            EnemyCharacter enemy = lost.OrderBy(e => Vector3.Distance(e.transform.position, player.transform.position)).First();
             Assert.That(TryFindSpotInSight(player, out Vector3 spot), Is.True, "there is open ground within sight of the start");
             enemy.Agent.Warp(spot);
             Vector3 toPlayer = player.transform.position - spot;

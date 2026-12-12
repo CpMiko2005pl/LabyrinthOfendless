@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Player;
@@ -9,8 +10,9 @@ namespace LabyrinthOfEndless.Enemies
 {
     /// <summary>
     /// The enemy's senses and hands. Every frame it gathers what the enemy sees and hears, lets
-    /// <see cref="EnemyStateMachine"/> decide, then steers the NavMesh agent, swings at the player
-    /// and plays the matching animation. Hits stagger it; death drops the body where it stands.
+    /// <see cref="EnemyStateMachine"/> decide, then steers the NavMesh agent, swings at the focus
+    /// (player first, then a hostile of another faction) and plays the matching animation.
+    /// Hits stagger it; death drops the body where it stands.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyBrain : MonoBehaviour
@@ -42,6 +44,10 @@ namespace LabyrinthOfEndless.Enemies
         private float _senseTimer;
         private bool _targetVisible;
         private Vector3 _seenTargetPosition;
+        private Transform _focusTransform;
+        private Health _focusHealth;
+        private Collider _focusHurtCollider;
+        private bool _focusIsPlayer;
         private bool _heardNoise;
         private Vector3 _noisePosition;
         private bool _damaged;
@@ -90,6 +96,21 @@ namespace LabyrinthOfEndless.Enemies
             Noise.Emitted += OnNoise;
         }
 
+        /// <summary>
+        /// Forces this enemy to investigate <paramref name="point"/> (pair call, horn, whistle).
+        /// Ignored while dead or already fighting up close.
+        /// </summary>
+        public void AlertTo(Vector3 point)
+        {
+            if (Machine == null || Machine.State == EnemyState.Dead || Machine.State == EnemyState.Attack)
+            {
+                return;
+            }
+
+            _heardNoise = true;
+            _noisePosition = point;
+        }
+
         private void Update()
         {
             float deltaTime = Time.deltaTime;
@@ -98,17 +119,17 @@ namespace LabyrinthOfEndless.Enemies
                 return;
             }
 
-            PlayerCharacter player = PlayerCharacter.Instance;
-            bool targetAlive = player != null && !player.Health.IsDead;
-            Vector3 targetFeet = targetAlive ? player.transform.position : Vector3.zero;
-            float targetDistance = targetAlive ? Vector3.Distance(transform.position, targetFeet) : float.PositiveInfinity;
-
             _senseTimer -= deltaTime;
             if (_senseTimer <= 0f)
             {
                 _senseTimer = _config.SenseInterval;
-                Sense(player, targetAlive, targetDistance);
+                Sense();
             }
+
+            bool targetAlive = HasLivingFocus();
+            float targetDistance = targetAlive
+                ? Vector3.Distance(transform.position, _focusTransform.position)
+                : float.PositiveInfinity;
 
             var senses = new EnemySenses
             {
@@ -127,49 +148,153 @@ namespace LabyrinthOfEndless.Enemies
             _damaged = false;
 
             Machine.Tick(senses, deltaTime);
-            Act(player, deltaTime);
+            Act(deltaTime);
             _animation.SetSpeed(PlanarSpeed(), deltaTime);
         }
 
-        private void Sense(PlayerCharacter player, bool targetAlive, float targetDistance)
+        private void Sense()
         {
             _targetVisible = false;
-            if (!targetAlive)
+            PlayerCharacter player = PlayerCharacter.Instance;
+            bool playerAlive = player != null && !player.Health.IsDead;
+
+            Vector3 eye = transform.position + Vector3.up * _config.EyeHeight;
+            float coneAngle = Machine.IsAlerted ? 360f : _config.SightAngle;
+
+            bool playerVisible = false;
+            if (playerAlive)
+            {
+                Vector3 targetEye = player.Camera.transform.position;
+                Vector3 targetChest = player.transform.position + Vector3.up * PlayerChestHeight;
+                float distance = Vector3.Distance(transform.position, player.transform.position);
+                bool inView = distance <= _config.CloseAwareness
+                    || EnemyPerception.InSightCone(eye, transform.forward, targetEye, coneAngle, _config.SightRange);
+                playerVisible = inView && (HasLineOfSight(eye, targetEye) || HasLineOfSight(eye, targetChest));
+
+                if (!playerVisible && !Machine.IsAlerted && player.Motor.IsSprinting)
+                {
+                    bool behindWall = Physics.Linecast(eye, targetEye, GameLayers.WallMask, QueryTriggerInteraction.Ignore);
+                    if (EnemyPerception.CanHear(distance, _config.SprintHearing, behindWall, _config.OccludedHearing))
+                    {
+                        _heardNoise = true;
+                        _noisePosition = player.transform.position;
+                    }
+                }
+            }
+
+            // A visible player always wins, even mid-fight with another faction.
+            if (playerVisible)
+            {
+                SetFocusPlayer(player);
+                _targetVisible = true;
+                _seenTargetPosition = player.transform.position;
+                return;
+            }
+
+            EnemyCharacter hostile = FindVisibleHostile(eye, coneAngle);
+
+            // Keep the current chase while the player is out of sight, so a corner does not drop it.
+            if (Machine.IsAlerted && HasLivingFocus() && _focusIsPlayer && playerAlive)
             {
                 return;
             }
 
-            Vector3 eye = transform.position + Vector3.up * _config.EyeHeight;
-            Vector3 targetEye = player.Camera.transform.position;
-            Vector3 targetChest = player.transform.position + Vector3.up * PlayerChestHeight;
-
-            // Once alerted it keeps track of the player all around, as long as nothing is in between.
-            float coneAngle = Machine.IsAlerted ? 360f : _config.SightAngle;
-            bool inView = targetDistance <= _config.CloseAwareness
-                || EnemyPerception.InSightCone(eye, transform.forward, targetEye, coneAngle, _config.SightRange);
-            _targetVisible = inView && (HasLineOfSight(eye, targetEye) || HasLineOfSight(eye, targetChest));
-            if (_targetVisible)
+            if (Machine.IsAlerted && HasLivingFocus() && !_focusIsPlayer)
             {
-                _seenTargetPosition = player.transform.position;
-            }
-
-            if (!_targetVisible && !Machine.IsAlerted && player.Motor.IsSprinting)
-            {
-                bool behindWall = Physics.Linecast(eye, targetEye, GameLayers.WallMask, QueryTriggerInteraction.Ignore);
-                if (EnemyPerception.CanHear(targetDistance, _config.SprintHearing, behindWall, _config.OccludedHearing))
+                if (hostile != null && hostile.Health == _focusHealth)
                 {
-                    _heardNoise = true;
-                    _noisePosition = player.transform.position;
+                    _targetVisible = true;
+                    _seenTargetPosition = hostile.transform.position;
                 }
+
+                return;
             }
+
+            if (hostile != null)
+            {
+                SetFocusEnemy(hostile);
+                _targetVisible = true;
+                _seenTargetPosition = hostile.transform.position;
+                return;
+            }
+
+            if (playerAlive)
+            {
+                SetFocusPlayer(player);
+                return;
+            }
+
+            ClearFocus();
         }
 
-        private void Act(PlayerCharacter player, float deltaTime)
+        private EnemyCharacter FindVisibleHostile(Vector3 eye, float coneAngle)
+        {
+            EnemyCharacter best = null;
+            float bestDistance = float.PositiveInfinity;
+            IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                EnemyCharacter other = all[i];
+                if (!EnemyHostility.IsHostile(_enemy, other))
+                {
+                    continue;
+                }
+
+                Vector3 feet = other.transform.position;
+                float distance = Vector3.Distance(transform.position, feet);
+                if (distance >= bestDistance || distance > _config.SightRange)
+                {
+                    continue;
+                }
+
+                Vector3 otherEye = feet + Vector3.up * other.Config.EyeHeight;
+                Vector3 otherChest = feet + Vector3.up * OwnChestHeight;
+                bool inView = distance <= _config.CloseAwareness
+                    || EnemyPerception.InSightCone(eye, transform.forward, otherEye, coneAngle, _config.SightRange);
+                if (!inView || (!HasLineOfSight(eye, otherEye) && !HasLineOfSight(eye, otherChest)))
+                {
+                    continue;
+                }
+
+                best = other;
+                bestDistance = distance;
+            }
+
+            return best;
+        }
+
+        private void SetFocusPlayer(PlayerCharacter player)
+        {
+            _focusIsPlayer = true;
+            _focusTransform = player.transform;
+            _focusHealth = player.Health;
+            _focusHurtCollider = player.GetComponent<CharacterController>();
+        }
+
+        private void SetFocusEnemy(EnemyCharacter enemy)
+        {
+            _focusIsPlayer = false;
+            _focusTransform = enemy.transform;
+            _focusHealth = enemy.Health;
+            _focusHurtCollider = enemy.Hitboxes.Count > 0 ? enemy.Hitboxes[0] : null;
+        }
+
+        private void ClearFocus()
+        {
+            _focusIsPlayer = false;
+            _focusTransform = null;
+            _focusHealth = null;
+            _focusHurtCollider = null;
+        }
+
+        private bool HasLivingFocus() => _focusTransform != null && _focusHealth != null && !_focusHealth.IsDead;
+
+        private void Act(float deltaTime)
         {
             EnemyState state = Machine.State;
             if (state == EnemyState.Attack)
             {
-                UpdateAttack(player, deltaTime);
+                UpdateAttack(deltaTime);
                 return;
             }
 
@@ -233,16 +358,16 @@ namespace LabyrinthOfEndless.Enemies
             AttackStarted?.Invoke(_attack);
         }
 
-        private void UpdateAttack(PlayerCharacter player, float deltaTime)
+        private void UpdateAttack(float deltaTime)
         {
             _attackElapsed += deltaTime;
-            Vector3 target = player != null && !player.Health.IsDead ? player.transform.position : Machine.LastKnownTargetPosition;
+            Vector3 target = HasLivingFocus() ? _focusTransform.position : Machine.LastKnownTargetPosition;
             Face(target, deltaTime);
 
             if (!_attackResolved && _attackElapsed >= _attack.StrikeTime)
             {
                 _attackResolved = true;
-                Strike(player);
+                Strike();
             }
 
             if (_attackElapsed >= _attack.Duration)
@@ -251,23 +376,24 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
-        // The blow lands only if the player is still in reach, in front and not behind cover.
-        private void Strike(PlayerCharacter player)
+        // The blow lands only if the focus is still in reach, in front and not behind cover.
+        private void Strike()
         {
-            if (player == null || player.Health.IsDead)
+            if (!HasLivingFocus() || _focusHurtCollider == null)
             {
                 return;
             }
 
             Vector3 feet = transform.position;
-            Vector3 targetFeet = player.transform.position;
+            Vector3 targetFeet = _focusTransform.position;
             if (!EnemyPerception.InReach(feet, transform.forward, targetFeet, _config.AttackReach, _config.AttackAngle))
             {
                 return;
             }
 
             Vector3 chest = feet + Vector3.up * OwnChestHeight;
-            Vector3 targetChest = targetFeet + Vector3.up * PlayerChestHeight;
+            float targetChestHeight = _focusIsPlayer ? PlayerChestHeight : OwnChestHeight;
+            Vector3 targetChest = targetFeet + Vector3.up * targetChestHeight;
             if (!HasLineOfSight(chest, targetChest))
             {
                 return;
@@ -276,7 +402,7 @@ namespace LabyrinthOfEndless.Enemies
             Vector3 direction = (targetChest - chest).normalized;
             float amount = Mathf.Lerp(_attack.MinDamage, _attack.MaxDamage, (float)_random.NextDouble());
             var damage = new DamageInfo(amount, DamageKind.Melee, targetChest - direction * 0.3f, direction, gameObject);
-            if (Damage.TryApply(player.GetComponent<CharacterController>(), damage))
+            if (Damage.TryApply(_focusHurtCollider, damage) && _focusIsPlayer)
             {
                 PlayerHit?.Invoke(damage);
             }

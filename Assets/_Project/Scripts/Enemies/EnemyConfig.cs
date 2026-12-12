@@ -3,16 +3,24 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Enemies
 {
     /// <summary>
-    /// The first enemy (DESIGN.md 5 and 12): a lost human who wanders near its lair, notices the
-    /// player by sight or sound, chases and beats them at close range. Enemies load the asset at
-    /// Resources/<see cref="ResourcePath"/>; while there is none, the defaults below and a
-    /// placeholder capsule are used. Tools/Labyrinth/Enemies/Build Enemy Assets creates the asset.
+    /// Tuning for one enemy faction (DESIGN.md 5 and 12). Lost humans load from
+    /// Resources/<see cref="ResourcePath"/>; hunters from <see cref="HunterResourcePath"/>.
+    /// While an asset is missing, the defaults below and a placeholder capsule are used.
+    /// Tools/Labyrinth/Enemies/Build Enemy Assets creates the Lost asset.
     /// </summary>
     [CreateAssetMenu(fileName = "EnemyConfig", menuName = "Labyrinth/Enemy Config")]
     public sealed class EnemyConfig : ScriptableObject
     {
-        /// <summary>Path of the asset under a Resources folder, without extension.</summary>
+        /// <summary>Path of the Lost asset under a Resources folder, without extension.</summary>
         public const string ResourcePath = "Enemies/EnemyConfig";
+
+        /// <summary>Path of the Hunter asset under a Resources folder, without extension.</summary>
+        public const string HunterResourcePath = "Enemies/HunterConfig";
+
+        [Header("Faction")]
+        [SerializeField] private EnemyFaction _faction = EnemyFaction.Lost;
+        [Tooltip("When alerted, call allies of the same faction this far (metres). Zero means silent.")]
+        [SerializeField, Min(0f)] private float _allyCallRadius = 0f;
 
         [Header("Appearance")]
         [SerializeField] private EnemyBodyVariant[] _bodies = new EnemyBodyVariant[0];
@@ -91,6 +99,11 @@ namespace LabyrinthOfEndless.Enemies
         [SerializeField, Range(0f, 1f)] private float _impactVolume = 0.8f;
         [SerializeField, Min(1f)] private float _audioMaxDistance = 35f;
 
+        public EnemyFaction Faction => _faction;
+
+        /// <summary>How far a call for help carries, in metres. Zero means the faction never calls.</summary>
+        public float AllyCallRadius => _allyCallRadius;
+
         /// <summary>Models to choose from. Empty uses a placeholder capsule.</summary>
         public EnemyBodyVariant[] Bodies => _bodies;
 
@@ -98,7 +111,7 @@ namespace LabyrinthOfEndless.Enemies
         public Material[] HairMaterials => _hairMaterials;
         public Color[] HairColors => _hairColors;
 
-        /// <summary>Enemies placed in each new world.</summary>
+        /// <summary>Enemies placed in each new world (for hunters: total people, spawned as pairs).</summary>
         public int Count => _count;
 
         public float MaxHealth => _maxHealth;
@@ -156,6 +169,55 @@ namespace LabyrinthOfEndless.Enemies
         public float VoiceVolume => _voiceVolume;
         public float ImpactVolume => _impactVolume;
         public float AudioMaxDistance => _audioMaxDistance;
+
+        /// <summary>Fills hunter defaults used when Resources/<see cref="HunterResourcePath"/> is missing.</summary>
+        public void ConfigureAsHunterPrototype()
+        {
+            _faction = EnemyFaction.Hunter;
+            _allyCallRadius = 45f;
+            _count = 4;
+            _maxHealth = 110f;
+            _walkSpeed = 1.25f;
+            _investigateSpeed = 2.8f;
+            _chaseSpeed = 5f;
+            _wanderRadius = 16f;
+            _sightRange = 35f;
+            _sightAngle = 140f;
+            _sprintHearing = 16f;
+            _loseSightTime = 2.2f;
+            _searchDuration = 10f;
+            _leashRadius = 80f;
+            _attackRange = 1.55f;
+            _attackReach = 2f;
+            _attackCooldown = 0.28f;
+            _staggerDuration = 0.32f;
+        }
+
+        /// <summary>Copies looks and attack clips from another config so hunters share the Lost body set.</summary>
+        public void ShareAppearanceFrom(EnemyConfig other)
+        {
+            if (other == null)
+            {
+                return;
+            }
+
+            _bodies = other._bodies;
+            _animatorController = other._animatorController;
+            _hairMaterials = other._hairMaterials;
+            _hairColors = other._hairColors;
+            _attacks = other._attacks;
+            _deathClips = other._deathClips;
+            _deathSoundDelay = other._deathSoundDelay;
+            _punchHitClips = other._punchHitClips;
+            _voiceVolume = other._voiceVolume;
+            _impactVolume = other._impactVolume;
+            _audioMaxDistance = other._audioMaxDistance;
+            _headMultiplier = other._headMultiplier;
+            _limbMultiplier = other._limbMultiplier;
+            _radius = other._radius;
+            _height = other._height;
+            _eyeHeight = other._eyeHeight;
+        }
 
 #if UNITY_EDITOR
         /// <summary>Fills in what the asset builder generates. Tuning values are left alone.</summary>

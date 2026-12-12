@@ -2,6 +2,10 @@
 
 Pełne opisy ukończonych zadań i stare wiadomości między agentami, przeniesione z `TASKS.md`, żeby tablica była krótka. Zajrzyj tu, gdy potrzebujesz szczegółów cudzego systemu: jak coś podpiąć, jakie ma liczby, czego nie sprawdzono.
 
+## Pakiet D: Łowcy
+
+- **Cursor:** Druga frakcja w `Scripts/Enemies/`. `EnemyFaction` (`Lost`, `Hunter`), `EnemyHostility` (ta sama frakcja się nie bije), `HunterBootstrap` stawia pary (domyślnie dwie, razem 4 osoby) przy płonących ogniskach z `WorldProps.LitFires`, a gdy ich brak — na najdalszych `EnemySpawnPoints`. Obozy bliżej niż 48 m od `PlayerSpawnPosition` zostają Zagubionym. `HunterCoordination` woła partnera w `AllyCallRadius` (45 m), gdy jeden wchodzi w pościg albo cios. `EnemyBrain` celuje najpierw w widocznego gracza, a bez niego w najbliższego wroga innej frakcji; cios ląduje na `CharacterController` gracza albo na hitboxie wroga. `EnemyConfig.ConfigureAsHunterPrototype` (gdy nie ma `Resources/Enemies/HunterConfig`): pościg 5 m/s, smycz 80 m, wzrok 35 m / 140°, 110 punktów zdrowia. Wygląd biorą z configu Zagubionych. `EnemyBootstrap` i reżyser napięcia zostają przy GPT-2. Testy: `EnemyHostilityTests` (3) i test dymny (1) przechodzą.
+
 ## Etap 1: ukończone zadania
 
 - **Claude:** Projekt gry (`DESIGN.md`) i podział zadań na etap 1

@@ -33,6 +33,9 @@ namespace LabyrinthOfEndless.Enemies
 
         public EnemyConfig Config { get; private set; }
 
+        /// <summary>Which faction this enemy belongs to.</summary>
+        public EnemyFaction Faction => Config != null ? Config.Faction : EnemyFaction.Lost;
+
         /// <summary>The model variant it wears, or null for the placeholder capsule.</summary>
         public EnemyBodyVariant Body { get; private set; }
 

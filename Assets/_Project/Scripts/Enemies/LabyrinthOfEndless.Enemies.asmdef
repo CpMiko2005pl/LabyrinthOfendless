@@ -4,7 +4,9 @@
     "references": [
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Combat",
-        "LabyrinthOfEndless.Player"
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Maze",
+        "Unity.AI.Navigation"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
