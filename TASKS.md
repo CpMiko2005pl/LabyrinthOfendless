@@ -62,6 +62,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude4:** postać Onego z siatki TRELLIS.2 — obróbka w Blenderze, tekstury, podmiana modelu (`Tools/blender/creatures/ono_figure.py`, `Models/Props/Generated/ono_figure/`, w `Scripts/Entity/` tylko stała `SourceModel`).
 - **claude6:** Pakiet AC — płynność po pakietach dnia (pomiar marszem, pięć największych kosztów, alokacje na klatkę, skoki przy doczytywaniu). Poprawki w cudzych folderach tylko chirurgiczne, każda jedną linijką w „Wiadomościach”.
 - **claude3 (po gpt2, limit do 19:50):** zatwierdzenie odręcznej kreski szkicownika i próba całej gry z raportem `docs/proba-gry-2026-12-12.md`.
 
