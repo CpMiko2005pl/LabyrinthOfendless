@@ -289,8 +289,8 @@ namespace LabyrinthOfEndless.UI
 
         private void Setting(string name, int y, int min, int max, int initial, string unit, System.Action<int> set)
         {
-            Label(_panel, name, y, 34, TextAnchor.MiddleLeft);
-            var number = Label(_panel, initial + unit, y, 34, TextAnchor.MiddleRight);
+            Label(_panel, name, y, 34, TextAnchor.MiddleLeft, _display);
+            var number = Label(_panel, initial + unit, y, 34, TextAnchor.MiddleRight, _display);
             number.color = _accent;
             // The track is the click area: it starts below the name's descenders and ends above the next row.
             var track = Block(_panel, name, 0, y - SliderTrackDrop, 560, SliderTrackHeight, Color.clear);
@@ -333,8 +333,8 @@ namespace LabyrinthOfEndless.UI
         private const int HintAgainY = -162;
         private const int PageLinkRowY = -214;
         private const int PauseLinkRowY = -266;
-        private const int PauseWarningY = -310;
-        private const int PauseButtonY = -388;
+        private const int PauseWarningY = -301;
+        private const int PauseButtonY = -374;
         private const int ButtonY = -330;
         private const int ResultTopY = 160;
         private const int ResultStep = 76;
@@ -390,13 +390,13 @@ namespace LabyrinthOfEndless.UI
             return image;
         }
 
-        internal static Text Label(Transform parent, string caption, int y, int size, TextAnchor alignment)
+        internal static Text Label(Transform parent, string caption, int y, int size, TextAnchor alignment, Font face = null)
         {
             var text = new GameObject(caption, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             text.rectTransform.SetParent(parent, false);
             text.rectTransform.sizeDelta = new Vector2(560, 80);
             text.rectTransform.anchoredPosition = new Vector2(0, y);
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = face ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.color = Ivory;
             text.fontSize = size;
             text.alignment = alignment;

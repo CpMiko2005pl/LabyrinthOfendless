@@ -24,6 +24,7 @@ namespace LabyrinthOfEndless.UI
         Reload,
         Pause,
         Journal,
+        PageTurn,
     }
 
     /// <summary>One line of the controls page: what it does and the key(s), both Polish.</summary>
@@ -45,8 +46,9 @@ namespace LabyrinthOfEndless.UI
 
     /// <summary>
     /// The one list of actions and keys. The keys are those the game reads: the Player map of
-    /// InputSystem_Actions (move, look, sprint, crouch, jump, interact, attack, aim, reload) and
-    /// the keys read by the supplies, the sketchbook and the hideouts (F, H, G, Q, V, M, hold E).
+    /// InputSystem_Actions (move, look, sprint, crouch, jump, interact, attack, aim, reload),
+    /// the keys read by the supplies, the sketchbook and the hideouts (F, H, G, Q, V, M, hold E),
+    /// and the arrows (also A/D) that turn the pages of the journal and the reading view.
     /// </summary>
     public static class ControlsTable
     {
@@ -71,6 +73,7 @@ namespace LabyrinthOfEndless.UI
             new ControlEntry(ControlId.Reload, "Przeładowanie", "R"),
             new ControlEntry(ControlId.Pause, "Pauza i ustawienia", "Esc"),
             new ControlEntry(ControlId.Journal, "Dziennik", "Esc, potem Dziennik"),
+            new ControlEntry(ControlId.PageTurn, "Przewracanie stron", "Strzałki"),
         };
 
         public static IReadOnlyList<ControlEntry> All => s_all;

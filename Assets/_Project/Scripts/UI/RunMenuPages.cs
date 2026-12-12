@@ -16,8 +16,8 @@ namespace LabyrinthOfEndless.UI
         private void AddSettingsExtras(Action reopenSettings)
         {
             bool on = PlayerPrefsStore.Instance.GetInt(HintScheduler.EnabledKey, 1) != 0;
-            Label(_panel, "Podpowiedzi", HintRowY, 34, TextAnchor.MiddleLeft);
-            var state = Label(_panel, "", HintRowY, 34, TextAnchor.MiddleRight);
+            Label(_panel, "Podpowiedzi", HintRowY, 34, TextAnchor.MiddleLeft, _display);
+            var state = Label(_panel, "", HintRowY, 34, TextAnchor.MiddleRight, _display);
             state.color = _accent;
             state.text = on ? "Włączone" : "Wyłączone";
             MakeButton(state, _ =>
@@ -30,7 +30,7 @@ namespace LabyrinthOfEndless.UI
             // The switch covers the right half of the row, clear of the "Podpowiedzi" name.
             state.rectTransform.anchoredPosition = new Vector2(130, HintRowY);
 
-            var again = Label(_panel, "Pokaż podpowiedzi ponownie", HintAgainY, 28, TextAnchor.MiddleLeft);
+            var again = Label(_panel, "Pokaż podpowiedzi ponownie", HintAgainY, 28, TextAnchor.MiddleLeft, _display);
             MakeButton(again, _ =>
             {
                 HintScheduler.ClearSeen(PlayerPrefsStore.Instance, HintCatalog.All);
@@ -143,15 +143,15 @@ namespace LabyrinthOfEndless.UI
         // A row with a name and a value that steps through the options with ‹ and ›.
         private void Choice(string name, int y, int count, int index, Func<int, string> text, Action<int> set)
         {
-            Label(_panel, name, y, 32, TextAnchor.MiddleLeft);
-            var value = Label(_panel, text(index), y, 28, TextAnchor.MiddleCenter);
+            Label(_panel, name, y, 32, TextAnchor.MiddleLeft, _display);
+            var value = Label(_panel, text(index), y, 28, TextAnchor.MiddleCenter, _display);
             value.rectTransform.sizeDelta = new Vector2(220, 60);
             value.rectTransform.anchoredPosition = new Vector2(150, y);
             value.color = _accent;
             for (int side = -1; side <= 1; side += 2)
             {
                 int direction = side;
-                var arrow = Label(_panel, direction < 0 ? "‹" : "›", y + 3, 44, TextAnchor.MiddleCenter);
+                var arrow = Label(_panel, direction < 0 ? "‹" : "›", y + 3, 44, TextAnchor.MiddleCenter, _display);
                 arrow.rectTransform.sizeDelta = new Vector2(52, 60);
                 arrow.rectTransform.anchoredPosition = new Vector2(150 + direction * 142, y + 3);
                 MakeButton(arrow, _ =>

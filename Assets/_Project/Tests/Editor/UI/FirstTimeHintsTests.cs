@@ -170,16 +170,71 @@ namespace LabyrinthOfEndless.Tests.Editor.UI
                 return string.Empty;
             }
 
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Move), text(HintCatalog.Move));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Look), text(HintCatalog.Move));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Interact), text(HintCatalog.Pickup));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Aim), text(HintCatalog.Weapon));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Fire), text(HintCatalog.Weapon));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Flashlight), text(HintCatalog.Dark));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Bandage), text(HintCatalog.Wound));
             StringAssert.Contains(ControlsTable.Keys(ControlId.BarDoor), text(HintCatalog.Hideout));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Interact), text(HintCatalog.Note));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Journal), text(HintCatalog.Journal));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Sketchbook), text(HintCatalog.Sketchbook));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.PageTurn), text(HintCatalog.Sketchbook));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Stone), text(HintCatalog.Stone));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Flare), text(HintCatalog.Flare));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Chalk), text(HintCatalog.Chalk));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Reload), text(HintCatalog.Weapon));
             StringAssert.Contains(ControlsTable.Keys(ControlId.Sprint), text(HintCatalog.SprintCrouch));
+            StringAssert.Contains(ControlsTable.Keys(ControlId.Crouch), text(HintCatalog.SprintCrouch));
+            // Night names no key on purpose: it tells where the night is safer, there is no action.
+        }
+
+        // Every key a hint names must be one of its own actions' keys from the controls table:
+        // a hint never mentions a key that does not exist there. Longer key phrases win, so the
+        // E inside "Przytrzymaj E" does not count as the Interact key.
+        [Test]
+        public void NoHint_MentionsAKeyItShouldNot()
+        {
+            var expected = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<ControlId>>
+            {
+                { HintCatalog.Move, new System.Collections.Generic.HashSet<ControlId> { ControlId.Move, ControlId.Look } },
+                { HintCatalog.SprintCrouch, new System.Collections.Generic.HashSet<ControlId> { ControlId.Sprint, ControlId.Crouch } },
+                { HintCatalog.Pickup, new System.Collections.Generic.HashSet<ControlId> { ControlId.Interact } },
+                { HintCatalog.Weapon, new System.Collections.Generic.HashSet<ControlId> { ControlId.Aim, ControlId.Fire, ControlId.Reload } },
+                { HintCatalog.Dark, new System.Collections.Generic.HashSet<ControlId> { ControlId.Flashlight } },
+                { HintCatalog.Wound, new System.Collections.Generic.HashSet<ControlId> { ControlId.Bandage } },
+                { HintCatalog.Hideout, new System.Collections.Generic.HashSet<ControlId> { ControlId.BarDoor } },
+                { HintCatalog.Note, new System.Collections.Generic.HashSet<ControlId> { ControlId.Interact } },
+                { HintCatalog.Journal, new System.Collections.Generic.HashSet<ControlId> { ControlId.Journal } },
+                { HintCatalog.Sketchbook, new System.Collections.Generic.HashSet<ControlId> { ControlId.Sketchbook, ControlId.PageTurn } },
+                { HintCatalog.Stone, new System.Collections.Generic.HashSet<ControlId> { ControlId.Stone } },
+                { HintCatalog.Flare, new System.Collections.Generic.HashSet<ControlId> { ControlId.Flare } },
+                { HintCatalog.Chalk, new System.Collections.Generic.HashSet<ControlId> { ControlId.Chalk } },
+                { HintCatalog.Night, new System.Collections.Generic.HashSet<ControlId>() },
+            };
+
+            foreach (HintDef def in HintCatalog.All)
+            {
+                Assert.That(expected.ContainsKey(def.Id), "hint without a key map: " + def.Id);
+                string rest = def.Text;
+                var mentioned = new System.Collections.Generic.HashSet<ControlId>();
+                var longestFirst = new System.Collections.Generic.List<ControlEntry>(ControlsTable.All);
+                longestFirst.Sort((a, b) => b.Keys.Length.CompareTo(a.Keys.Length));
+                foreach (ControlEntry entry in longestFirst)
+                {
+                    var match = System.Text.RegularExpressions.Regex.Match(rest,
+                        @"\b" + System.Text.RegularExpressions.Regex.Escape(entry.Keys) + @"\b");
+                    if (match.Success)
+                    {
+                        mentioned.Add(entry.Id);
+                        rest = rest.Remove(match.Index, match.Length);
+                    }
+                }
+
+                Assert.That(mentioned, Is.EquivalentTo(expected[def.Id]), "hint '" + def.Id + "'");
+            }
         }
     }
 }
