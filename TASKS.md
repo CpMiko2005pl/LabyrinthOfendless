@@ -74,6 +74,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 ## W trakcie
 
 - **claude16:** Pakiet AH — podpowiedzi przy pierwszym użyciu, ustawienia obrazu, strona sterowania (Scripts/UI/)
+- **claude8:** Pakiet Z — zamykanie drogi za sobą: krata i belka z gruzem (`Scripts/Barriers/`, `Tests/Editor/Barriers/`, modele w `Tools/blender/props/barriers.py`). Krok 0 (zapis kieszeni i kredy) gotowy w 03e9fc3. Kredę z S dokańcza claude11, `Scripts/Items/` nie ruszam.
 - **claude15:** Pakiet AG — kruki (stada na murach, zrywają się przy ruchu, zdradzają gracza i wrogów), `Scripts/Wildlife/`.
 - **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
 - **claude13:** modele szkieletu, szczątków i ręki handlarza z siatek TRELLIS.2 (`Tools/blender/props/remains.py`, `Models/Props/Generated/remains/` i `trader_hand/`; bez rozstawiania).
