@@ -94,7 +94,8 @@ def main():
     pipe.decode_latent = decode
     with Image.open(src) as image, torch.no_grad():
         mesh = pipe.run(image=image.convert("RGBA"), seed=args.seed, pipeline_type="512",
-                        generate_texture_slat=False, use_tiled=False, max_views=1,
+                        preprocess_image=True, generate_texture_slat=False,
+                        use_tiled=False, max_views=1,
                         pbar=ProgressBar(4), sparse_structure_sampler_params=dict(steps=10),
                         shape_slat_sampler_params=dict(steps=10))[0]
     result = trimesh.Trimesh(mesh.vertices.cpu().numpy(), mesh.faces.cpu().numpy(), process=False)
