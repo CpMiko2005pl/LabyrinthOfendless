@@ -19,6 +19,18 @@ namespace LabyrinthOfEndless.Environment
         private const float MeanCloud = (ThinCloud + ThickCloud) * 0.5f;
         private const float NightBoost = 1f;
 
+        /// <summary>
+        /// How much of the sky's brightness reaches the stone. Below 1: the walls are wet and
+        /// dark under a heavy sky, and stand against it rather than glow with it.
+        /// </summary>
+        public const float Strength = 0.8f;
+
+        /// <summary>
+        /// How far the ambient light is pulled from the colour of the sky toward white. The
+        /// sky and the fog are blue-grey; the stone and the moss keep their own colour.
+        /// </summary>
+        public const float Neutrality = 0.7f;
+
         private static readonly Vector3[] s_directions = FibonacciSphere(DirectionCount);
 
         /// <summary>The ambient probe for a state of the sky.</summary>
@@ -31,11 +43,11 @@ namespace LabyrinthOfEndless.Environment
             float weight = 17f / (8f * DirectionCount);
             // At night a little more than the sky gives: an eye used to the dark still makes
             // out the stone, and the image must not sink into plain black.
-            float boost = 1f + NightBoost * state.Darkness;
+            float boost = Strength * (1f + NightBoost * state.Darkness);
             for (int i = 0; i < s_directions.Length; i++)
             {
                 Vector3 direction = s_directions[i];
-                probe.AddDirectionalLight(direction, Radiance(direction, state), weight * boost);
+                probe.AddDirectionalLight(direction, Neutral(Radiance(direction, state)), weight * boost);
             }
 
             return probe;
@@ -67,6 +79,15 @@ namespace LabyrinthOfEndless.Environment
             Color color = deck + state.SunGlow * (sunGlow * 0.85f) + state.MoonGlow * (moonGlow * 0.85f);
             color.a = 1f;
             return color;
+        }
+
+        /// <summary>A colour pulled toward a grey of the same brightness by <see cref="Neutrality"/>.</summary>
+        public static Color Neutral(Color color)
+        {
+            float luminance = 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
+            Color result = Color.Lerp(color, new Color(luminance, luminance, luminance), Neutrality);
+            result.a = 1f;
+            return result;
         }
 
         private static Vector3[] FibonacciSphere(int count)

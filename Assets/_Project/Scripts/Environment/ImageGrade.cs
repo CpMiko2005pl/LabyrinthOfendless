@@ -8,7 +8,8 @@ namespace LabyrinthOfEndless.Environment
     /// <summary>
     /// The final image: a global post-processing Volume made from code. Filmic tonemapping,
     /// a cold and restrained grade, a little bloom for the Beacon and for fire, a vignette
-    /// and film grain. The exposure follows the time of day; everything else is fixed here.
+    /// and film grain. The exposure and the saturation follow the time of day; everything
+    /// else is fixed here.
     /// Warm colour is reserved for fire, so nothing in the grade leans warm.
     /// </summary>
     public sealed class ImageGrade : IDisposable
@@ -20,14 +21,17 @@ namespace LabyrinthOfEndless.Environment
 
         // The grade.
         private const float Contrast = 15f;
-        private const float Saturation = -10f;
-        private const float Temperature = -2f;
-        private const float Tint = -6f;
-        private static readonly Color s_colorFilter = new Color(0.97f, 1f, 0.985f);
-        // Shadows lean toward a cold green, the rest stays neutral.
-        private static readonly Vector4 s_shadows = new Vector4(0.96f, 1.01f, 1.0f, 0f);
+        private const float Saturation = -5f;
+        // In the dark the eye loses colour before it loses shape.
+        private const float NightSaturation = -30f;
+        private const float Temperature = 0f;
+        private const float Tint = 0f;
+        private static readonly Color s_colorFilter = Color.white;
+        // A split of tones: the sky and the fog lean toward a cold blue, while the dark stone
+        // and the moss are held at a neutral grey-green instead of taking the blue of the sky.
+        private static readonly Vector4 s_shadows = new Vector4(1.03f, 1.02f, 0.96f, 0f);
         private static readonly Vector4 s_midtones = new Vector4(1f, 1f, 1f, 0f);
-        private static readonly Vector4 s_highlights = new Vector4(1f, 1f, 1f, 0f);
+        private static readonly Vector4 s_highlights = new Vector4(0.95f, 0.99f, 1.05f, 0f);
 
         // Added to the exposure of the time of day: ACES darkens the middle of the range.
         private const float BaseExposure = 0.4f;
@@ -104,10 +108,15 @@ namespace LabyrinthOfEndless.Environment
         }
 
         /// <summary>Exposure of the final image, in stops.</summary>
-        public float Exposure
+        public float Exposure => _colorAdjustments.postExposure.value - BaseExposure;
+
+        /// <summary>Follows the time of day: exposure in stops, darkness 0 (day) to 1 (deep night).</summary>
+        public void Apply(float exposure, float darkness)
         {
-            get => _colorAdjustments.postExposure.value - BaseExposure;
-            set => _colorAdjustments.postExposure.value = value + BaseExposure;
+            _colorAdjustments.postExposure.value = exposure + BaseExposure;
+            // Squared: dawn and dusk keep their colour, only the real night loses it.
+            darkness = Mathf.Clamp01(darkness);
+            _colorAdjustments.saturation.value = Mathf.Lerp(Saturation, NightSaturation, darkness * darkness);
         }
 
         public void Dispose()

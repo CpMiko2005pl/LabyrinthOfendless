@@ -302,7 +302,7 @@ namespace LabyrinthOfEndless.Environment
 
             if (_grade != null)
             {
-                _grade.Exposure = _state.Exposure;
+                _grade.Apply(_state.Exposure, _state.Darkness);
             }
 
             Atmosphere.Publish(_time, _state.Darkness, _fog.Visibility, _clockPaused);

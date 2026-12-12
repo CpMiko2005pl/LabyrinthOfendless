@@ -29,7 +29,7 @@ namespace LabyrinthOfEndless.Environment
         private const float MinLightElevation = 12f;
 
         private const float MoonLightIntensity = 0.13f;
-        private const float MoonGlowBrightness = 0.10f;
+        private const float MoonGlowBrightness = 0.13f;
         private const float MoonDiscBrightness = 9f;
 
         // The fog is a little darker than the cloud deck near the horizon: a grey band under
@@ -37,10 +37,11 @@ namespace LabyrinthOfEndless.Environment
         private const float FogBrightness = 0.78f;
 
         private static readonly Color s_nightTint = new Color(0.58f, 0.68f, 0.86f);
-        private static readonly Color s_twilightTint = new Color(0.64f, 0.73f, 0.90f);
+        private static readonly Color s_twilightTint = new Color(0.60f, 0.72f, 0.90f);
 
-        // Warm colour belongs to fire. The low sun only gets a pale, barely warm white, and
-        // only in the glow around it; the light on the stone stays neutral.
+        // The sky and the fog are a cold blue-grey at every hour. Warm colour belongs to fire:
+        // the low sun only gets a pale, barely warm white, and only in the glow around it;
+        // the light on the stone stays neutral.
         private static readonly Color s_sunGlowColor = new Color(1.00f, 0.95f, 0.89f);
         private static readonly Color s_sunLightColor = new Color(1.00f, 0.985f, 0.96f);
         private static readonly Color s_moonColor = new Color(0.78f, 0.86f, 1.00f);
@@ -53,13 +54,13 @@ namespace LabyrinthOfEndless.Environment
             new DayKey(0.000f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.00f, 0.45f, 1.5f), // midnight
             new DayKey(0.120f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.15f, 0.45f, 1.5f),
             new DayKey(0.150f, s_twilightTint,                     0.120f, 0.00f, 0.25f, 0f, 0.80f, 0.35f, 1.20f, 0.70f, 1.0f), // first light
-            new DayKey(0.172f, new Color(0.80f, 0.86f, 0.97f),     0.380f, 0.00f, 0.50f, 0f, 0.50f, 0.00f, 1.30f, 1.30f, 0.35f), // sunrise
-            new DayKey(0.200f, new Color(0.90f, 0.94f, 0.99f),     0.720f, 0.40f, 0.60f, 0f, 0.28f, 0.00f, 1.30f, 1.90f, 0f), // dawn: the game starts here
-            new DayKey(0.270f, new Color(0.92f, 0.955f, 1.00f),     0.900f, 0.48f, 0.50f, 0f, 0.05f, 0.00f, 1.05f, 2.30f, -0.2f),
-            new DayKey(0.500f, new Color(0.935f, 0.965f, 1.00f),     0.950f, 0.52f, 0.45f, 0f, 0.00f, 0.00f, 0.90f, 2.50f, -0.3f), // noon
-            new DayKey(0.730f, new Color(0.92f, 0.955f, 1.00f),     0.900f, 0.48f, 0.50f, 0f, 0.05f, 0.00f, 1.00f, 2.30f, -0.2f),
-            new DayKey(0.800f, new Color(0.85f, 0.90f, 0.98f),     0.550f, 0.35f, 0.60f, 0f, 0.32f, 0.00f, 1.20f, 1.70f, 0.1f), // dusk
-            new DayKey(0.828f, new Color(0.74f, 0.81f, 0.95f),     0.290f, 0.00f, 0.45f, 0f, 0.55f, 0.00f, 1.25f, 1.20f, 0.45f), // sunset
+            new DayKey(0.172f, new Color(0.64f, 0.81f, 0.97f),     0.410f, 0.00f, 0.50f, 0f, 0.50f, 0.00f, 1.30f, 1.30f, 0.35f), // sunrise
+            new DayKey(0.200f, new Color(0.67f, 0.87f, 1.00f),     0.780f, 0.38f, 0.60f, 0f, 0.28f, 0.00f, 1.30f, 1.90f, 0f), // dawn: the game starts here
+            new DayKey(0.270f, new Color(0.69f, 0.88f, 1.00f),     0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.90f, 2.30f, -0.3f),
+            new DayKey(0.500f, new Color(0.71f, 0.89f, 1.00f),     1.100f, 0.38f, 0.45f, 0f, 0.00f, 0.00f, 0.60f, 2.50f, -0.5f), // noon
+            new DayKey(0.730f, new Color(0.69f, 0.88f, 1.00f),     0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.80f, 2.30f, -0.3f),
+            new DayKey(0.800f, new Color(0.64f, 0.84f, 0.99f),     0.590f, 0.33f, 0.60f, 0f, 0.32f, 0.00f, 1.20f, 1.70f, 0.1f), // dusk
+            new DayKey(0.828f, new Color(0.61f, 0.77f, 0.94f),     0.310f, 0.00f, 0.45f, 0f, 0.55f, 0.00f, 1.25f, 1.20f, 0.45f), // sunset
             new DayKey(0.850f, s_twilightTint,                     0.120f, 0.00f, 0.20f, 0f, 0.82f, 0.40f, 1.20f, 0.70f, 1.0f), // last light
             new DayKey(0.880f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.10f, 0.45f, 1.5f),
         };
@@ -75,7 +76,7 @@ namespace LabyrinthOfEndless.Environment
             state.MoonDirection = MoonDirection(time);
 
             Color tint = key.Tint;
-            Color pale = Color.Lerp(tint, Color.white, 0.45f);
+            Color pale = Color.Lerp(tint, Color.white, 0.25f);
             float brightness = key.Brightness;
 
             state.SkyZenith = tint * (brightness * 0.72f);

@@ -53,7 +53,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
         }
 
         [Test]
-        public void AnEvenSky_GivesAmbientLightOfItsOwnColour()
+        public void AnEvenSky_LightsEverySideAlike_WithItsOwnBrightness()
         {
             var color = new Color(0.4f, 0.5f, 0.6f);
             var state = new AtmosphereState
@@ -71,12 +71,26 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
             var results = new Color[directions.Length];
             probe.Evaluate(directions, results);
 
+            Color expected = SkyAmbient.Neutral(color) * SkyAmbient.Strength;
             foreach (Color result in results)
             {
-                Assert.That(result.r, Is.EqualTo(color.r).Within(0.03f));
-                Assert.That(result.g, Is.EqualTo(color.g).Within(0.03f));
-                Assert.That(result.b, Is.EqualTo(color.b).Within(0.03f));
+                Assert.That(result.r, Is.EqualTo(expected.r).Within(0.03f));
+                Assert.That(result.g, Is.EqualTo(expected.g).Within(0.03f));
+                Assert.That(result.b, Is.EqualTo(expected.b).Within(0.03f));
             }
+        }
+
+        [Test]
+        public void TheAmbientLight_IsCloserToWhiteThanTheSky()
+        {
+            var sky = new Color(0.5f, 0.7f, 1f);
+            Color ambient = SkyAmbient.Neutral(sky);
+
+            Assert.That(ambient.b - ambient.r, Is.LessThan((sky.b - sky.r) * 0.5f));
+            Assert.That(ambient.b, Is.GreaterThanOrEqualTo(ambient.r), "still never warm");
+            float before = 0.2126f * sky.r + 0.7152f * sky.g + 0.0722f * sky.b;
+            float after = 0.2126f * ambient.r + 0.7152f * ambient.g + 0.0722f * ambient.b;
+            Assert.That(after, Is.EqualTo(before).Within(1e-4f), "same brightness");
         }
 
         [Test]
