@@ -272,9 +272,16 @@ namespace LabyrinthOfEndless.Traps
 
         // ---- Streaming ----
 
+        private const int MaxPlansPerFrame = 1;
+        private const int MaxLinesPerFrame = 2;
+        private int _plannedThisSync;
+        private int _createdThisSync;
+
         private void Sync(MazeWorld world)
         {
             _dirty = false;
+            _plannedThisSync = 0;
+            _createdThisSync = 0;
             _retryAt = float.PositiveInfinity;
             _present.Clear();
             _regions.Clear();
@@ -300,6 +307,14 @@ namespace LabyrinthOfEndless.Traps
 
                 if (!_plans.TryGetValue(bundle.Coordinates, out List<TrapSite> plan))
                 {
+                    // Planning a region walks its whole maze: one region a frame.
+                    if (_plannedThisSync >= MaxPlansPerFrame)
+                    {
+                        _dirty = true;
+                        continue;
+                    }
+
+                    _plannedThisSync++;
                     plan = TrapSites.Plan(bundle, start);
                     _plans.Add(bundle.Coordinates, plan);
                 }
@@ -350,7 +365,7 @@ namespace LabyrinthOfEndless.Traps
                 _plans.Remove(_stalePlans[i]);
             }
 
-            if (_active.Count != _loggedCount)
+            if (!_dirty && _active.Count != _loggedCount)
             {
                 _loggedCount = _active.Count;
                 Debug.Log($"[Traps] {_active.Count} bell lines in the loaded area; {TrapMemory.Carried} carried.");
@@ -376,6 +391,14 @@ namespace LabyrinthOfEndless.Traps
                 Release(site.Id);
             }
 
+            // Building a line takes raycasts and a handful of objects: a few a frame, the rest next frame.
+            if (_createdThisSync >= MaxLinesPerFrame)
+            {
+                _dirty = true;
+                return;
+            }
+
+            _createdThisSync++;
             if (!Resolve(region, site, out Vector3 a, out Vector3 b))
             {
                 return;

@@ -14,6 +14,8 @@ namespace LabyrinthOfEndless.Enemies
     /// campfires, else at the farthest spots, out of sight and at least 48 m from the player.
     /// A pair that dies is remembered by its spot id for the rest of the run and in the save.
     /// Origin shifts move hunters with every other enemy in <see cref="EnemyBootstrap"/>.
+    /// The events only ask for placement: <see cref="HunterPlacement"/> does it in the frames
+    /// after, at most one hunter a frame, so loading the world does not stall on building bodies.
     /// </summary>
     public static class HunterBootstrap
     {
@@ -31,6 +33,10 @@ namespace LabyrinthOfEndless.Enemies
         private static EnemyConfig s_defaults;
         private static bool s_listeningProps;
         private static int s_nextPair;
+        private static bool s_fillWanted;
+        private static bool s_pruneWanted;
+        private static PendingPair s_pending;
+        private static HunterPlacement s_placement;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
@@ -41,6 +47,17 @@ namespace LabyrinthOfEndless.Enemies
             WorldEvents.Unloaded += OnWorldUnloaded;
             WorldEvents.AreaChanged -= OnAreaChanged;
             WorldEvents.AreaChanged += OnAreaChanged;
+            WorldEvents.OriginShifted -= OnOriginShifted;
+            WorldEvents.OriginShifted += OnOriginShifted;
+        }
+
+        // The second member of a pair started last frame stands where the first was placed beside.
+        private static void OnOriginShifted(Vector3 offset)
+        {
+            if (s_pending != null)
+            {
+                s_pending.SecondPosition += offset;
+            }
         }
 
         /// <summary>The hunter config from Resources, or one with the defaults while the asset does not exist.</summary>
@@ -84,13 +101,15 @@ namespace LabyrinthOfEndless.Enemies
                 return;
             }
 
-            Prune();
-            Fill(world);
+            s_pruneWanted = true;
+            WantFill();
         }
 
         private static void OnWorldUnloaded()
         {
             DespawnHunters();
+            s_fillWanted = false;
+            s_pruneWanted = false;
             if (s_listeningProps)
             {
                 WorldProps.Changed -= OnPropsChanged;
@@ -106,7 +125,54 @@ namespace LabyrinthOfEndless.Enemies
                 return;
             }
 
-            Fill(world);
+            WantFill();
+        }
+
+        private static void WantFill()
+        {
+            s_fillWanted = true;
+            if (s_placement == null)
+            {
+                s_placement = new GameObject("Hunter Placement").AddComponent<HunterPlacement>();
+            }
+
+            s_placement.enabled = true;
+        }
+
+        /// <summary>
+        /// One frame of placement: the second member of a pair started last frame, or a prune and
+        /// the first member of the next pair. False when there is nothing left to do.
+        /// </summary>
+        internal static bool Step()
+        {
+            if (s_pending != null)
+            {
+                FinishPair();
+                return true;
+            }
+
+            if (!s_fillWanted)
+            {
+                return false;
+            }
+
+            s_fillWanted = false;
+            IWorld world = WorldEvents.Current;
+            if (RunMode.IsWalk || world == null || !GameScenes.IsLabyrinthActive)
+            {
+                s_pruneWanted = false;
+                return false;
+            }
+
+            if (s_pruneWanted)
+            {
+                s_pruneWanted = false;
+                Prune();
+            }
+
+            // A pair was started: look for the next one once it stands.
+            s_fillWanted = Fill(world);
+            return s_fillWanted || s_pending != null;
         }
 
         private static void EnsurePropsListener()
@@ -151,14 +217,15 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
-        private static void Fill(IWorld world)
+        // Starts at most one pair (its first member stands this frame, the second the next).
+        private static bool Fill(IWorld world)
         {
             EnemyConfig config = LoadConfig();
             int pairCount = Mathf.Max(0, config.Count / 2);
             PlayerCharacter player = PlayerCharacter.Instance;
             if (pairCount == 0 || player == null || player.Camera == null || player.Health.IsDead)
             {
-                return;
+                return false;
             }
 
             int living = 0;
@@ -173,7 +240,7 @@ namespace LabyrinthOfEndless.Enemies
             int total = CountLivingEnemies();
             if (living >= pairCount || total + 2 > EnemyBootstrap.MaxEnemies)
             {
-                return;
+                return false;
             }
 
             IReadOnlyList<WorldSpot> spots = world.EnemySpots;
@@ -188,8 +255,7 @@ namespace LabyrinthOfEndless.Enemies
             HunterCamps.Order(s_positions, WorldProps.LitFires, eye, s_order);
             GeometryUtility.CalculateFrustumPlanes(camera, Frustum);
             CollectLiving(s_hunters);
-            int placed = 0;
-            for (int k = 0; k < s_order.Count && living < pairCount && total + 2 <= EnemyBootstrap.MaxEnemies; k++)
+            for (int k = 0; k < s_order.Count; k++)
             {
                 WorldSpot spot = spots[s_order[k]];
                 Vector3 camp = HunterCamps.CampAt(spot.Position, WorldProps.LitFires);
@@ -202,25 +268,19 @@ namespace LabyrinthOfEndless.Enemies
                 }
 
                 var random = new System.Random(world.Seed ^ spot.Id.GetHashCode() ^ 0x48E7);
-                if (!TrySpawnPair(config, camp, random, spot.Id, world.RegionDepth))
+                if (!TryStartPair(config, camp, random, spot.Id, world.RegionDepth))
                 {
                     EnemyBootstrap.ReleaseSpot(spot.Id);
                     continue;
                 }
 
-                s_hunters.Add(camp);
-                living++;
-                total += 2;
-                placed++;
+                return living + 1 < pairCount;
             }
 
-            if (placed > 0)
-            {
-                Debug.Log($"[Hunters] Placed {placed} pairs; {living} living pairs in the area.");
-            }
+            return false;
         }
 
-        private static bool TrySpawnPair(EnemyConfig config, Vector3 camp, System.Random random, long spotId, int depth)
+        private static bool TryStartPair(EnemyConfig config, Vector3 camp, System.Random random, long spotId, int depth)
         {
             Vector3 right = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f) * Vector3.right;
             Vector3 a = camp + right * (PairSeparation * 0.5f);
@@ -248,17 +308,43 @@ namespace LabyrinthOfEndless.Enemies
             while (new System.Random(secondSeed).Next(4) == firstOutfit);
 
             EnemyCharacter first = EnemyCharacter.Spawn(config, a, faceA, firstSeed);
-            EnemyCharacter second = EnemyCharacter.Spawn(config, b, faceB, secondSeed);
             float health = config.MaxHealth * LostPopulation.Strength(depth);
             first.Health.Initialize(health);
-            second.Health.Initialize(health);
-            var record = new Camp(spotId, first, second);
+            s_pending = new PendingPair(config, spotId, first, b, faceB, secondSeed, health);
+            return true;
+        }
+
+        private static void FinishPair()
+        {
+            PendingPair pending = s_pending;
+            s_pending = null;
+            EnemyCharacter first = pending.First;
+            if (first == null || first.IsDead)
+            {
+                // Gone in the frame between (the world was torn down or it was killed): no camp.
+                EnemyBootstrap.ReleaseSpot(pending.SpotId);
+                s_fillWanted = true;
+                return;
+            }
+
+            EnemyCharacter second = EnemyCharacter.Spawn(pending.Config, pending.SecondPosition, pending.SecondFacing, pending.SecondSeed);
+            second.Health.Initialize(pending.Health);
+            var record = new Camp(pending.SpotId, first, second);
             s_camps.Add(record);
             // A pair that dies together leaves its camp empty for the rest of the run (and in the save).
             first.Health.Died += _ => OnMemberDied(record);
             second.Health.Died += _ => OnMemberDied(record);
             LinkPair(s_nextPair++, first, second);
-            return true;
+            int living = 0;
+            for (int i = 0; i < s_camps.Count; i++)
+            {
+                if (s_camps[i].IsAlive)
+                {
+                    living++;
+                }
+            }
+
+            Debug.Log($"[Hunters] Placed 1 pairs; {living} living pairs in the area.");
         }
 
         private static void OnMemberDied(Camp camp)
@@ -333,6 +419,12 @@ namespace LabyrinthOfEndless.Enemies
 
         private static void DespawnHunters()
         {
+            if (s_pending != null)
+            {
+                EnemyBootstrap.ReleaseSpot(s_pending.SpotId);
+                s_pending = null;
+            }
+
             for (int i = 0; i < s_camps.Count; i++)
             {
                 EnemyBootstrap.ReleaseSpot(s_camps[i].Id);
@@ -347,6 +439,28 @@ namespace LabyrinthOfEndless.Enemies
                     Object.Destroy(enemy.gameObject);
                 }
             }
+        }
+
+        private sealed class PendingPair
+        {
+            public PendingPair(EnemyConfig config, long spotId, EnemyCharacter first, Vector3 secondPosition, Quaternion secondFacing, int secondSeed, float health)
+            {
+                Config = config;
+                SpotId = spotId;
+                First = first;
+                SecondPosition = secondPosition;
+                SecondFacing = secondFacing;
+                SecondSeed = secondSeed;
+                Health = health;
+            }
+
+            public EnemyConfig Config { get; }
+            public long SpotId { get; }
+            public EnemyCharacter First { get; }
+            public Vector3 SecondPosition { get; set; }
+            public Quaternion SecondFacing { get; }
+            public int SecondSeed { get; }
+            public float Health { get; }
         }
 
         private sealed class Camp
@@ -375,6 +489,10 @@ namespace LabyrinthOfEndless.Enemies
             s_listeningProps = false;
             s_camps.Clear();
             s_nextPair = 0;
+            s_fillWanted = false;
+            s_pruneWanted = false;
+            s_pending = null;
+            s_placement = null;
         }
     }
 }
