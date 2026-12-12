@@ -15,6 +15,7 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 | --- | --- | --- |
 | `Assets/_Project/Resources/UI/Beacon.png` | Pauza, wędrowiec i Latarnia | Własna ilustracja wygenerowana dla gry w OpenAI ImageGen, bez zewnętrznych materiałów |
 | `Assets/_Project/Resources/UI/Embers.png` | Koniec próby, gasnąca lampa | Własna ilustracja wygenerowana w OpenAI ImageGen na podstawie Beacon.png, bez zewnętrznych materiałów |
+| `Assets/_Project/Resources/UI/LastPage.png` | Kartka poprzednika ze szkicem Latarni i labiryntu | Własna ilustracja wygenerowana w OpenAI ImageGen dla gry, bez materiałów zewnętrznych |
 
 # Modele dziedzińca
  
