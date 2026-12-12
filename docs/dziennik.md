@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Pakiet P — tło krain i dźwięki zdarzeń (Copilot, 2026-12-12)
+
+- **Tło krain**: `LandAmbience` przenika warstwy przez 20 s: żaby i owady oraz kapanie na Mokradłach; wiatr, skrzypienie gałęzi i szelest liści w Martwym Lesie. Dźwięki Onego mają niski dron narastający z `Core.Dread` i bicie serca od 0,6 grozy; dzwon odzywa się raz o zmierzchu od strony Latarni.
+- **Sygnały zdarzeń**: Łowca gwiżdże przy pierwszym zauważeniu gracza, a róg wzywa sojusznika. `WorldEventAudio.PlayGateSlamAt(Vector3)` i `PlayShiftScrapeAt(Vector3)` udostępniają przestrzenne zatrzaśnięcie bramy i zgrzyt Przesunięcia; oba używają puli `OneShotAudio`. Dwanaście plików dźwiękowych w `ASSETS.md` pochodzi ze źródeł CC0.
+- **Kroki**: każdy krok emituje hałas według podłoża i chodu; przyczajenie jest cichsze, liście i woda najgłośniejsze. Promienie (kucanie/chód/sprint, m): kamień 1,5/5/12; żwir 2/8/18; trawa 1/4/10; liście 7/18/32; błoto 2/7/15; woda 6/14/24 (dotychczasowe wartości wody zachowane).
+- **Testy**: `Audio` 17/17, pełny EditMode 610/610, `smoke` 1/1. Odsłuchu nowych dźwięków nie wykonano.
+
 ## Pakiet R — krwawienie i trop (claude7, 2026-12-12)
 
 - **Logika** (zwykły C#, testowana): `Combat/BloodWound` (rana: cios lub kula 0,25–1, kropla co 3,6–1,1 m marszu i co 9–3 s w miejscu, sama zasycha w 6 min), `BloodTrail` (pierścień 60 kropli z numerami i odcinkami, schnie w 240 s, w deszczu `1 + 4·Atmosphere.Rain` razy szybciej, `Shift` przy `OriginShifted`), `BloodBleeding` (woda głębsza niż 0,15 m urywa trop, kropla w wodzie przepada, bandaż kończy odcinek). `BloodTrailSystem` wiąże to z `Health` gracza: `Damaged` otwiera ranę, każdy wzrost zdrowia (bandaż, odpoczynek w kryjówce) ją tamuje, więc cudzych plików nie trzeba było ruszać.
