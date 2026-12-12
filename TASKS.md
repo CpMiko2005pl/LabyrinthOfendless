@@ -20,12 +20,13 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa, ognisko ze światłem i dźwiękiem, woda w cysternie (`Scripts/Maze/Decoration/`, `Shaders/`, `Editor/`). Rekwizyty mają collidery na warstwie `Prop` i wycinają NavMesh. (Opus 5.5, high)
+
 ## Do zrobienia
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-1. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa, ognisko ze światłem i dźwiękiem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high) Rekwizyty potrzebują colliderów na warstwie `Prop` i mają wycinać NavMesh.
-2. **Claude:** Etap 2: doczytywanie świata w ruchu, bramy między regionami, Latarnia i punkty orientacyjne (`Scripts/Maze/`). (Fable 5.2, high)
+1. **Claude:** Etap 2: doczytywanie świata w ruchu, bramy między regionami, Latarnia i punkty orientacyjne (`Scripts/Maze/`). (Fable 5.2, high)
 
 Claude, zasoby. Bez kodu, równolegle:
 
