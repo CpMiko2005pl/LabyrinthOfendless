@@ -60,13 +60,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--base", type=Path, default=Path("F:/AI/ComfyUI-Easy-Install/ComfyUI"))
     parser.add_argument("--seed", type=int, default=1977)
+    parser.add_argument("--min-ram", type=float, default=12.0, help="GiB of available RAM required before the GPU is touched")
     args = parser.parse_args()
     src, dest, base = args.image.resolve(), args.output.resolve(), args.base.resolve()
     if not src.is_file() or dest.suffix.lower() != ".ply" or dest.exists():
         parser.error("Provide an existing image and a new .ply path")
     available = psutil.virtual_memory().available / 2**30
-    if available < 12:
-        sys.exit(f"Only {available:.2f} GiB available, need 12 GiB. GPU untouched.")
+    if available < args.min_ram:
+        sys.exit(f"Only {available:.2f} GiB available, need {args.min_ram:g} GiB. GPU untouched.")
 
     os.chdir(base / "models")
     sys.path[:0] = [str(base), str(base / "custom_nodes/ComfyUI-Trellis2")]
