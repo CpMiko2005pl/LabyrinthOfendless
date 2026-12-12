@@ -17,7 +17,9 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 | `Assets/_Project/Resources/UI/Embers.png` | Koniec próby, gasnąca lampa | Własna ilustracja wygenerowana w OpenAI ImageGen na podstawie Beacon.png, bez zewnętrznych materiałów |
 
 # Modele dziedzińca
-
+ 
+ - `Assets/_Project/Models/Props/Generated/stone_well/` — własny projekt cembrowiny w OpenAI ImageGen, geometria z lokalnego TRELLIS.2, retopologia `well_ring.py` i Blender 5.1. Mapy PBR 1K [Mossy Rock](https://polyhaven.com/a/mossy_rock) z Poly Haven, CC0.
+ 
 - `Assets/_Project/Models/Props/Generated/veiled_statue/` — posąg z cokołem. Skany CC0 [Gothic Statue](https://polyhaven.com/a/gothic_statue) i [Rock Pitted Mossy](https://polyhaven.com/a/rock_pitted_mossy) z Poly Haven. Redukcja, model cokołu i atlas PBR 1K w Blenderze 5.1 (`Tools/blender/props/courtyard.py`).
 
 # Zasoby zewnętrzne
