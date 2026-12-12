@@ -237,8 +237,18 @@ namespace LabyrinthOfEndless.Enemies
 
             Quaternion faceA = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
             Quaternion faceB = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
-            EnemyCharacter first = EnemyCharacter.Spawn(config, a, faceA, random.Next());
-            EnemyCharacter second = EnemyCharacter.Spawn(config, b, faceB, random.Next());
+            // EnemyAppearance uses the first roll for the outfit, before picking a body.
+            int firstSeed = random.Next();
+            int firstOutfit = new System.Random(firstSeed).Next(4);
+            int secondSeed;
+            do
+            {
+                secondSeed = random.Next();
+            }
+            while (new System.Random(secondSeed).Next(4) == firstOutfit);
+
+            EnemyCharacter first = EnemyCharacter.Spawn(config, a, faceA, firstSeed);
+            EnemyCharacter second = EnemyCharacter.Spawn(config, b, faceB, secondSeed);
             float health = config.MaxHealth * LostPopulation.Strength(depth);
             first.Health.Initialize(health);
             second.Health.Initialize(health);
