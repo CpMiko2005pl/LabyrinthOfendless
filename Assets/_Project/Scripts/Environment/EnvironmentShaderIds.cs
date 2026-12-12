@@ -29,6 +29,9 @@ namespace LabyrinthOfEndless.Environment
         public static readonly int BeaconDir = Shader.PropertyToID("_LabyrinthBeaconDir");
         public static readonly int BeaconColor = Shader.PropertyToID("_LabyrinthBeaconColor");
 
+        public static readonly int Lightning = Shader.PropertyToID("_LabyrinthLightning");
+        public static readonly int LightningColor = Shader.PropertyToID("_LabyrinthLightningColor");
+
         public static readonly int FaceForward = Shader.PropertyToID("_FaceForward");
         public static readonly int FaceRight = Shader.PropertyToID("_FaceRight");
         public static readonly int FaceDown = Shader.PropertyToID("_FaceDown");

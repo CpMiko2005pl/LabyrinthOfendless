@@ -207,6 +207,18 @@ half3 LabyrinthSkyColor(float3 dir, bool sharp)
     }
 
     // -------------------------------------------------------------------------------------
+    // Lightning lights the deck from inside: a wide glow around the flash, brighter where
+    // the cloud is thick and on the edges of the masses, and a faint flicker over the
+    // whole sky. The gaps stay dark. Between flashes _LabyrinthLightning.w is zero.
+    // -------------------------------------------------------------------------------------
+    if (_LabyrinthLightning.w > 0.0001)
+    {
+        half flashFacing = saturate(dot(dir, _LabyrinthLightning.xyz));
+        half flashGlow = pow(flashFacing, 12.0) * (0.4 + 1.4 * shade) + flashFacing * flashFacing * 0.3 + 0.08;
+        color += _LabyrinthLightningColor.rgb * (_LabyrinthLightning.w * flashGlow * (1.0 - 0.7 * gap) * (0.75 + 0.5 * rim));
+    }
+
+    // -------------------------------------------------------------------------------------
     // Horizon and Beacon
     // -------------------------------------------------------------------------------------
     half fog = LabyrinthSkyFogAmount(dir);

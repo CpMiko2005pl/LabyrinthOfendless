@@ -28,6 +28,26 @@ namespace LabyrinthOfEndless.Core
             Thick
         }
 
+        /// <summary>
+        /// The kinds of weather. The weather moves between them on its own every few minutes,
+        /// blending over about a minute; <see cref="RequestWeather"/> steers it.
+        /// </summary>
+        public enum WeatherPreset
+        {
+            /// <summary>A heavy, even deck of cloud: the usual weather of the labyrinth.</summary>
+            Overcast,
+            /// <summary>The deck thins, a few gaps open, the stone dries.</summary>
+            Clearing,
+            /// <summary>Thick fog rolls in and lies in the corridors.</summary>
+            Fog,
+            /// <summary>Fine rain from a low sky.</summary>
+            Drizzle,
+            /// <summary>Steady rain.</summary>
+            Rain,
+            /// <summary>Downpour, gusts, lightning and thunder.</summary>
+            Storm
+        }
+
         /// <summary>Visibility reported while no environment runs, in metres.</summary>
         public const float ClearVisibilityRange = 400f;
 
@@ -36,6 +56,7 @@ namespace LabyrinthOfEndless.Core
         private static float? s_timeRequest;
         private static FogPreset? s_fogRequest;
         private static bool? s_clockRequest;
+        private static WeatherPreset? s_weatherRequest;
 
         /// <summary>
         /// Time of day, 0..1: 0 is midnight, 0.5 noon. The sun is up between about 0.17 and
@@ -54,6 +75,27 @@ namespace LabyrinthOfEndless.Core
 
         /// <summary>True while the clock stands still.</summary>
         public static bool ClockPaused { get; private set; }
+
+        /// <summary>The weather the sky is in or moving toward.</summary>
+        public static WeatherPreset Weather { get; private set; } = WeatherPreset.Overcast;
+
+        /// <summary>How hard it rains: 0 dry, about 0.3 drizzle, 0.7 rain, 1 downpour.</summary>
+        public static float Rain { get; private set; }
+
+        /// <summary>How stormy it is, 0..1: gusts, lightning and thunder grow with it.</summary>
+        public static float Storm { get; private set; }
+
+        /// <summary>
+        /// Brightness of the lightning flash right now, 0..1. For a few tenths of a second the
+        /// world is lit far into the fog: a figure on a wall stands out against the sky.
+        /// </summary>
+        public static float Lightning { get; private set; }
+
+        /// <summary>
+        /// How loud the thunder is at the player right now, 0..1. A loud roll drowns other
+        /// sounds, a gunshot included, for anyone listening.
+        /// </summary>
+        public static float Thunder { get; private set; }
 
         /// <summary>The time of day (0..1) a preset stands for.</summary>
         public static float TimeOf(TimePreset preset)
@@ -91,6 +133,12 @@ namespace LabyrinthOfEndless.Core
             s_clockRequest = paused;
         }
 
+        /// <summary>Asks the weather to move toward a preset now; it then stays a while before changing on its own.</summary>
+        public static void RequestWeather(WeatherPreset preset)
+        {
+            s_weatherRequest = preset;
+        }
+
         /// <summary>Called by the environment once per frame with the state it has just applied.</summary>
         public static void Publish(float timeOfDay, float darkness, float visibilityRange, bool clockPaused)
         {
@@ -98,6 +146,25 @@ namespace LabyrinthOfEndless.Core
             Darkness = Mathf.Clamp01(darkness);
             VisibilityRange = Mathf.Max(0f, visibilityRange);
             ClockPaused = clockPaused;
+        }
+
+        /// <summary>Called by the weather once per frame with the state it has just applied.</summary>
+        public static void PublishWeather(WeatherPreset weather, float rain, float storm, float lightning, float thunder)
+        {
+            Weather = weather;
+            Rain = Mathf.Clamp01(rain);
+            Storm = Mathf.Clamp01(storm);
+            Lightning = Mathf.Clamp01(lightning);
+            Thunder = Mathf.Clamp01(thunder);
+        }
+
+        /// <summary>For the environment: takes a pending weather request, if there is one.</summary>
+        public static bool TryTakeWeatherRequest(out WeatherPreset preset)
+        {
+            preset = s_weatherRequest ?? WeatherPreset.Overcast;
+            bool pending = s_weatherRequest.HasValue;
+            s_weatherRequest = null;
+            return pending;
         }
 
         /// <summary>For the environment: takes a pending time request, if there is one.</summary>
@@ -134,9 +201,15 @@ namespace LabyrinthOfEndless.Core
             Darkness = 0f;
             VisibilityRange = ClearVisibilityRange;
             ClockPaused = false;
+            Weather = WeatherPreset.Overcast;
+            Rain = 0f;
+            Storm = 0f;
+            Lightning = 0f;
+            Thunder = 0f;
             s_timeRequest = null;
             s_fogRequest = null;
             s_clockRequest = null;
+            s_weatherRequest = null;
         }
 
         // Statics survive between Play sessions when domain reload is disabled.

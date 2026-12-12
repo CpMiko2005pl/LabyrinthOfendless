@@ -43,6 +43,11 @@
 //   _LabyrinthFogSunColor  rgb: added looking toward the light, a: tightness of that lobe
 //   _LabyrinthFogLightDir  xyz: unit vector toward the sun or the moon
 //   _LabyrinthNoise        the 4-channel world noise (T_World_Noise), tiling
+//
+// GLOBALS (set every frame by WeatherSystem through AtmosphereSystem)
+//   _LabyrinthLightning      xyz: unit vector toward the lightning flash, w: its brightness
+//                            now (0 between flashes)
+//   _LabyrinthLightningColor rgb: colour of the flash
 // =========================================================================================
 
 float4 _LabyrinthFogDensity;
@@ -51,6 +56,8 @@ float4 _LabyrinthFogOffset;
 half4 _LabyrinthFogColor;
 half4 _LabyrinthFogSunColor;
 float4 _LabyrinthFogLightDir;
+float4 _LabyrinthLightning;
+half4 _LabyrinthLightningColor;
 
 // Sampled with sampler_LinearRepeat, which Core.hlsl declares (GlobalSamplers.hlsl).
 TEXTURE2D(_LabyrinthNoise);
@@ -60,7 +67,13 @@ half3 LabyrinthFogColor(float3 viewDirWS)
 {
     half toward = saturate(dot(viewDirWS, _LabyrinthFogLightDir.xyz) * 0.5 + 0.5);
     toward = pow(toward, _LabyrinthFogSunColor.a);
-    return _LabyrinthFogColor.rgb + _LabyrinthFogSunColor.rgb * toward;
+    half3 color = _LabyrinthFogColor.rgb + _LabyrinthFogSunColor.rgb * toward;
+
+    // A lightning flash lights the whole fog for an instant, most on the side of the flash,
+    // so whatever stands in the fog shows as a dark shape against it.
+    half flashToward = saturate(dot(viewDirWS, _LabyrinthLightning.xyz) * 0.5 + 0.5);
+    color += _LabyrinthLightningColor.rgb * (_LabyrinthLightning.w * (0.25 + 0.75 * flashToward * flashToward * flashToward));
+    return color;
 }
 
 // Optical depth of the height fog along a ray that starts at the camera, climbs rayY metres

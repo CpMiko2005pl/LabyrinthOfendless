@@ -4,6 +4,7 @@
     "references": [
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Environment",
+        "LabyrinthOfEndless.Maze",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

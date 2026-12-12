@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2be876000de7c87429be30c4c268e65a, type: 3}
+  m_Name: WeatherResources
+  m_EditorClassIdentifier: LabyrinthOfEndless.Environment::LabyrinthOfEndless.Environment.WeatherResources
+  _rainShader: {fileID: 4800000, guid: 6ddf45a906d1c314aaa157400ecef554, type: 3}
+  _smokeShader: {fileID: 4800000, guid: 08b9c5ff6919ac54a9f29c6926ed8c59, type: 3}
+  _rainStreaks: {fileID: 2800000, guid: 921b2aab5fdeb63408a03dec0b1b2e56, type: 3}
+  _smokeFlipbook: {fileID: 2800000, guid: 3615e0dc0fe9c9b488c155621ba4df06, type: 3}
+  _smokePuffs: {fileID: 2800000, guid: fd49222f0e6cd564495ee588b4604fb8, type: 3}
+  _rainLight: {fileID: 8300000, guid: 8e04aea1561ce884b99c88cbefed800f, type: 3}
+  _rainHeavy: {fileID: 8300000, guid: 4052e2ac09f1f9b4da42ade7311ffd0b, type: 3}
+  _thunderClose:
+  - {fileID: 8300000, guid: a98e6648653ed1649bf605a605da5871, type: 3}
+  - {fileID: 8300000, guid: cebff203b68ace545b8cc4c4d1334bc1, type: 3}
+  - {fileID: 8300000, guid: 17173e658a98d884787231639abc89e6, type: 3}
+  _thunderFar:
+  - {fileID: 8300000, guid: aa3b76ff3dd457e44b0074a4aa6f0531, type: 3}
+  - {fileID: 8300000, guid: 395e889e4e02f0f4fb100571deb9add1, type: 3}
+  - {fileID: 8300000, guid: 826e6dbd534c86d43a9658a9dd61f338, type: 3}

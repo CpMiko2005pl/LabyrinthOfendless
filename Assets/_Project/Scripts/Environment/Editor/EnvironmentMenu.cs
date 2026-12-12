@@ -22,6 +22,16 @@ namespace LabyrinthOfEndless.Environment.Editor
         public const string PauseItem = Root + "Pause Clock";
         public const string ResumeItem = Root + "Resume Clock";
         public const string LogItem = Root + "Log State";
+        public const string WeatherRoot = Root + "Weather/";
+        public const string OvercastItem = WeatherRoot + "Overcast";
+        public const string ClearingItem = WeatherRoot + "Clearing";
+        public const string FogWeatherItem = WeatherRoot + "Fog";
+        public const string DrizzleItem = WeatherRoot + "Drizzle";
+        public const string RainItem = WeatherRoot + "Rain";
+        public const string StormItem = WeatherRoot + "Storm";
+        public const string NearLightningItem = WeatherRoot + "Lightning Near (300 m)";
+        public const string FarLightningItem = WeatherRoot + "Lightning Far (3 km)";
+        public const string LogWeatherItem = WeatherRoot + "Log Weather";
 
         [MenuItem(DawnItem, priority = 100)]
         public static void Dawn() => Atmosphere.RequestTime(Atmosphere.TimePreset.Dawn);
@@ -52,6 +62,44 @@ namespace LabyrinthOfEndless.Environment.Editor
 
         [MenuItem(LogItem, priority = 160)]
         public static void LogState() => Debug.Log("[Environment] " + AtmosphereSystem.Instance.Describe());
+
+        [MenuItem(OvercastItem, priority = 180)]
+        public static void Overcast() => Atmosphere.RequestWeather(Atmosphere.WeatherPreset.Overcast);
+
+        [MenuItem(ClearingItem, priority = 181)]
+        public static void Clearing() => Atmosphere.RequestWeather(Atmosphere.WeatherPreset.Clearing);
+
+        [MenuItem(FogWeatherItem, priority = 182)]
+        public static void FogWeather() => Atmosphere.RequestWeather(Atmosphere.WeatherPreset.Fog);
+
+        [MenuItem(DrizzleItem, priority = 183)]
+        public static void Drizzle() => Atmosphere.RequestWeather(Atmosphere.WeatherPreset.Drizzle);
+
+        [MenuItem(RainItem, priority = 184)]
+        public static void Rain() => Atmosphere.RequestWeather(Atmosphere.WeatherPreset.Rain);
+
+        [MenuItem(StormItem, priority = 185)]
+        public static void Storm() => Atmosphere.RequestWeather(Atmosphere.WeatherPreset.Storm);
+
+        [MenuItem(NearLightningItem, priority = 200)]
+        public static void NearLightning() => WeatherSystem.Instance.StrikeNow(300f);
+
+        [MenuItem(FarLightningItem, priority = 201)]
+        public static void FarLightning() => WeatherSystem.Instance.StrikeNow(3000f);
+
+        [MenuItem(LogWeatherItem, priority = 220)]
+        public static void LogWeather() => Debug.Log("[Weather] " + WeatherSystem.Instance.Describe());
+
+        [MenuItem(OvercastItem, true)]
+        [MenuItem(ClearingItem, true)]
+        [MenuItem(FogWeatherItem, true)]
+        [MenuItem(DrizzleItem, true)]
+        [MenuItem(RainItem, true)]
+        [MenuItem(StormItem, true)]
+        [MenuItem(NearLightningItem, true)]
+        [MenuItem(FarLightningItem, true)]
+        [MenuItem(LogWeatherItem, true)]
+        private static bool WeatherRunning() => Application.isPlaying && WeatherSystem.Instance != null;
 
         [MenuItem(DawnItem, true)]
         [MenuItem(DayItem, true)]

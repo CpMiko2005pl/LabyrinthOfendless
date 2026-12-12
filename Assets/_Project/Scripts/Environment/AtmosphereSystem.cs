@@ -47,6 +47,16 @@ namespace LabyrinthOfEndless.Environment
         private const float BeaconPulseDepth = 0.13f;
         private static readonly Color s_beaconColor = new Color(0.80f, 0.90f, 1.00f);
 
+        // A lightning flash at full brightness: how much it adds to the cloud deck and the fog,
+        // the intensity of the directional light it becomes, and the light it adds from the sky.
+        private const float FlashSky = 1.6f;
+        private const float FlashLight = 2.4f;
+        private const float FlashAmbient = 0.9f;
+        // The flash takes over the directional light only while it outshines the sun or moon
+        // by this much, and lights from at least this high, so its shadows stay short.
+        private const float FlashTakeOver = 1.5f;
+        private const float FlashMinElevation = 35f;
+
         [SerializeField, Min(10f)] private float _dayLengthSeconds = DayCycle.DefaultDayLengthSeconds;
         [SerializeField, Range(0f, 1f)] private float _startTime = 0.2f;
 
@@ -64,6 +74,9 @@ namespace LabyrinthOfEndless.Environment
         private ImageGrade _grade;
         private AtmosphereState _state;
         private FogState _fog;
+        private WeatherSystem _weather;
+        private SphericalHarmonicsL2 _ambient;
+        private bool _flashShown;
 
         /// <summary>The running system, or null.</summary>
         public static AtmosphereSystem Instance { get; private set; }
@@ -108,6 +121,9 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>The cubemap that wet surfaces reflect.</summary>
         public RenderTexture ReflectionCubemap => _reflection != null ? _reflection.Cubemap : null;
 
+        /// <summary>The weather, which lives on the same object.</summary>
+        public WeatherSystem Weather => _weather;
+
         /// <summary>One line with the numbers that matter, for tuning and for checks without a screenshot.</summary>
         public string Describe()
         {
@@ -137,6 +153,7 @@ namespace LabyrinthOfEndless.Environment
             CreateLight();
             CreateSky(resources);
             _grade = new ImageGrade(transform);
+            _weather = gameObject.AddComponent<WeatherSystem>();
 
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.OriginShifted += OnOriginShifted;
@@ -297,16 +314,41 @@ namespace LabyrinthOfEndless.Environment
         private void Apply(bool refreshAll)
         {
             _state = DayCycle.Evaluate(_time);
-            _fog = FogModel.Evaluate(_state.FogScale * _fogPreset * FogModel.Drift(_elapsed));
+            WeatherLook look = _weather != null ? _weather.Look : WeatherModel.LookOf(Atmosphere.WeatherPreset.Overcast);
+            WeatherSky.Apply(ref _state, look);
+            _fog = FogModel.Evaluate(_state.FogScale * _fogPreset * FogModel.Drift(_elapsed) * look.Fog);
 
-            ApplyLight();
+            float flash = _weather != null ? _weather.Flash : 0f;
+            Vector3 flashDirection = _weather != null ? _weather.FlashDirection : Vector3.up;
+
+            ApplyLight(flash, flashDirection);
             ApplySkyGlobals();
             ApplyFogGlobals();
+            Shader.SetGlobalVector(EnvironmentShaderIds.Lightning,
+                new Vector4(flashDirection.x, flashDirection.y, flashDirection.z, flash * FlashSky));
+            Shader.SetGlobalVector(EnvironmentShaderIds.LightningColor, WeatherSystem.FlashColor);
 
-            if (refreshAll || Time.unscaledTime >= _nextAmbient)
+            bool ambientDue = refreshAll || Time.unscaledTime >= _nextAmbient;
+            if (ambientDue)
             {
                 _nextAmbient = Time.unscaledTime + AmbientInterval;
-                RenderSettings.ambientProbe = SkyAmbient.Compute(_state);
+                _ambient = SkyAmbient.Compute(_state);
+            }
+
+            // The flash lights everything that sees the sky, every frame while it lasts.
+            if (flash > 0.0005f)
+            {
+                SphericalHarmonicsL2 flashProbe = new SphericalHarmonicsL2();
+                Color flashColor = WeatherSystem.FlashColor * (flash * FlashAmbient);
+                flashProbe.AddAmbientLight(flashColor * 0.35f);
+                flashProbe.AddDirectionalLight(flashDirection, flashColor, 0.6f);
+                RenderSettings.ambientProbe = _ambient + flashProbe;
+                _flashShown = true;
+            }
+            else if (ambientDue || _flashShown)
+            {
+                RenderSettings.ambientProbe = _ambient;
+                _flashShown = false;
             }
 
             if (refreshAll)
@@ -322,10 +364,30 @@ namespace LabyrinthOfEndless.Environment
             Atmosphere.Publish(_time, _state.Darkness, _fog.Visibility, _clockPaused);
         }
 
-        private void ApplyLight()
+        private void ApplyLight(float flash, Vector3 flashDirection)
         {
             if (_light == null)
             {
+                return;
+            }
+
+            // For the instant a lightning flash outshines the sun or moon, it is the light:
+            // the walls throw its hard shadows, from high up on the side where it struck.
+            float flashIntensity = flash * FlashLight;
+            if (flashIntensity > _state.LightIntensity * FlashTakeOver)
+            {
+                Vector3 from = flashDirection;
+                float minY = Mathf.Sin(FlashMinElevation * Mathf.Deg2Rad);
+                if (from.y < minY)
+                {
+                    var flat = new Vector3(from.x, 0f, from.z);
+                    flat = flat.sqrMagnitude > 1e-6f ? flat.normalized : Vector3.forward;
+                    from = flat * Mathf.Sqrt(1f - minY * minY) + Vector3.up * minY;
+                }
+
+                _light.transform.rotation = Quaternion.LookRotation(-from, Vector3.up);
+                _light.color = WeatherSystem.FlashColor;
+                _light.intensity = flashIntensity;
                 return;
             }
 
