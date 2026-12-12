@@ -75,8 +75,21 @@ Material:
         m_Texture: {fileID: 2800000, guid: 91563bf14f7a26740b44d6c28c33ef41, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _SlabAlbedo:
+        m_Texture: {fileID: 2800000, guid: 26e74ad9f62466b4d8a759f5dc922aab, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SlabMask:
+        m_Texture: {fileID: 2800000, guid: a9466e18a63028a4387df33684adca14, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SlabNormal:
+        m_Texture: {fileID: 2800000, guid: bd0da07bd28457b4dbf8cfbbc4f022ec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _ChamberEdge: 0.6
     - _CobbleSaturation: 0.35
     - _CobbleTile: 3
     - _DirtAmount: 0.3
@@ -98,6 +111,9 @@ Material:
     - _PuddleLevel: 0.4
     - _PuddleSmoothness: 0.95
     - _SkyOcclusionFloor: 0.36
+    - _SlabSaturation: 0.3
+    - _SlabTile: 3
+    - _SlabWetSmoothness: 0.8
     - _WetDarkening: 0.6
     m_Colors:
     - _CobbleCalibration: {r: 0.037085444, g: 0.035057258, b: 0.27891982, a: 0}
@@ -110,6 +126,8 @@ Material:
     - _MudCalibration: {r: -0.041654635, g: -0.034244865, b: 0.07663471, a: 0}
     - _MudColor: {r: 0.27, g: 0.24, b: 0.21, a: 1}
     - _PuddleColor: {r: 0.1, g: 0.11, b: 0.1, a: 1}
+    - _SlabCalibration: {r: -0.00027328928, g: 0.0010031079, b: 0.22145663, a: 0}
+    - _SlabColor: {r: 0.4, g: 0.41, b: 0.41, a: 1}
     - _WetSmoothness: {r: 0.7, g: 0.4, b: 0.75, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

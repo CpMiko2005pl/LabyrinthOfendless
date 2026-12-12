@@ -1,10 +1,13 @@
-// Ground of the labyrinth: worn cobbles that give way to packed dirt, mud in the hollows and
-// leaf litter along the walls, blended by height, with moss in the joints and puddles that
-// fill the low parts of the height map as the world gets wetter. Textures are projected in
-// world space, so the mesh needs no UVs and neighbouring fragments never show a seam.
+// Ground of the labyrinth: large worn slabs in the corridors and cobbles in the open
+// chambers, meeting at the doorways in a ragged, height-blended edge; packed dirt, mud in
+// the hollows and leaf litter along the walls over both, blended by height, with moss in
+// the joints and puddles that fill the low parts of the height map as the world gets
+// wetter. Textures are projected in world space, so the mesh needs no UVs and neighbouring
+// fragments never show a seam.
 //
-// Vertex colour (see FragmentMeshBuilder): r = sky openness, b = low-frequency noise,
-// a = clearance from the walls (0 at a wall foot, 1 two metres away or more).
+// Vertex colour (see FragmentMeshBuilder): r = sky openness, g = chamber weight (0 in a
+// corridor, 1 in a chamber), b = low-frequency noise, a = clearance from the walls (0 at a
+// wall foot, 1 two metres away or more).
 // Global: _LabyrinthWetness (0 dry .. 1 soaked), set by WorldWetness.
 //
 // The pass list and keywords follow URP 17.3 Lit.shader. Textures, tile sizes and the
@@ -14,7 +17,18 @@ Shader "Labyrinth/Ground"
 {
     Properties
     {
-        [Header(Cobbles)]
+        [Header(Slabs (corridors))]
+        [NoScaleOffset] _SlabAlbedo("Albedo", 2D) = "grey" {}
+        [NoScaleOffset] [Normal] _SlabNormal("Normal", 2D) = "bump" {}
+        [NoScaleOffset] _SlabMask("Mask (AO, roughness, height)", 2D) = "white" {}
+        _SlabTile("Metres per tile", Float) = 3.0
+        _SlabColor("Average colour", Color) = (0.40, 0.41, 0.41, 1)
+        _SlabSaturation("Saturation kept", Range(0, 1)) = 0.3
+        [HideInInspector] _SlabCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
+        _SlabWetSmoothness("Soaked smoothness", Range(0, 1)) = 0.8
+        _ChamberEdge("Ragged edge of the cobbles at a doorway", Range(0, 1)) = 0.6
+
+        [Header(Cobbles (chambers))]
         [NoScaleOffset] _CobbleAlbedo("Albedo", 2D) = "grey" {}
         [NoScaleOffset] [Normal] _CobbleNormal("Normal", 2D) = "bump" {}
         [NoScaleOffset] _CobbleMask("Mask (AO, roughness, height)", 2D) = "white" {}

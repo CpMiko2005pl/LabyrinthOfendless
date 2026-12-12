@@ -1,8 +1,9 @@
 #ifndef LABYRINTH_GROUND_SURFACE_INCLUDED
 #define LABYRINTH_GROUND_SURFACE_INCLUDED
 
-// Surface of Labyrinth/Ground. 14 texture reads per pixel:
-//   2 noise (macro, detail) and 3 for each of the four layers (albedo, normal, mask).
+// Surface of Labyrinth/Ground. At most 17 texture reads per pixel: 2 noise (macro, detail)
+// and 3 for each of the five layers (albedo, normal, mask). Slabs and cobbles are read in
+// branches, so only the doorways between corridor and chamber read both: elsewhere 14.
 // No read depends on another one and there are no loops.
 
 // Noise scales in metres per tile of the 4-channel noise map. Its channels hold patterns
@@ -29,6 +30,17 @@ struct GroundLayer
         layer.height = layerMask.b; \
     }
 
+// The same with explicit derivatives, for reads inside a branch.
+#define SAMPLE_GROUND_LAYER_GRAD(layer, name, uvLayer, dx, dy) \
+    layer.albedo = LabyrinthGrade(SAMPLE_TEXTURE2D_GRAD(_##name##Albedo, sampler_CobbleAlbedo, uvLayer, dx, dy).rgb, _##name##Calibration.z, _##name##Color.rgb, _##name##Saturation); \
+    layer.normalTS = LabyrinthUnpackNormal(SAMPLE_TEXTURE2D_GRAD(_##name##Normal, sampler_CobbleAlbedo, uvLayer, dx, dy), _##name##Calibration.xy, _NormalStrength); \
+    { \
+        half3 layerMask = SAMPLE_TEXTURE2D_GRAD(_##name##Mask, sampler_CobbleAlbedo, uvLayer, dx, dy).rgb; \
+        layer.occlusion = layerMask.r; \
+        layer.roughness = layerMask.g; \
+        layer.height = layerMask.b; \
+    }
+
 void BlendGroundLayer(inout GroundLayer base, GroundLayer top, half weight)
 {
     base.albedo = lerp(base.albedo, top.albedo, weight);
@@ -44,6 +56,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     float2 uv = projection.uv;
 
     half openness = input.color.r;
+    half chamber = input.color.g;
     half patchNoise = input.color.b;
     half clearance = input.color.a;
     half nearWall = 1.0 - clearance;
@@ -53,18 +66,43 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half4 macro = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / GROUND_MACRO_TILE);
     half4 detail = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / GROUND_DETAIL_TILE + float2(0.53, 0.19));
 
-    GroundLayer cobble;
+    // How far the cobbles of a chamber have taken over the slabs of the corridors, 0..1.
+    // The noise pushes the edge back and forth by a metre or two, so no doorway gets a
+    // straight line. See the paving below.
+    half cobbleAmount = saturate((chamber - 0.5) * 2.2 + 0.5 + (macro.a - 0.5) * _ChamberEdge + (detail.r - 0.5) * _ChamberEdge * 0.5);
+
+    // Each floor is read only where it can show: away from the doorways a pixel reads 14
+    // textures, at a doorway 17. The derivatives are taken outside the branches.
+    float2 uvSlab = uv / _SlabTile + float2(0.17, 0.41);
+    float2 uvCobble = uv / _CobbleTile;
+    float2 uvDx = ddx(uv);
+    float2 uvDy = ddy(uv);
+    GroundLayer slab = (GroundLayer)0;
+    GroundLayer cobble = (GroundLayer)0;
+    UNITY_BRANCH
+    if (cobbleAmount < 1.0)
+    {
+        SAMPLE_GROUND_LAYER_GRAD(slab, Slab, uvSlab, uvDx / _SlabTile, uvDy / _SlabTile)
+    }
+
+    UNITY_BRANCH
+    if (cobbleAmount > 0.0)
+    {
+        SAMPLE_GROUND_LAYER_GRAD(cobble, Cobble, uvCobble, uvDx / _CobbleTile, uvDy / _CobbleTile)
+    }
+
     GroundLayer dirt;
     GroundLayer mud;
     GroundLayer leaves;
-    SAMPLE_GROUND_LAYER(cobble, Cobble, uv / _CobbleTile)
     SAMPLE_GROUND_LAYER(dirt, Dirt, uv / _DirtTile + float2(0.27, 0.63))
     SAMPLE_GROUND_LAYER(mud, Mud, uv / _MudTile + float2(0.71, 0.11))
     SAMPLE_GROUND_LAYER(leaves, Leaves, uv / _LeavesTile + float2(0.43, 0.87))
 
-    // Where each layer sits in the common relief: cobbles stand proud, dirt lies between
-    // them, mud is the bottom of the hollows.
+    // Where each layer sits in the common relief: slabs and cobbles stand proud, dirt lies
+    // between them, mud is the bottom of the hollows.
+    half slabJoint = 1.0 - slab.height;
     half cobbleJoint = 1.0 - cobble.height;
+    slab.height = 0.35 + 0.65 * slab.height;
     cobble.height = 0.35 + 0.65 * cobble.height;
     dirt.height = 0.25 + 0.40 * dirt.height;
     mud.height = 0.08 + 0.30 * mud.height;
@@ -73,14 +111,25 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half terrain = macro.g * 0.75 + macro.b * 0.25;
 
     // ---------------------------------------------------------------------------------
+    // Paving: slabs in the corridors, cobbles in the chambers. Toward a chamber the cobbles
+    // fill the slab joints and worn hollows first and close over the slabs last. At amount
+    // 0 the weight is exactly 0 and at amount 1 exactly 1, so the floor that was not read
+    // never shows.
+    // ---------------------------------------------------------------------------------
+    half cobbleWeight = LabyrinthHeightBlend(cobbleAmount, slab.height * 0.7 + detail.g * 0.3, 0.2);
+
+    GroundLayer ground = slab;
+    BlendGroundLayer(ground, cobble, cobbleWeight);
+    half paveJoint = lerp(slabJoint, cobbleJoint, cobbleWeight);
+
+    // ---------------------------------------------------------------------------------
     // Packed dirt: in patches, more of it in the open chambers. It buries the joints first
-    // and the crowns of the cobbles last.
+    // and the crowns of the stones last.
     // ---------------------------------------------------------------------------------
     half dirtAmount = saturate(_DirtAmount + (patchNoise - 0.5) * 1.1 + (macro.r - 0.5) * 0.7
         + (openness - 0.5) * _DirtInOpen + nearWall * 0.15) * step(0.001, _DirtAmount);
-    half dirtWeight = LabyrinthHeightBlend(dirtAmount, cobble.height * 0.8 + detail.b * 0.2, 0.25);
+    half dirtWeight = LabyrinthHeightBlend(dirtAmount, ground.height * 0.8 + detail.b * 0.2, 0.25);
 
-    GroundLayer ground = cobble;
     BlendGroundLayer(ground, dirt, dirtWeight);
 
     // ---------------------------------------------------------------------------------
@@ -91,10 +140,10 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     BlendGroundLayer(ground, mud, mudWeight);
 
     // ---------------------------------------------------------------------------------
-    // Moss in the cobble joints, near the walls and in the shade. Colour only.
+    // Moss in the joints of the paving, near the walls and in the shade. Colour only.
     // ---------------------------------------------------------------------------------
-    half cobbleWeight = (1.0 - dirtWeight) * (1.0 - mudWeight);
-    half jointMoss = smoothstep(0.45, 0.8, cobbleJoint) * cobbleWeight
+    half paveWeight = (1.0 - dirtWeight) * (1.0 - mudWeight);
+    half jointMoss = smoothstep(0.45, 0.8, paveJoint) * paveWeight
         * saturate(nearWall * 0.8 + shade * 0.5 + (patchNoise - 0.5) * 0.8) * _JointMoss;
     ground.albedo = lerp(ground.albedo, _JointMossColor.rgb * (0.6 + 0.8 * detail.b), jointMoss);
     ground.roughness = lerp(ground.roughness, 0.9, jointMoss);
@@ -125,7 +174,8 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half shore = smoothstep(-0.10, 0.0, depth);
     half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2);
 
-    half wetSmoothness = lerp(_WetSmoothness.x, _WetSmoothness.y, dirtWeight);
+    half wetSmoothness = lerp(_SlabWetSmoothness, _WetSmoothness.x, cobbleWeight);
+    wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, dirtWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.z, mudWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.w, leafWeight);
 

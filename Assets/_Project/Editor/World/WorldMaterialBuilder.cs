@@ -50,6 +50,7 @@ namespace LabyrinthOfEndless.Editor.World
 
         private static readonly (string slot, WorldScan scan)[] s_groundLayers =
         {
+            ("Slab", WorldScan.PolyHaven("Ground", "large_grey_tiles", 3.0f)),
             ("Cobble", WorldScan.PolyHaven("Ground", "cobblestone_floor_08", 3.0f)),
             ("Dirt", WorldScan.PolyHaven("Ground", "rocks_ground_02", 2.0f, "col", "height")),
             ("Leaves", WorldScan.PolyHaven("Ground", "forest_leaves_02", 2.0f, "diffuse")),

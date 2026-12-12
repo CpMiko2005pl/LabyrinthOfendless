@@ -13,8 +13,9 @@ namespace LabyrinthOfEndless.Maze.Building
     /// <para>
     /// Vertex colour: r = ambient / sky openness (ground: the openness of the tiles around the
     /// vertex; wall sides: that value at the base rising to 1 at the top; tops: 1),
-    /// g = a random tint per tile, b = low-frequency world-space noise meant as a moss or
-    /// wetness mask.
+    /// g = on the ground the chamber weight (<see cref="SampleChamber"/>: 0 in a corridor,
+    /// 1 in a chamber), on walls a random tint per tile (not read by the shaders),
+    /// b = low-frequency world-space noise meant as a moss or wetness mask.
     /// </para>
     /// <para>
     /// Vertex alpha is read by the world shaders (Shaders/Include). On wall sides it is the
@@ -120,7 +121,6 @@ namespace LabyrinthOfEndless.Maze.Building
             int rows = Mathf.CeilToInt(MazeMetrics.TileSize(ty) / MaxQuadSize);
             float stepX = MazeMetrics.TileSize(tx) / columns;
             float stepZ = MazeMetrics.TileSize(ty) / rows;
-            byte tint = Tint(tx, ty);
 
             int first = _buffer.VertexCount;
             for (int row = 0; row <= rows; row++)
@@ -129,7 +129,7 @@ namespace LabyrinthOfEndless.Maze.Building
                 {
                     float x = x0 + column * stepX;
                     float z = z0 + row * stepZ;
-                    var color = new Color32(ToByte(SampleOpenness(x, z)), tint, Moss(x, 0f, z), Clearance(x, z));
+                    var color = new Color32(ToByte(SampleOpenness(x, z)), ToByte(SampleChamber(x, z)), Moss(x, 0f, z), Clearance(x, z));
                     _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color);
                 }
             }
@@ -347,6 +347,36 @@ namespace LabyrinthOfEndless.Maze.Building
             Accumulate(ax, bz, ref sum, ref count);
             Accumulate(bx, bz, ref sum, ref count);
             return count > 0 ? sum / count : 1f;
+        }
+
+        /// <summary>
+        /// Share of the floor tiles touching a point of the 2 m lattice that lie in a chamber,
+        /// 0..1: 1 inside a chamber, 0 in a corridor, 0.5 where a doorway meets the chamber.
+        /// The ground shader paves corridors with slabs and chambers with cobbles by it.
+        /// </summary>
+        private float SampleChamber(float x, float z)
+        {
+            AxisTiles(Mathf.RoundToInt(x), out int ax, out int bx);
+            AxisTiles(Mathf.RoundToInt(z), out int az, out int bz);
+
+            float sum = 0f;
+            int count = 0;
+            AccumulateChamber(ax, az, ref sum, ref count);
+            AccumulateChamber(bx, az, ref sum, ref count);
+            AccumulateChamber(ax, bz, ref sum, ref count);
+            AccumulateChamber(bx, bz, ref sum, ref count);
+            return count > 0 ? sum / count : 0f;
+        }
+
+        private void AccumulateChamber(int tx, int ty, ref float sum, ref int count)
+        {
+            if (tx == int.MinValue || ty == int.MinValue || !_region.IsFloorTile(tx, ty))
+            {
+                return;
+            }
+
+            sum += _region.GetChamberIndexAtTile(tx, ty) >= 0 ? 1f : 0f;
+            count++;
         }
 
         private void Accumulate(int tx, int ty, ref float sum, ref int count)

@@ -57,6 +57,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 bool touchesWall = TouchesWall(uvs[i].x, uvs[i].y);
                 Assert.That(colors[i].a, Is.EqualTo(touchesWall ? 0 : 255), "alpha is the clearance from the walls");
                 atWalls += touchesWall ? 1 : 0;
+
+                int expectedChamber = Mathf.RoundToInt(ChamberShare(uvs[i].x, uvs[i].y) * 255f);
+                Assert.That(colors[i].g, Is.EqualTo(expectedChamber), $"green is the chamber share of the floor around {uvs[i]}");
             }
 
             Assert.That(atWalls, Is.InRange(1, positions.Length - 1), "the fragment has ground both at the walls and away from them");
@@ -159,6 +162,46 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             }
 
             Assert.That(diagonals, Is.EqualTo(indices.Length / 3), "every triangle has exactly one diagonal");
+        }
+
+        [Test]
+        public void Ground_MarksChambersAndCorridors_TheSameEveryBuild()
+        {
+            // Over the whole region the green channel holds corridors (0), chambers (255) and
+            // the doorways between them, and a second builder writes exactly the same values.
+            var second = new FragmentMeshBuilder(RegionGenerator.Generate(1977));
+            int corridor = 0;
+            int chamber = 0;
+            int doorway = 0;
+            for (int fy = 0; fy < _region.FragmentsY; fy++)
+            {
+                for (int fx = 0; fx < _region.FragmentsX; fx++)
+                {
+                    Color32[] a = Track(_builder.BuildGround(fx, fy)).colors32;
+                    Color32[] b = Track(second.BuildGround(fx, fy)).colors32;
+                    Assert.That(b.Length, Is.EqualTo(a.Length));
+                    for (int i = 0; i < a.Length; i++)
+                    {
+                        Assert.That(b[i].g, Is.EqualTo(a[i].g), "the chamber weight is deterministic");
+                        if (a[i].g == 0)
+                        {
+                            corridor++;
+                        }
+                        else if (a[i].g == 255)
+                        {
+                            chamber++;
+                        }
+                        else
+                        {
+                            doorway++;
+                        }
+                    }
+                }
+            }
+
+            Assert.That(corridor, Is.GreaterThan(0));
+            Assert.That(chamber, Is.GreaterThan(0));
+            Assert.That(doorway, Is.GreaterThan(0));
         }
 
         [Test]
@@ -312,6 +355,31 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             }
 
             return false;
+        }
+
+        // Share of the floor tiles touching a lattice point that belong to a chamber.
+        private float ChamberShare(float x, float z)
+        {
+            int floor = 0;
+            int inChamber = 0;
+            for (int dz = -1; dz <= 1; dz += 2)
+            {
+                for (int dx = -1; dx <= 1; dx += 2)
+                {
+                    int tx = MazeMetrics.WorldToTile(x + dx * 0.1f);
+                    int ty = MazeMetrics.WorldToTile(z + dz * 0.1f);
+                    if (!_region.IsFloorTile(tx, ty))
+                    {
+                        continue;
+                    }
+
+                    // Points inside a tile see the same tile up to four times; the share is unchanged.
+                    floor++;
+                    inChamber += _region.GetChamberIndexAtTile(tx, ty) >= 0 ? 1 : 0;
+                }
+            }
+
+            return floor > 0 ? inChamber / (float)floor : 0f;
         }
 
         private Mesh Track(Mesh mesh)
