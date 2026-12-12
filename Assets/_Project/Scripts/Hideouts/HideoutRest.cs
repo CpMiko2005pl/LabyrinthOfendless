@@ -12,13 +12,22 @@ namespace LabyrinthOfEndless.Hideouts
     /// </summary>
     public sealed class HideoutRest : MonoBehaviour
     {
+        private static HideoutRest s_instance;
         private float _held;
 
+        // One host for the whole session: "Nowa próba" reloads the scene, which would destroy a
+        // scene object, and nothing runs AfterSceneLoad again.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
+            if (s_instance != null)
+            {
+                return;
+            }
+
             var host = new GameObject("Hideout Rest");
-            host.AddComponent<HideoutRest>();
+            DontDestroyOnLoad(host);
+            s_instance = host.AddComponent<HideoutRest>();
         }
 
         private void Update()
