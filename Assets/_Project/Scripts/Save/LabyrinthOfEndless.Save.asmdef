@@ -8,7 +8,8 @@
         "LabyrinthOfEndless.Weapons",
         "LabyrinthOfEndless.Items",
         "LabyrinthOfEndless.Enemies",
-        "LabyrinthOfEndless.Maze"
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
