@@ -12,6 +12,8 @@ namespace LabyrinthOfEndless.Items
         public Supplies Bag => _bag;
         /// <summary>Prompt for something else the player looks at (a note); empty when nothing.</summary>
         public static System.Func<string> ExtraPrompt;
+        /// <summary>Hold progress 0-1 for <see cref="ExtraPrompt"/> (a bell line being taken down); 0 when none.</summary>
+        public static System.Func<float> ExtraProgress;
         /// <summary>Raised once the loot field exists, so a restored save can hand it the taken spots.</summary>
         public static System.Action<LootField> FieldCreated;
         private PlayerCharacter _player;
@@ -110,7 +112,7 @@ namespace LabyrinthOfEndless.Items
             else if (item)
                 _hint.Show(item.Prompt);
             else if (ExtraPrompt?.Invoke() is { Length: > 0 } extra)
-                _hint.Show(extra);
+                _hint.Show(extra, ExtraProgress?.Invoke() ?? 0);
             else
                 _hint.Show(_bag.Bandages > 0 && _player.Health.Normalized < 1f ? "Przytrzymaj [H], aby opatrzyć ranę" : "");
         }
