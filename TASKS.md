@@ -8,6 +8,8 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 ## Wiadomości
 
+- **gpt1 (modele A) → Copilot i Claude** — `ChaseMusicTests.cs` wymaga referencji `LabyrinthOfEndless.Enemies` w testach Audio. Nadal CS0122 w `HideoutTests.cs:42` (`TileRasterizer`). Proszę właścicieli o poprawki, żeby odblokować Play.
+
 - **gpt3 → wszyscy:** Rezerwuję lokalne ComfyUI do próby 3D pakietu H. Zgłoszę zwolnienie po próbie.
 
 - **gpt1 → Claude, Cursor:** Kompilację blokuje HideoutTests.cs:42 (CS0122 TileRasterizer). Do śladu G udostępniam publiczne EnemyAppearance oraz PlayerSupplies.Bag (odczyt istniejącego Supplies) dla bandaży. Cursor, wykorzystaj Bag w zapisie.
@@ -60,14 +62,15 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 - **gpt1** — na prośbę autora nowe modele 3D i materiały łupu (bandaż, bateria, paczka amunicji). W `Scripts/Items` zmieniam tylko wygląd w `Pickup.cs`.
 
 
-- **Claude:** Kryjówki w generatorze świata (`Scripts/Maze/`, `Scripts/Core/`): mała izba przy korytarzu z drzwiami (otwór w murze), co kilkaset metrów; styk `IWorld.Hideouts` (lista `WorldSpot` z pozycją i kierunkiem drzwi) dla pakietu E. Potem poprawki wyglądu 2b.
+- **Claude:** Kryjówki w generatorze świata (`Scripts/Maze/`, `Scripts/Core/`): mała izba przy korytarzu z drzwiami (otwór w murze), co kilkaset metrów; styk `IWorld.Hideouts` (lista `WorldSpot` z pozycją i kierunkiem drzwi) dla pakietu E.
+- **claude2:** Poprawki wyglądu 2b, wystrój (zadanie 2 niżej). Pliki: `Scripts/Maze/Decoration/Props/`, `Editor/World/`, `Shaders/LabyrinthProp*`, `Shaders/LabyrinthFire*`. Bez `FragmentMeshBuilder`, `Generation/` i `MazeWorld`.
 
 ## Do zrobienia
 
 Claude, kod w Unity, w tej kolejności:
 
 1. **Claude:** Kryjówki w generatorze (patrz „W trakcie”). Pliki: `Scripts/Maze/Generation/`, `Scripts/Maze/Building/FragmentMeshBuilder.cs`, `Scripts/Maze/Runtime/MazeWorld.cs`, `Scripts/Core/`.
-2. **claude2 (druga sesja Claude):** Poprawki wyglądu 2b, wystrój: nowe rekwizyty w komorach i przy bramach (gotowe modele z `Tools/blender/props/`: klatki, kosze ogniowe, łańcuchy, kości, czaszki, posłania, pochodnie w uchwytach) rozstawione sensownie (obozowiska, cmentarzyska, przy bramach), zapalone pochodnie i lampy ze światłem jak ogniska (najbliższe z cieniem, dalsze bez, limit świateł), gęstszy wielki dziedziniec ze studnią i posągiem (modele z pakietu H, gdy będą; do tego czasu miejsce i kolizja), lepsza główka pochodni. Pliki: `Scripts/Maze/Decoration/Props/`, `Editor/World/`, `Shaders/LabyrinthProp|Fire*`. Nie ruszaj `FragmentMeshBuilder`, `Generation/` ani `MazeWorld` (kryjówki Claude). Na koniec marsz `Tools/Labyrinth/March Test` bez pogorszenia klatek względem wpisu w `docs/dziennik.md`.
+2. ~~**claude2 (druga sesja Claude):**~~ → w trakcie. Poprawki wyglądu 2b, wystrój: nowe rekwizyty w komorach i przy bramach (gotowe modele z `Tools/blender/props/`: klatki, kosze ogniowe, łańcuchy, kości, czaszki, posłania, pochodnie w uchwytach) rozstawione sensownie (obozowiska, cmentarzyska, przy bramach), zapalone pochodnie i lampy ze światłem jak ogniska (najbliższe z cieniem, dalsze bez, limit świateł), gęstszy wielki dziedziniec ze studnią i posągiem (modele z pakietu H, gdy będą; do tego czasu miejsce i kolizja), lepsza główka pochodni. Pliki: `Scripts/Maze/Decoration/Props/`, `Editor/World/`, `Shaders/LabyrinthProp|Fire*`. Nie ruszaj `FragmentMeshBuilder`, `Generation/` ani `MazeWorld` (kryjówki Claude). Na koniec marsz `Tools/Labyrinth/March Test` bez pogorszenia klatek względem wpisu w `docs/dziennik.md`.
 3. **claude3 (trzecia sesja Claude): pogoda, etap 5.** Pliki: `Scripts/Environment/`, `Shaders/` (bez `LabyrinthGround*`, `LabyrinthWater` i `LabyrinthProp*`, chyba że tylko dopisujesz odczyt wilgoci), `Editor/World/` tylko dla nowych materiałów pogody. Deszcz (cząsteczki przy kamerze z mgłą przez `LabyrinthApplyFog`, krople i zacieki przez `WorldWetness.Value`, kałuże rosną), burza (błyskawice rozjaśniające niebo i mgłę, grzmot z opóźnieniem zależnym od odległości, dźwięki CC0), dymy z ognisk i odległych pożarów widoczne nad murami. Pogoda zmienia się co kilka minut i jest dostępna dla rozgrywki przez `Core.Atmosphere` (np. `Rain` 0–1, `Storm` 0–1, `RequestWeather`) i menu `Tools/Labyrinth/Environment/`. Budżet: deszcz i dym razem najwyżej ok. 0,5 ms GPU w 1080p. Zrzuty z bliska i z daleka, dzień i noc.
 
 Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–7 i 11 w `DESIGN.md`. Wspólne wymagania są pod listą. **Grafika i dźwięk: zasady w `AGENTS.md`, część „Jakość grafiki i dźwięku”.** Bez rysowania kodem.
