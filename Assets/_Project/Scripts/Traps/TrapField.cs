@@ -46,6 +46,12 @@ namespace LabyrinthOfEndless.Traps
         private static Func<string> s_previousPrompt;
         private static Func<float> s_progress;
         private static Func<float> s_previousProgress;
+        private static bool s_hooked;
+        private static bool s_inPrompt;
+        private static bool s_inProgress;
+
+        // One ready string per number of carried lines, so the prompt does not allocate every frame.
+        private static readonly string[] SetPrompts = BuildSetPrompts();
 
         private readonly Dictionary<long, Tripwire> _lines = new Dictionary<long, Tripwire>();
         private readonly Dictionary<Collider, Tripwire> _byCollider = new Dictionary<Collider, Tripwire>();
@@ -108,22 +114,34 @@ namespace LabyrinthOfEndless.Traps
             field._player = player;
         }
 
-        // The supplies hint shows one extra prompt; chain in front of whoever set it before (notes).
-        private static void HookHint()
+        /// <summary>
+        /// Chains the bell-line prompt in front of whoever set the supplies hint before (notes,
+        /// traders). Once per Play session: hooking again on every spawn made two chaining fields
+        /// remember each other as "previous" and recurse forever. The re-entry guards in
+        /// <see cref="Prompt"/> and <see cref="Progress"/> also cut any cycle another field may close.
+        /// </summary>
+        public static void HookHint()
         {
-            s_prompt ??= Prompt;
-            s_progress ??= Progress;
-            if (PlayerSupplies.ExtraPrompt != s_prompt)
+            if (s_hooked)
             {
-                s_previousPrompt = PlayerSupplies.ExtraPrompt;
-                PlayerSupplies.ExtraPrompt = s_prompt;
+                return;
             }
 
-            if (PlayerSupplies.ExtraProgress != s_progress)
-            {
-                s_previousProgress = PlayerSupplies.ExtraProgress;
-                PlayerSupplies.ExtraProgress = s_progress;
-            }
+            s_hooked = true;
+            s_prompt ??= Prompt;
+            s_progress ??= Progress;
+            s_previousPrompt = PlayerSupplies.ExtraPrompt;
+            PlayerSupplies.ExtraPrompt = s_prompt;
+            s_previousProgress = PlayerSupplies.ExtraProgress;
+            PlayerSupplies.ExtraProgress = s_progress;
+        }
+
+        /// <summary>Forgets the hint hook (tests only; Play resets it on its own).</summary>
+        public static void ResetHintHookForTests()
+        {
+            s_hooked = false;
+            s_previousPrompt = null;
+            s_previousProgress = null;
         }
 
         private static string Prompt()
@@ -133,7 +151,20 @@ namespace LabyrinthOfEndless.Traps
                 return s_active._prompt;
             }
 
-            return s_previousPrompt?.Invoke() ?? string.Empty;
+            if (s_inPrompt)
+            {
+                return string.Empty;
+            }
+
+            s_inPrompt = true;
+            try
+            {
+                return s_previousPrompt?.Invoke() ?? string.Empty;
+            }
+            finally
+            {
+                s_inPrompt = false;
+            }
         }
 
         private static float Progress()
@@ -143,7 +174,31 @@ namespace LabyrinthOfEndless.Traps
                 return s_active._progress;
             }
 
-            return s_previousProgress?.Invoke() ?? 0f;
+            if (s_inProgress)
+            {
+                return 0f;
+            }
+
+            s_inProgress = true;
+            try
+            {
+                return s_previousProgress?.Invoke() ?? 0f;
+            }
+            finally
+            {
+                s_inProgress = false;
+            }
+        }
+
+        private static string[] BuildSetPrompts()
+        {
+            var prompts = new string[TrapMemory.MaxCarried + 1];
+            for (int i = 0; i < prompts.Length; i++)
+            {
+                prompts[i] = $"Przytrzymaj [E]  Zastaw linkę z dzwonkami   ({i})";
+            }
+
+            return prompts;
         }
 
         private void Awake()
@@ -554,7 +609,7 @@ namespace LabyrinthOfEndless.Traps
             }
             else if (!otherInteractable && crouching && TrapMemory.Carried > 0 && FindPassage(world, out TrapSite site))
             {
-                _prompt = $"Przytrzymaj [E]  Zastaw linkę z dzwonkami   ({TrapMemory.Carried})";
+                _prompt = SetPrompts[Mathf.Clamp(TrapMemory.Carried, 0, SetPrompts.Length - 1)];
                 if (InteractKey.WasPressed)
                 {
                     _hold = HoldMode.Set;
@@ -722,6 +777,9 @@ namespace LabyrinthOfEndless.Traps
             s_previousProgress = null;
             s_prompt = null;
             s_progress = null;
+            s_hooked = false;
+            s_inPrompt = false;
+            s_inProgress = false;
         }
     }
 }

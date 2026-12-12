@@ -5,6 +5,7 @@
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Traps",
+        "LabyrinthOfEndless.Items",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
