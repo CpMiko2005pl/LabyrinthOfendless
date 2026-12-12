@@ -125,8 +125,8 @@ namespace LabyrinthOfEndless.Environment
 
             WeatherResources resources = WeatherResources.Load();
             _occlusion = new RainOcclusion();
-            _rain = new RainRenderer(resources, _occlusion);
-            _smoke = new SmokeSystem(resources);
+            _rain = new RainRenderer(transform, resources, _occlusion);
+            _smoke = new SmokeSystem(transform, resources);
             _audio = new WeatherAudio(transform, resources);
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.OriginShifted += OnOriginShifted;

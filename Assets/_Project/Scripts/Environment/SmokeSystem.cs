@@ -13,7 +13,8 @@ namespace LabyrinthOfEndless.Environment
     /// fires on the horizon. Both are one mesh of camera-facing puffs animated entirely in
     /// Labyrinth/Smoke; this class only picks the places and hands each column its numbers.
     /// The far fires come from a grid over the absolute world position, so they stay put
-    /// across origin shifts and are the same for the same seed.
+    /// across origin shifts and are the same for the same seed. Each column is a renderer from a
+    /// small pool (see <see cref="RainRenderer"/> for why not Graphics.RenderMesh).
     /// </summary>
     internal sealed class SmokeSystem : IDisposable
     {
@@ -49,12 +50,17 @@ namespace LabyrinthOfEndless.Environment
         private readonly Mesh _mesh;
         private readonly Material _columnMaterial;
         private readonly Material _plumeMaterial;
+        private const int MaxPlumes = 16;
+
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+        private readonly GameObject _host;
+        private readonly MeshRenderer[] _pool = new MeshRenderer[MaxColumns + MaxPlumes];
+        private int _used;
         private readonly List<Vector3> _fires = new List<Vector3>(MaxColumns * 2);
         private readonly List<Vector4> _plumes = new List<Vector4>(16);
         private int _seed;
 
-        public SmokeSystem(WeatherResources resources)
+        public SmokeSystem(Transform parent, WeatherResources resources)
         {
             if (resources.SmokeShader == null)
             {
@@ -87,6 +93,19 @@ namespace LabyrinthOfEndless.Environment
             _plumeMaterial.SetColor(s_color, new Color(0.30f, 0.29f, 0.28f, 0.5f));
             _plumeMaterial.SetFloat(s_softness, 8f);
             _plumeMaterial.SetFloat(s_nearFade, 20f);
+
+            _host = new GameObject("Smoke");
+            _host.transform.SetParent(parent, false);
+            for (int i = 0; i < _pool.Length; i++)
+            {
+                var column = new GameObject("SmokeColumn" + i);
+                column.transform.SetParent(_host.transform, false);
+                column.AddComponent<MeshFilter>().sharedMesh = _mesh;
+                MeshRenderer renderer = column.AddComponent<MeshRenderer>();
+                RainRenderer.SetUpRenderer(renderer);
+                renderer.enabled = false;
+                _pool[i] = renderer;
+            }
         }
 
         /// <summary>Fire columns drawn in the last frame.</summary>
@@ -110,14 +129,24 @@ namespace LabyrinthOfEndless.Environment
         {
             ColumnsDrawn = 0;
             PlumesDrawn = 0;
-            if (_mesh == null || camera == null)
+            if (_mesh == null)
             {
                 return;
             }
 
-            Vector3 eye = camera.transform.position;
-            DrawColumns(camera, eye, wind, rain);
-            DrawPlumes(camera, eye, wind, darkness, rain);
+            int used = _used;
+            _used = 0;
+            if (camera != null)
+            {
+                Vector3 eye = camera.transform.position;
+                DrawColumns(camera, eye, wind, rain);
+                DrawPlumes(camera, eye, wind, darkness, rain);
+            }
+
+            for (int i = _used; i < used; i++)
+            {
+                _pool[i].enabled = false;
+            }
         }
 
         private void DrawColumns(Camera camera, Vector3 eye, Vector3 wind, float rain)
@@ -171,7 +200,7 @@ namespace LabyrinthOfEndless.Environment
             }
 
             Vector3 offset = WorldOrigin.Offset;
-            for (int i = 0; i < _plumes.Count; i++)
+            for (int i = 0; i < _plumes.Count && i < MaxPlumes; i++)
             {
                 Vector4 plume = _plumes[i];
                 Vector3 position = new Vector3(plume.x, 0f, plume.z) - offset;
@@ -190,18 +219,24 @@ namespace LabyrinthOfEndless.Environment
 
         private void Submit(Camera camera, Material material, Vector3 basePosition, float height)
         {
-            var renderParams = new RenderParams(material)
+            if (_used >= _pool.Length)
             {
-                camera = camera,
-                matProps = _block,
-                worldBounds = new Bounds(basePosition + Vector3.up * (height * 0.5f), new Vector3(height * 1.2f, height, height * 1.2f)),
-                shadowCastingMode = ShadowCastingMode.Off,
-                receiveShadows = false,
-                lightProbeUsage = LightProbeUsage.Off,
-                reflectionProbeUsage = ReflectionProbeUsage.Off,
-                motionVectorMode = MotionVectorGenerationMode.ForceNoMotion,
-            };
-            Graphics.RenderMesh(renderParams, _mesh, 0, Matrix4x4.Translate(basePosition));
+                return;
+            }
+
+            MeshRenderer renderer = _pool[_used++];
+            renderer.transform.position = basePosition;
+            if (renderer.sharedMaterial != material)
+            {
+                renderer.sharedMaterial = material;
+            }
+
+            renderer.SetPropertyBlock(_block);
+            renderer.bounds = new Bounds(basePosition + Vector3.up * (height * 0.5f), new Vector3(height * 1.2f, height, height * 1.2f));
+            if (!renderer.enabled)
+            {
+                renderer.enabled = true;
+            }
         }
 
         /// <summary>
@@ -242,6 +277,11 @@ namespace LabyrinthOfEndless.Environment
 
         public void Dispose()
         {
+            if (_host != null)
+            {
+                UnityEngine.Object.Destroy(_host);
+            }
+
             if (_mesh != null)
             {
                 UnityEngine.Object.Destroy(_mesh);
