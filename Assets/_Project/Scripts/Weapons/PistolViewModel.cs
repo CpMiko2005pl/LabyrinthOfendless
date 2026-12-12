@@ -50,7 +50,10 @@ namespace LabyrinthOfEndless.Weapons
         private Vector3 _sightLocal;
         private Light _flash;
         private MuzzleFlashPool _flashes;
+        private MuzzleSmokePool _smoke;
+        private ShellCasingPool _shells;
         private float _flashTimer;
+        private int _shotFrame = -1;
         private float _sinceShot = 10f;
         private bool _slideLocked;
         private float _sprint;
@@ -137,6 +140,8 @@ namespace LabyrinthOfEndless.Weapons
             _flash.shadows = LightShadows.None;
             _flash.enabled = false;
             _flashes = MuzzleFlashPool.Create(Muzzle);
+            _smoke = MuzzleSmokePool.Create(transform);
+            _shells = ShellCasingPool.Create(transform);
 
             AudioSource = gameObject.AddComponent<AudioSource>();
             AudioSource.playOnAwake = false;
@@ -213,10 +218,21 @@ namespace LabyrinthOfEndless.Weapons
 
             UpdateSlide(deltaTime);
             UpdateMagazine();
-            UpdateFlash(deltaTime);
+            float flashDelta = Time.frameCount == _shotFrame ? 0f : deltaTime;
+            UpdateFlash(flashDelta);
             if (_flashes != null)
             {
-                _flashes.Tick(deltaTime, Muzzle, _view);
+                _flashes.Tick(flashDelta, Muzzle, _view);
+            }
+
+            if (_smoke != null)
+            {
+                _smoke.Tick(deltaTime, _view);
+            }
+
+            if (_shells != null)
+            {
+                _shells.Tick(deltaTime);
             }
         }
 
@@ -315,11 +331,22 @@ namespace LabyrinthOfEndless.Weapons
             _kickAngles += new Vector3(-8f, Random.Range(-1.5f, 1.5f), Random.Range(-3f, 3f)) * strength;
             _sinceShot = 0f;
             _slideLocked = _pistol.Ammo.Loaded == 0;
+            _shotFrame = Time.frameCount;
             _flashTimer = FlashDuration;
             _flash.enabled = true;
             if (_flashes != null)
             {
                 _flashes.Play(Muzzle, _view);
+            }
+
+            if (_smoke != null)
+            {
+                _smoke.Play(Muzzle);
+            }
+
+            if (_shells != null)
+            {
+                _shells.Play(Muzzle);
             }
         }
 

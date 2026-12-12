@@ -88,9 +88,15 @@ namespace LabyrinthOfEndless.Weapons
             }
         }
 
+        private void OnDestroy()
+        {
+            if (_frames != null)
+                foreach (Material frame in _frames) Destroy(frame);
+        }
+
         private void Build(Transform muzzle)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            Shader shader = Resources.Load<Shader>("ShotMask");
             Mesh quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
             if (shader == null || quad == null)
             {
@@ -110,11 +116,7 @@ namespace LabyrinthOfEndless.Weapons
                 var material = new Material(shader);
                 material.SetTexture("_BaseMap", texture);
                 material.SetColor("_BaseColor", new Color(1f, 0.86f, 0.62f, 1f));
-                material.SetFloat("_Surface", 1f);
-                material.SetFloat("_SrcBlend", (float)BlendMode.One);
                 material.SetFloat("_DstBlend", (float)BlendMode.One);
-                material.SetFloat("_ZWrite", 0f);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 material.renderQueue = 3100;
                 _frames[i] = material;
             }

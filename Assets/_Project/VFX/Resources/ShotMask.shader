@@ -1,0 +1,49 @@
+Shader "Hidden/ShotMask"
+{
+    Properties
+    {
+        _BaseMap ("Particle", 2D) = "black" {}
+        _BaseColor ("Tint", Color) = (1,1,1,1)
+        _DstBlend ("Destination", Float) = 10
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderPipeline"="UniversalPipeline" }
+        Pass
+        {
+            Cull Off
+            ZWrite Off
+            Blend SrcAlpha [_DstBlend]
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            TEXTURE2D(_BaseMap);
+            SAMPLER(sampler_BaseMap);
+            CBUFFER_START(UnityPerMaterial)
+                half4 _BaseColor;
+            CBUFFER_END
+            struct Varyings
+            {
+                float4 position : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                half fog : TEXCOORD1;
+            };
+            Varyings Vert(float3 position : POSITION, float2 uv : TEXCOORD0)
+            {
+                Varyings o;
+                o.position = TransformObjectToHClip(position);
+                o.uv = uv;
+                o.fog = ComputeFogFactor(o.position.z);
+                return o;
+            }
+            half4 Frag(Varyings i) : SV_Target
+            {
+                half mask = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r;
+                return half4(MixFog(_BaseColor.rgb, i.fog), saturate(_BaseColor.a * sqrt(mask)));
+            }
+            ENDHLSL
+        }
+    }
+}
