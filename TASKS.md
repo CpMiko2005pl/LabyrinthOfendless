@@ -37,6 +37,8 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **gpt1** — na prośbę autora nowe modele 3D i materiały łupu (bandaż, bateria, paczka amunicji). W `Scripts/Items` zmieniam tylko wygląd w `Pickup.cs`.
+
 
 - **Claude:** Kryjówki w generatorze świata (`Scripts/Maze/`, `Scripts/Core/`): mała izba przy korytarzu z drzwiami (otwór w murze), co kilkaset metrów; styk `IWorld.Hideouts` (lista `WorldSpot` z pozycją i kierunkiem drzwi) dla pakietu E. Potem poprawki wyglądu 2b.
 
