@@ -142,6 +142,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
 - gpt1: poprawki po wieczornej próbie i domknięcie dźwięków AB
 
 - **claude11:** objazd światła flary dla Zagubionych (punkt pośredni poza światłem, inaczej cofnięcie i powrót po zgaśnięciu), sprawdzenie w Play kruków nad ciałem i reakcji Łowcy na martwego Łowcę, jeden system kruków z claude15 (`Scripts/Enemies/`, `Tests/Editor/Enemies/`).
