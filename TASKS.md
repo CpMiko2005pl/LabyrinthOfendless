@@ -19,12 +19,12 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
   - Reżyser napięcia zastępuje stałych sześciu wrogów. Dalekie cele planuj po węzłach regionu, bo `NavMesh.CalculatePath` przez cały region zwraca ścieżki częściowe.
 
 ## W trakcie
+- **Claude:** Poprawki wyglądu: posadzka korytarzy z płyt `large_grey_tiles`, grubsza Latarnia, równiejsze chmury, świecący mech i prążki na murach nocą (`Shaders/`, `Scripts/Environment/`, `Scripts/Maze/Building/`, `Editor/World/`). (Opus 5.5, high)
 
 ## Do zrobienia
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-0. **Claude:** Posadzka korytarzy z dużych płyt `Textures/Ground/large_grey_tiles` (3 m na powtórzenie) zamiast bruku, który zostaje w komorach; `stone_tiles_02` na łaty zniszczonej posadzki (`Shaders/`, `Editor/World/`). (Opus 5.5, medium) Po zadaniu z niebem.
 1. **Claude:** Roślinność: bluszcz, trawa i paprocie z wiatrem (`Scripts/Maze/Decoration/`, `Shaders/`). (Fable 5.2, high)
 2. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa, ognisko ze światłem i dźwiękiem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high) Rekwizyty potrzebują colliderów na warstwie `Prop` i mają wycinać NavMesh.
 3. **Claude:** Etap 2: doczytywanie świata w ruchu, bramy między regionami, Latarnia i punkty orientacyjne (`Scripts/Maze/`). (Fable 5.2, high)
