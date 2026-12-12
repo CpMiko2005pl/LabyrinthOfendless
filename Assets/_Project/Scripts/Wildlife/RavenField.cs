@@ -36,7 +36,7 @@ namespace LabyrinthOfEndless.Wildlife
         /// <summary>Flocks over bodies further than this from the player are not made.</summary>
         public const float GatherRadius = 320f;
 
-        public const int MaxGatherFlocks = 3;
+        public const int MaxGatherFlocks = 4;
 
         /// <summary>Perched flocks this close to one that rises go up too, a moment later.</summary>
         public const float ChainRadius = 14f;
@@ -301,7 +301,8 @@ namespace LabyrinthOfEndless.Wildlife
                         continue;
                     }
 
-                    float scale = 0.92f + 0.16f * RavenRules.Unit(b.Seed ^ 0xABCDu);
+                    // The model is a small raven (1.06 m span); drawn at 1.15-1.3 it matches a grown one and reads from the ground.
+                    float scale = 1.15f + 0.15f * RavenRules.Unit(b.Seed ^ 0xABCDu);
                     if (b.Seated)
                     {
                         Matrix4x4 m = Matrix4x4.TRS(b.Position, Quaternion.Euler(0f, b.SeatYaw, 0f), new Vector3(scale, scale, scale));
