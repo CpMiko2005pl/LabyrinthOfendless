@@ -60,6 +60,9 @@ namespace LabyrinthOfEndless.Editor.World
             Iron,
             Bone,
             Cloth,
+
+            // The dark gap a root breach opens in the wall and the black earth it pushes up.
+            Gap,
         }
 
         private sealed class Source
@@ -77,6 +80,12 @@ namespace LabyrinthOfEndless.Editor.World
             /// <see cref="s_textureSets"/> and may use several; the scans have one body material.
             /// </summary>
             public bool TextureSets;
+
+            /// <summary>
+            /// The model keeps the origin it was made with instead of standing centred on it:
+            /// the root pieces have theirs at the wall foot, with part of the model behind it.
+            /// </summary>
+            public bool KeepOrigin;
         }
 
         // The texture sets of the models scripted in Blender (Tools/blender/props/proplib.py,
@@ -91,7 +100,15 @@ namespace LabyrinthOfEndless.Editor.World
 
                 // The burnt, wrapped head of the wall torch: the rag half of the wood set, charred.
                 ["torch_head"] = (PropFolder + "/wall_torch", "wet_wood", Family.Charred),
+
+                // The roots bursting the walls (Tools/blender/props/wall_roots.py); their
+                // masonry is drawn with the rubble material (RubbleMaterialName).
+                ["bark_willow_02"] = (PropFolder + "/wall_roots", "bark_willow_02", Family.Bark),
+                ["root_gap"] = (PropFolder + "/wall_roots", "bark_willow_02", Family.Gap),
             };
+
+        /// <summary>A material of this name in a scripted model is drawn with the merged rubble's material (world-projected rock, data in the vertex colour).</summary>
+        private const string RubbleMaterialName = "rubble";
 
         // Kind -> folder with one FBX and a textures/ folder, and how its surface behaves.
         private static readonly Source[] s_sources =
@@ -145,6 +162,13 @@ namespace LabyrinthOfEndless.Editor.World
             // The Dead Forest: scans reduced in Blender (Tools/blender/props/decimate_scan.py).
             new Source { Kind = PropKind.RootMass, Folder = PropFolder + "/root_cluster_01", Family = Family.Bark },
             new Source { Kind = PropKind.ThinLog, Folder = PropFolder + "/dead_tree_trunk", Family = Family.Bark },
+
+            // Roots bursting the walls: modelled in Blender, three levels of detail each.
+            new Source { Kind = PropKind.RootsNarrow, Folder = PropFolder + "/wall_roots", File = "roots_narrow.fbx", TextureSets = true, KeepOrigin = true },
+            new Source { Kind = PropKind.RootsWide, Folder = PropFolder + "/wall_roots", File = "roots_wide.fbx", TextureSets = true, KeepOrigin = true },
+            new Source { Kind = PropKind.RootsLow, Folder = PropFolder + "/wall_roots", File = "roots_low.fbx", TextureSets = true, KeepOrigin = true },
+            new Source { Kind = PropKind.RootsHigh, Folder = PropFolder + "/wall_roots", File = "roots_high.fbx", TextureSets = true, KeepOrigin = true },
+            new Source { Kind = PropKind.RootsMass, Folder = PropFolder + "/wall_roots", File = "roots_mass.fbx", TextureSets = true, KeepOrigin = true },
         };
 
         // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.
@@ -207,6 +231,14 @@ namespace LabyrinthOfEndless.Editor.World
                 ("_Tint", new Color(0.38f, 0.355f, 0.315f)), ("_Saturation", 0.4f), ("_MossAmount", 0.1f), ("_Porosity", 1f),
                 ("_Smoothness", 0.45f), ("_WetDarkening", 0.68f), ("_WetSmoothness", 0.3f), ("_Variation", 0.15f),
             },
+
+            // A hole into the dark core of the wall, crumbled earth and rotten wood: almost
+            // black, a little brown, dull.
+            [Family.Gap] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.045f, 0.038f, 0.032f)), ("_Saturation", 0.35f), ("_MossAmount", 0f), ("_Porosity", 0.6f),
+                ("_Smoothness", 0.3f), ("_WetDarkening", 0.4f), ("_WetSmoothness", 0.35f), ("_Variation", 0.2f),
+            },
         };
 
         [MenuItem(MenuPath, priority = 22)]
@@ -239,7 +271,9 @@ namespace LabyrinthOfEndless.Editor.World
             var models = new List<PropModel>(s_sources.Length);
             int totalTriangles = 0;
 
-            var setMaterials = new Dictionary<string, Material>(StringComparer.Ordinal);
+            // The rubble's material first: the root pieces draw their masonry with it.
+            Material rubble = BuildRubbleMaterial(propShader);
+            var setMaterials = new Dictionary<string, Material>(StringComparer.Ordinal) { [RubbleMaterialName] = rubble };
             foreach (Source source in s_sources)
             {
                 string fbx = source.File != null ? source.Folder + "/" + source.File : FindSingle(source.Folder, "*.fbx");
@@ -265,13 +299,14 @@ namespace LabyrinthOfEndless.Editor.World
                 Bounds b = model.Bounds;
                 report.Append(string.Format(CultureInfo.InvariantCulture,
                     "  {0}: {1} parts, {2} triangles, size {3:F2} x {4:F2} x {5:F2} m{6}\n",
-                    source.Kind, model.Parts.Length, model.Triangles, b.size.x, b.size.y, b.size.z, glass != null ? ", with glass" : string.Empty));
+                    source.Kind, model.Parts.Length, model.Triangles, b.size.x, b.size.y, b.size.z,
+                    (glass != null ? ", with glass" : string.Empty)
+                    + (source.KeepOrigin ? string.Format(CultureInfo.InvariantCulture, ", from {0:F2} {1:F2} {2:F2}", b.min.x, b.min.y, b.min.z) : string.Empty)));
             }
 
             // Fallen masonry: modelled pieces, merged at run time and drawn with the walls' rock.
             reimported += ApplyModelImport(RubbleFbx, true) ? 1 : 0;
             RubblePiece[] rubblePieces = BuildRubblePieces(RubbleFbx);
-            Material rubble = BuildRubbleMaterial(propShader);
             foreach (RubblePiece piece in rubblePieces)
             {
                 report.Append(string.Format(CultureInfo.InvariantCulture, "  rubble {0} ({1}): {2} / {3} triangles, size {4:F2} x {5:F2} x {6:F2} m\n",
@@ -336,6 +371,11 @@ namespace LabyrinthOfEndless.Editor.World
         // The material of a texture set, made once per build.
         private static Material SetMaterial(Shader shader, string sourceName, Dictionary<string, Material> made, ref int reimported)
         {
+            if (sourceName.StartsWith(RubbleMaterialName, StringComparison.Ordinal))
+            {
+                return made[RubbleMaterialName];
+            }
+
             string key = null;
             foreach (string name in s_textureSets.Keys)
             {
@@ -462,7 +502,7 @@ namespace LabyrinthOfEndless.Editor.World
                 raw.Add((lods.ToArray(), materials, matrix));
             }
 
-            var offset = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
+            Vector3 offset = source.KeepOrigin ? Vector3.zero : new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
             var parts = new PropPart[raw.Count];
             for (int i = 0; i < raw.Count; i++)
             {

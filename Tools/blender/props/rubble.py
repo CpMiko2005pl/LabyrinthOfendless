@@ -359,4 +359,6 @@ def build():
         preview(lod0, "rubble_pieces", view=(0.9, -1.4, 0.9), lens=40)
 
 
-build()
+if __name__ == "__main__":
+    # Other scripts (wall_roots.py) import the modelling helpers above.
+    build()

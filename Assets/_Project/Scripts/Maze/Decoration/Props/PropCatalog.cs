@@ -90,8 +90,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.RootMass: return new Entry(new Vector3(4.12f, 1.51f, 2.69f), 0.12f, true, true, new Vector2(0.72f, 0.7f), 0.005f);
                 case PropKind.ThinLog: return new Entry(new Vector3(3.05f, 0.29f, 0.28f), 0.2f, false, true, s_fullBox, 0.012f);
 
-                // Generated: the planner gives the size in the placement's scale.
-                case PropKind.WallRoots: return new Entry(Vector3.one, 0f, false, true, s_fullBox, 0.006f);
+                // Roots bursting the walls: the size is the model's bounds, which start
+                // RootPieceInWall behind the wall face. Low enough to step over, except the
+                // great mass, whose collider keeps to its trunk-thick middle.
+                case PropKind.RootsNarrow: return new Entry(new Vector3(3.19f, 2.29f, 2.03f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsWide: return new Entry(new Vector3(4.45f, 3.14f, 2.41f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsLow: return new Entry(new Vector3(3.52f, 1.57f, 2.54f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsHigh: return new Entry(new Vector3(3.19f, 4.11f, 2.01f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsMass: return new Entry(new Vector3(6.90f, 3.60f, 4.23f), 0f, true, true, new Vector2(0.55f, 0.45f), 0.004f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
             }
         }
@@ -112,6 +118,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.Lantern: socket = new Vector3(0f, 0.2f, 0f); return true;
                 default: socket = Vector3.zero; return false;
             }
+        }
+
+        /// <summary>How far the model of a root piece reaches behind the wall face (its blocks and the roots' hidden starts), metres.</summary>
+        public const float RootPieceInWall = 0.47f;
+
+        /// <summary>True for the modelled breaches with roots (<see cref="PropKind.RootsNarrow"/> to <see cref="PropKind.RootsMass"/>).</summary>
+        public static bool IsRootPiece(PropKind kind)
+        {
+            return kind >= PropKind.RootsNarrow && kind <= PropKind.RootsMass;
         }
 
         /// <summary>True for the kinds that come from the scanned models of the prop set.</summary>

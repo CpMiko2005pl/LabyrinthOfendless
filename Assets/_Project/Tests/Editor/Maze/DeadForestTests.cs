@@ -87,12 +87,12 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 }
             }
 
-            foreach (PropKind kind in new[] { PropKind.DeadTree, PropKind.FallenTrunk, PropKind.ThinLog, PropKind.WallRoots, PropKind.RubbleBlock })
+            foreach (PropKind kind in new[] { PropKind.DeadTree, PropKind.FallenTrunk, PropKind.ThinLog, PropKind.RootsNarrow, PropKind.RootsWide, PropKind.RootsHigh, PropKind.RootsLow })
             {
                 Assert.That(corridor.ContainsKey(kind) ? corridor[kind] : 0, Is.GreaterThan(5), $"{kind} in the corridors");
             }
 
-            Assert.That(plan.Count(PropKind.RootMass), Is.GreaterThan(0), "root masses in the chambers");
+            Assert.That(plan.Count(PropKind.RootsMass), Is.GreaterThan(0), "root masses in the chambers");
         }
 
         [Test]

@@ -23,6 +23,10 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Width of the lane a straight corridor keeps free of solid props along one wall, metres.</summary>
         public const float CorridorLane = 1.5f;
 
+        // A root piece in a corridor: at most this long along the wall and this far out over the floor, metres.
+        private const float CorridorRootSpan = 3.9f;
+        private const float CorridorRootReach = 1.6f;
+
         private const int CorridorSalt = 0x464F5245;
         private const float HalfCell = MazeMetrics.CellSize * 0.5f;
 
@@ -324,69 +328,70 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return true;
         }
 
-        // Roots burst out of the wall in direction `face`, with blocks they pushed out of it and
-        // some that fell. Fallen blocks are only solid where solid props are allowed.
+        // A breach in the wall in direction `face` with roots growing out of it: one of the
+        // modelled root pieces, sized to the face of the node, and now and then a fallen block
+        // at its foot (solid only where solid props are allowed).
         private void CorridorRoots(Vector2 face, bool solidBlocks)
         {
+            float roll = _rng.NextFloat();
+            PropKind kind = roll < 0.34f ? PropKind.RootsNarrow : roll < 0.6f ? PropKind.RootsWide : roll < 0.8f ? PropKind.RootsHigh : PropKind.RootsLow;
             Vector2 along = new Vector2(-face.y, face.x);
-            float width = RandomRange(1.6f, 3.4f);
-            float offset = RandomRange(-1f, 1f) * Mathf.Max(0f, HalfCell - width * 0.5f - 0.1f);
+            Vector3 size = PropCatalog.Get(kind).Size;
+
+            // Along the wall within the node's face; over the floor no deeper than the lane allows.
+            float scale = Mathf.Min(RandomRange(0.85f, 1.05f), CorridorRootSpan / size.x);
+            float outward = Mathf.Min(scale, CorridorRootReach / (size.z - PropCatalog.RootPieceInWall));
+            float width = size.x * scale;
+            float offset = RandomRange(-1f, 1f) * Mathf.Max(0f, HalfCell - width * 0.5f);
             Vector2 foot = _cellCentre + face * HalfCell + along * offset;
-            float height = RandomRange(1.4f, 3.2f);
-            float depth = RandomRange(0.9f, 1.4f);
-            AddRoots(foot, -face, width, height, depth, -1);
+            AddRootPiece(kind, foot, -face, new Vector3(_rng.Chance(0.5f) ? scale : -scale, scale, outward), -1);
 
             bool solidHere = solidBlocks && (!_bandUsed || Vector2.Dot(face, _bandAcross) * _bandSide > 0.5f);
-            WallBlocks(foot, -face, width, height, -1, solidHere);
-        }
-
-        private void AddRoots(Vector2 foot, Vector2 inward, float width, float height, float depth, int chamber)
-        {
-            // +Z of the roots out of the wall.
-            Quaternion rotation = Quaternion.Euler(0f, WallYaw(new Vector2(inward.y, -inward.x)), 0f);
-            var size = new Vector3(width, height, depth);
-            Vector2 middle = foot + inward * (depth * 0.5f);
-            PropFootprint footprint = PropFootprint.FromBox(new Vector3(middle.x, height * 0.5f, middle.y), rotation, size);
-            // Other things may lie over the roots: they claim no ground.
-            _props.Add(new PropPlacement(PropKind.WallRoots, chamber, new Vector3(foot.x, 0f, foot.y), rotation, size, size, footprint, false, false, _rng.NextUInt()));
-        }
-
-        // Blocks pushed out of the wall face by the roots, and some fallen to its foot.
-        private void WallBlocks(Vector2 foot, Vector2 inward, float width, float height, int chamber, bool solid)
-        {
-            Vector2 along = new Vector2(inward.y, -inward.x);
-            float wallYaw = WallYaw(along);
-            int pushed = _rng.Range(1, 4);
-            for (int i = 0; i < pushed; i++)
+            if (solidHere && _rng.Chance(0.35f))
             {
-                var size = new Vector3(RandomRange(0.5f, 1f), RandomRange(0.3f, 0.55f), RandomRange(0.5f, 0.8f));
-                float stickOut = RandomRange(0.08f, 0.28f);
-                Vector2 spot = foot + along * RandomRange(-0.5f, 0.5f) * width + inward * (stickOut - size.z * 0.5f);
-                Quaternion rotation = Quaternion.Euler(0f, wallYaw + RandomRange(-10f, 10f), 0f) * Quaternion.Euler(RandomRange(-10f, 10f), 0f, RandomRange(-12f, 12f));
-                var centre = new Vector3(spot.x, RandomRange(0.35f, Mathf.Max(0.5f, height * 0.85f)), spot.y);
-                _props.Add(new PropPlacement(PropKind.RubbleBlock, chamber, centre, rotation, Vector3.one, size, PropFootprint.FromBox(centre, rotation, size), false, false,
-                    _rng.NextUInt()));
+                FallenBlock(foot + along * (RandomRange(-0.4f, 0.4f) * width), -face, -1);
+            }
+        }
+
+        // A root piece with its origin at the wall foot `foot` and +Z along `inward`. A negative
+        // x scale mirrors it. Only the great mass is solid; the others claim no ground, so other
+        // things may lie over their roots.
+        private void AddRootPiece(PropKind kind, Vector2 foot, Vector2 inward, Vector3 scale, int chamber)
+        {
+            PropCatalog.Entry entry = PropCatalog.Get(kind);
+            Quaternion rotation = Quaternion.Euler(0f, WallYaw(new Vector2(inward.y, -inward.x)), 0f);
+            float width = entry.Size.x * Mathf.Abs(scale.x);
+            float reach = (entry.Size.z - PropCatalog.RootPieceInWall) * scale.z;
+            var size = new Vector3(width, entry.Size.y * scale.y, reach);
+            if (entry.Solid)
+            {
+                // The collider keeps to the middle of the model's bounds (PropFragmentBuilder.AddSolid).
+                float middle = (entry.Size.z * 0.5f - PropCatalog.RootPieceInWall) * scale.z;
+                var box = new Vector3(width * entry.ColliderShrink.x, size.y * entry.ColliderShrink.y, entry.Size.z * scale.z * entry.ColliderShrink.x);
+                Vector2 centre = foot + inward * middle;
+                PropFootprint solid = PropFootprint.FromBox(new Vector3(centre.x, box.y * 0.5f, centre.y), rotation, box);
+                Place(kind, chamber, new Vector3(foot.x, 0f, foot.y), rotation, scale, size, solid, true);
+                return;
             }
 
-            int fallen = _rng.Range(1, 4);
-            for (int i = 0; i < fallen; i++)
-            {
-                var size = new Vector3(RandomRange(0.35f, 0.85f), RandomRange(0.22f, 0.5f), RandomRange(0.3f, 0.7f));
-                if (!solid)
-                {
-                    size.y = Mathf.Min(size.y, 0.28f);
-                }
+            Vector2 middleOut = foot + inward * (reach * 0.5f);
+            PropFootprint footprint = PropFootprint.FromBox(new Vector3(middleOut.x, size.y * 0.5f, middleOut.y), rotation, size);
+            _props.Add(new PropPlacement(kind, chamber, new Vector3(foot.x, 0f, foot.y), rotation, scale, size, footprint, false, false, _rng.NextUInt()));
+        }
 
-                Quaternion rotation = Quaternion.Euler(0f, wallYaw + RandomRange(-35f, 35f), 0f) * Quaternion.Euler(RandomRange(-14f, 14f), 0f, RandomRange(-14f, 14f));
-                Vector2 spot = foot + along * RandomRange(-0.6f, 0.6f) * width + inward * (size.z * 0.5f + RandomRange(0.1f, 0.9f));
-                var centre = new Vector3(spot.x, HalfHeight(rotation, size) - size.y * RandomRange(0.1f, 0.25f), spot.y);
-                PropFootprint footprint = PropFootprint.FromBox(centre, rotation, size);
-                bool isSolid = Mathf.Max(size.x, size.z) >= 0.5f && size.y >= 0.3f;
-                bool fits = chamber < 0 ? CorridorFits(footprint, isSolid) : Fits(footprint, isSolid, centre.y + HalfHeight(rotation, size), false);
-                if (fits)
-                {
-                    Place(PropKind.RubbleBlock, chamber, centre, rotation, Vector3.one, size, footprint, isSolid);
-                }
+        // A block fallen from the breach, lying a little way out from the wall foot.
+        private void FallenBlock(Vector2 foot, Vector2 inward, int chamber)
+        {
+            Vector2 along = new Vector2(inward.y, -inward.x);
+            var size = new Vector3(RandomRange(0.5f, 0.85f), RandomRange(0.32f, 0.5f), RandomRange(0.4f, 0.7f));
+            Quaternion rotation = Quaternion.Euler(0f, WallYaw(along) + RandomRange(-35f, 35f), 0f) * Quaternion.Euler(RandomRange(-14f, 14f), 0f, RandomRange(-14f, 14f));
+            Vector2 spot = foot + inward * (size.z * 0.5f + RandomRange(0.3f, 0.9f));
+            var centre = new Vector3(spot.x, HalfHeight(rotation, size) - size.y * RandomRange(0.1f, 0.25f), spot.y);
+            PropFootprint footprint = PropFootprint.FromBox(centre, rotation, size);
+            bool fits = chamber < 0 ? CorridorFits(footprint, true) : Fits(footprint, true, centre.y + HalfHeight(rotation, size), false);
+            if (fits)
+            {
+                Place(PropKind.RubbleBlock, chamber, centre, rotation, Vector3.one, size, footprint, true);
             }
         }
 
@@ -477,7 +482,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             bool start = _layout.Chamber.Kind == ChamberKind.Start;
             if (_layout.Chamber.Kind == ChamberKind.Cistern)
             {
-                ChamberWallRoots(RandomRange(1.8f, 3.6f), RandomRange(1.6f, 3.5f), RandomRange(0.8f, 1.2f));
+                ChamberWallRoots();
                 return;
             }
 
@@ -505,7 +510,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 int masses = _rng.Range(1, _forest.ChamberRootMasses + 1);
                 for (int i = 0; i < masses; i++)
                 {
-                    ChamberRootMass();
+                    ChamberRootMass(i > 0 && _rng.Chance(0.5f));
                 }
 
                 int trunks = _rng.Range(0, 3);
@@ -529,54 +534,83 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             {
                 if (_rng.Chance(0.65f))
                 {
-                    ChamberWallRoots(RandomRange(1.8f, 3.6f), RandomRange(1.6f, 3.5f), RandomRange(1f, 1.6f));
+                    ChamberWallRoots();
                 }
             }
         }
 
-        // A great mound of roots against a wall, roots climbing the wall above it, blocks it
-        // pushed out of the wall and blocks that fell.
-        private void ChamberRootMass()
+        // The great root mass at a wall: a torn wall with trunk-thick roots spreading far over
+        // the floor (solid). Now and then the scanned mound of roots instead, with a breach
+        // above it the roots came out of.
+        private void ChamberRootMass(bool scanned)
         {
-            PropCatalog.Entry entry = PropCatalog.Get(PropKind.RootMass);
+            PropKind kind = scanned ? PropKind.RootMass : PropKind.RootsMass;
+            PropCatalog.Entry entry = PropCatalog.Get(kind);
             for (int attempt = 0; attempt < 10; attempt++)
             {
                 Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 along);
-                if (NearDoor(edge, 4f))
+                float scale = scanned ? RandomRange(0.85f, 1.3f) : RandomRange(0.85f, 1.1f);
+                float half = entry.Size.x * scale * 0.5f;
+                if (NearDoor(edge, half + 1f) || _layout.EdgeDistance(edge + along * half) > 0.01f || _layout.EdgeDistance(edge - along * half) > 0.01f)
+                {
+                    // Not over a door, and the whole mass on one wall.
+                    continue;
+                }
+
+                if (scanned)
+                {
+                    Vector3 size = entry.Size * scale;
+                    float yaw = WallYaw(along) + RandomRange(-10f, 10f) + (_rng.Chance(0.5f) ? 180f : 0f);
+                    Vector2 spot = edge + inward * (size.z * 0.5f + WallGap + 0.05f);
+                    if (!TryAdd(PropKind.RootMass, new Vector3(spot.x, 0f, spot.y), yaw, scale))
+                    {
+                        continue;
+                    }
+
+                    float s = RandomRange(0.95f, 1.15f);
+                    AddRootPiece(PropKind.RootsHigh, edge, inward, new Vector3(_rng.Chance(0.5f) ? s : -s, s, s), _layout.Chamber.Index);
+                    return;
+                }
+
+                // Planned like a solid prop: it must not block a door or lie on something.
+                Quaternion rotation = Quaternion.Euler(0f, WallYaw(new Vector2(inward.y, -inward.x)), 0f);
+                float middle = (entry.Size.z * 0.5f - PropCatalog.RootPieceInWall) * scale;
+                var box = new Vector3(entry.Size.x * scale * entry.ColliderShrink.x, entry.Size.y * scale * entry.ColliderShrink.y, entry.Size.z * scale * entry.ColliderShrink.x);
+                Vector2 centre = edge + inward * middle;
+                if (!Fits(PropFootprint.FromBox(new Vector3(centre.x, box.y * 0.5f, centre.y), rotation, box), true, entry.Size.y * scale, false))
                 {
                     continue;
                 }
 
-                float scale = RandomRange(0.85f, 1.3f);
-                Vector3 size = entry.Size * scale;
-                float yaw = WallYaw(along) + RandomRange(-10f, 10f) + (_rng.Chance(0.5f) ? 180f : 0f);
-                Vector2 spot = edge + inward * (size.z * 0.5f + WallGap + 0.05f);
-                if (!TryAdd(PropKind.RootMass, new Vector3(spot.x, 0f, spot.y), yaw, scale))
-                {
-                    continue;
-                }
-
-                AddRoots(edge, inward, size.x * RandomRange(0.8f, 1.05f), RandomRange(2.4f, 4f), size.z * 0.85f, _layout.Chamber.Index);
-                WallBlocks(edge + along * (RandomRange(-0.4f, 0.4f) * size.x), inward, size.x, 3f, _layout.Chamber.Index, true);
-                LooseBlock(edge + inward * (size.z + 0.9f) + along * RandomRange(-1.5f, 1.5f), _rng.Chance(0.4f));
+                AddRootPiece(PropKind.RootsMass, edge, inward, Vector3.one * scale, _layout.Chamber.Index);
+                FallenBlock(edge + along * (RandomRange(-0.5f, 0.5f) * half * 2f), inward, _layout.Chamber.Index);
                 return;
             }
         }
 
-        private void ChamberWallRoots(float width, float height, float depth)
+        // A breach with roots on a stretch of the chamber's wall.
+        private void ChamberWallRoots()
         {
+            float roll = _rng.NextFloat();
+            PropKind kind = roll < 0.3f ? PropKind.RootsWide : roll < 0.55f ? PropKind.RootsHigh : roll < 0.8f ? PropKind.RootsLow : PropKind.RootsNarrow;
+            float scale = RandomRange(0.95f, 1.25f);
+            float half = PropCatalog.Get(kind).Size.x * scale * 0.5f;
             for (int attempt = 0; attempt < 6; attempt++)
             {
                 Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 along);
-                if (NearDoor(edge, width * 0.5f + 1.5f) || _layout.EdgeDistance(edge + along * (width * 0.5f)) > 0.01f
-                    || _layout.EdgeDistance(edge - along * (width * 0.5f)) > 0.01f)
+                if (NearDoor(edge, half + 1.5f) || _layout.EdgeDistance(edge + along * half) > 0.01f
+                    || _layout.EdgeDistance(edge - along * half) > 0.01f)
                 {
-                    // Not over a door, and the whole knot on one wall (not round a corner).
+                    // Not over a door, and the whole breach on one wall (not round a corner).
                     continue;
                 }
 
-                AddRoots(edge, inward, width, height, depth, _layout.Chamber.Index);
-                WallBlocks(edge, inward, width, height, _layout.Chamber.Index, true);
+                AddRootPiece(kind, edge, inward, new Vector3(_rng.Chance(0.5f) ? scale : -scale, scale, scale), _layout.Chamber.Index);
+                if (_rng.Chance(0.5f))
+                {
+                    FallenBlock(edge + along * (RandomRange(-0.5f, 0.5f) * half * 2f), inward, _layout.Chamber.Index);
+                }
+
                 return;
             }
         }

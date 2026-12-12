@@ -640,6 +640,86 @@ MonoBehaviour:
       m_Center: {x: 0, y: 0.14438465, z: 0}
       m_Extent: {x: 1.5235615, y: 0.14438465, z: 0.13853055}
     _triangles: 7000
+  - _kind: 38
+    _parts:
+    - _lods:
+      - {fileID: -1703272240622595508, guid: 48d5c90095e2de84887a1bfca76a374d, type: 3}
+      - {fileID: -5508017778419753618, guid: 48d5c90095e2de84887a1bfca76a374d, type: 3}
+      - {fileID: -5129499902510952867, guid: 48d5c90095e2de84887a1bfca76a374d, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 8a621eb7a6fd0bd4f8a680ff532d6637, type: 2}
+      - {fileID: 2100000, guid: fda043a00d214da48b5b8444690f489b, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0.06985402, y: 0.8256954, z: 0.54207605}
+      m_Extent: {x: 1.5965624, y: 1.1454412, z: 1.0128193}
+    _triangles: 7999
+  - _kind: 39
+    _parts:
+    - _lods:
+      - {fileID: -8411163046240139965, guid: 2a04c25304c0b434eaccd3d07bd3c408, type: 3}
+      - {fileID: -8146075781175649468, guid: 2a04c25304c0b434eaccd3d07bd3c408, type: 3}
+      - {fileID: -1207618236200025941, guid: 2a04c25304c0b434eaccd3d07bd3c408, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 8a621eb7a6fd0bd4f8a680ff532d6637, type: 2}
+      - {fileID: 2100000, guid: fda043a00d214da48b5b8444690f489b, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: -0.5355394, y: 1.1425477, z: 0.70024467}
+      m_Extent: {x: 2.2238705, y: 1.5691863, z: 1.2055813}
+    _triangles: 8000
+  - _kind: 40
+    _parts:
+    - _lods:
+      - {fileID: 3488879121245321677, guid: 77a832d119483fa41805e89a4e8c08b0, type: 3}
+      - {fileID: -5434872241275715460, guid: 77a832d119483fa41805e89a4e8c08b0, type: 3}
+      - {fileID: -3181091729179894261, guid: 77a832d119483fa41805e89a4e8c08b0, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 8a621eb7a6fd0bd4f8a680ff532d6637, type: 2}
+      - {fileID: 2100000, guid: fda043a00d214da48b5b8444690f489b, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: -0.5059259, y: 0.35582662, z: 0.8498189}
+      m_Extent: {x: 1.7620378, y: 0.7841804, z: 1.2715038}
+    _triangles: 7998
+  - _kind: 41
+    _parts:
+    - _lods:
+      - {fileID: -8223914323675937719, guid: 1ba54a2d0a213ce49af9344196c43748, type: 3}
+      - {fileID: 5454367033697260786, guid: 1ba54a2d0a213ce49af9344196c43748, type: 3}
+      - {fileID: 5654797047299239585, guid: 1ba54a2d0a213ce49af9344196c43748, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 8a621eb7a6fd0bd4f8a680ff532d6637, type: 2}
+      - {fileID: 2100000, guid: fda043a00d214da48b5b8444690f489b, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0.14302039, y: 1.7029303, z: 0.5336472}
+      m_Extent: {x: 1.5926869, y: 2.0527563, z: 1.003907}
+    _triangles: 8000
+  - _kind: 42
+    _parts:
+    - _lods:
+      - {fileID: -7659908783457940387, guid: a4609ebe2f83c9f469a583c08e60122d, type: 3}
+      - {fileID: -362132028690756908, guid: a4609ebe2f83c9f469a583c08e60122d, type: 3}
+      - {fileID: -4045429010477542813, guid: a4609ebe2f83c9f469a583c08e60122d, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 8a621eb7a6fd0bd4f8a680ff532d6637, type: 2}
+      - {fileID: 2100000, guid: fda043a00d214da48b5b8444690f489b, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: -0.3978529, y: 0.96849215, z: 1.6556702}
+      m_Extent: {x: 3.4503884, y: 1.8014017, z: 2.1129625}
+    _triangles: 15998
   _barkMaterial: {fileID: 2100000, guid: 9e65740787af6ae40b54ef530be75e20, type: 2}
   _charredMaterial: {fileID: 2100000, guid: 34117f90c1b1960439eb9373a8f78620, type: 2}
   _rubblePieces:

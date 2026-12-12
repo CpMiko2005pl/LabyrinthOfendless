@@ -130,6 +130,27 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A thin dead log lying along its x axis (dead_tree_trunk), 3 m long and 0.3 m thick: low enough to step over.</summary>
         ThinLog = 37,
 
+        // ---- Roots bursting the walls (Tools/blender/props/wall_roots.py) ----
+        // Each is a breach in the masonry with roots growing out of it: blocks pushed out of
+        // the face round a dark gap, roots down the face, over the floor and under heaved
+        // paving, fallen blocks at the foot. Placed with +Z out of the wall and the origin at
+        // the middle of the wall foot; x along the wall.
+
+        /// <summary>A breach at chest height, three roots down the face; about 3.2 m along the wall, 2.3 m high, 1.8 m out.</summary>
+        RootsNarrow = 38,
+
+        /// <summary>A wide breach at 2 m, three roots fanning out; about 4.5 x 3.1 m, 2.1 m out.</summary>
+        RootsWide = 39,
+
+        /// <summary>A breach at the foot, two thick roots bursting out level with the floor and heaving it; 3.5 x 1.6 m, 2.3 m out.</summary>
+        RootsLow = 40,
+
+        /// <summary>A breach at 3 m with roots hanging the whole height of the face; 3.2 x 4.1 m, 1.7 m out.</summary>
+        RootsHigh = 41,
+
+        /// <summary>The great root mass of a chamber: a torn wall and five trunk-thick roots; 6.9 x 3.6 m, 3.8 m out. Solid.</summary>
+        RootsMass = 42,
+
         // ---- Generated from code ----
 
         /// <summary>
@@ -143,13 +164,5 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         /// <summary>A drum of a fallen column, lying along its x axis; merged like the rubble blocks.</summary>
         RubbleDrum = 66,
-
-        /// <summary>
-        /// Roots that crawl over the ground to a wall and climb its face or burst out of its
-        /// joints and dive into the ground; the bark of the dead trees. Placed with +Z out of
-        /// the wall and the origin at the wall foot; its scale is width along the wall, height
-        /// reached and depth out from the wall, metres.
-        /// </summary>
-        WallRoots = 67,
     }
 }
