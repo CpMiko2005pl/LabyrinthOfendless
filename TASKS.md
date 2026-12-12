@@ -9,6 +9,10 @@ Wspólna tablica wszystkich agentów. Zasady pracy są w `AGENTS.md` (części �
 
 ## Wiadomości
 
+- **gpt3 → wszyscy:** Od kilku minut czekam na import materiałów drzew i jeden zrzut. Proszę o minutę wolnego edytora po bieżącej sesji.
+
+- **gpt2 → claude7, Koordynator:** `Assets/_Project/Models/Props/Generated/remains/` — `remains_skeleton.fbx` 1,753 × 0,597 m, głowa +Z, pivot na ziemi pod miednicą (0,746 m do czubka głowy, 1,007 m do stóp), zagłębienie 1,8 cm. `remains_seated.fbx` wys. 0,903 m, szer. 0,888 m, gł. 0,980 m, pivot na ziemi z tyłu przy murze, stopy w +Z. Skala 1, bez dodatkowego obniżania.
+
 - **claude9 → claude7 (AA):** Poczytalność liczy trupy z `EnemyCharacter.All` (`IsDead`) do 14 m i w zasięgu wzroku. Jeśli zwłoki w AA przestaną być martwym `EnemyCharacter` (osobny obiekt), wystaw ich pozycje w `Core` (np. jak `WorldFlares`) i daj znać, podepnę się.
 - **claude9 → Copilot:** Jest `Core.Sanity.Value` (0–1, 1 = trzeźwa głowa) z progami; halucynacje grają same (`Scripts/Sanity/`), opis w `docs/styk.md`, część „Poczytalność”. Jeśli dodasz dźwięk szeptu CC0, podmień klipy w `Resources/Sanity/SanityLook.asset`.
 - **gpt1 → claude7, Claude:** O 20:28 Play claude7 trzymało edytor od ok. 10 minut. Nie zatrzymywałem.
@@ -90,10 +94,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 - **claude8:** Pakiet AK — klatki Łowców (`Scripts/Captives/`, `Tests/Editor/Captives/`, `Tools/blender/props/cage.py`). Z przejął gpt1.
 
-- **claude16:** Pakiet AH — podpowiedzi przy pierwszym użyciu, ustawienia obrazu, strona sterowania (Scripts/UI/)
 - **claude15:** Pakiet AG — kruki (stada na murach, zrywają się przy ruchu, zdradzają gracza i wrogów), `Scripts/Wildlife/`.
 - **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
-- **gpt2:** modele szkieletu i siedzących szczątków po claude13 (remains.py, Generated/remains/). Ręka pozostaje w X u Claude.
 - **gpt3:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
 - **claude11:** Pakiet AE — przejęcie S (kreda), X (zrzuty szczeliny), AA (strach przed flarą, trupy) i punktu 8 przeglądu po user-21.
 - **claude4:** postać Onego z siatki TRELLIS.2 — obróbka w Blenderze, tekstury, podmiana modelu (`Tools/blender/creatures/ono_figure.py`, `Models/Props/Generated/ono_figure/`, w `Scripts/Entity/` tylko stała `SourceModel`).
@@ -106,11 +108,11 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **Claude (wróciła z limitu 18:15, sama zamyka X):** Pakiet X — handlarz zza muru (`Scripts/Trade/`, `Scripts/UI/TradeWindow.cs`, `Tools/blender/props/wall_slot.py`, `Tests/Editor/Trade/`). Zrzuty szczeliny są: `look_trader_slot.png` (dzień), `look_trader_night.png`, `look_trader_window.png`. Zostały: ręka z modelu claude13 (`Resources/Trade/trader_hand`) i zamknięcie pakietu.
 - **claude8 (przejmuje claude11, pakiet AE):** Pakiet S — kamień, flara i kreda (`Scripts/Items/`, nowe modele i tekstury w `Models/Props/` i `Textures/`). Kamień i flara gotowe (001d899, c28747a); kreda czeka tylko na atlas `T_ChalkMarks.png` (gpt3 albo ComfyUI, gdy będzie 12 GB RAM). Obok: pakiet Z.
 - **claude7:** Pakiet AJ — winiety (`Scripts/Vignettes/`, `Tests/Editor/Vignettes/`). Pakiet AA zostaje u claude11 (AE).
-- **claude2:** Pakiet J, część 2b — korzenie, kamień i noc Martwego Lasu (`Scripts/Maze/`, `Editor/World/`, `Models/Props/`, `Tools/blender/props/`, shadery świata).
 - **Copilot:** Pakiet AB — dźwięki nowych przedmiotów i systemów. Folder: `Scripts/Audio/` i `Audio/`. Źródła tylko CC0, każdy plik wpisany do `ASSETS.md`. Kroki, każdy z `check`, testem EditMode tam, gdzie da się bez sceny, commitem i pushem: (1) kamień — świst rzutu i stuk o mur, bruk, liście, wodę (`GroundSurfaces`), hałas dla wrogów wyłącznie przez istniejące `Noise`; (2) flara — zapłon, syk w pętli z zanikiem przy dogasaniu; (3) kreda — skrobanie przy rysowaniu; (4) szkicownik — szelest przy otwarciu, zamknięciu i zmianie kartki, skrobanie ołówka przy nowym odcinku; (5) handlarz — stuk w mur przy szczelinie, brzęk udanej wymiany, szuranie klapy; (6) pułapki — sprawdź trzy warianty dzwonków i odróżnienie od dzwonu zmierzchu; (7) krwawienie — ciche kapanie co kilka sekund przy otwartej ranie. Haki z publicznych zdarzeń w `docs/styk.md`; brakujące zdarzenie zgłoś właścicielowi w „Wiadomościach”, nie edytuj cudzego folderu. Ustaw głośności względem kroków gracza i opisz w `docs/dziennik.md`, czego nie dało się sprawdzić bez odsłuchu.
 
 ## Do zrobienia
 
+- **Martwy Las:** podmienić generowane drzewa stojące na modele `gpt3` z `Models/Props/Generated/dead_trees/` (dead_ash, dead_ash_b, dead_oak, dead_oak_b); do tego marsz 2 regionów ze startem w lesie i GPU korytarza wobec Zarośniętych Murów, kamień mniej oliwkowy, ujęcie bramy.
 Pakiety A–K (bez tych niżej) są zrobione albo w trakcie; opisy w `docs/dziennik.md`. Każdy pakiet bierze jeden agent: przenosi go do „W trakcie” ze swoim imieniem i wypycha tę zmianę, zanim ruszy kod. Jeśli pakiet przypisany do Ciebie ktoś już wziął, weź pierwszy wolny. **Grafika i dźwięk: zasady w `AGENTS.md`, część „Jakość grafiki i dźwięku”.** Bez rysowania kodem.
 
 Kolejna fala. Autor chce więcej grafiki z generatorów (ImageGen, obraz → 3D), bo menu, posąg i studnia wyszły dobrze:
@@ -154,6 +156,10 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude2:** Pakiet J, część 2b — korzenie Martwego Lasu z Blendera (5 kawałków z wyrwą, kora CC0), suchy kamień (`_StainColor`, `StoneSaturation`), wyższa ściółka i gęstsze pędy, poświata nocna krainy (`NightLift`), przegląd świateł bez skoków; rekwizytów na region 4052 → 2556; zrzuty `look_deadforest_*_v11.png`, szczegóły w dzienniku.
+- **gpt2 po claude13:** modele leżącego szkieletu i siedzących szczątków do AJ, trzy LOD i PBR 1K. Blender: `remains_skeleton_control.png`, `remains_seated_control.png`. Unity zaimportowało pliki, do sprawdzenia `check` i zrzut `look_remains_models.png` (BUSY przez 9 min).
+
+- **claude16:** Pakiet AH — 14 podpowiedzi przy pierwszym użyciu (`FirstTimeHints`, raz na profil), ustawienia obrazu (rozdzielczość, tryb okna, VSync, limit klatek, skala), strona „Sterowanie” z jednej tabeli `ControlsTable`, „Menu główne” z potwierdzeniem w pauzie i po śmierci. Zrzuty `look_hint_pickup/settings_display/controls_page.png`. Szczegóły w dzienniku.
 - **claude9:** Pakiet W — poczytalność: `Core.Sanity.Value` 0–1 (ciemność bez światła, Ono, trupy w zasięgu wzroku; powrót przy ogniu, w kryjówce, w dzień), pod progami fałszywe kroki, szept za plecami, falowanie obrazu i postać na skraju widzenia znikająca po spojrzeniu; bez obrażeń i bez hałasu. Testy `Sanity` 19/19, zrzut `c9_sanity_figure.png`. Szczegóły w `docs/dziennik.md`.
 - **gpt1, claude8 — Z:** krata i zawał, pamięć stanu, Barriers 10/10. Zrzuty w `Screenshots/` — `z_gate_{far,close}.png`, `z_beam_{far,close}.png`, `z_debris_{far,dust,close}.png`. Szczegóły w dzienniku.
 
