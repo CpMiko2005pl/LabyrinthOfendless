@@ -213,25 +213,44 @@ zh, aH, dfH, dbH, cyH = torso[-1]
 robe = Part()
 def skirt_weights(x, z, a):
     dd = zHip - z
-    L = 0.6 * smooth(-0.03, 0.5, dd)
-    sl = min(max(0.5 + 0.85 * x / a, 0.0), 1.0)
+    L = 0.38 * smooth(-0.03, 0.55, dd)
+    sl = min(max(0.5 + 0.55 * x / a, 0.0), 1.0)
     return {'pelvis': 1 - L, 'thigh_l': L * sl, 'thigh_r': L * (1 - sl)}
 
 rows, uvs = [], []
 def add_row(pts_w_uv):
     rows.append([robe.vert(p, w) for p, w, uv in pts_w_uv]); uvs.append([uv for p, w, uv in pts_w_uv])
 
+torso_data = []
 for (z, a, df, db, cy) in torso:
     row = []
     for j in range(N + 1):
         th = TAU * j / N
         p = ring_pt(a, df, db, cy, z, th)
-        w = clean(transfer(p), cap_upper=0.45, no_forearm=True)
+        w = clean(transfer(p), cap_upper=0.22, no_forearm=True)
         if z < zHip + 0.12:
             t = smooth(zHip + 0.12, zHip + 0.02, z)
             sw = skirt_weights(p.x, z, a)
             w = {n: (1 - t) * w.get(n, 0) + t * sw.get(n, 0) for n in set(w) | set(sw)}
         row.append((p, w, (j / N, z / H)))
+    torso_data.append(row)
+# Nearest-point transfer jumps between chest and arm at the shoulder; blur the weights over the
+# ring and between rows so no single edge carries the whole jump.
+for _ in range(2):
+    blurred = []
+    for i, row in enumerate(torso_data):
+        out = []
+        for j in range(N):
+            acc, tot = {}, 0.0
+            for ii, jj, k in ((i, j, 2.0), (i, (j - 1) % N, 1.0), (i, (j + 1) % N, 1.0),
+                              (max(i - 1, 0), j, 1.0), (min(i + 1, len(torso_data) - 1), j, 1.0)):
+                for n, x in torso_data[ii][jj][1].items(): acc[n] = acc.get(n, 0) + k * x
+                tot += k
+            out.append((row[j][0], clean({n: x / tot for n, x in acc.items()}), row[j][2]))
+        out.append((row[N][0], dict(out[0][1]), row[N][2]))
+        blurred.append(out)
+    torso_data = blurred
+for row in torso_data:
     add_row(row)
 SK = 15
 for i in range(1, SK + 1):
@@ -242,8 +261,8 @@ for i in range(1, SK + 1):
         hem = zHem + 0.018 * math.sin(2 * th + 0.4) + 0.01 * math.sin(5 * th + 1.1) - 0.025 * max(0, -math.cos(th))
         z = lerp(zh, hem, t)
         drop = zh - z
-        a = aH + 0.17 * drop; df = dfH + 0.14 * drop; db = dbH + 0.15 * drop
-        rip = smooth(0.0, 0.7, drop) * (0.045 * math.sin(7 * th + 0.5) + 0.03 * math.sin(12 * th + 1.7) + 0.015 * math.sin(19 * th))
+        a = aH + 0.26 * drop; df = dfH + 0.21 * drop; db = dbH + 0.22 * drop
+        rip = smooth(0.0, 0.7, drop) * (0.055 * math.sin(7 * th + 0.5) + 0.035 * math.sin(12 * th + 1.7) + 0.015 * math.sin(19 * th))
         p = ring_pt(a, df, db, cyH + 0.01 * drop, z, th, rip)
         row.append((p, skirt_weights(p.x, z, a), (j / N, z / H)))
     add_row(row)
@@ -266,7 +285,7 @@ for side, sx in (('l', 1), ('r', -1)):
         s = i / M; x = lerp(x0, x1, s)
         y = lerp(sh.y, wr.y, s); z = lerp(sh.z, wr.z, s) - 0.012 - 0.03 * s * s
         r = lerp(r0, r1, s ** 1.5)
-        w_up = smooth(abs(sh.x) - 0.05, abs(sh.x) + 0.05, x)
+        w_up = smooth(abs(sh.x) - 0.1, abs(sh.x) + 0.1, x)
         w_lo = smooth(abs(el.x) - 0.12, abs(el.x) + 0.12, x)
         w = {'clavicle_' + side: (1 - w_up) * 0.6, 'spine_03': (1 - w_up) * 0.4,
              'upperarm_' + side: w_up * (1 - w_lo), 'lowerarm_' + side: w_up * w_lo}
@@ -344,7 +363,7 @@ def outward(c):
 def hood_w(p, z):
     w = transfer(p)
     hwt = smooth(hChin - 0.04, hChin + 0.03, z)
-    return clean({n: (1 - hwt) * w.get(n, 0) + (hwt if n == 'Head' else 0) for n in set(w) | {'Head'}}, cap_upper=0.3, no_forearm=True)
+    return clean({n: (1 - hwt) * w.get(n, 0) + (hwt if n == 'Head' else 0) for n in set(w) | {'Head'}}, cap_upper=0.2, no_forearm=True)
 
 def hood(name, leader):
     part = Part()
@@ -354,17 +373,17 @@ def hood(name, leader):
                r(hTop + 0.11, 0.06, 0.065, 0.065, hcy + 0.075), r(hTop + 0.045, hx * 0.95, hy * 0.95, hy * 0.95, hcy + 0.03)]
     else:
         top = [r(hTop + 0.05, 0.004, 0.004, 0.004, hcy + 0.025), r(hTop + 0.035, hx * 0.6, hy * 0.65, hy * 0.65, hcy + 0.02)]
-    head = [r(hTop - 0.015, hx + 0.03, hy + 0.04, hy + 0.04, hcy + 0.01),
-            r(zMid + 0.06, hx + 0.042, hy + 0.055, hy + 0.05, hcy),
-            r(zMid - 0.01, hx + 0.045, hy + 0.055, hy + 0.05, hcy),
-            r(hChin + 0.02, hx + 0.035, hy + 0.04, hy + 0.04, hcy + 0.01)]
+    head = [r(hTop - 0.015, hx + 0.055, hy + 0.07, hy + 0.065, hcy + 0.01),
+            r(zMid + 0.06, hx + 0.07, hy + 0.085, hy + 0.075, hcy),
+            r(zMid - 0.01, hx + 0.075, hy + 0.085, hy + 0.075, hcy),
+            r(hChin + 0.02, hx + 0.06, hy + 0.065, hy + 0.06, hcy + 0.01)]
     dense = catmull(top + head + cowl_rows(0.0))
-    zlo, zhi = hChin - 0.005, zMid + 0.075
+    zlo, zhi = hChin - 0.05, zMid + 0.035
     K = 34
     rows, uvr = [], []
     for (zf, zs, rx, ryf, ryb, yc) in dense:
-        op = math.radians(54) * (max(0.0, math.sin(math.pi * (zf - zlo) / (zhi - zlo))) ** 0.55 if zlo < zf < zhi else 0.0)
-        brow = smooth(zhi - 0.01, zhi + 0.03, zf) * (1 - smooth(zhi + 0.05, zhi + 0.12, zf))
+        op = math.radians(36) * (max(0.0, math.sin(math.pi * (zf - zlo) / (zhi - zlo))) ** 0.55 if zlo < zf < zhi else 0.0)
+        brow = smooth(zhi - 0.01, zhi + 0.03, zf) * (1 - smooth(zhi + 0.05, zhi + 0.14, zf))
         row, uv = [], []
         for j in range(K + 1):
             ph = op + (TAU - 2 * op) * j / K
@@ -372,9 +391,10 @@ def hood(name, leader):
             z = zf + (zs - zf) * s * s
             p = Vector((rx * s, yc - (ryf if c > 0 else ryb) * c, z))
             if c > 0:
-                edge = math.exp(-((ph - op) / 0.45) ** 2) + math.exp(-((TAU - op - ph) / 0.45) ** 2) if op > 0 else 0.0
-                p.y -= 0.08 * min(edge, 1.0) * c                              # sides reach past the face
-                p.y -= 0.06 * brow * c ** 2; p.z -= 0.02 * brow * c ** 2       # brow overhang
+                edge = math.exp(-((ph - op) / 0.5) ** 2) + math.exp(-((TAU - op - ph) / 0.5) ** 2) if op > 0 else 0.0
+                p.y -= 0.14 * min(edge, 1.0) * c                              # sides reach past the face
+                p.z -= 0.05 * min(edge, 1.0) * (1 - smooth(hChin, zMid, zf))  # cheek flaps hang below the chin
+                p.y -= 0.11 * brow * c ** 2; p.z -= 0.045 * brow * c ** 2     # brow overhang
             if zf < zArm - 0.1:                                              # ragged lower edge of the cowl
                 p.z += (0.012 * math.sin(3 * ph + 0.6) + 0.008 * math.sin(7 * ph)) * c * c
             row.append(part.vert(p, hood_w(p, zf))); uv.append((0.5 * j / K, z / H))
@@ -487,7 +507,7 @@ if A.get("preview") or A.get("anim"):
     mat_image("MI_CultistRobe", os.path.join(tex, f"T_CultistRobe{variant}.jpg"), 1.0, 0.95, os.path.join(tex, "T_CultistRobe_Normal.png"))
     mat_image("MI_CultistMantle", os.path.join(tex, "T_CultistMantle.jpg"), 1.0, 0.95, os.path.join(tex, "T_CultistMantle_Normal.png"))
     skin = "T_Superhero_Male_Ligh.png" if sex == "Male" else "T_Superhero_Female_Light_BaseColor.png"
-    mat_image("MI_Superhero_" + sex, QP + skin, 0.45, 0.7)
+    mat_image("MI_Superhero_" + sex, QP + skin, 0.18, 0.7)
     mat_image("MI_Peasant", QP + "T_Peasant_BaseColor.png", 0.16, 0.8)
     mat_image("MI_Eyes", QP + "T_Eye_Brown.png", 0.4, 0.3)
     poses = {}

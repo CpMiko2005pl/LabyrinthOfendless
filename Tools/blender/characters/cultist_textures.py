@@ -74,18 +74,18 @@ def robe(name, base, fade, hem, dust):
     col = col * (1 - f) + grey * f
     # dust of the corridors, thicker toward the hem
     d = (dust * (1 - smooth(0.0, 0.75, z)) ** 1.5 * np.clip(.7 + .3 * breakup, 0, 1.3))[..., None]
-    col = col * (1 - d) + np.array([.24, .2, .16])[None, None, :] * d
+    col = col * (1 - d) + np.array([.17, .14, .11])[None, None, :] * d
     # caked mud: a ragged band at the hem, splashes above it
     top = hem + .05 * breakup + .03 * wear
     m = smooth(top, top - .09, z) * .92
     splash = smooth(.9, 1.6, breakup) * smooth(hem + .32, hem, z) * .7
     m = np.clip(np.maximum(m, splash), 0, 1)[..., None]
-    col = col * (1 - m) + (mud * .3 + np.array([.03, .022, .015])[None, None, :]) * m
+    col = col * (1 - m) + (mud * .22 + np.array([.025, .018, .012])[None, None, :]) * m
     col *= (1 - .86 * inside)[..., None]
     save(col, name)
 
-robe("T_CultistRobe0", base=(.2, .05, .045), fade=.18, hem=.24, dust=.30)   # deep oxblood, kept
-robe("T_CultistRobe1", base=(.105, .072, .066), fade=.42, hem=.33, dust=.42)  # near-black, older and muddier
+robe("T_CultistRobe0", base=(.105, .02, .017), fade=.22, hem=.3, dust=.26)   # deep oxblood, weathered
+robe("T_CultistRobe1", base=(.045, .036, .033), fade=.42, hem=.38, dust=.4)  # near-black, older and muddier
 
 nrm = tile(load(fetch("caban", "nor_gl"), 256, True), 4)
 nrm = nrm * (1 - inside[..., None]) + np.array([.5, .5, 1.])[None, None, :] * inside[..., None]
