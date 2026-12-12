@@ -550,7 +550,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
             ShiftStep step = _shifts.Advance(deltaTime, holding);
             float tremor = _shifts.Tremor;
             WorldTremor.Publish(tremor);
-            if (tremor > 0f)
+            // Dust still on its way down the walls settles after the ground goes still.
+            if (tremor > 0f || (_dust != null && _dust.HasPending))
             {
                 _dust ??= ShiftDust.Create(transform);
                 _dust.Tick(tremor, _viewerPosition, deltaTime);
