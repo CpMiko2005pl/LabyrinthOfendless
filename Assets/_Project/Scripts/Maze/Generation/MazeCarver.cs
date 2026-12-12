@@ -292,8 +292,8 @@ namespace LabyrinthOfEndless.Maze.Generation
             var reached = new bool[count];
             var queue = new int[count];
             var frontier = new List<int>(64);
-            Chamber start = draft.Chambers[0];
-            int origin = draft.NodeIndex(start.X, start.Y);
+            Vector2Int entry = draft.Gates[(int)MazeDirection.South];
+            int origin = draft.NodeIndex(entry.x, entry.y);
 
             while (true)
             {
@@ -393,10 +393,18 @@ namespace LabyrinthOfEndless.Maze.Generation
             return chamber.Doors.Count < draft.Settings.MaxDoorsPerChamber ? 1 : 10;
         }
 
-        // The player stands at the far side of the start chamber, looking at its door.
+        // In the home region the player stands at the far side of the start chamber, looking
+        // at its door. Every other region is entered through its south gate.
         private static void ResolveStart(RegionDraft draft)
         {
-            Chamber start = draft.Chambers[0];
+            Chamber start = draft.Chambers.Count > 0 ? draft.Chambers[0] : null;
+            if (start == null || start.Kind != ChamberKind.Start)
+            {
+                draft.StartNode = draft.Gates[(int)MazeDirection.South];
+                draft.StartFacing = MazeDirection.North;
+                return;
+            }
+
             if (start.Doors.Count == 0)
             {
                 draft.StartNode = new Vector2Int(start.X, start.Y);

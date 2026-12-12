@@ -5,8 +5,10 @@ using UnityEngine.Rendering;
 namespace LabyrinthOfEndless.Maze.Building
 {
     /// <summary>
-    /// Growing vertex and index lists for one mesh. One buffer is reused for every fragment,
-    /// so building a region does not allocate new lists each time.
+    /// Growing vertex and index lists for one mesh. A buffer is reused from fragment to
+    /// fragment, so building the world does not allocate new lists each time. Filling it
+    /// touches no Unity object and may happen on a worker thread; <see cref="ApplyTo"/> and
+    /// <see cref="ToMesh"/> belong to the main thread.
     /// </summary>
     internal sealed class MeshBuffer
     {
@@ -96,6 +98,8 @@ namespace LabyrinthOfEndless.Maze.Building
             _indices.Add(c);
         }
 
+        public bool IsEmpty => _indices.Count == 0;
+
         /// <summary>Creates a mesh from the buffer, or returns null when the buffer is empty.</summary>
         public Mesh ToMesh(string name)
         {
@@ -105,18 +109,21 @@ namespace LabyrinthOfEndless.Maze.Building
             }
 
             var mesh = new Mesh { name = name };
-            if (_positions.Count > 65535)
-            {
-                mesh.indexFormat = IndexFormat.UInt32;
-            }
+            ApplyTo(mesh);
+            return mesh;
+        }
 
+        /// <summary>Replaces the content of a mesh with the buffer. The mesh keeps its name.</summary>
+        public void ApplyTo(Mesh mesh)
+        {
+            mesh.Clear();
+            mesh.indexFormat = _positions.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.SetVertices(_positions);
             mesh.SetNormals(_normals);
             mesh.SetTangents(_tangents);
             mesh.SetUVs(0, _uvs);
             mesh.SetColors(_colors);
             mesh.SetTriangles(_indices, 0, true);
-            return mesh;
         }
     }
 }

@@ -12,6 +12,8 @@ namespace LabyrinthOfEndless.Maze.Generation
         private static readonly byte[] s_bitCount = { 0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4 };
 
         public readonly int Seed;
+        public readonly int WorldSeed;
+        public readonly Vector2Int Coordinates;
         public readonly RegionSettings Settings;
         public readonly int NodesX;
         public readonly int NodesY;
@@ -26,6 +28,12 @@ namespace LabyrinthOfEndless.Maze.Generation
         public readonly short[] ChamberIndex;
 
         public readonly List<Chamber> Chambers = new List<Chamber>(32);
+
+        /// <summary>Per <see cref="MazeDirection"/>: the node that stands at the gate in that wall.</summary>
+        public readonly Vector2Int[] Gates = new Vector2Int[MazeDirections.Count];
+
+        /// <summary>Per node: true for the four nodes that stand at a gate.</summary>
+        public readonly bool[] IsGate;
 
         public Vector2Int StartNode;
         public MazeDirection StartFacing = MazeDirection.North;
@@ -44,9 +52,11 @@ namespace LabyrinthOfEndless.Maze.Generation
         public float[] WallHeight;
         public float[] SkyOpenness;
 
-        public RegionDraft(int seed, RegionSettings settings)
+        public RegionDraft(int worldSeed, Vector2Int coordinates, RegionSettings settings)
         {
-            Seed = seed;
+            WorldSeed = worldSeed;
+            Coordinates = coordinates;
+            Seed = WorldLayout.RegionSeed(worldSeed, coordinates);
             Settings = settings;
             NodesX = settings.NodesX;
             NodesY = settings.NodesY;
@@ -59,6 +69,25 @@ namespace LabyrinthOfEndless.Maze.Generation
             {
                 ChamberIndex[i] = -1;
             }
+
+            IsGate = new bool[NodeCount];
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                Gates[side] = WorldLayout.GateNode(worldSeed, coordinates, (MazeDirection)side, NodesX, NodesY);
+                IsGate[NodeIndex(Gates[side].x, Gates[side].y)] = true;
+            }
+        }
+
+        /// <summary>True for the region in which the player wakes; only it has a start chamber.</summary>
+        public bool IsHome => Coordinates == WorldLayout.Home;
+
+        /// <summary>
+        /// True for a corridor node with a single way out. A node at a gate never counts: the
+        /// gate is its second way out.
+        /// </summary>
+        public bool IsDeadEndNode(int nodeIndex)
+        {
+            return ChamberIndex[nodeIndex] < 0 && !IsGate[nodeIndex] && Degree(nodeIndex) == 1;
         }
 
         public int NodeIndex(int x, int y)

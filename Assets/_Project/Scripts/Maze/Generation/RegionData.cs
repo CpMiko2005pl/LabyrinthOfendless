@@ -9,8 +9,15 @@ namespace LabyrinthOfEndless.Maze.Generation
     /// <para>
     /// Nodes are the cells of the maze graph (6 m pitch). Tiles are the rasterised grid of
     /// (2N+1) x (2N+1) alternating wall and cell strips; see <see cref="MazeMetrics"/>.
-    /// Positions are in metres from the region's minimum corner, which is the world origin
-    /// while there is a single region; +Z points at the Beacon.
+    /// Positions are in region space: metres from the region's minimum corner; +Z points at
+    /// the Beacon. <see cref="RegionToWorld"/> and <see cref="WorldToRegion"/> convert to and
+    /// from the scene once a world has placed the region.
+    /// </para>
+    /// <para>
+    /// The outermost tile strips are the boundary walls. The region shares each of them with
+    /// a neighbour (<see cref="WorldLayout"/>): its last strip is the neighbour's first, so
+    /// regions repeat every <see cref="PitchX"/> by <see cref="PitchZ"/> metres. Each boundary
+    /// has one gateway, a floor tile in the wall, at the same place in both regions.
     /// </para>
     /// </summary>
     public sealed class RegionData
@@ -25,10 +32,14 @@ namespace LabyrinthOfEndless.Maze.Generation
         private readonly bool[] _floor;
         private readonly float[] _wallHeight;
         private readonly float[] _skyOpenness;
+        private readonly Vector2Int[] _gateNodes;
+        private readonly Vector2Int[] _gateTiles;
 
         internal RegionData(RegionDraft draft)
         {
             Seed = draft.Seed;
+            WorldSeed = draft.WorldSeed;
+            Coordinates = draft.Coordinates;
             Settings = draft.Settings;
             NodesX = draft.NodesX;
             NodesY = draft.NodesY;
@@ -68,7 +79,14 @@ namespace LabyrinthOfEndless.Maze.Generation
             StartNode = draft.StartNode;
             StartFacing = draft.StartFacing;
             GateNode = draft.GateNode;
-            GateTile = new Vector2Int(MazeMetrics.NodeToTile(GateNode.x), TilesY - 1);
+            _gateNodes = (Vector2Int[])draft.Gates.Clone();
+            _gateTiles = new Vector2Int[_gateNodes.Length];
+            for (int side = 0; side < _gateNodes.Length; side++)
+            {
+                _gateTiles[side] = TileRasterizer.GateTile(_gateNodes[side], (MazeDirection)side);
+            }
+
+            GateTile = _gateTiles[(int)MazeDirection.North];
             DeadEndCountBeforeLoops = draft.DeadEndCountBeforeLoops;
 
             for (int i = 0; i < Chambers.Count; i++)
@@ -83,8 +101,17 @@ namespace LabyrinthOfEndless.Maze.Generation
             Checksum = ComputeChecksum();
         }
 
-        /// <summary>Seed the region was generated from.</summary>
+        /// <summary>Seed of the region: the world seed hashed with <see cref="Coordinates"/>.</summary>
         public int Seed { get; }
+
+        /// <summary>Seed of the world the region belongs to.</summary>
+        public int WorldSeed { get; }
+
+        /// <summary>Which region of the world this is; see <see cref="WorldLayout"/>.</summary>
+        public Vector2Int Coordinates { get; }
+
+        /// <summary>True for the region in which the player wakes; only it has a start chamber.</summary>
+        public bool IsHome => Coordinates == WorldLayout.Home;
 
         /// <summary>The settings used, already sanitised. Treat as read-only.</summary>
         public RegionSettings Settings { get; }
@@ -103,6 +130,24 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// <summary>Extent along Z in metres, including the closing wall strip.</summary>
         public float SizeZ => MazeMetrics.TileMax(TilesY - 1);
 
+        /// <summary>Distance along X between this region's corner and its east neighbour's, in metres.</summary>
+        public float PitchX => NodesX * MazeMetrics.NodePitch;
+
+        /// <summary>Distance along Z between this region's corner and its north neighbour's, in metres.</summary>
+        public float PitchZ => NodesY * MazeMetrics.NodePitch;
+
+        /// <summary>
+        /// Where the region's minimum corner lies in the scene right now. Zero until a world
+        /// places the region; the world moves it when the origin shifts. Main thread only.
+        /// </summary>
+        public Vector3 WorldOrigin { get; internal set; }
+
+        /// <summary>
+        /// The region's minimum corner in absolute metres from the home region's corner, as
+        /// floats: for noise that must run on across region borders, not for placing things.
+        /// </summary>
+        public Vector2 AbsoluteOrigin => new Vector2(Coordinates.x * PitchX, Coordinates.y * PitchZ);
+
         public int FragmentsX => (NodesX + MazeMetrics.FragmentNodes - 1) / MazeMetrics.FragmentNodes;
 
         public int FragmentsY => (NodesY + MazeMetrics.FragmentNodes - 1) / MazeMetrics.FragmentNodes;
@@ -110,23 +155,70 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// <summary>Every chamber, the start chamber included.</summary>
         public IReadOnlyList<Chamber> Chambers { get; }
 
-        /// <summary>The small chamber at the south edge in which the player wakes.</summary>
+        /// <summary>
+        /// The small chamber at the south edge in which the player wakes. Only the home region
+        /// has one; null everywhere else.
+        /// </summary>
         public Chamber StartChamber { get; }
 
-        /// <summary>Node the player stands on at the beginning.</summary>
+        /// <summary>
+        /// Where the region is entered: in the home region the node on which the player wakes,
+        /// in every other the node at the south gate.
+        /// </summary>
         public Vector2Int StartNode { get; }
 
-        /// <summary>Direction from the start node to the exit of the start chamber.</summary>
+        /// <summary>Direction one faces at the start node: toward the way on.</summary>
         public MazeDirection StartFacing { get; }
 
-        /// <summary>Node on the north edge behind which the way out of the region lies.</summary>
+        /// <summary>The node at the north gate, through which the way toward the Beacon leaves the region.</summary>
         public Vector2Int GateNode { get; }
 
-        /// <summary>
-        /// The boundary wall tile north of <see cref="GateNode"/>. It is closed in stage 1 and
-        /// only lower than the rest of the boundary; later stages open it.
-        /// </summary>
+        /// <summary>The boundary tile the north gate opens: a floor tile in the north wall.</summary>
         public Vector2Int GateTile { get; }
+
+        /// <summary>The node that stands at the gate in the given wall: the last one before the boundary.</summary>
+        public Vector2Int GetGateNode(MazeDirection side)
+        {
+            return _gateNodes[(int)side];
+        }
+
+        /// <summary>The boundary tile the gate in the given wall opens.</summary>
+        public Vector2Int GetGateTile(MazeDirection side)
+        {
+            return _gateTiles[(int)side];
+        }
+
+        /// <summary>True for the four floor tiles that are gateways through the boundary walls.</summary>
+        public bool IsGateTile(int tileX, int tileY)
+        {
+            for (int side = 0; side < _gateTiles.Length; side++)
+            {
+                if (_gateTiles[side].x == tileX && _gateTiles[side].y == tileY)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True for the outermost tile strips: the walls shared with the neighbouring regions.</summary>
+        public bool IsBoundaryTile(int tileX, int tileY)
+        {
+            return ContainsTile(tileX, tileY) && (tileX == 0 || tileY == 0 || tileX == TilesX - 1 || tileY == TilesY - 1);
+        }
+
+        /// <summary>A region-space position in the scene, where the world has placed the region.</summary>
+        public Vector3 RegionToWorld(Vector3 regionPosition)
+        {
+            return regionPosition + WorldOrigin;
+        }
+
+        /// <summary>A scene position in region space.</summary>
+        public Vector3 WorldToRegion(Vector3 worldPosition)
+        {
+            return worldPosition - WorldOrigin;
+        }
 
         /// <summary>Shortest way from the start node to the gate node, both included.</summary>
         public IReadOnlyList<Vector2Int> MainRoute { get; }
@@ -220,7 +312,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             return ContainsNode(x, y) && (_nodeFlags[y * NodesX + x] & MainRouteFlag) != 0;
         }
 
-        /// <summary>Centre of a node on the ground.</summary>
+        /// <summary>Centre of a node on the ground, in region space.</summary>
         public Vector3 GetNodeCenter(int x, int y)
         {
             return new Vector3(MazeMetrics.NodeCenter(x), 0f, MazeMetrics.NodeCenter(y));
@@ -231,9 +323,10 @@ namespace LabyrinthOfEndless.Maze.Generation
             return GetNodeCenter(node.x, node.y);
         }
 
-        /// <summary>Node whose 6 m band contains a position. May lie outside the region.</summary>
+        /// <summary>Node whose 6 m band contains a scene position. May lie outside the region.</summary>
         public Vector2Int WorldToNode(Vector3 position)
         {
+            position -= WorldOrigin;
             return new Vector2Int(MazeMetrics.WorldToNode(position.x), MazeMetrics.WorldToNode(position.z));
         }
 
@@ -301,15 +394,16 @@ namespace LabyrinthOfEndless.Maze.Generation
             return chamber;
         }
 
-        /// <summary>Centre of a tile on the ground.</summary>
+        /// <summary>Centre of a tile on the ground, in region space.</summary>
         public Vector3 GetTileCenter(int tileX, int tileY)
         {
             return new Vector3(MazeMetrics.TileCenter(tileX), 0f, MazeMetrics.TileCenter(tileY));
         }
 
-        /// <summary>Tile that contains a position. May lie outside the region.</summary>
+        /// <summary>Tile that contains a scene position. May lie outside the region.</summary>
         public Vector2Int WorldToTile(Vector3 position)
         {
+            position -= WorldOrigin;
             return new Vector2Int(MazeMetrics.WorldToTile(position.x), MazeMetrics.WorldToTile(position.z));
         }
 
@@ -326,8 +420,10 @@ namespace LabyrinthOfEndless.Maze.Generation
         }
 
         /// <summary>
-        /// Tiles owned by a fragment. The last fragment along an axis also owns the closing
-        /// wall strip, so the ranges of all fragments cover the tile grid exactly once.
+        /// Tiles a fragment covers. The last fragment along an axis also covers the closing
+        /// wall strip, so the ranges of all fragments cover the tile grid exactly once. That
+        /// strip is the first strip of the neighbouring region, which builds the wall itself;
+        /// this region only gives it the faces that look into its own corridors and plants them.
         /// </summary>
         public RectInt GetFragmentTileRange(int fragmentX, int fragmentY)
         {
@@ -337,7 +433,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             return new RectInt(nodes.x * 2, nodes.y * 2, width, height);
         }
 
-        /// <summary>Minimum corner of a fragment; its meshes are built relative to this point.</summary>
+        /// <summary>Minimum corner of a fragment in region space; its meshes are built relative to this point.</summary>
         public Vector3 GetFragmentOrigin(int fragmentX, int fragmentY)
         {
             return new Vector3(fragmentX * MazeMetrics.FragmentSize, 0f, fragmentY * MazeMetrics.FragmentSize);
@@ -364,7 +460,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                 return true;
             }
 
-            if (Seed != other.Seed || NodesX != other.NodesX || NodesY != other.NodesY || Checksum != other.Checksum)
+            if (WorldSeed != other.WorldSeed || Coordinates != other.Coordinates || Seed != other.Seed || NodesX != other.NodesX || NodesY != other.NodesY || Checksum != other.Checksum)
             {
                 return false;
             }
@@ -390,6 +486,14 @@ namespace LabyrinthOfEndless.Maze.Generation
                     {
                         return false;
                     }
+                }
+            }
+
+            for (int side = 0; side < _gateNodes.Length; side++)
+            {
+                if (_gateNodes[side] != other._gateNodes[side])
+                {
+                    return false;
                 }
             }
 
@@ -476,7 +580,13 @@ namespace LabyrinthOfEndless.Maze.Generation
             }
 
             hash = Mix(hash, (uint)StartNode.x | ((uint)StartNode.y << 10) | ((uint)StartFacing << 20));
-            hash = Mix(hash, (uint)GateNode.x | ((uint)GateNode.y << 10));
+            for (int side = 0; side < _gateNodes.Length; side++)
+            {
+                hash = Mix(hash, (uint)_gateNodes[side].x | ((uint)_gateNodes[side].y << 10));
+            }
+
+            hash = Mix(hash, unchecked((uint)Coordinates.x));
+            hash = Mix(hash, unchecked((uint)Coordinates.y));
             return hash;
         }
 

@@ -5,12 +5,17 @@ namespace LabyrinthOfEndless.Maze.Generation
     /// <summary>
     /// Step 6 of generation: turns the node graph into the tile grid. Marks floor and wall
     /// tiles, gives every wall tile a height and every floor tile a measure of how much sky
-    /// it sees.
+    /// it sees. The outermost strips are the boundary walls shared with the neighbouring
+    /// regions; they are solid except for the four gate tiles, and both neighbours rasterise
+    /// them alike.
     /// </summary>
     internal static class TileRasterizer
     {
         private const int HeightSalt = 0x48454947;
         private const float OpennessStep = 1f;
+
+        /// <summary>Sky openness of the floor under a gateway: the same in both regions that share it.</summary>
+        public const float GateOpenness = 0.1f;
 
         // Eight directions around a floor tile, unit length.
         private static readonly float[] s_rayX = { 1f, 0.70710678f, 0f, -0.70710678f, -1f, -0.70710678f, 0f, 0.70710678f };
@@ -60,7 +65,22 @@ namespace LabyrinthOfEndless.Maze.Generation
                 }
             }
 
+            // The gateways through the boundary walls.
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                Vector2Int tile = GateTile(draft.Gates[side], (MazeDirection)side);
+                floor[tile.y * tilesX + tile.x] = true;
+            }
+
             draft.Floor = floor;
+        }
+
+        /// <summary>The boundary tile a gate opens, for the node that stands at it.</summary>
+        public static Vector2Int GateTile(Vector2Int node, MazeDirection side)
+        {
+            return new Vector2Int(
+                MazeMetrics.NodeToTile(node.x) + MazeDirections.Dx(side),
+                MazeMetrics.NodeToTile(node.y) + MazeDirections.Dy(side));
         }
 
         private static void ComputeWallHeights(RegionDraft draft)
@@ -71,7 +91,6 @@ namespace LabyrinthOfEndless.Maze.Generation
             var heights = new float[tilesX * tilesY];
             int seed = MazeHash.Combine(draft.Seed, HeightSalt);
             float scale = 1f / settings.WallHeightNoiseScale;
-            int gateTileX = MazeMetrics.NodeToTile(draft.GateNode.x);
 
             for (int ty = 0; ty < tilesY; ty++)
             {
@@ -83,11 +102,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                         continue;
                     }
 
-                    if (ty == tilesY - 1 && tx == gateTileX)
-                    {
-                        heights[index] = settings.GateWallHeight;
-                    }
-                    else if (tx == 0 || ty == 0 || tx == tilesX - 1 || ty == tilesY - 1)
+                    if (tx == 0 || ty == 0 || tx == tilesX - 1 || ty == tilesY - 1)
                     {
                         heights[index] = settings.BoundaryWallHeight;
                     }
@@ -142,6 +157,12 @@ namespace LabyrinthOfEndless.Maze.Generation
                     if (!draft.Floor[index])
                     {
                         openness[index] = 1f;
+                        continue;
+                    }
+
+                    if (tx == 0 || ty == 0 || tx == tilesX - 1 || ty == tilesY - 1)
+                    {
+                        openness[index] = GateOpenness;
                         continue;
                     }
 

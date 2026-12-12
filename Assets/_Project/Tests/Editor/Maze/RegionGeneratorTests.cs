@@ -97,28 +97,36 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                         Assert.That(region.IsOpen(nx, ny, MazeDirections.Opposite(direction)), Is.EqualTo(open));
                         int slabX = MazeMetrics.NodeToTile(x) + MazeDirections.Dx(direction);
                         int slabY = MazeMetrics.NodeToTile(y) + MazeDirections.Dy(direction);
-                        Assert.That(region.IsFloorTile(slabX, slabY), Is.EqualTo(open));
+                        // A gateway is a floor slab too, though it leads out of the region.
+                        Assert.That(region.IsFloorTile(slabX, slabY), Is.EqualTo(open || region.IsGateTile(slabX, slabY)));
                     }
                 }
             }
         }
 
         [Test]
-        public void OuterBoundary_IsClosed([ValueSource(nameof(s_seeds))] int seed)
+        public void OuterBoundary_IsClosedExceptForItsFourGates([ValueSource(nameof(s_seeds))] int seed)
         {
             RegionData region = Region(seed);
-            for (int x = 0; x < region.TilesX; x++)
-            {
-                Assert.That(region.IsWallTile(x, 0), Is.True, $"south boundary at {x}");
-                Assert.That(region.IsWallTile(x, region.TilesY - 1), Is.True, $"north boundary at {x}");
-            }
-
+            int gates = 0;
             for (int y = 0; y < region.TilesY; y++)
             {
-                Assert.That(region.IsWallTile(0, y), Is.True, $"west boundary at {y}");
-                Assert.That(region.IsWallTile(region.TilesX - 1, y), Is.True, $"east boundary at {y}");
+                for (int x = 0; x < region.TilesX; x++)
+                {
+                    if (!region.IsBoundaryTile(x, y))
+                    {
+                        continue;
+                    }
+
+                    bool gate = region.IsGateTile(x, y);
+                    gates += gate ? 1 : 0;
+                    Assert.That(region.IsWallTile(x, y), Is.EqualTo(!gate), $"boundary tile {x},{y}");
+                }
             }
 
+            Assert.That(gates, Is.EqualTo(4), "one gateway in each wall");
+
+            // The node graph never leaves the region: a gate is not an open edge.
             for (int x = 0; x < region.NodesX; x++)
             {
                 Assert.That(region.IsOpen(x, 0, MazeDirection.South), Is.False);
@@ -131,10 +139,18 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 Assert.That(region.IsOpen(region.NodesX - 1, y, MazeDirection.East), Is.False);
             }
 
-            // The gate is recorded on the north edge and stays shut in stage 1.
+            // The way on is the gate in the north wall.
             Assert.That(region.GateNode.y, Is.EqualTo(region.NodesY - 1));
+            Assert.That(region.GateNode, Is.EqualTo(region.GetGateNode(MazeDirection.North)));
             Assert.That(region.GateTile, Is.EqualTo(new Vector2Int(MazeMetrics.NodeToTile(region.GateNode.x), region.TilesY - 1)));
-            Assert.That(region.IsWallTile(region.GateTile.x, region.GateTile.y), Is.True);
+            Assert.That(region.IsFloorTile(region.GateTile.x, region.GateTile.y), Is.True);
+
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                Vector2Int node = region.GetGateNode((MazeDirection)side);
+                Assert.That(region.GetChamberIndex(node.x, node.y), Is.EqualTo(-1), "a gate opens into a corridor");
+                Assert.That(region.IsDeadEnd(node.x, node.y), Is.False, "the node at a gate has the gate as a way out");
+            }
         }
 
         [Test]
@@ -360,12 +376,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     }
 
                     bool boundary = x == 0 || y == 0 || x == region.TilesX - 1 || y == region.TilesY - 1;
-                    if (new Vector2Int(x, y) == region.GateTile)
-                    {
-                        Assert.That(height, Is.EqualTo(settings.GateWallHeight));
-                        Assert.That(height, Is.EqualTo(6f));
-                    }
-                    else if (boundary)
+                    if (boundary)
                     {
                         Assert.That(height, Is.EqualTo(18f));
                     }

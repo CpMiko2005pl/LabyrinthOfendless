@@ -22,7 +22,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             var deadEnds = new List<int>(512);
             for (int i = 0; i < count; i++)
             {
-                if (draft.ChamberIndex[i] < 0 && draft.Degree(i) == 1)
+                if (draft.IsDeadEndNode(i))
                 {
                     deadEnds.Add(i);
                 }
@@ -57,7 +57,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                 for (int i = 0; i < deadEnds.Count && remaining > 0; i++)
                 {
                     int node = deadEnds[i];
-                    if (draft.Degree(node) != 1)
+                    if (!draft.IsDeadEndNode(node))
                     {
                         continue;
                     }
@@ -118,7 +118,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                         continue;
                     }
 
-                    bool neighbourWasDeadEnd = draft.ChamberIndex[bestNeighbour] < 0 && draft.Degree(bestNeighbour) == 1;
+                    bool neighbourWasDeadEnd = draft.IsDeadEndNode(bestNeighbour);
                     draft.Open(x, y, (MazeDirection)bestDirection);
                     remaining -= neighbourWasDeadEnd ? 2 : 1;
                 }

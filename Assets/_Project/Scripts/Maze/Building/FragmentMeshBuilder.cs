@@ -6,6 +6,13 @@ namespace LabyrinthOfEndless.Maze.Building
     /// <summary>
     /// Turns the tiles of one fragment into two meshes: the walls and the ground.
     /// <para>
+    /// The boundary walls of a region are shared with its neighbours. A region builds the
+    /// strips on its south and west sides (its first tile row and column) with their tops,
+    /// their gateways and their buttresses on both faces; of the strips on its north and east
+    /// sides, which the neighbours build, it only adds the faces that look into its own
+    /// corridors. Together the fragments of adjoining regions make closed walls.
+    /// </para>
+    /// <para>
     /// Vertices are relative to the fragment origin (<see cref="RegionData.GetFragmentOrigin"/>).
     /// uv0 is in world metres: (x, z) on the ground and on wall tops, (distance along the wall,
     /// height) on wall sides. Tangents follow uv0.
@@ -44,10 +51,32 @@ namespace LabyrinthOfEndless.Maze.Building
         private const int MaxLines = 4;
         private const int MaxLevels = 64;
 
+        // Boundary walls: a base course along the whole wall, a buttress on every second
+        // pillar and a gatehouse around each gateway. Depths are how far a piece stands proud
+        // of the wall face, metres.
+        private const float PlinthDepth = 0.3f;
+        private const float PlinthHeight = 1.4f;
+        private const float ButtressDepth = 0.55f;
+        private const float ButtressHeight = 13f;
+        private const int ButtressEveryTiles = 4;
+        private const float GatePierWidth = 1f;
+        private const float GatePierDepth = 0.6f;
+        private const float GateFrameHeight = 2.5f;
+        private const float OutsideBaseOpenness = 0.25f;
+
+        private const int FaceEast = 1;
+        private const int FaceWest = 2;
+        private const int FaceNorth = 4;
+        private const int FaceSouth = 8;
+        private const int FaceTop = 16;
+        private const int FaceBottom = 32;
+
         private static readonly Vector4 s_tangentX = new Vector4(1f, 0f, 0f, -1f);
 
         private readonly RegionData _region;
-        private readonly MeshBuffer _buffer = new MeshBuffer();
+        private readonly MeshBuffer _ownBuffer = new MeshBuffer();
+        private readonly Vector2 _noiseOffset;
+        private MeshBuffer _buffer;
         private readonly float[][] _lineLevels = new float[MaxLines][];
         private readonly int[] _lineCounts = new int[MaxLines];
         private readonly int[] _lineStarts = new int[MaxLines];
@@ -58,7 +87,9 @@ namespace LabyrinthOfEndless.Maze.Building
         {
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
             _tintSeed = MazeHash.Combine(region.Seed, TintSalt);
-            _mossSeed = MazeHash.Combine(region.Seed, MossSalt);
+            _mossSeed = MossSeed(region.WorldSeed);
+            _noiseOffset = region.AbsoluteOrigin;
+            _buffer = _ownBuffer;
             for (int i = 0; i < MaxLines; i++)
             {
                 _lineLevels[i] = new float[MaxLevels];
@@ -66,36 +97,49 @@ namespace LabyrinthOfEndless.Maze.Building
         }
 
         /// <summary>
-        /// Whether boundary walls get faces on the side that looks out of the region. Useful
-        /// while there is a single region; neighbours will hide those faces later.
+        /// Builds the region as if it stood alone: the boundary walls get their outward faces
+        /// and the north and east walls are built in full. Off by default, because in the
+        /// world the neighbouring regions supply those parts. For previews and tests.
         /// </summary>
-        public bool BuildOuterBoundaryFaces { get; set; } = true;
+        public bool BuildOuterBoundaryFaces { get; set; }
+
+        /// <summary>
+        /// Whether the boundary walls this region builds get their base course, buttresses and
+        /// gatehouses. On by default; without it a gateway is a bare hole in the wall.
+        /// </summary>
+        public bool BuildBoundaryDressing { get; set; } = true;
 
         /// <summary>Builds the wall mesh of a fragment, or returns null when it has no walls.</summary>
         public Mesh BuildWalls(int fragmentX, int fragmentY)
         {
-            _buffer.Clear();
-            RectInt tiles = _region.GetFragmentTileRange(fragmentX, fragmentY);
-            Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
-
-            for (int ty = tiles.yMin; ty < tiles.yMax; ty++)
-            {
-                for (int tx = tiles.xMin; tx < tiles.xMax; tx++)
-                {
-                    if (_region.IsWallTile(tx, ty))
-                    {
-                        AddWallTile(tx, ty, origin);
-                    }
-                }
-            }
-
-            return _buffer.ToMesh($"Walls {fragmentX},{fragmentY}");
+            _ownBuffer.Clear();
+            FillWalls(fragmentX, fragmentY, _ownBuffer);
+            return _ownBuffer.ToMesh($"Walls {fragmentX},{fragmentY}");
         }
 
         /// <summary>Builds the ground mesh of a fragment, or returns null when it has no floor.</summary>
         public Mesh BuildGround(int fragmentX, int fragmentY)
         {
-            _buffer.Clear();
+            _ownBuffer.Clear();
+            FillGround(fragmentX, fragmentY, _ownBuffer);
+            return _ownBuffer.ToMesh($"Ground {fragmentX},{fragmentY}");
+        }
+
+        /// <summary>
+        /// Fills the vertex lists of both meshes of a fragment. Touches no Unity object, so it
+        /// may run on a worker thread; a builder serves one thread at a time.
+        /// </summary>
+        public void Fill(int fragmentX, int fragmentY, FragmentMeshData data)
+        {
+            data.Walls.Clear();
+            data.Ground.Clear();
+            FillWalls(fragmentX, fragmentY, data.Walls);
+            FillGround(fragmentX, fragmentY, data.Ground);
+        }
+
+        private void FillWalls(int fragmentX, int fragmentY, MeshBuffer buffer)
+        {
+            _buffer = buffer;
             RectInt tiles = _region.GetFragmentTileRange(fragmentX, fragmentY);
             Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
 
@@ -103,14 +147,260 @@ namespace LabyrinthOfEndless.Maze.Building
             {
                 for (int tx = tiles.xMin; tx < tiles.xMax; tx++)
                 {
-                    if (_region.IsFloorTile(tx, ty))
+                    if (!_region.IsWallTile(tx, ty))
+                    {
+                        continue;
+                    }
+
+                    if (BuildOuterBoundaryFaces || !IsClosingStrip(tx, ty))
+                    {
+                        AddWallTile(tx, ty, origin);
+                        continue;
+                    }
+
+                    // The neighbour builds this wall; only the faces toward this region are ours.
+                    float height = _region.GetWallHeight(tx, ty);
+                    byte tint = Tint(tx, ty);
+                    if (ty == _region.TilesY - 1)
+                    {
+                        AddWallSide(tx, ty, MazeDirection.South, new Vector3(MazeMetrics.TileMin(tx), 0f, MazeMetrics.TileMin(ty)),
+                            MazeMetrics.TileSize(tx), height, tint, origin);
+                    }
+
+                    if (tx == _region.TilesX - 1)
+                    {
+                        AddWallSide(tx, ty, MazeDirection.West, new Vector3(MazeMetrics.TileMin(tx), 0f, MazeMetrics.TileMax(ty)),
+                            MazeMetrics.TileSize(ty), height, tint, origin);
+                    }
+                }
+            }
+
+            if (!BuildBoundaryDressing)
+            {
+                return;
+            }
+
+            // The dressing of the two boundary strips this region builds.
+            if (tiles.yMin == 0)
+            {
+                for (int tx = tiles.xMin; tx < tiles.xMax; tx++)
+                {
+                    AddBoundaryDressing(tx, true, origin);
+                }
+            }
+
+            if (tiles.xMin == 0)
+            {
+                for (int ty = tiles.yMin; ty < tiles.yMax; ty++)
+                {
+                    AddBoundaryDressing(ty, false, origin);
+                }
+            }
+        }
+
+        private void FillGround(int fragmentX, int fragmentY, MeshBuffer buffer)
+        {
+            _buffer = buffer;
+            RectInt tiles = _region.GetFragmentTileRange(fragmentX, fragmentY);
+            Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
+
+            for (int ty = tiles.yMin; ty < tiles.yMax; ty++)
+            {
+                for (int tx = tiles.xMin; tx < tiles.xMax; tx++)
+                {
+                    // The floor of a gateway in the closing strip belongs to the neighbour.
+                    if (_region.IsFloorTile(tx, ty) && (BuildOuterBoundaryFaces || !IsClosingStrip(tx, ty)))
                     {
                         AddGroundTile(tx, ty, origin);
                     }
                 }
             }
+        }
 
-            return _buffer.ToMesh($"Ground {fragmentX},{fragmentY}");
+        private bool IsClosingStrip(int tx, int ty)
+        {
+            return tx == _region.TilesX - 1 || ty == _region.TilesY - 1;
+        }
+
+        // ---- Boundary walls ----
+
+        // One tile of the south strip (alongX) or of the west strip: its share of the base
+        // course, a buttress on every second pillar, or the gatehouse if it is the gate tile.
+        private void AddBoundaryDressing(int tile, bool alongX, Vector3 origin)
+        {
+            int tx = alongX ? tile : 0;
+            int ty = alongX ? 0 : tile;
+            float a0 = MazeMetrics.TileMin(tile);
+            float a1 = MazeMetrics.TileMax(tile);
+            float boundary = _region.GetWallHeight(alongX ? 0 : tx, alongX ? ty : 0);
+            byte tint = Tint(tx, ty);
+
+            if (_region.IsFloorTile(tx, ty))
+            {
+                AddGateway(a0, a1, alongX, tint, origin);
+                return;
+            }
+
+            float height = _region.GetWallHeight(tx, ty);
+            float plinth = Mathf.Min(PlinthHeight, height);
+            AddStripBox(a0, a1, -PlinthDepth, 0f, 0f, plinth, alongX, FaceSouth | FaceTop, plinth, OutsideBaseOpenness, tint, origin);
+            AddStripBox(a0, a1, MazeMetrics.WallThickness, MazeMetrics.WallThickness + PlinthDepth, 0f, plinth, alongX,
+                FaceNorth | FaceTop, plinth, OutsideBaseOpenness, tint, origin);
+
+            // Buttresses stand on pillars; the pillars next to a gateway carry the gatehouse instead.
+            bool pillar = (tile & 1) == 0;
+            int tiles = alongX ? _region.TilesX : _region.TilesY;
+            if (!pillar || tile % ButtressEveryTiles != 0 || tile == tiles - 1 || IsGateTileOfStrip(tile - 1, alongX) || IsGateTileOfStrip(tile + 1, alongX))
+            {
+                return;
+            }
+
+            float top = Mathf.Min(ButtressHeight, height - 1f);
+            if (top <= plinth)
+            {
+                return;
+            }
+
+            const int sides = FaceEast | FaceWest | FaceTop;
+            AddStripBox(a0, a1, -ButtressDepth, 0f, 0f, top, alongX, sides | FaceSouth, top, OutsideBaseOpenness, tint, origin);
+            AddStripBox(a0, a1, MazeMetrics.WallThickness, MazeMetrics.WallThickness + ButtressDepth, 0f, top, alongX,
+                sides | FaceNorth, top, OutsideBaseOpenness, tint, origin);
+        }
+
+        private bool IsGateTileOfStrip(int tile, bool alongX)
+        {
+            return alongX ? _region.IsFloorTile(tile, 0) : _region.IsFloorTile(0, tile);
+        }
+
+        // A gatehouse: two piers flanking the opening and a lintel block across it, all proud
+        // of the wall on both faces, and above them the wall itself carried over the opening.
+        private void AddGateway(float a0, float a1, bool alongX, byte tint, Vector3 origin)
+        {
+            RegionSettings settings = _region.Settings;
+            float wallTop = settings.BoundaryWallHeight;
+            float opening = Mathf.Min(settings.GateWallHeight, wallTop - 1f);
+            float frameTop = Mathf.Min(opening + GateFrameHeight, wallTop);
+            float near = -GatePierDepth;
+            float far = MazeMetrics.WallThickness + GatePierDepth;
+            float inner = MazeMetrics.WallThickness;
+            float dark = TileRasterizer.GateOpenness;
+
+            // Piers: the parts that stand proud of the wall, on both faces.
+            const int pier = FaceEast | FaceWest | FaceTop;
+            AddStripBox(a0 - GatePierWidth, a0, near, 0f, 0f, frameTop, alongX, pier | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(a0 - GatePierWidth, a0, inner, far, 0f, frameTop, alongX, pier | FaceNorth, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, near, 0f, 0f, frameTop, alongX, pier | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, inner, far, 0f, frameTop, alongX, pier | FaceNorth, frameTop, dark, tint, origin);
+
+            // The lintel block: its soffit runs through the whole passage.
+            if (frameTop > opening)
+            {
+                AddStripBox(a0, a1, near, 0f, opening, frameTop, alongX, FaceSouth | FaceTop | FaceBottom, frameTop, dark, tint, origin);
+                AddStripBox(a0, a1, 0f, inner, opening, frameTop, alongX, FaceBottom, frameTop, dark, tint, origin);
+                AddStripBox(a0, a1, inner, far, opening, frameTop, alongX, FaceNorth | FaceTop | FaceBottom, frameTop, dark, tint, origin);
+            }
+
+            // The wall above the gatehouse.
+            if (wallTop > frameTop)
+            {
+                AddStripBox(a0, a1, 0f, inner, frameTop, wallTop, alongX, FaceSouth | FaceNorth | FaceTop, wallTop, 1f, tint, origin);
+            }
+        }
+
+        // A box given in the frame of a boundary strip: `a` runs along the wall, `c` across it
+        // from the strip's outer face (0) to its inner face (the wall thickness). Faces are
+        // named as for the south strip, where along is +X and across is +Z.
+        private void AddStripBox(float a0, float a1, float c0, float c1, float y0, float y1, bool alongX, int faces,
+            float top, float baseOpenness, byte tint, Vector3 origin)
+        {
+            if (alongX)
+            {
+                AddBox(new Vector3(a0, y0, c0), new Vector3(a1, y1, c1), faces, top, baseOpenness, tint, origin);
+                return;
+            }
+
+            // The west strip: along is +Z, across is +X.
+            int mapped = faces & (FaceTop | FaceBottom);
+            mapped |= (faces & FaceEast) != 0 ? FaceNorth : 0;
+            mapped |= (faces & FaceWest) != 0 ? FaceSouth : 0;
+            mapped |= (faces & FaceNorth) != 0 ? FaceEast : 0;
+            mapped |= (faces & FaceSouth) != 0 ? FaceWest : 0;
+            AddBox(new Vector3(c0, y0, a0), new Vector3(c1, y1, a1), mapped, top, baseOpenness, tint, origin);
+        }
+
+        // The chosen faces of an axis-aligned box in region space. Vertex colours follow the
+        // rules of the walls: openness rising from the base value to 1 at `top`, and the depth
+        // below `top` in the alpha.
+        private void AddBox(Vector3 min, Vector3 max, int faces, float top, float baseOpenness, byte tint, Vector3 origin)
+        {
+            Vector3 size = max - min;
+            if ((faces & FaceNorth) != 0)
+            {
+                AddFace(new Vector3(max.x, min.y, max.z), Vector3.left, size.x, Vector3.up, size.y, Vector3.forward, top, baseOpenness, tint, origin);
+            }
+
+            if ((faces & FaceSouth) != 0)
+            {
+                AddFace(new Vector3(min.x, min.y, min.z), Vector3.right, size.x, Vector3.up, size.y, Vector3.back, top, baseOpenness, tint, origin);
+            }
+
+            if ((faces & FaceEast) != 0)
+            {
+                AddFace(new Vector3(max.x, min.y, min.z), Vector3.forward, size.z, Vector3.up, size.y, Vector3.right, top, baseOpenness, tint, origin);
+            }
+
+            if ((faces & FaceWest) != 0)
+            {
+                AddFace(new Vector3(min.x, min.y, max.z), Vector3.back, size.z, Vector3.up, size.y, Vector3.left, top, baseOpenness, tint, origin);
+            }
+
+            if ((faces & FaceTop) != 0)
+            {
+                AddFace(new Vector3(min.x, max.y, min.z), Vector3.right, size.x, Vector3.forward, size.z, Vector3.up, top, baseOpenness, tint, origin);
+            }
+
+            if ((faces & FaceBottom) != 0)
+            {
+                AddFace(new Vector3(min.x, min.y, max.z), Vector3.right, size.x, Vector3.back, size.z, Vector3.down, top, baseOpenness, tint, origin);
+            }
+        }
+
+        // A rectangle of quads no larger than MaxQuadSize. The face looks toward cross(up, right).
+        private void AddFace(Vector3 corner, Vector3 right, float width, Vector3 up, float height, Vector3 normal,
+            float top, float baseOpenness, byte tint, Vector3 origin)
+        {
+            if (width <= 0f || height <= 0f)
+            {
+                return;
+            }
+
+            int columns = Mathf.CeilToInt(width / MaxQuadSize - LevelEpsilon);
+            int rows = Mathf.CeilToInt(height / MaxQuadSize - LevelEpsilon);
+            float stepWidth = width / columns;
+            float stepHeight = height / rows;
+            var tangent = new Vector4(right.x, right.y, right.z, -1f);
+            bool vertical = Mathf.Abs(normal.y) < 0.5f;
+
+            int first = _buffer.VertexCount;
+            for (int row = 0; row <= rows; row++)
+            {
+                for (int column = 0; column <= columns; column++)
+                {
+                    Vector3 position = corner + right * (column * stepWidth) + up * (row * stepHeight);
+                    float openness = normal.y > 0.5f ? 1f : Mathf.Lerp(baseOpenness, 1f, Mathf.Clamp01(position.y / top));
+                    if (normal.y < -0.5f)
+                    {
+                        openness = baseOpenness;
+                    }
+
+                    byte depth = normal.y > 0.5f ? (byte)0 : ToByte((top - position.y) / TopDepthRange);
+                    var color = new Color32(ToByte(openness), tint, Moss(position.x, position.y, position.z), depth);
+                    Vector2 uv = vertical ? new Vector2(Vector3.Dot(position, right), position.y) : new Vector2(position.x, position.z);
+                    _buffer.AddVertex(position - origin, normal, tangent, uv, color);
+                }
+            }
+
+            _buffer.AddGridQuads(first, columns, rows);
         }
 
         private void AddGroundTile(int tx, int ty, Vector3 origin)
@@ -340,6 +630,13 @@ namespace LabyrinthOfEndless.Maze.Building
             AxisTiles(Mathf.RoundToInt(x), out int ax, out int bx);
             AxisTiles(Mathf.RoundToInt(z), out int az, out int bz);
 
+            // Around a gateway both regions that share it must agree, and each sees only its
+            // own side: every lattice point that touches the gate tile takes the gate's value.
+            if (IsGate(ax, az) || IsGate(bx, az) || IsGate(ax, bz) || IsGate(bx, bz))
+            {
+                return TileRasterizer.GateOpenness;
+            }
+
             float sum = 0f;
             int count = 0;
             Accumulate(ax, az, ref sum, ref count);
@@ -400,6 +697,11 @@ namespace LabyrinthOfEndless.Maze.Building
             return touchesWall ? (byte)0 : (byte)255;
         }
 
+        private bool IsGate(int tx, int ty)
+        {
+            return tx != int.MinValue && ty != int.MinValue && _region.IsBoundaryTile(tx, ty) && _region.IsFloorTile(tx, ty);
+        }
+
         private bool IsWall(int tx, int ty)
         {
             return tx != int.MinValue && ty != int.MinValue && _region.IsWallTile(tx, ty);
@@ -437,18 +739,19 @@ namespace LabyrinthOfEndless.Maze.Building
 
         private byte Moss(float x, float y, float z)
         {
-            return ToByte(MossNoise(_mossSeed, x, y, z));
+            return ToByte(MossNoise(_mossSeed, x + _noiseOffset.x, y, z + _noiseOffset.y));
         }
 
-        /// <summary>Seed of the moss noise of a region; pass it to <see cref="MossNoise"/>.</summary>
-        internal static int MossSeed(int regionSeed)
+        /// <summary>Seed of the moss noise of a world; pass it to <see cref="MossNoise"/>.</summary>
+        internal static int MossSeed(int worldSeed)
         {
-            return MazeHash.Combine(regionSeed, MossSalt);
+            return MazeHash.Combine(worldSeed, MossSalt);
         }
 
         /// <summary>
         /// The low-frequency noise stored in the blue vertex channel, before it is clamped to
-        /// 0..1, at a position in region space. The vegetation grows by the same noise as the
+        /// 0..1, at an absolute position (region space plus <see cref="RegionData.AbsoluteOrigin"/>),
+        /// so it runs on across region borders. The vegetation grows by the same noise as the
         /// moss the wall shader paints.
         /// </summary>
         internal static float MossNoise(int mossSeed, float x, float y, float z)

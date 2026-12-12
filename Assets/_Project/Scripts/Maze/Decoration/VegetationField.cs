@@ -28,6 +28,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private readonly RegionData _region;
         private readonly VegetationSettings _settings;
         private readonly int _mossSeed;
+        private readonly Vector2 _noiseOffset;
         private readonly int _ivySeed;
         private readonly int _grassSeed;
         private readonly int _fernSeed;
@@ -37,7 +38,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
         {
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
             _settings = settings ?? VegetationSettings.Default;
-            _mossSeed = FragmentMeshBuilder.MossSeed(region.Seed);
+            _mossSeed = FragmentMeshBuilder.MossSeed(region.WorldSeed);
+            _noiseOffset = region.AbsoluteOrigin;
             _ivySeed = MazeHash.Combine(region.Seed, IvySalt);
             _grassSeed = MazeHash.Combine(region.Seed, GrassSalt);
             _fernSeed = MazeHash.Combine(region.Seed, FernSalt);
@@ -290,7 +292,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         /// <summary>The moss noise of the wall and ground meshes at a position, roughly 0..1.</summary>
         public float Moss(float x, float y, float z)
         {
-            return Mathf.Clamp01(FragmentMeshBuilder.MossNoise(_mossSeed, x, y, z));
+            return Mathf.Clamp01(FragmentMeshBuilder.MossNoise(_mossSeed, x + _noiseOffset.x, y, z + _noiseOffset.y));
         }
 
         /// <summary>How damp a place is, 0..1: slow noise, more in the shade and around cisterns.</summary>

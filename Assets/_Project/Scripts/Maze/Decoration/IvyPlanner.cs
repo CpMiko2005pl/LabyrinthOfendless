@@ -71,6 +71,13 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 return;
             }
 
+            // Nothing grows inside a gateway: both regions that share it would plant it, and
+            // the gatehouse covers those faces anyway.
+            if (_region.IsBoundaryTile(frontX, frontY))
+            {
+                return;
+            }
+
             float x0 = MazeMetrics.TileMin(tx);
             float z0 = MazeMetrics.TileMin(ty);
             float x1 = MazeMetrics.TileMax(tx);

@@ -4,9 +4,10 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Maze.Generation
 {
     /// <summary>
-    /// Step 1 of generation: lays out the chambers. The start chamber goes on the south edge,
-    /// then the great courtyard near the middle, then the ordinary chambers from the largest
-    /// to the smallest. Chambers keep at least one node between each other and the border.
+    /// Step 1 of generation: lays out the chambers. In the home region the start chamber goes
+    /// on the south edge, clear of the south gate; then the great courtyard near the middle,
+    /// then the ordinary chambers from the largest to the smallest. Chambers keep at least one
+    /// node between each other and the border, so the nodes at the gates are always corridor.
     /// </summary>
     internal static class ChamberPlacer
     {
@@ -24,7 +25,11 @@ namespace LabyrinthOfEndless.Maze.Generation
         {
             RegionSettings settings = draft.Settings;
 
-            PlaceStart(draft, ref rng);
+            if (draft.IsHome)
+            {
+                PlaceStart(draft, ref rng);
+            }
+
             PlaceGreatCourtyard(draft, ref rng);
 
             int target = rng.Range(settings.MinChambers, settings.MaxChambers + 1);
@@ -60,6 +65,25 @@ namespace LabyrinthOfEndless.Maze.Generation
             int spread = draft.NodesX / 8;
             int x = draft.NodesX / 2 - size / 2 + rng.Range(-spread, spread + 1);
             x = Mathf.Clamp(x, BorderMargin, draft.NodesX - size - BorderMargin);
+
+            // The south gate keeps its own corridor: the chamber stands at least one node aside.
+            int gate = draft.Gates[(int)MazeDirection.South].x;
+            if (gate >= x - 1 && gate <= x + size)
+            {
+                int east = gate + 2;
+                int west = gate - size - 1;
+                bool eastFits = east + size <= draft.NodesX - BorderMargin;
+                bool westFits = west >= BorderMargin;
+                if (eastFits && (x >= gate || !westFits))
+                {
+                    x = east;
+                }
+                else if (westFits)
+                {
+                    x = west;
+                }
+            }
+
             Add(draft, ChamberKind.Start, new RectInt(x, 0, size, size));
         }
 

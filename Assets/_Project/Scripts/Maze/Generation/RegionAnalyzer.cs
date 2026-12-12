@@ -70,7 +70,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             draft.DeadEnds.Clear();
             for (int i = 0; i < count; i++)
             {
-                if (draft.ChamberIndex[i] < 0 && draft.Degree(i) == 1)
+                if (draft.IsDeadEndNode(i))
                 {
                     draft.DeadEnd[i] = true;
                     draft.DeadEnds.Add(new Vector2Int(i % width, i / width));

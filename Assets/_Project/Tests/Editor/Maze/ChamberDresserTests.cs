@@ -51,7 +51,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             RegionDressing other = ChamberDresser.Plan(RegionGenerator.Generate(1978));
             Assert.That(other.ComputeChecksum(), Is.Not.EqualTo(plan.ComputeChecksum()), "another seed should dress the region differently");
-            Assert.That(region.Seed, Is.EqualTo(1977));
+            Assert.That(region.WorldSeed, Is.EqualTo(1977));
         }
 
         [Test]

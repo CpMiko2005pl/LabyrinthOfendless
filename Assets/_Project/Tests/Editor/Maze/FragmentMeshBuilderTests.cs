@@ -19,7 +19,10 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         public void CreateRegion()
         {
             _region = RegionGenerator.Generate(1977);
-            _builder = new FragmentMeshBuilder(_region);
+
+            // These tests look at the walls of the tiles alone; the gatehouses and buttresses
+            // of the boundary walls have their own tests in WorldLayoutTests.
+            _builder = new FragmentMeshBuilder(_region) { BuildBoundaryDressing = false };
         }
 
         [TearDown]

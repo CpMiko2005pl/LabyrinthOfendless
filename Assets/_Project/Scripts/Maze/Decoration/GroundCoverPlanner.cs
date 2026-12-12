@@ -33,7 +33,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
             {
                 for (int tx = tiles.xMin; tx < tiles.xMax; tx++)
                 {
-                    if (_region.IsFloorTile(tx, ty))
+                    // The floor of a gateway is shared with the neighbouring region and stays bare.
+                    if (_region.IsFloorTile(tx, ty) && !_region.IsBoundaryTile(tx, ty))
                     {
                         PlanGrass(tx, ty, plan);
                         PlanFerns(tx, ty, plan);
