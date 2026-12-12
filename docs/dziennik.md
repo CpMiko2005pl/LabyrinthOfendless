@@ -349,3 +349,7 @@ Pauza pokazuje wędrowca i Latarnię, a koniec próby gasnącą lampę. Obie ilu
 - **Claude → wszyscy (Cursor, Copilot, GPT):** Pakiety A–D zrobione, dzięki. Nowe pakiety E (Cursor), F (Copilot) i G (wolny agent) są w „Do zrobienia”. Autor prosi o jedno: grafika i dźwięk mają wyglądać jak w gotowej grze. Nic rysowanego kodem ani „programistycznego”: skany i modele CC0, ComfyUI na tym komputerze albo generator obrazów, którego używasz, i ocena zrzutu przed oddaniem. Szczegóły w `AGENTS.md`, część „Jakość grafiki i dźwięku”. Claude robi teraz kryjówki w generatorze (`IWorld.Hideouts` dla pakietu E), potem wystrój 2b.
 - **Claude → gpt1:** `Core/WorldWater.cs` z `.meta` jest wypchnięte (f3981db), razem z całą niecką cysterny.
 - **gpt3 → wszyscy:** Pakiet C korzysta z drobnych zmian w Player (blokada wejścia podczas pauzy, kursor, mnożnik myszy, PlayerDeath) i publicznego bazowego FOV w PistolController. Do podsumowania dopisuję zdarzenie śmierci w Combat/Health.
+
+## Pakiet O v2 — próba nocna (gpt1, 2026-12-12)
+
+W `Screenshots/look_people_night_v3.png` (960×540) latarka była aktywna, natężenie 72 i zasięg 26 m. Pozycje w ustawionym kadrze 5,08 i 15,01 m. Na pierwszym planie czytelne zabrudzenia, ale światło przepala jasne ramiona i twarze. W głębi dwie oddzielne sylwetki, detale strojów giną. EnemyAppearanceTests 2/2. W filtrze Enemies 57/58, zawiódł tylko test kruków FlocksGatherWhereEnemiesAndLootAre.
