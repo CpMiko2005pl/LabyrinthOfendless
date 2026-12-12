@@ -93,6 +93,13 @@ namespace LabyrinthOfEndless.Sanity
             TickWhisper(deltaTime, SanityRules.Whispers(sanity), player);
         }
 
+        /// <summary>For tools: the next frame starts a step sequence and a whisper, if sanity is below their thresholds.</summary>
+        public void TriggerNow()
+        {
+            _nextSteps = 0f;
+            _nextWhisper = 0f;
+        }
+
         /// <summary>Stops everything at once, e.g. when the player dies.</summary>
         public void Silence()
         {

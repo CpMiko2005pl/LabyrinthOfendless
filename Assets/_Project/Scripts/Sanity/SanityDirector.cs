@@ -54,6 +54,19 @@ namespace LabyrinthOfEndless.Sanity
             }
         }
 
+        /// <summary>For tools: starts phantom steps and a whisper in the next frame (below their thresholds).</summary>
+        public void TriggerAll()
+        {
+            _sounds.TriggerNow();
+        }
+
+        /// <summary>For tools: shows the figure at the edge of sight now; false if no place was found.</summary>
+        public bool ShowFigureNow()
+        {
+            PlayerCharacter player = PlayerCharacter.Instance;
+            return player != null && _figure.ShowNow(player.Camera);
+        }
+
         /// <summary>One line of state, for the editor menu and test scripts.</summary>
         public string Describe()
         {

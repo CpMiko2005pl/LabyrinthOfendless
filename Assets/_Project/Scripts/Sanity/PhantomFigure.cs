@@ -87,6 +87,12 @@ namespace LabyrinthOfEndless.Sanity
             _next = TryShow(camera) ? float.PositiveInfinity : RetrySeconds;
         }
 
+        /// <summary>For tools: tries to show the figure now, whatever the sanity; false if no place was found.</summary>
+        public bool ShowNow(Camera camera)
+        {
+            return !Shown && TryShow(camera);
+        }
+
         /// <summary>Takes the figure away at once.</summary>
         public void Hide(string reason)
         {
