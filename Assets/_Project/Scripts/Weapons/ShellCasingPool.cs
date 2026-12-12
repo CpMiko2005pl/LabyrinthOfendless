@@ -27,18 +27,18 @@ namespace LabyrinthOfEndless.Weapons
             return pool;
         }
 
-        private void OnEnable()
-        {
-            WorldEvents.OriginShifted += OnOriginShifted;
-        }
-
-        private void OnDisable()
+        // Subscribed for the pool's whole life, not while enabled: the casings are scene-root bodies that
+        // keep falling when the view model is switched off (the sketchbook does that), so they must
+        // still follow a world shift.
+        private void Awake()
         {
             WorldEvents.OriginShifted -= OnOriginShifted;
+            WorldEvents.OriginShifted += OnOriginShifted;
         }
 
         private void OnDestroy()
         {
+            WorldEvents.OriginShifted -= OnOriginShifted;
             Destroy(_bouncy);
             Destroy(_dead);
             for (int i = 0; i < Capacity; i++)

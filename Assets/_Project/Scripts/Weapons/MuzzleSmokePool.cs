@@ -25,18 +25,39 @@ namespace LabyrinthOfEndless.Weapons
             return pool;
         }
 
+        // Subscribed for the pool's whole life, so cards still follow a world shift while the view model
+        // is switched off (the sketchbook does that).
+        private void Awake()
+        {
+            WorldEvents.OriginShifted -= OnOriginShifted;
+            WorldEvents.OriginShifted += OnOriginShifted;
+        }
+
+        // Nothing ticks the cards while the host is off, so hide the live ones instead of leaving them hanging.
         private void OnEnable()
         {
-            WorldEvents.OriginShifted += OnOriginShifted;
+            SetLiveVisible(true);
         }
 
         private void OnDisable()
         {
-            WorldEvents.OriginShifted -= OnOriginShifted;
+            SetLiveVisible(false);
+        }
+
+        private void SetLiveVisible(bool visible)
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                if (_slots[i] != null && _slots[i].Live && _slots[i].Renderer != null)
+                {
+                    _slots[i].Renderer.enabled = visible;
+                }
+            }
         }
 
         private void OnDestroy()
         {
+            WorldEvents.OriginShifted -= OnOriginShifted;
             if (_frames != null)
                 foreach (Material frame in _frames) Destroy(frame);
 
