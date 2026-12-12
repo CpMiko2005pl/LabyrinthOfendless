@@ -99,6 +99,7 @@ namespace LabyrinthOfEndless.Notes
                     ? p.Kind == PropKind.Bedroll
                     : p.Kind == PropKind.Skull || p.Kind == PropKind.BonesPile;
                 if (!match || p.Position.y < -0.05f) continue;
+                if (p.Chamber >= 0 && bundle.Region.Chambers[p.Chamber].Kind == ChamberKind.Anomaly) continue;
                 uint rank = Mix(p.Seed ^ seed);
                 if (rank < best)
                 {

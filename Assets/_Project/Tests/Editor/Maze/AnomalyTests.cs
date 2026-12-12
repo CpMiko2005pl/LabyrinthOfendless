@@ -115,6 +115,23 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         }
 
         [Test]
+        public void ShiftCanRemoveOrMoveTheRoomWhileReplayIsStable()
+        {
+            var gone = new Vector2Int(14, 16);
+            var moved = new Vector2Int(15, 16);
+            Chamber Find(Vector2Int id, int version) => RegionGenerator.Generate(42, id, version)
+                .Chambers.SingleOrDefault(c => c.Kind == ChamberKind.Anomaly);
+            Assert.That(Find(gone, 0).Anomaly, Is.EqualTo(AnomalyKind.Mirrored));
+            Assert.That(Find(gone, 1), Is.Null);
+            Chamber first = Find(moved, 0);
+            Chamber shifted = Find(moved, 1);
+            Assert.That(shifted.Nodes, Is.Not.EqualTo(first.Nodes));
+            Assert.That(Find(moved, 1).Nodes, Is.EqualTo(shifted.Nodes));
+            Assert.That(Find(moved, 1).Anomaly, Is.EqualTo(shifted.Anomaly));
+            Assert.That(Find(moved, 0).Nodes, Is.EqualTo(first.Nodes));
+        }
+
+        [Test]
         public void RareAndOptional()
         {
             int count = 0;
@@ -129,6 +146,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 Assert.That(region.GetPathSteps(room.X, room.Y), Is.Positive);
                 Assert.That(region.EnemySpawnNodes.Any(room.Contains), Is.False);
                 Assert.That(region.Hideouts.Any(room.Contains), Is.False);
+                Assert.That(region.LootNodes.Any(room.Contains), Is.False);
+                Assert.That(region.DeadEnds.Any(room.Contains), Is.False);
+                Assert.That(region.GetChamberIndex(room.X, room.Y), Is.EqualTo(room.Index));
             }
             Assert.That(count, Is.InRange(18, 42));
         }

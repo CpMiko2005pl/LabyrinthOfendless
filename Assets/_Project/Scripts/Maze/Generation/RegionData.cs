@@ -578,7 +578,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             {
                 Chamber a = Chambers[i];
                 Chamber b = other.Chambers[i];
-                if (a.Kind != b.Kind || !a.Nodes.Equals(b.Nodes) || a.Doors.Count != b.Doors.Count)
+                if (a.Kind != b.Kind || a.Anomaly != b.Anomaly || !a.Nodes.Equals(b.Nodes) || a.Doors.Count != b.Doors.Count)
                 {
                     return false;
                 }
@@ -681,6 +681,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                 Chamber chamber = Chambers[i];
                 hash = Mix(hash, (uint)chamber.Kind | ((uint)chamber.X << 4) | ((uint)chamber.Y << 12)
                     | ((uint)chamber.Width << 20) | ((uint)chamber.Height << 26));
+                if (chamber.Anomaly != AnomalyKind.None) hash = Mix(hash, (uint)chamber.Anomaly);
                 hash = Mix(hash, (uint)chamber.Doors.Count);
             }
 
