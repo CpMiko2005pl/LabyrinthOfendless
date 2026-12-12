@@ -1,6 +1,7 @@
 using LabyrinthOfEndless.Maze.Decoration;
 using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Lands;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Maze.Building
@@ -36,7 +37,10 @@ namespace LabyrinthOfEndless.Maze.Building
     /// <para>
     /// The ground is flat at height zero except in the basin of a cistern
     /// (<see cref="WaterPool"/>), where it steps down from a coping to the bottom; those faces
-    /// are part of the ground mesh, so the collider and the NavMesh follow them.
+    /// are part of the ground mesh, so the collider and the NavMesh follow them. In a land
+    /// with standing water (<see cref="RegionWater"/>) the points of the 2 m lattice under a
+    /// flooded stretch sink too, the ground sloping down to them from the dry points around,
+    /// and a third mesh holds the water surface over them.
     /// </para>
     /// <para>
     /// The ground also carries uv1, because its four colour channels are taken: x is the soil
@@ -130,6 +134,7 @@ namespace LabyrinthOfEndless.Maze.Building
         // tiles that share a point work it out once. Negative: not asked yet.
         private const int SoilCacheSide = 28;
         private readonly VegetationField _field;
+        private readonly RegionWater _water;
         private readonly float[] _soilCache = new float[SoilCacheSide * SoilCacheSide];
         private int _soilCacheX;
         private int _soilCacheZ;
@@ -173,6 +178,7 @@ namespace LabyrinthOfEndless.Maze.Building
         {
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
             _field = new VegetationField(region, VegetationSettings.Default);
+            _water = region.Water;
             _tintSeed = MazeHash.Combine(region.Seed, TintSalt);
             _mossSeed = MossSeed(region.WorldSeed);
             _noiseOffset = region.AbsoluteOrigin;
@@ -220,8 +226,60 @@ namespace LabyrinthOfEndless.Maze.Building
         {
             data.Walls.Clear();
             data.Ground.Clear();
+            data.Water.Clear();
             FillWalls(fragmentX, fragmentY, data.Walls);
             FillGround(fragmentX, fragmentY, data.Ground);
+            FillWater(fragmentX, fragmentY, data.Water);
+        }
+
+        /// <summary>Builds the water surface mesh of a fragment, or returns null when it has no standing water.</summary>
+        public Mesh BuildWater(int fragmentX, int fragmentY)
+        {
+            _ownBuffer.Clear();
+            FillWater(fragmentX, fragmentY, _ownBuffer);
+            return _ownBuffer.ToMesh($"Water {fragmentX},{fragmentY}");
+        }
+
+        // One flat quad at the water level over every 2 m cell of the fragment that has a
+        // sunk corner. Where the ground stands above the water, the ground hides it; the water
+        // shader fades its edge where it meets the slope of the bank. Vertex colour: r = sky
+        // openness of the ground below, a = 1 (as Labyrinth/Water expects).
+        private void FillWater(int fragmentX, int fragmentY, MeshBuffer buffer)
+        {
+            if (_water == null)
+            {
+                return;
+            }
+
+            RectInt tiles = _region.GetFragmentTileRange(fragmentX, fragmentY);
+            Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
+            int step = (int)MaxQuadSize;
+            int x0 = Mathf.RoundToInt(MazeMetrics.TileMin(tiles.xMin));
+            int z0 = Mathf.RoundToInt(MazeMetrics.TileMin(tiles.yMin));
+            int x1 = Mathf.RoundToInt(MazeMetrics.TileMax(tiles.xMax - 1));
+            int z1 = Mathf.RoundToInt(MazeMetrics.TileMax(tiles.yMax - 1));
+            float y = _water.Surface;
+            for (int z = z0; z < z1; z += step)
+            {
+                for (int x = x0; x < x1; x += step)
+                {
+                    if (!_water.CellHasWater(x, z))
+                    {
+                        continue;
+                    }
+
+                    int first = buffer.VertexCount;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int vx = x + (i & 1) * step;
+                        int vz = z + (i >> 1) * step;
+                        var color = new Color32(ToByte(SampleOpenness(vx, vz)), 0, 0, 255);
+                        buffer.AddVertex(new Vector3(vx - origin.x, y, vz - origin.z), Vector3.up, s_tangentX, new Vector2(vx, vz), color);
+                    }
+
+                    buffer.AddGridQuads(first, 1, 1);
+                }
+            }
         }
 
         private void FillWalls(int fragmentX, int fragmentY, MeshBuffer buffer)
@@ -928,6 +986,12 @@ namespace LabyrinthOfEndless.Maze.Building
                     float x = x0 + column * stepX;
                     float z = z0 + row * stepZ;
                     var color = new Color32(ToByte(SampleOpenness(x, z)), ToByte(SampleChamber(x, z)), Moss(x, 0f, z), Clearance(x, z));
+                    if (_water != null)
+                    {
+                        AddMarshGroundVertex(x, z, origin, color);
+                        continue;
+                    }
+
                     _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color,
                         new Vector2(Soil(x, z), 0f));
                 }
@@ -935,6 +999,33 @@ namespace LabyrinthOfEndless.Maze.Building
 
             _buffer.AddGridQuads(first, columns, rows);
         }
+
+        // A ground vertex in a region with standing water: at the height of the lattice point,
+        // facing up the slope, with mud instead of paving under the water and on its bank.
+        private void AddMarshGroundVertex(float x, float z, Vector3 origin, Color32 color)
+        {
+            int xm = Mathf.RoundToInt(x);
+            int zm = Mathf.RoundToInt(z);
+            const int step = (int)MaxQuadSize;
+            float height = _water.LatticeHeight(xm, zm);
+            float slopeX = (_water.LatticeHeight(xm + step, zm) - _water.LatticeHeight(xm - step, zm)) / (2f * step);
+            float slopeZ = (_water.LatticeHeight(xm, zm + step) - _water.LatticeHeight(xm, zm - step)) / (2f * step);
+            Vector3 normal = new Vector3(-slopeX, 1f, -slopeZ).normalized;
+            float soil = Soil(x, z);
+            if (height < 0f)
+            {
+                soil = 1f;
+            }
+            else if (_water.IsBank(xm, zm))
+            {
+                soil = Mathf.Max(soil, BankSoil);
+            }
+
+            _buffer.AddVertex(new Vector3(x - origin.x, height, z - origin.z), normal, s_tangentX, new Vector2(x, z), color, new Vector2(soil, 0f));
+        }
+
+        /// <summary>Soil weight of the dry points at the edge of standing water: a muddy bank.</summary>
+        public const float BankSoil = 0.75f;
 
         // One 2 m cell of ordinary floor with its own four vertices.
         private void AddGroundCell(float x0, float z0, Vector3 origin)

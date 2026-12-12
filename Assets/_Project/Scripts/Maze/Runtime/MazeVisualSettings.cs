@@ -19,11 +19,18 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         [SerializeField] private Material _wallMaterial;
         [SerializeField] private Material _groundMaterial;
+        [SerializeField] private Material _standingWaterMaterial;
 
         /// <summary>Material of the wall meshes (layer Wall).</summary>
         public Material WallMaterial { get => _wallMaterial; set => _wallMaterial = value; }
 
         /// <summary>Material of the ground meshes (layer Ground).</summary>
         public Material GroundMaterial { get => _groundMaterial; set => _groundMaterial = value; }
+
+        /// <summary>
+        /// Material of the standing water of the lands that have it (Labyrinth/Water); each land
+        /// wears a copy changed by its profile. While it is missing no standing water is drawn.
+        /// </summary>
+        public Material StandingWaterMaterial { get => _standingWaterMaterial; set => _standingWaterMaterial = value; }
     }
 }

@@ -53,7 +53,9 @@ namespace LabyrinthOfEndless.Maze.Generation
             PopulationPlanner.Plan(draft);
             TileRasterizer.Rasterize(draft);
 
-            return new RegionData(draft);
+            var region = new RegionData(draft);
+            region.Water = Lands.RegionWater.Plan(region);
+            return region;
         }
     }
 }

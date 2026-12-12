@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Lands;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Maze.Runtime
+{
+    /// <summary>
+    /// The wall, ground and water materials of every land: the world's own materials for the
+    /// Overgrown Walls, and for every other land a copy changed by its <see cref="LandProfile"/>
+    /// (same shader, same textures, other numbers, so the SRP Batcher still draws them in one
+    /// go). Copies are made the first time a land is asked for and destroyed with the set.
+    /// </summary>
+    internal sealed class LandMaterialSet
+    {
+        private readonly Material _wall;
+        private readonly Material _ground;
+        private readonly Material _water;
+        private readonly Material[] _walls = new Material[LandMap.Count];
+        private readonly Material[] _grounds = new Material[LandMap.Count];
+        private readonly Material[] _waters = new Material[LandMap.Count];
+        private readonly List<Material> _owned = new List<Material>(6);
+
+        public LandMaterialSet(Material wall, Material ground, Material water)
+        {
+            _wall = wall;
+            _ground = ground;
+            _water = water;
+        }
+
+        public Material Wall(LandKind land)
+        {
+            int index = (int)land;
+            if (_walls[index] == null)
+            {
+                LandProfile profile = LandProfiles.Of(land);
+                _walls[index] = ReferenceEquals(profile, LandProfiles.Overgrown) || _wall == null ? _wall : Copy(_wall, land, profile.ApplyToWall);
+            }
+
+            return _walls[index];
+        }
+
+        public Material Ground(LandKind land)
+        {
+            int index = (int)land;
+            if (_grounds[index] == null)
+            {
+                LandProfile profile = LandProfiles.Of(land);
+                _grounds[index] = ReferenceEquals(profile, LandProfiles.Overgrown) || _ground == null ? _ground : Copy(_ground, land, profile.ApplyToGround);
+            }
+
+            return _grounds[index];
+        }
+
+        /// <summary>The material of the standing water of a land; null for a land without any.</summary>
+        public Material Water(LandKind land)
+        {
+            int index = (int)land;
+            LandProfile profile = LandProfiles.Of(land);
+            if (!profile.HasStandingWater || _water == null)
+            {
+                return null;
+            }
+
+            if (_waters[index] == null)
+            {
+                _waters[index] = Copy(_water, land, profile.ApplyToWater);
+            }
+
+            return _waters[index];
+        }
+
+        public void Release()
+        {
+            for (int i = 0; i < _owned.Count; i++)
+            {
+                if (_owned[i] != null)
+                {
+                    if (Application.isPlaying)
+                    {
+                        Object.Destroy(_owned[i]);
+                    }
+                    else
+                    {
+                        Object.DestroyImmediate(_owned[i]);
+                    }
+                }
+            }
+
+            _owned.Clear();
+            System.Array.Clear(_walls, 0, _walls.Length);
+            System.Array.Clear(_grounds, 0, _grounds.Length);
+            System.Array.Clear(_waters, 0, _waters.Length);
+        }
+
+        private Material Copy(Material source, LandKind land, System.Action<Material> change)
+        {
+            var copy = new Material(source)
+            {
+                name = source.name + " (" + land + ")",
+                hideFlags = HideFlags.DontSave,
+            };
+            change(copy);
+            _owned.Add(copy);
+            return copy;
+        }
+    }
+}

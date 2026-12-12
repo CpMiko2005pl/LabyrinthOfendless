@@ -33,6 +33,8 @@ namespace LabyrinthOfEndless.Editor.World
         public const string GroundShaderName = "Labyrinth/Ground";
         public const string WallMaterialPath = MaterialFolder + "/M_LabyrinthWall.mat";
         public const string GroundMaterialPath = MaterialFolder + "/M_LabyrinthGround.mat";
+        public const string WaterShaderName = "Labyrinth/Water";
+        public const string StandingWaterMaterialPath = MaterialFolder + "/M_StandingWater.mat";
         public const string NoisePath = TextureFolder + "/" + WorldNoiseTexture.AssetName + ".png";
         public const string SettingsPath = SettingsFolder + "/" + MazeVisualSettings.ResourceName + ".asset";
 
@@ -121,6 +123,21 @@ namespace LabyrinthOfEndless.Editor.World
             ground.SetTexture("_NoiseMap", noise);
             EditorUtility.SetDirty(ground);
 
+            // The standing water of the lands: the shader's defaults; each land's profile
+            // (Scripts/Maze/Lands/LandProfiles.cs) changes a copy of it at run time.
+            Shader waterShader = Shader.Find(WaterShaderName);
+            Material water = null;
+            if (waterShader != null)
+            {
+                water = LoadOrCreateMaterial(StandingWaterMaterialPath, waterShader);
+                ResetToShaderDefaults(water);
+                EditorUtility.SetDirty(water);
+            }
+            else
+            {
+                report.Append($"Shader '{WaterShaderName}' was not found: no standing water material.\n");
+            }
+
             MazeVisualSettings settings = AssetDatabase.LoadAssetAtPath<MazeVisualSettings>(SettingsPath);
             if (settings == null)
             {
@@ -130,10 +147,11 @@ namespace LabyrinthOfEndless.Editor.World
 
             settings.WallMaterial = wall;
             settings.GroundMaterial = ground;
+            settings.StandingWaterMaterial = water;
             EditorUtility.SetDirty(settings);
 
             AssetDatabase.SaveAssets();
-            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}. Settings: {SettingsPath}.");
+            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
             return report.ToString();
         }
 

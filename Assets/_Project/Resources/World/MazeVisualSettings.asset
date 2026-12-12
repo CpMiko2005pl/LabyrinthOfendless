@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: LabyrinthOfEndless.Maze::LabyrinthOfEndless.Maze.Runtime.MazeVisualSettings
   _wallMaterial: {fileID: 2100000, guid: f19a206d8811cbc40b107f11d7227a0e, type: 2}
   _groundMaterial: {fileID: 2100000, guid: 02de9bb36a6c14744af3b46cfbb4106c, type: 2}
+  _standingWaterMaterial: {fileID: 2100000, guid: efd7772329a4c9d4bbc0600d4497ef08, type: 2}

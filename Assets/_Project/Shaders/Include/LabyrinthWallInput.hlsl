@@ -14,6 +14,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _MossAverage;         // rgb: average linear colour of the moss albedo
     half4 _LichenColor;
     half4 _StreakColor;
+    half4 _TideColor;
     half _StoneATile;
     half _StoneASaturation;
     half _StoneANormalStrength;
@@ -39,6 +40,7 @@ CBUFFER_START(UnityPerMaterial)
     half _FarVariation;
     half _SkyOcclusionFloor;
     half _OcclusionStrength;
+    half _TideHeight;
 CBUFFER_END
 
 TEXTURE2D(_StoneAAlbedo);

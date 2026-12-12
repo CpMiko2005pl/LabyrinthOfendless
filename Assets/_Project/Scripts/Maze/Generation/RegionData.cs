@@ -122,6 +122,13 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// <summary>The land the region belongs to (<see cref="LandMap"/>); it decides how the region is dressed.</summary>
         public LandKind Land { get; }
 
+        /// <summary>
+        /// The standing water of the region, or null when its land has none. Planned with the
+        /// region (<see cref="RegionGenerator"/>); the world keeps the ground dry under the
+        /// props and great trees before it builds anything.
+        /// </summary>
+        public Lands.RegionWater Water { get; internal set; }
+
         /// <summary>True for the region in which the player wakes; only it has a start chamber.</summary>
         public bool IsHome => Coordinates == WorldLayout.Home;
 

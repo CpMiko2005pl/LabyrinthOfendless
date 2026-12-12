@@ -59,6 +59,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private readonly List<WorldHideout> _hideouts = new List<WorldHideout>(32);
         private readonly List<float> _spotDistances = new List<float>(64);
         private MazeMaterialSet _materials;
+        private LandMaterialSet _landMaterials;
         private WorldStreamer _streamer;
         private WorldNavMesh _navMesh;
         private LandmarkSystem _landmarks;
@@ -255,18 +256,52 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return null;
         }
 
-        /// <summary>Depth of the standing water at a scene position, metres; 0 on dry ground. See <see cref="WorldWater"/>.</summary>
+        /// <summary>
+        /// Depth of the standing water at a scene position, metres; 0 on dry ground. In a
+        /// cistern's basin or a flooded stretch of a marsh. See <see cref="WorldWater"/>.
+        /// </summary>
         public float WaterDepthAt(Vector3 worldPosition)
         {
             WaterPool pool = PoolAt(worldPosition, out Vector2 point);
-            return pool != null ? pool.WaterDepth(point) : 0f;
+            if (pool != null)
+            {
+                return pool.WaterDepth(point);
+            }
+
+            RegionWater water = WaterAt(worldPosition, out point);
+            return water != null ? water.WaterDepth(point.x, point.y) : 0f;
         }
 
-        /// <summary>Height of the ground at a scene position, metres: 0, or below it in the basin of a cistern.</summary>
+        /// <summary>Height of the ground at a scene position, metres: 0, or below it in a cistern's basin or under a marsh's water.</summary>
         public float GroundHeightAt(Vector3 worldPosition)
         {
             WaterPool pool = PoolAt(worldPosition, out Vector2 point);
-            return pool != null ? pool.FloorHeight(point) : 0f;
+            if (pool != null)
+            {
+                return pool.FloorHeight(point);
+            }
+
+            RegionWater water = WaterAt(worldPosition, out point);
+            return water != null ? water.GroundHeight(point.x, point.y) : 0f;
+        }
+
+        /// <summary>
+        /// The standing water of the region under a scene position, or null where its land has
+        /// none; with it the position in the metres of that region.
+        /// </summary>
+        public RegionWater WaterAt(Vector3 worldPosition, out Vector2 regionPoint)
+        {
+            regionPoint = default;
+            RegionBundle bundle = _streamer?.GetBundle(RegionAt(worldPosition));
+            RegionWater water = bundle?.Region.Water;
+            if (water == null)
+            {
+                return null;
+            }
+
+            Vector3 local = bundle.Region.WorldToRegion(worldPosition);
+            regionPoint = new Vector2(local.x, local.z);
+            return water;
         }
 
         private Func<Vector3, float> _waterDepthSource;
@@ -295,6 +330,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
             _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
+            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater);
+            _streamer.LandMaterials = _landMaterials;
             _streamer.Loaded += OnFragmentLoaded;
             _streamer.Unloading += OnFragmentUnloading;
             _landmarks = new LandmarkSystem(transform, _materials.Wall, () => PropSystem.Instance != null ? PropSystem.Instance.BarkMaterial : null);
@@ -825,6 +862,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _navMesh = null;
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
 
+            _landMaterials?.Release();
+            _landMaterials = null;
             _materials?.Release();
             _materials = null;
         }

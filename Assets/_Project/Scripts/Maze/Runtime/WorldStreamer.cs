@@ -124,6 +124,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _grid = new StreamingPlanner.Grid(_settings.NodesX, _settings.NodesY);
         }
 
+        /// <summary>
+        /// The materials of each land. Null (tests) leaves every fragment with the materials
+        /// given to the constructor and shows no standing water.
+        /// </summary>
+        internal LandMaterialSet LandMaterials { get; set; }
+
         /// <summary>Raised on the main thread when a fragment has its meshes, colliders and decorators.</summary>
         public event Action<MazeFragment> Loaded;
 
@@ -486,7 +492,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             bundle.MainBuilder.Fill(key.Fragment.x, key.Fragment.y, _mainData);
             MazeFragment fragment = RentFragment();
-            fragment.Bind(bundle.Region, key, FragmentPosition(key), _mainData);
+            fragment.Bind(bundle.Region, key, FragmentPosition(key), _mainData, LandMaterials);
             slot.Fragment = fragment;
             Complete(slot);
             return fragment;
@@ -779,7 +785,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
                 _stepWatch.Restart();
                 MazeFragment fragment = RentFragment();
-                fragment.Bind(slot.Bundle.Region, slot.Key, FragmentPosition(slot.Key), data);
+                fragment.Bind(slot.Bundle.Region, slot.Key, FragmentPosition(slot.Key), data, LandMaterials);
                 UploadMilliseconds += _stepWatch.Elapsed.TotalMilliseconds;
                 slot.Fragment = fragment;
                 slot.WallsMeshId = fragment.HasWalls ? fragment.WallsMesh.GetInstanceID() : 0;

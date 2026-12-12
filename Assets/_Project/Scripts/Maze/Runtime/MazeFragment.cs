@@ -46,6 +46,16 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         public MeshRenderer GroundRenderer { get; private set; }
 
+        /// <summary>The object that carries the water surface; inactive where the fragment has no standing water.</summary>
+        public GameObject Water { get; private set; }
+
+        public MeshRenderer WaterRenderer { get; private set; }
+
+        public Mesh WaterMesh { get; private set; }
+
+        /// <summary>True when the fragment shows standing water.</summary>
+        public bool HasWater { get; private set; }
+
         public Mesh WallsMesh { get; private set; }
 
         public Mesh GroundMesh { get; private set; }
@@ -78,6 +88,18 @@ namespace LabyrinthOfEndless.Maze.Runtime
             fragment.GroundMesh.MarkDynamic();
             fragment.Ground = fragment.CreatePart("Ground", GameLayers.Ground, fragment.GroundMesh, groundMaterial, out MeshRenderer groundRenderer, out fragment._groundCollider);
             fragment.GroundRenderer = groundRenderer;
+
+            // The water surface: drawn, never collided with, casts no shadow.
+            fragment.WaterMesh = new Mesh { name = "Water" };
+            fragment.WaterMesh.MarkDynamic();
+            var water = new GameObject("Water") { layer = GameLayers.Ground };
+            water.transform.SetParent(root.transform, false);
+            water.AddComponent<MeshFilter>().sharedMesh = fragment.WaterMesh;
+            fragment.WaterRenderer = water.AddComponent<MeshRenderer>();
+            fragment.WaterRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            fragment.WaterRenderer.receiveShadows = true;
+            fragment.Water = water;
+            water.SetActive(false);
             return fragment;
         }
 
@@ -85,7 +107,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// Turns the object into a fragment of the world: writes the meshes and shows them at
         /// <paramref name="localPosition"/>. The colliders follow with <see cref="AttachColliders"/>.
         /// </summary>
-        internal void Bind(RegionData region, FragmentKey key, Vector3 localPosition, FragmentMeshData data)
+        internal void Bind(RegionData region, FragmentKey key, Vector3 localPosition, FragmentMeshData data, LandMaterialSet materials = null)
         {
             Key = key;
             Region = region;
@@ -106,11 +128,28 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 data.ApplyGround(GroundMesh);
             }
 
+            // The land of the region decides which stone, ground and water the fragment wears.
+            Material waterMaterial = null;
+            if (materials != null)
+            {
+                SetMaterial(WallsRenderer, materials.Wall(region.Land));
+                SetMaterial(GroundRenderer, materials.Ground(region.Land));
+                waterMaterial = materials.Water(region.Land);
+                SetMaterial(WaterRenderer, waterMaterial);
+            }
+
+            HasWater = data.HasWater && waterMaterial != null;
+            if (HasWater)
+            {
+                data.ApplyWater(WaterMesh);
+            }
+
             TriangleCount = data.TriangleCount;
             VertexCount = data.VertexCount;
 
             SetActive(Walls, HasWalls);
             SetActive(Ground, HasGround);
+            SetActive(Water, HasWater);
             transform.localPosition = localPosition;
             gameObject.SetActive(true);
         }
@@ -157,6 +196,14 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return part;
         }
 
+        private static void SetMaterial(MeshRenderer renderer, Material material)
+        {
+            if (material != null && renderer.sharedMaterial != material)
+            {
+                renderer.sharedMaterial = material;
+            }
+        }
+
         private static void SetActive(GameObject part, bool active)
         {
             if (part.activeSelf != active)
@@ -172,14 +219,17 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _groundCollider.sharedMesh = null;
             DestroyMesh(WallsMesh);
             DestroyMesh(GroundMesh);
+            DestroyMesh(WaterMesh);
             WallsMesh = null;
             GroundMesh = null;
+            WaterMesh = null;
         }
 
         private void OnDestroy()
         {
             DestroyMesh(WallsMesh);
             DestroyMesh(GroundMesh);
+            DestroyMesh(WaterMesh);
         }
 
         private static void DestroyMesh(Mesh mesh)

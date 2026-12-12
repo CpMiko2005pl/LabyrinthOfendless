@@ -158,6 +158,21 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half damp = saturate(1.0 - heightAboveGround / (_WetBaseHeight * (0.55 + 0.9 * detail.r)));
     damp = damp * damp * saturate(wetness * 2.5);
     half wet = soak * 0.85 + damp + grime * wetness * 0.6 + shade * wetness * 0.25 + (1.0 - side) * wetness * 0.4;
+
+    // Tide line: where the water of a marsh stood higher once, the lowest band of the wall
+    // is stained dark olive with algae and stays wet. Its top edge is ragged, highest in the
+    // joints, and a darker, slimier strip lies right above the ground.
+    UNITY_BRANCH
+    if (_TideHeight > 0.001)
+    {
+        half tideTop = _TideHeight * (0.7 + 0.45 * detail.r + 0.25 * (macro.b - 0.5)) + (1.0 - stoneHeight) * 0.12;
+        half tide = saturate((tideTop - heightAboveGround) / 0.12) * side;
+        half slime = saturate(1.0 - heightAboveGround / (0.25 + 0.2 * detail.g)) * side;
+        half3 band = _TideColor.rgb * lerp(0.85, 1.1, detail.b) * lerp(1.0, 0.7, slime);
+        albedo = lerp(albedo, albedo * band, tide * (1.0 - 0.5 * moss));
+        wet = max(wet, tide * (0.75 + 0.25 * slime));
+    }
+
     wet = saturate(wet * (1.25 - 0.5 * stoneHeight));
     // A lichen crust takes up little water and stays pale.
     wet *= 1.0 - 0.6 * lichen * (1.0 - moss);

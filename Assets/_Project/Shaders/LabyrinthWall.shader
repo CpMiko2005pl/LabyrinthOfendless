@@ -60,6 +60,10 @@ Shader "Labyrinth/Stone Wall"
         _WetDarkening("Albedo of soaked stone", Range(0.2, 1)) = 0.55
         _WetSmoothness("Smoothness of soaked stone", Range(0, 1)) = 0.7
 
+        [Header(Tide line (lands with standing water))]
+        _TideHeight("Height of the algae band (m, 0 = none)", Range(0, 2)) = 0
+        _TideColor("Colour of the band (multiplied)", Color) = (0.42, 0.46, 0.30, 1)
+
         [Header(Streaks)]
         _StreakColor("Colour (multiplied)", Color) = (0.62, 0.63, 0.58, 1)
         _StreakAmount("Amount", Range(0, 1)) = 0.5

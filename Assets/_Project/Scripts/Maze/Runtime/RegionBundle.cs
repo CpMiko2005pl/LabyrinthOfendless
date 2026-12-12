@@ -47,6 +47,35 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Fills fragment meshes on the main thread, for fragments that cannot wait.</summary>
         internal FragmentMeshBuilder MainBuilder => _mainBuilder ??= new FragmentMeshBuilder(Region);
 
+        /// <summary>
+        /// Props and great trees stand on the dry floor (height 0): where the region has
+        /// standing water, the ground under each of them stays dry, a hummock in the marsh.
+        /// </summary>
+        public static void KeepDryUnder(RegionData region, RegionDressing dressing, List<Landmark> landmarks)
+        {
+            Lands.RegionWater water = region.Water;
+            if (water == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<PropPlacement> props = dressing.Props;
+            for (int i = 0; i < props.Count; i++)
+            {
+                PropFootprint footprint = props[i].Footprint;
+                water.KeepDry(footprint.Center.x, footprint.Center.y, footprint.BoundingRadius);
+            }
+
+            for (int i = 0; i < landmarks.Count; i++)
+            {
+                Landmark landmark = landmarks[i];
+                if (!landmark.IsTower)
+                {
+                    water.KeepDry(landmark.Position.x, landmark.Position.z, landmark.Width * 0.5f + 0.5f);
+                }
+            }
+        }
+
         /// <summary>Generates a region and plans its dressing. Safe to call from any thread.</summary>
         public static RegionBundle Generate(int worldSeed, Vector2Int coordinates, RegionSettings settings)
         {
@@ -54,6 +83,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             RegionData region = RegionGenerator.Generate(worldSeed, coordinates, settings);
             RegionDressing dressing = ChamberDresser.Plan(region);
             List<Landmark> landmarks = LandmarkPlanner.Plan(region);
+            KeepDryUnder(region, dressing, landmarks);
             return new RegionBundle(region, dressing, landmarks, watch.Elapsed.TotalMilliseconds);
         }
     }
