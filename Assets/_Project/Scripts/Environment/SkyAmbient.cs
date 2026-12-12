@@ -14,9 +14,12 @@ namespace LabyrinthOfEndless.Environment
         private const int DirectionCount = 48;
 
         // Mean of the thin and thick cloud brightness in LabyrinthSky.hlsl (CloudParams z and w).
-        public const float ThinCloud = 1.25f;
-        public const float ThickCloud = 0.36f;
+        // Close together: a heavy, even deck whose thinner parts are only a little lighter.
+        public const float ThinCloud = 1.0f;
+        public const float ThickCloud = 0.68f;
         private const float MeanCloud = (ThinCloud + ThickCloud) * 0.5f;
+        // Mean of how much glow thin and thick cloud let through (LabyrinthSky.hlsl, `through`).
+        private const float MeanThrough = (0.85f + 0.55f) * 0.5f;
         private const float NightBoost = 1.4f;
 
         /// <summary>
@@ -71,12 +74,12 @@ namespace LabyrinthOfEndless.Environment
             deck *= 1f + state.SunSide * sunAmount;
 
             float sunFacing = Mathf.Max(0f, sunAmount);
-            float sunGlow = Mathf.Pow(sunFacing, 8f) * 0.6f + Mathf.Pow(sunFacing, 48f);
+            float sunGlow = Mathf.Pow(sunFacing, 8f) * 0.6f + Mathf.Pow(sunFacing, 48f) * 0.4f;
             float moonFacing = Mathf.Max(0f, Vector3.Dot(direction, state.MoonDirection));
             float moonGlow = Mathf.Pow(moonFacing, 24f) * 0.5f + Mathf.Pow(moonFacing, 220f) * 1.2f;
 
-            // 0.85: what an average cloud lets through (LabyrinthSky.hlsl, `through`).
-            Color color = deck + state.SunGlow * (sunGlow * 0.85f) + state.MoonGlow * (moonGlow * 0.85f);
+            // What an average cloud lets through (LabyrinthSky.hlsl, `through`).
+            Color color = deck + state.SunGlow * (sunGlow * MeanThrough) + state.MoonGlow * (moonGlow * MeanThrough);
             color.a = 1f;
             return color;
         }

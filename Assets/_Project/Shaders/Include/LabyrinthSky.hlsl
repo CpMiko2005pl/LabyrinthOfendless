@@ -141,17 +141,22 @@ half3 LabyrinthSkyColor(float3 dir, bool sharp)
     LabyrinthBeaconView beacon = LabyrinthLookAtBeacon(dir);
     half gather = LabyrinthBeaconGather(beacon);
 
-    half density = low.r * 0.42 + low.a * 0.18 + high.r * 0.2 + high.g * 0.12 + high.b * 0.08;
+    // One heavy deck: the big, slow masses carry most of the variation and the high layer
+    // only softens it. The shading runs over the whole range of the density, so thinner and
+    // thicker parts merge without edges (the brightness of the two lies close together, see
+    // SkyAmbient.ThinCloud and ThickCloud).
+    half density = low.r * 0.5 + low.a * 0.2 + high.r * 0.15 + high.g * 0.1 + high.b * 0.05;
     density = saturate((density - 0.25) * 2.0 + gather * 0.35);
-    half shade = smoothstep(0.12, 0.85, density);
-    // A mass is brighter on the side where it thins out toward the light.
+    half shade = smoothstep(0.0, 1.0, density);
+    // A mass is a little brighter on the side where it thins out toward the light.
     half rim = saturate((low.r - lowTowardLight) * 2.5);
 
+    // Gaps open only at night (_LabyrinthCloudParams.x is below zero by day).
     half gapEdge = _LabyrinthCloudParams.x;
     half gap = 1.0 - smoothstep(gapEdge, gapEdge + 0.16, density);
 
     half3 deck = lerp(_LabyrinthSkyHorizon.rgb, _LabyrinthSkyZenith.rgb, sqrt(up));
-    deck *= lerp(_LabyrinthCloudParams.z, _LabyrinthCloudParams.w, shade) * (1.0 + 0.3 * rim) * (1.0 - 0.22 * gather);
+    deck *= lerp(_LabyrinthCloudParams.z, _LabyrinthCloudParams.w, shade) * (1.0 + 0.08 * rim) * (1.0 - 0.22 * gather);
 
     half sunAmount = dot(dir, _LabyrinthSunDir.xyz);
     deck *= 1.0 + _LabyrinthSunGlow.a * sunAmount;
@@ -159,11 +164,12 @@ half3 LabyrinthSkyColor(float3 dir, bool sharp)
     half3 color = lerp(deck, _LabyrinthSkyUpper.rgb, gap);
 
     // -------------------------------------------------------------------------------------
-    // Sun and moon behind the clouds: a wide glow that thick cloud blocks.
+    // Sun and moon behind the clouds: a wide, soft glow that thicker cloud dims a little.
+    // Keep `through` and the glow in step with SkyAmbient.Radiance.
     // -------------------------------------------------------------------------------------
-    half through = lerp(1.3, 0.4, shade);
+    half through = lerp(0.85, 0.55, shade);
     half sunFacing = saturate(sunAmount);
-    half sunGlow = pow(sunFacing, 8.0) * 0.6 + pow(sunFacing, 48.0);
+    half sunGlow = pow(sunFacing, 8.0) * 0.6 + pow(sunFacing, 48.0) * 0.4;
     color += _LabyrinthSunGlow.rgb * (sunGlow * through);
 
     half moonAmount = dot(dir, _LabyrinthMoonDir.xyz);

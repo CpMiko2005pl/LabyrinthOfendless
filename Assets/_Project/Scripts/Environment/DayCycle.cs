@@ -36,10 +36,12 @@ namespace LabyrinthOfEndless.Environment
         // the sky, into which far walls sink.
         private const float FogBrightness = 0.78f;
 
-        private static readonly Color s_nightTint = new Color(0.58f, 0.68f, 0.86f);
-        private static readonly Color s_twilightTint = new Color(0.60f, 0.72f, 0.90f);
+        // Only the night keeps a faint cold cast of the moon.
+        private static readonly Color s_nightTint = new Color(0.640f, 0.672f, 0.755f);
+        private static readonly Color s_twilightTint = new Color(0.683f, 0.710f, 0.765f);
 
-        // The sky and the fog are a cold blue-grey at every hour. Warm colour belongs to fire:
+        // The sky and the fog are a plain overcast grey by day, a hair cooler than neutral so
+        // nothing reads warm, and no blue at any hour. Warm colour belongs to fire:
         // the low sun only gets a pale, barely warm white, and only in the glow around it;
         // the light on the stone stays neutral.
         private static readonly Color s_sunGlowColor = new Color(1.00f, 0.95f, 0.89f);
@@ -54,13 +56,13 @@ namespace LabyrinthOfEndless.Environment
             new DayKey(0.000f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.00f, 0.34f, 1.5f), // midnight
             new DayKey(0.120f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.15f, 0.34f, 1.5f),
             new DayKey(0.150f, s_twilightTint,                     0.120f, 0.00f, 0.25f, 0f, 0.80f, 0.35f, 1.20f, 0.60f, 1.0f), // first light
-            new DayKey(0.172f, new Color(0.64f, 0.81f, 0.97f),     0.410f, 0.00f, 0.50f, 0f, 0.50f, 0.00f, 1.30f, 1.30f, 0.35f), // sunrise
-            new DayKey(0.200f, new Color(0.67f, 0.87f, 1.00f),     0.780f, 0.38f, 0.60f, 0f, 0.28f, 0.00f, 1.30f, 1.90f, 0f), // dawn: the game starts here
-            new DayKey(0.270f, new Color(0.69f, 0.88f, 1.00f),     0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.90f, 2.30f, -0.3f),
-            new DayKey(0.500f, new Color(0.71f, 0.89f, 1.00f),     1.100f, 0.38f, 0.45f, 0f, 0.00f, 0.00f, 0.60f, 2.50f, -0.4f), // noon
-            new DayKey(0.730f, new Color(0.69f, 0.88f, 1.00f),     0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.80f, 2.30f, -0.3f),
-            new DayKey(0.800f, new Color(0.64f, 0.84f, 0.99f),     0.590f, 0.33f, 0.60f, 0f, 0.32f, 0.00f, 1.20f, 1.70f, 0.1f), // dusk
-            new DayKey(0.828f, new Color(0.61f, 0.77f, 0.94f),     0.310f, 0.00f, 0.45f, 0f, 0.55f, 0.00f, 1.25f, 1.20f, 0.45f), // sunset
+            new DayKey(0.172f, new Color(0.772f, 0.787f, 0.803f),  0.410f, 0.00f, 0.50f, 0f, 0.50f, 0.00f, 1.30f, 1.30f, 0.35f), // sunrise
+            new DayKey(0.200f, new Color(0.822f, 0.838f, 0.855f),  0.780f, 0.38f, 0.60f, 0f, 0.28f, 0.00f, 1.30f, 1.90f, 0f), // dawn: the game starts here
+            new DayKey(0.270f, new Color(0.834f, 0.850f, 0.867f),  0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.90f, 2.30f, -0.3f),
+            new DayKey(0.500f, new Color(0.845f, 0.862f, 0.879f),  1.100f, 0.38f, 0.45f, 0f, 0.00f, 0.00f, 0.60f, 2.50f, -0.4f), // noon
+            new DayKey(0.730f, new Color(0.834f, 0.850f, 0.867f),  0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.80f, 2.30f, -0.3f),
+            new DayKey(0.800f, new Color(0.794f, 0.810f, 0.826f),  0.590f, 0.33f, 0.60f, 0f, 0.32f, 0.00f, 1.20f, 1.70f, 0.1f), // dusk
+            new DayKey(0.828f, new Color(0.736f, 0.751f, 0.766f),  0.310f, 0.00f, 0.45f, 0f, 0.55f, 0.00f, 1.25f, 1.20f, 0.45f), // sunset
             new DayKey(0.850f, s_twilightTint,                     0.120f, 0.00f, 0.20f, 0f, 0.82f, 0.40f, 1.20f, 0.60f, 1.0f), // last light
             new DayKey(0.880f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.10f, 0.34f, 1.5f),
         };
@@ -88,7 +90,9 @@ namespace LabyrinthOfEndless.Environment
             state.SunSide = 0.12f * (1f - key.Darkness);
             state.MoonGlow = s_moonColor * (key.Moon * MoonGlowBrightness);
             state.MoonDisc = MoonDiscBrightness;
-            state.CloudGaps = Mathf.Lerp(0.07f, 0.17f, key.Stars);
+            // Below zero no cloud is thin enough to open: the deck stays closed by day, and only
+            // the night, when the stars are out, gets a few gaps.
+            state.CloudGaps = Mathf.Lerp(-0.25f, 0.17f, key.Stars);
             state.Stars = key.Stars;
 
             float sunLight = key.SunLight * brightness;

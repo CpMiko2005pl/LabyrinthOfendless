@@ -27,11 +27,11 @@ namespace LabyrinthOfEndless.Environment
         private const float Temperature = 0f;
         private const float Tint = 0f;
         private static readonly Color s_colorFilter = Color.white;
-        // A split of tones: the sky and the fog lean toward a cold blue, while the dark stone
-        // and the moss are held at a neutral grey-green instead of taking the blue of the sky.
+        // A split of tones: the sky and the fog lean only a hair cold (the overcast is grey, not
+        // blue), while the dark stone and the moss are held at a neutral grey-green.
         private static readonly Vector4 s_shadows = new Vector4(1.03f, 1.02f, 0.96f, 0f);
         private static readonly Vector4 s_midtones = new Vector4(1f, 1f, 1f, 0f);
-        private static readonly Vector4 s_highlights = new Vector4(0.95f, 0.99f, 1.05f, 0f);
+        private static readonly Vector4 s_highlights = new Vector4(0.98f, 0.995f, 1.02f, 0f);
 
         // Night vision. The night is lifted by up to two stops of exposure and still sits in the
         // toe of ACES, which spreads the channels of a dark colour apart: moss that leaves the
