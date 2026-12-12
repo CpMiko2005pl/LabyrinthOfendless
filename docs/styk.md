@@ -2,6 +2,14 @@
 
 Co kod rozgrywki, dźwięku i interfejsu może czytać ze świata i jak się do niego podpiąć. Zebrane z notatek autorów systemów; gdy coś zmieniasz w styku, popraw też ten plik. Część wskazówek pisana była do Cursora, ale dotyczy każdego.
 
+## Szkicownik
+
+Komponenty z `LabyrinthOfEndless.Map` są na obiekcie gracza od `PlayerCharacter.Spawned`. Interfejs może czytać `HeldSketchbook.IsOpen`. Klawisz M otwiera lub zamyka szkicownik, a strzałki w lewo i w prawo zmieniają kartkę. Gra toczy się dalej.
+
+`Sketchbook.Pages` przechowuje do ośmiu kartek od najstarszej. Traktuj listę jako dane tylko do odczytu. `Revision` zmienia się po aktualizacji szkicu. Węzły są lokalne dla regionu, więc po `OriginShifted` przesuwa się tylko ostatnia próbka pozycji. `lastLink` to ostatni odcinek bez wskazania kierunku ruchu.
+
+Po zapisie domyślnego pliku `GameSaveFile.CheckpointWritten` wywołuje zapis `sketchbook.json`. Przy powrocie do kryjówki `SketchCheckpoint` odbiera `SaveContinue.BarSavedDoor` i sprawdza ziarno oraz czas zapisu. Śmierć usuwa plik szkicu.
+
 ## Świat bez końca, regiony i zdarzenia
 
 Świat jest teraz nieskończony i doczytuje się wokół gracza (etap 2). Co to zmienia dla rozgrywki:

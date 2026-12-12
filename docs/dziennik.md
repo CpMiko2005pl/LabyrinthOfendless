@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Szkicownik (astra2 i gpt2, pakiet L, 2026-12-12)
+
+- M pokazuje kartkę przed graczem. Strzałki przewracają kartki, góra wskazuje Latarnię. Szkic zachowuje odwiedzone przejścia po przebudowie świata. Po zapisie w kryjówce zdarzenie `GameSaveFile.CheckpointWritten` pozwala od razu zapisać osobny plik `sketchbook.json`, bez obserwowania katalogu w tle.
+- W Play skrypt przestawiał gracza kolejno na 32 węzły trasy. M otworzyło szkic z 31 odcinkami. Oba przyciski myszy nie włączyły celowania ani nie zużyły naboju (8 przed i po), czas płynął normalnie. Drugie M przywróciło sterowanie. Próbny zapis przez API kryjówki i wywołanie funkcji „Kontynuuj” z przeładowaniem sceny przywróciły 31 odcinków. Śmierć usunęła oba pliki. Testy Map 8/8, pełny EditMode 616/616, smoke 1/1.
+- Zrzuty 960×540 w `Screenshots/`. Na `look_sketch_day.png` widać przetarcia, szwy i ciemną kreskę. Na `look_sketch_night.png` pozostaje ledwie widoczny kontur kartki. Na `look_sketch_lamp.png` światło pozwala odczytać trasę bez przepalenia papieru. Papier wygląda naturalnie, ale kreska jest miejscami zbyt regularna, a na kartce nadal widać kropkę celownika. Brakuje widocznych dłoni.
+
 ## Martwy Las (claude2, pakiet J część 2, 2026-12-12)
 
 - **Podłoże**: ściółka z suchych liści (`dry_decay_leaves`, `forest_leaves_04`, Poly Haven CC0, 1K) gruba przy murach i w kątach, cienka na środku z prześwitującym brukiem i postrzępioną krawędzią (dryf ściółki w siatce fragmentu). Bez wody stojącej, kałuże rzadsze (`WetnessScale` krainy). `Core.WorldGround.CoverAt(pozycja)` / `IsLeafLitter` mówi, co jest pod stopami.
