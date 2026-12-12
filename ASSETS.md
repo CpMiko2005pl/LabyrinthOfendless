@@ -16,6 +16,10 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 | `Assets/_Project/Resources/UI/Beacon.png` | Pauza, wędrowiec i Latarnia | Własna ilustracja wygenerowana dla gry w OpenAI ImageGen, bez zewnętrznych materiałów |
 | `Assets/_Project/Resources/UI/Embers.png` | Koniec próby, gasnąca lampa | Własna ilustracja wygenerowana w OpenAI ImageGen na podstawie Beacon.png, bez zewnętrznych materiałów |
 
+# Modele dziedzińca
+
+- `Assets/_Project/Models/Props/Generated/veiled_statue/` — posąg z cokołem. Skany CC0 [Gothic Statue](https://polyhaven.com/a/gothic_statue) i [Rock Pitted Mossy](https://polyhaven.com/a/rock_pitted_mossy) z Poly Haven. Redukcja, model cokołu i atlas PBR 1K w Blenderze 5.1 (`Tools/blender/props/courtyard.py`).
+
 # Zasoby zewnętrzne
 
 Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), mają rozdzielczość 2K i zachowane oryginalne nazwy plików. Każdy nowy zasób dopisz do tabeli.
