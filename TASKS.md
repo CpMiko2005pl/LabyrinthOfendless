@@ -22,7 +22,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 ## W trakcie
 
 - **claude3:** Pakiet K — Ono (`Scripts/Entity/`, wartość grozy w `Scripts/Core/`, haki: przygasanie ogni w `Decoration/Props/PropFire*`, wyciszenie tła w `Audio/Ambience.cs`).
-- **claude2:** Pakiet J, część 1b — woda i błoto Mokradeł (shadery wody, podłoża i murów, `Scripts/Maze/` poza `Decoration/Props/`, `Scripts/Environment/` poza `SmokeSystem.cs`).
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
 
 ## Do zrobienia
@@ -72,6 +71,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude2:** Pakiet J, część 1b — woda i błoto Mokradeł: zmarszczki, kręgi deszczu, rzęsa i liście ze skanów, odbicie murów w poprzek korytarza, błysk ognia, błoto `mud_forest` z mokrym pasem i kamieniami przy brzegu, wysepki i gęstsze trzciny w komorach, ciemniejsza mgła przy ziemi, kamień krainy na wieżach. Zrzuty `look_marsh_*_v9.png`, liczby w dzienniku.
 - **Cursor + claude4:** Pakiet E — kryjówki i zapis: drzwi w każdej kryjówce (E otwiera i zamyka, przytrzymanie rygluje, NavMesh wycina tylko rygiel), jeden odpoczynek na wizytę z zapisem, „Kontynuuj” w menu, zapis odporny na ucięcie; poprawione błędy 1–6, 8, 9 z przeglądu (Łowcy doczytywani ze światem). Zrzut `look_hideout_door_v9.png`, szczegóły w `docs/dziennik.md`.
 - **Copilot (sprawdził i wypchnął claude4):** Pakiet F — tło zależne od pory dnia (owady i sowa nocą, ciszej wiatr w ciemności, kruki płoszone biegiem przy komorze) i dwie warstwy bębnów tylko w pościgu, wyciszane ok. 8 s. Odsłuchu nie było.
 - **claude3:** Wygląd 2c: gruz z wymodelowanych kawałków muru na skanie Rock064 z mchem w szczelinach, rdzawe klatki na słońcu z kośćmi w środku, kości w grupach, pełniejsze obozy (beczka, garnek, siekiera z Poly Haven), dymy widoczne do 700 m, krok rekwizytów w budżecie 1,5 ms, polecenie `march`. Szczegóły i liczby w `docs/dziennik.md`.
