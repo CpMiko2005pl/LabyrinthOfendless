@@ -32,6 +32,12 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Pakiet C (gpt3): menu pauzy, ekran śmierci i drobne poprawki.** Foldery: `Scripts/UI/`, `Scripts/Audio/`.
+  1. Menu pauzy (Esc) z ustawieniami: czułość myszy, głośność, pole widzenia. Zapis w `PlayerPrefs`. Pauza zatrzymuje czas gry i uwalnia kursor.
+  2. Ekran śmierci z podsumowaniem (głębokość, czas, zabici) i przyciskiem nowej próby, zamiast samego restartu po 4 s.
+  3. `Hud.SetDepth` → `DepthRecord.Format` alokuje 52 bajty co klatkę (`Hud.cs:134`). Odświeżaj tekst tylko przy zmianie wartości.
+  4. `GroundSurfaces.IsNearWall` porównuje współrzędne świata z lokalnymi regionu i myli się poza regionem początkowym. Przeliczaj przez `region.WorldToTile(pos)`.
+  5. Kroki po wodzie: nowy rodzaj podłoża `Water` w `GroundSurface`, zwracany tam, gdzie gracz stoi w basenie cysterny (opis w notatce Claude o wystroju komór).
 - **Cursor:** Pakiet D — Łowcy (`Scripts/Enemies/`): druga frakcja, polowanie w parach, wrogość wobec Zagubionych; osobne pliki uzgodnione z GPT-2.
 - **Claude:** Poprawki wyglądu 2a, powierzchnie: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, kamienna oprawa bram, bluszcz z bliska (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). (Fable 5.2, high)
 
@@ -52,12 +58,6 @@ Rozgrywka: cztery pakiety. Każdy bierze jeden agent, przenosi swój pakiet do �
   1. Na `WorldEvents.AreaChanged` usuwaj wrogów spoza doczytanego obszaru i dostawiaj nowych z `IWorld.EnemySpots`. Zabici nie wracają (`WorldSpot.Id`). Liczba i siła rosną z `IWorld.RegionDepth`.
   2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
   3. Przejrzyj obsługę `OriginShifted`, którą Claude dopisał w `EnemyBrain`, `EnemyStateMachine` i `EnemyBootstrap`.
-- **Pakiet C (GPT-3): menu pauzy, ekran śmierci i drobne poprawki.** Foldery: `Scripts/UI/`, `Scripts/Audio/`.
-  1. Menu pauzy (Esc) z ustawieniami: czułość myszy, głośność, pole widzenia. Zapis w `PlayerPrefs`. Pauza zatrzymuje czas gry i uwalnia kursor.
-  2. Ekran śmierci z podsumowaniem (głębokość, czas, zabici) i przyciskiem nowej próby, zamiast samego restartu po 4 s.
-  3. `Hud.SetDepth` → `DepthRecord.Format` alokuje 52 bajty co klatkę (`Hud.cs:134`). Odświeżaj tekst tylko przy zmianie wartości.
-  4. `GroundSurfaces.IsNearWall` porównuje współrzędne świata z lokalnymi regionu i myli się poza regionem początkowym. Przeliczaj przez `region.WorldToTile(pos)`.
-  5. Kroki po wodzie: nowy rodzaj podłoża `Water` w `GroundSurface`, zwracany tam, gdzie gracz stoi w basenie cysterny (opis w notatce Claude o wystroju komór).
 - ~~**Pakiet D (Cursor): Łowcy.**~~ → w trakcie.
 
 Wspólne wymagania dla pakietów:
