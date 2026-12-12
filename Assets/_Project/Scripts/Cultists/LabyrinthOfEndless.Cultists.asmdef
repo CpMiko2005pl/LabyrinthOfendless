@@ -1,0 +1,23 @@
+{
+    "name": "LabyrinthOfEndless.Cultists",
+    "rootNamespace": "LabyrinthOfEndless.Cultists",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Weapons",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

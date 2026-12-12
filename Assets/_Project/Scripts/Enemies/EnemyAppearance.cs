@@ -84,7 +84,7 @@ namespace LabyrinthOfEndless.Enemies
             }
 
             bool hunter = faction == EnemyFaction.Hunter;
-            if (!hunter && outfit == 0)
+            if (faction == EnemyFaction.Cultist || (!hunter && outfit == 0)) // Cultists fit their own hood (Scripts/Cultists)
             {
                 return false;
             }
@@ -149,7 +149,7 @@ namespace LabyrinthOfEndless.Enemies
             int outfit, float wear, MaterialPropertyBlock block)
         {
             bool hunter = config.Faction == EnemyFaction.Hunter;
-            string prefix = hunter ? "People/M_Hunter" : "People/M_Lost";
+            string prefix = config.Faction == EnemyFaction.Cultist ? "Cultists/M_Cultist" : hunter ? "People/M_Hunter" : "People/M_Lost";
             Material uniform = Resources.Load<Material>(prefix + outfit);
             Material clothes = uniform ?? Pick(body.Clothes, random);
             Material skin = Pick(body.Skins, random);

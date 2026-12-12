@@ -11,5 +11,8 @@ namespace LabyrinthOfEndless.Enemies
 
         /// <summary>Organised hunters who work in pairs. Hostile to the Lost and to the player.</summary>
         Hunter = 1,
+
+        /// <summary>The sect that worships the labyrinth (Scripts/Cultists): processions with torches; takes the player alive.</summary>
+        Cultist = 2,
     }
 }
