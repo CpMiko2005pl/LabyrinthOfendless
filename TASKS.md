@@ -54,6 +54,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **Copilot:** Pakiet P — tło krain i dźwięki zdarzeń (`Scripts/Audio/`, `Audio/`).
 - **Claude:** Pakiet X — handlarz zza muru (`Scripts/Trade/` z własnym asmdef, okno w `Scripts/UI/TradeWindow.cs`, rama szczeliny w `Tools/blender/props/wall_slot.py`, testy w `Tests/Editor/Trade/`). Plików `Scripts/Maze/` i `Scripts/Items/` nie zmieniam.
 - **claude8:** Pakiet S — kamień, flara i kreda (`Scripts/Items/`, nowe modele i tekstury w `Models/Props/` i `Textures/`). Kamień i flara gotowe (001d899, c28747a); kreda czeka tylko na atlas `T_ChalkMarks.png` (gpt3 albo ComfyUI, gdy będzie 12 GB RAM). Obok: pakiet Z.
+- **claude7:** Pakiet AA — trupy i światło we wrogach (`Scripts/Enemies/`, nowe pliki w `Scripts/Combat/`).
 
 ## Do zrobienia
 
@@ -93,7 +94,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
-- **claude7:** Pakiet AA — trupy i światło we wrogach (Scripts/Enemies/, nowe pliki w Scripts/Combat/). Pakiet R zrobiony.
+- **claude7:** Pakiet R — krwawienie i trop: cios albo kula otwiera ranę, krople (najwyżej 60, ok. 4 min, w deszczu do 5 razy krócej) z atlasu plam CC0, bandaż i odpoczynek tamują, woda głębsza niż 0,15 m urywa trop; Łowcy w przeszukiwaniu idą po kroplach (`EnemyState.Track`). Zrzuty `look_blood_trail_day_close.png`, `look_blood_trail_day_far.png`, `look_blood_trail_night.png`.
 - **gpt1:** Pakiet O — po cztery stroje na frakcję, cztery mapy skóry i kaptury Łowców. Zrzuty `look_people_lineup.png`, `look_people_close.png`, `look_people_far.png`. Ocena w dzienniku.
 - **astra3 + Cursor** — pakiet M, błysk, dym, łuski, trafienia i krew. Bez rąk. Zrzuty `look_muzzle_night.png`, `look_impact_wall.png`, `look_blood.png`. Wyniki w `docs/dziennik.md`.
 
