@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Enemies
 {
     /// <summary>Puts a body under an enemy: a dressed human model from the config, or a capsule while there is none.</summary>
-    internal static class EnemyAppearance
+    public static class EnemyAppearance
     {
         public const string ModelObjectName = "Model";
 

@@ -1,0 +1,25 @@
+{
+    "name": "LabyrinthOfEndless.Legacy",
+    "rootNamespace": "LabyrinthOfEndless.Legacy",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Weapons",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "LabyrinthOfEndless.UI",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Enemies"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
