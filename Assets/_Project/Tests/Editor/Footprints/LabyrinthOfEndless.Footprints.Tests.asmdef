@@ -1,0 +1,25 @@
+{
+    "name": "LabyrinthOfEndless.Footprints.Tests",
+    "rootNamespace": "LabyrinthOfEndless.Tests.Editor.Footprints",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Footprints",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

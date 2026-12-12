@@ -1,0 +1,20 @@
+{
+    "name": "LabyrinthOfEndless.Footprints",
+    "rootNamespace": "LabyrinthOfEndless.Footprints",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Maze"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
