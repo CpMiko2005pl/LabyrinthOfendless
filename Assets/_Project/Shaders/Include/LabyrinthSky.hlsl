@@ -46,11 +46,15 @@ half4 _LabyrinthBeaconColor;
 #define SKY_STAR_CELLS 14.0
 
 // The Beacon: tangent of the elevation at which the column enters the clouds, and the
-// tangents of the half-widths of its core and of the two glows around it.
+// tangents of the half-widths of its core, of the soft body of the column and of the two
+// glows around it. The core is about a degree across: a column far away, not a line.
 #define BEACON_TOP 0.60
-#define BEACON_CORE 0.0038
-#define BEACON_GLOW 0.022
-#define BEACON_HAZE 0.14
+#define BEACON_CORE 0.009
+#define BEACON_BODY 0.028
+#define BEACON_GLOW 0.06
+#define BEACON_HAZE 0.2
+// Size of the patch of cloud the column lights from inside where it enters the deck.
+#define BEACON_CLOUD 0.26
 
 float2 LabyrinthHash22(float2 p)
 {
@@ -103,20 +107,33 @@ half LabyrinthBeaconGather(LabyrinthBeaconView view)
     return view.front * exp(-view.azimuth * view.azimuth / (0.4 * 0.4)) * smoothstep(1.6, 0.5, view.elevation);
 }
 
-// The pale column on the horizon and the clouds it lights from inside. `shade` is how
-// thick the cloud is along the direction, `fog` how much of the sky the fog hides.
-half3 LabyrinthBeacon(LabyrinthBeaconView view, half shade, half fog)
+// The pale column on the horizon and the clouds it lights from inside. `density` is the
+// cloud density along the direction, `shade` how thick the cloud looks there, `fog` how
+// much of the sky the fog hides.
+half3 LabyrinthBeacon(LabyrinthBeaconView view, half density, half shade, half fog)
 {
     half column = smoothstep(BEACON_TOP + 0.14, BEACON_TOP - 0.2, view.elevation) * smoothstep(-0.04, 0.02, view.elevation);
-    half core = exp(-view.azimuth * view.azimuth / (BEACON_CORE * BEACON_CORE));
-    half glow = exp(-view.azimuth / BEACON_GLOW) * 0.2 + exp(-view.azimuth / BEACON_HAZE) * 0.035;
 
-    float2 fromTop = float2(view.azimuth, (view.elevation - BEACON_TOP) * 0.75);
-    half inside = exp(-dot(fromTop, fromTop) / (0.17 * 0.17)) * (1.2 - shade);
+    // The light scatters more the higher it climbs through the haze: the column widens a
+    // little toward the clouds, and the moving cloud above makes its brightness breathe
+    // unevenly along its length, so it never reads as a drawn line.
+    float spread = 1.0 + 0.6 * saturate(view.elevation / BEACON_TOP);
+    float a = view.azimuth / spread;
+    half core = exp(-a * a / (BEACON_CORE * BEACON_CORE));
+    half body = exp(-a * a / (BEACON_BODY * BEACON_BODY));
+    half glow = exp(-a / BEACON_GLOW) * 0.14 + exp(-a / BEACON_HAZE) * 0.04;
+    half grain = 0.85 + 0.3 * density;
 
-    // Fog swallows the sharp line first and spreads the rest into a wider glow, so the
-    // Beacon can still be found through it.
-    half light = (core * lerp(1.0, 0.3, fog) + glow * (1.0 + 2.0 * fog)) * column + inside * 0.4 * lerp(1.0, 0.55, fog);
+    // Where it enters the deck the column lights the cloud around it, more where the cloud
+    // is dense, with a wide faint halo beyond.
+    float2 fromTop = float2(view.azimuth, (view.elevation - BEACON_TOP) * 0.7);
+    half entry = dot(fromTop, fromTop) / (BEACON_CLOUD * BEACON_CLOUD);
+    half inside = (exp(-entry) * 0.22 + exp(-entry * 0.2) * 0.05) * lerp(0.55, 1.25, shade);
+
+    // Fog swallows the core first and spreads the rest into a wider glow, so the Beacon can
+    // still be found through it.
+    half light = (core * 0.8 * lerp(1.0, 0.35, fog) + body * 0.3 * lerp(1.0, 0.7, fog) + glow * (1.0 + 2.0 * fog)) * column * grain
+        + inside * lerp(1.0, 0.6, fog);
     return _LabyrinthBeaconColor.rgb * (_LabyrinthBeaconDir.w * view.front * light);
 }
 
@@ -194,7 +211,7 @@ half3 LabyrinthSkyColor(float3 dir, bool sharp)
     // -------------------------------------------------------------------------------------
     half fog = LabyrinthSkyFogAmount(dir);
     color = lerp(color, LabyrinthFogColor(dir), fog);
-    color += LabyrinthBeacon(beacon, shade, fog);
+    color += LabyrinthBeacon(beacon, density, shade, fog);
     return color;
 }
 
