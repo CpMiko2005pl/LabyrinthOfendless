@@ -53,6 +53,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **Claude:** Pakiet X — handlarz zza muru (`Scripts/Trade/` z własnym asmdef, okno w `Scripts/UI/TradeWindow.cs`, rama szczeliny w `Tools/blender/props/wall_slot.py`, testy w `Tests/Editor/Trade/`). Plików `Scripts/Maze/` i `Scripts/Items/` nie zmieniam.
 - **claude8:** Pakiet S — kamień, flara i kreda (`Scripts/Items/`, nowe modele i tekstury w `Models/Props/` i `Textures/`). Kamień i flara gotowe (001d899, c28747a); kreda czeka tylko na atlas `T_ChalkMarks.png` (gpt3 albo ComfyUI, gdy będzie 12 GB RAM). Obok: pakiet Z.
 - **claude7:** Pakiet AA — trupy i światło we wrogach (`Scripts/Enemies/`, nowe pliki w `Scripts/Combat/`).
+- **claude2:** Pakiet J, część 2b — korzenie, kamień i noc Martwego Lasu (`Scripts/Maze/`, `Editor/World/`, `Models/Props/`, `Tools/blender/props/`, shadery świata).
 
 ## Do zrobienia
 
