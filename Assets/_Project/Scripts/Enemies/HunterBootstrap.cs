@@ -199,8 +199,14 @@ namespace LabyrinthOfEndless.Enemies
             for (int i = s_camps.Count - 1; i >= 0; i--)
             {
                 Camp camp = s_camps[i];
-                if (OnNavMesh(camp.First) || OnNavMesh(camp.Second))
+                bool firstOn = OnNavMesh(camp.First);
+                bool secondOn = OnNavMesh(camp.Second);
+                if (firstOn || secondOn)
                 {
+                    // A living member left off the loaded NavMesh would only have its agent fail to
+                    // register again at every NavMesh update: it goes, its partner keeps the camp.
+                    RemoveIfAliveOffMesh(camp.First, firstOn);
+                    RemoveIfAliveOffMesh(camp.Second, secondOn);
                     continue;
                 }
 
@@ -321,13 +327,34 @@ namespace LabyrinthOfEndless.Enemies
             EnemyCharacter first = pending.First;
             if (first == null || first.IsDead)
             {
-                // Gone in the frame between (the world was torn down or it was killed): no camp.
+                // Gone in the frame between (the world was torn down, or it was killed: then the
+                // pair must not come back whole, like a camp with a member killed).
+                if (first != null)
+                {
+                    EnemyBootstrap.KillSpot(pending.SpotId);
+                }
+
                 EnemyBootstrap.ReleaseSpot(pending.SpotId);
                 s_fillWanted = true;
                 return;
             }
 
-            EnemyCharacter second = EnemyCharacter.Spawn(pending.Config, pending.SecondPosition, pending.SecondFacing, pending.SecondSeed);
+            // The NavMesh may have been rebuilt since the place was sampled: sample it again,
+            // else stand beside the first.
+            Vector3 place = pending.SecondPosition;
+            if (!SampleGround(ref place))
+            {
+                place = first.transform.position;
+                if (!SampleGround(ref place))
+                {
+                    EnemyBootstrap.ReleaseSpot(pending.SpotId);
+                    Remove(first);
+                    s_fillWanted = true;
+                    return;
+                }
+            }
+
+            EnemyCharacter second = EnemyCharacter.Spawn(pending.Config, place, pending.SecondFacing, pending.SecondSeed);
             second.Health.Initialize(pending.Health);
             var record = new Camp(pending.SpotId, first, second);
             s_camps.Add(record);
@@ -378,6 +405,14 @@ namespace LabyrinthOfEndless.Enemies
         private static bool OnNavMesh(EnemyCharacter enemy)
         {
             return enemy != null && NavMesh.SamplePosition(enemy.transform.position, out _, 1.5f, NavMesh.AllAreas);
+        }
+
+        private static void RemoveIfAliveOffMesh(EnemyCharacter enemy, bool onNavMesh)
+        {
+            if (!onNavMesh && enemy != null && !enemy.IsDead)
+            {
+                Remove(enemy);
+            }
         }
 
         private static void Remove(EnemyCharacter enemy)
