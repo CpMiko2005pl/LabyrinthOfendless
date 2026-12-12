@@ -53,6 +53,12 @@ namespace LabyrinthOfEndless.Environment
         public Atmosphere.WeatherPreset Target => _schedule != null ? _schedule.Target : Atmosphere.WeatherPreset.Overcast;
 
         /// <summary>Which weather tends to follow in the land the player is in; set by the atmosphere.</summary>
+        /// <summary>The land's multiplier of the wind (LandAtmosphere.WindScale), set by the atmosphere every frame.</summary>
+        public float LandWind { get; set; } = 1f;
+
+        /// <summary>The land's multiplier of the wetness (LandAtmosphere.WetnessScale), set by the atmosphere every frame.</summary>
+        public float LandWetness { get; set; } = 1f;
+
         public WeatherBias Bias
         {
             get => _schedule != null ? _schedule.Bias : WeatherBias.None;
@@ -102,7 +108,7 @@ namespace LabyrinthOfEndless.Environment
             _schedule.FinishChange();
             WeatherLook look = _schedule.Look;
             _wetness = look.Rain > 0.01f ? WeatherModel.SoakedWetness(look.Rain) : look.DryWetness;
-            WorldWetness.Value = _wetness;
+            WorldWetness.Value = _wetness * LandWetness;
         }
 
         /// <summary>Lightning strikes now, <paramref name="distance"/> metres away in a random direction.</summary>
@@ -187,8 +193,8 @@ namespace LabyrinthOfEndless.Environment
             WeatherLook look = _schedule.Look;
 
             _wetness = WeatherModel.StepWetness(_wetness, look.Rain, look.DryWetness, deltaTime);
-            WorldWetness.Value = _wetness;
-            WorldWind.Strength = look.Wind;
+            WorldWetness.Value = _wetness * LandWetness;
+            WorldWind.Strength = look.Wind * LandWind;
             WorldWind.Gustiness = look.Gustiness;
 
             UpdateLightning(deltaTime, look.Storm);

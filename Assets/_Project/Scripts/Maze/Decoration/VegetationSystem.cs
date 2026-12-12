@@ -1,3 +1,4 @@
+using LabyrinthOfEndless.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -48,6 +49,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private readonly Stack<FragmentVegetation> _free = new Stack<FragmentVegetation>(16);
 
         private FoliageVisualSettings _materials;
+        private LandFoliageMaterials _landMaterials;
         private VegetationSettings _settings;
         private Transform _poolRoot;
         private Thread _worker;
@@ -172,6 +174,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
             var system = world.AddComponent<VegetationSystem>();
             system._materials = materials;
+            system._landMaterials = new LandFoliageMaterials(materials);
             system._settings = SettingsOverride ?? VegetationSettings.Default;
             system._ivyRange = materials.IvyMaterial.GetFloat(s_fadeEndId);
             system._grassRange = materials.GrassMaterial.GetFloat(s_fadeEndId);
@@ -506,7 +509,9 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     }
 
                     vegetation.transform.SetParent(job.Root, false);
-                    vegetation.Bind(job.Coordinates, job.Ivy, job.Grass, job.Ferns, job.Reeds, _materials, IvyCastsShadows);
+                    LandKind land = job.Region.Land;
+                    vegetation.Bind(job.Coordinates, job.Ivy, job.Grass, job.Ferns, job.Reeds,
+                        _landMaterials.Get(land, 0), _landMaterials.Get(land, 1), _landMaterials.Get(land, 2), _landMaterials.Get(land, 3), IvyCastsShadows);
 
                     _byRoot.Add(job.Root, vegetation);
                     _built.Add(vegetation);
@@ -568,6 +573,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
             {
                 Instance = null;
             }
+
+            _landMaterials?.Release();
         }
 
         // Statics survive between Play sessions when domain reload is disabled.

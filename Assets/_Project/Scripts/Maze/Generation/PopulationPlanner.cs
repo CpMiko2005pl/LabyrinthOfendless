@@ -85,7 +85,12 @@ namespace LabyrinthOfEndless.Maze.Generation
         {
             RegionSettings settings = draft.Settings;
             draft.EnemySpawnNodes.Clear();
-            if (settings.EnemySpawnCount <= 0)
+
+            // A land with many hiding places (the Dead Forest: trees, fallen trunks and root
+            // masses) has more places where enemies may start; the dressing grows cover at them.
+            float landScale = Lands.LandProfiles.Of(LabyrinthOfEndless.Core.LandMap.Of(draft.WorldSeed, draft.Coordinates)).EnemySpotScale;
+            int count = Mathf.RoundToInt(settings.EnemySpawnCount * landScale);
+            if (count <= 0)
             {
                 return;
             }
@@ -140,7 +145,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                 nearest[i] = NodeDistance(nodes[i], draft.NodeIndex(draft.StartNode.x, draft.StartNode.y), width);
             }
 
-            var chosen = new List<int>(settings.EnemySpawnCount);
+            var chosen = new List<int>(count);
 
             // The first one is the closest good hiding place, so the first encounter comes early.
             int first = -1;
@@ -163,7 +168,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             }
 
             // The rest spread out: always the candidate farthest from everything chosen so far.
-            while (chosen.Count < settings.EnemySpawnCount)
+            while (chosen.Count < count)
             {
                 int best = -1;
                 float bestScore = -1f;

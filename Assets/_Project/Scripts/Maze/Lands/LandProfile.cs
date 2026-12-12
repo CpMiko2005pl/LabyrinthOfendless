@@ -66,13 +66,66 @@ namespace LabyrinthOfEndless.Maze.Lands
 
         public Color TideColor { get; set; } = new Color(0.42f, 0.46f, 0.30f, 1f);
 
+        /// <summary>Average colour of the moss (alpha 0: the material's own). Dead brown in a dry land.</summary>
+        public Color MossColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
+        /// <summary>Colour of the lichen (alpha 0: the material's own).</summary>
+        public Color LichenColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
+        /// <summary>Amount of lichen; below 0 the material's own.</summary>
+        public float LichenAmount { get; set; } = -1f;
+
+        /// <summary>Amount of weathering streaks; below 0 the material's own.</summary>
+        public float StreakAmount { get; set; } = -1f;
+
         // ---- Ground ----
+
+        /// <summary>
+        /// The land's ground starts from the dry ground material (thick dry leaf litter and
+        /// twiggy forest soil instead of the moist leaves and the stony dirt).
+        /// </summary>
+        public bool UsesDryGround { get; set; }
 
         public float MudAmount { get; set; } = -1f;
 
         public float PuddleLevel { get; set; } = -1f;
 
         public float LeavesAtWalls { get; set; } = -1f;
+
+        /// <summary>Leaves scattered away from the walls; below 0 the material's own.</summary>
+        public float LeavesScatter { get; set; } = -1f;
+
+        /// <summary>
+        /// A carpet of leaf litter over the whole floor, 0..1 (Labyrinth/Ground _LeavesCover):
+        /// thick against the walls and in corners, thin in the middle where the paving shows.
+        /// Below 0 the material's own (none).
+        /// </summary>
+        public float LeavesCover { get; set; } = -1f;
+
+        public float DirtAmount { get; set; } = -1f;
+
+        /// <summary>Average colour of the leaf litter (alpha 0: the material's own).</summary>
+        public Color LeavesColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
+        /// <summary>Saturation of the leaf litter kept from the scan; below 0 the material's own.</summary>
+        public float LeavesSaturation { get; set; } = -1f;
+
+        /// <summary>Average colour of the dirt layer (alpha 0: the material's own).</summary>
+        public Color DirtColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
+        public float JointMoss { get; set; } = -1f;
+
+        public float SoilMoss { get; set; } = -1f;
+
+        /// <summary>
+        /// Height of the leaf drifts against the walls, metres: the ground lattice points at a
+        /// wall foot are raised by up to this much (more in inside corners), so the litter has
+        /// real depth there. 0 for a flat floor.
+        /// </summary>
+        public float LitterDrift { get; set; }
+
+        /// <summary>What the player walks on in this land, away from water (<see cref="GroundCover"/>).</summary>
+        public GroundCover Underfoot { get; set; } = GroundCover.Paving;
 
         /// <summary>Tint of whatever lies under the water: the cistern basins and the flooded floor.</summary>
         public Color SunkTint { get; set; } = new Color(0f, 0f, 0f, 0f);
@@ -138,6 +191,72 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>Chance of a reed clump in a cell of shallow water or wet bank; 0 for none.</summary>
         public float ReedRate { get; set; }
 
+        /// <summary>Multiplies the chance of every fern.</summary>
+        public float FernAmount { get; set; } = 1f;
+
+        /// <summary>Share of the ivy's leaves that grow (1: all); the vines stay, bare where the leaves are missing.</summary>
+        public float IvyLeafShare { get; set; } = 1f;
+
+        /// <summary>Multiplies the thickness of the ivy's stems: old woody vines where they are bare.</summary>
+        public float IvyStemScale { get; set; } = 1f;
+
+        /// <summary>
+        /// How dead the plants are, 0..1: 0 keeps the foliage materials as they are; above it a
+        /// copy for the land turns that share of the leaves, blades and fronds dry and brown.
+        /// </summary>
+        public float FoliageDryness { get; set; }
+
+        /// <summary>Colour of the dry foliage (gamma, as in the Inspector), used where <see cref="FoliageDryness"/> is above 0.</summary>
+        public Color FoliageDryColor { get; set; } = new Color(0.55f, 0.45f, 0.27f, 1f);
+
+        // ---- Dressing and population ----
+
+        /// <summary>The dead trees, fallen trunks and roots of a forest land; null for none.</summary>
+        public ForestDressing Forest { get; set; }
+
+        /// <summary>Multiplies the number of places where enemies may start in a region of the land.</summary>
+        public float EnemySpotScale { get; set; } = 1f;
+
+        /// <summary>Multiplies the chance of a great tree on the skyline of a region of the land.</summary>
+        public float GreatTreeScale { get; set; } = 1f;
+
+        /// <summary>Changes a copy of a foliage material into this land's plants (dry and brown in a dead land).</summary>
+        /// <param name="part">0 ivy, 1 grass, 2 ferns, 3 reeds.</param>
+        public void ApplyToFoliage(Material material, int part)
+        {
+            if (material == null || FoliageDryness <= 0f)
+            {
+                return;
+            }
+
+            // Ferns die first and go darkest; grass bleaches to straw.
+            float dryness = Mathf.Clamp01(FoliageDryness * (part == 2 ? 1.15f : 1f));
+            Color dry = part == 1 ? Color.Lerp(FoliageDryColor, new Color(0.70f, 0.62f, 0.42f, 1f), 0.45f)
+                : part == 2 ? FoliageDryColor * 0.8f
+                : FoliageDryColor;
+            Set(material, "_DryAmount", dryness);
+            if (material.HasProperty("_DryColor"))
+            {
+                material.SetColor("_DryColor", dry);
+            }
+
+            // Whatever stays green is grey-olive and dull, and less light passes a dead leaf.
+            if (material.HasProperty("_Tint"))
+            {
+                Color tint = material.GetColor("_Tint");
+                material.SetColor("_Tint", Color.Lerp(tint, dry * 0.75f, 0.5f * dryness));
+            }
+
+            Scale(material, "_Saturation", Mathf.Lerp(1f, 0.7f, dryness));
+            Scale(material, "_Translucency", Mathf.Lerp(1f, 0.45f, dryness));
+            if (material.HasProperty("_TranslucencyColor"))
+            {
+                material.SetColor("_TranslucencyColor", Color.Lerp(material.GetColor("_TranslucencyColor"), new Color(0.95f, 0.70f, 0.35f, 1f), dryness));
+            }
+
+            Scale(material, "_Smoothness", Mathf.Lerp(1f, 0.6f, dryness));
+        }
+
         /// <summary>Changes a copy of the wall material into this land's stone.</summary>
         public void ApplyToWall(Material material)
         {
@@ -156,6 +275,11 @@ namespace LabyrinthOfEndless.Maze.Lands
                 material.SetFloat("_TideHeight", TideHeight);
                 material.SetColor("_TideColor", TideColor);
             }
+
+            SetColor(material, "_MossColor", MossColor);
+            SetColor(material, "_LichenColor", LichenColor);
+            Set(material, "_LichenAmount", LichenAmount);
+            Set(material, "_StreakAmount", StreakAmount);
         }
 
         /// <summary>Changes a copy of the ground material into this land's ground.</summary>
@@ -169,6 +293,14 @@ namespace LabyrinthOfEndless.Maze.Lands
             Set(material, "_MudAmount", MudAmount);
             Set(material, "_PuddleLevel", PuddleLevel);
             Set(material, "_LeavesAtWalls", LeavesAtWalls);
+            Set(material, "_LeavesScatter", LeavesScatter);
+            Set(material, "_LeavesCover", LeavesCover);
+            Set(material, "_DirtAmount", DirtAmount);
+            Set(material, "_JointMoss", JointMoss);
+            Set(material, "_SoilMoss", SoilMoss);
+            SetColor(material, "_LeavesColor", LeavesColor);
+            Set(material, "_LeavesSaturation", LeavesSaturation);
+            SetColor(material, "_DirtColor", DirtColor);
             if (SunkTint.a > 0f && material.HasProperty("_BasinTint"))
             {
                 material.SetColor("_BasinTint", SunkTint);
@@ -227,6 +359,14 @@ namespace LabyrinthOfEndless.Maze.Lands
             if (material.HasProperty(name) && !Mathf.Approximately(factor, 1f))
             {
                 material.SetFloat(name, material.GetFloat(name) * factor);
+            }
+        }
+
+        private static void SetColor(Material material, string name, Color color)
+        {
+            if (color.a > 0f && material.HasProperty(name))
+            {
+                material.SetColor(name, color);
             }
         }
 

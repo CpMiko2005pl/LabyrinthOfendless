@@ -22,6 +22,11 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private readonly VegetationSettings _settings;
         private FragmentVegetationPlan _plan;
 
+        // The land's ivy: in a dead land most leaves are gone and the bare vines are older and thicker.
+        private readonly float _leafShare;
+        private readonly float _stemScale;
+        private readonly int _leafSeed;
+
         // The wall face a vine grows on.
         private struct Face
         {
@@ -37,6 +42,38 @@ namespace LabyrinthOfEndless.Maze.Decoration
             _field = field;
             _region = field.Region;
             _settings = settings;
+            Lands.LandProfile land = Lands.LandProfiles.Of(_region.Land);
+            _leafShare = Mathf.Clamp01(land.IvyLeafShare);
+            _stemScale = land.IvyStemScale;
+            _leafSeed = MazeHash.Combine(_region.Seed, 0x49564C46);
+        }
+
+        // Every leaf goes through here; in a land with fewer leaves a hash of its place decides
+        // whether it grows, so the random stream (and every other land) stays as it was.
+        private void AddLeaf(IvyLeaf leaf)
+        {
+            if (_leafShare < 1f)
+            {
+                Vector3 p = leaf.Position;
+                float roll = MazeHash.Value01(_leafSeed, Mathf.RoundToInt(p.x * 50f + p.y * 7f), Mathf.RoundToInt(p.z * 50f - p.y * 31f));
+                if (roll >= _leafShare)
+                {
+                    return;
+                }
+            }
+
+            _plan.IvyLeaves.Add(leaf);
+        }
+
+        private void AddStem(IvyStem stem)
+        {
+            if (_stemScale != 1f)
+            {
+                stem = new IvyStem(stem.Start, stem.End, stem.WallNormal, stem.Width * _stemScale, stem.StartSway, stem.EndSway,
+                    stem.Openness, stem.Along, stem.Free);
+            }
+
+            _plan.IvyStems.Add(stem);
         }
 
         public void Plan(RectInt tiles, FragmentVegetationPlan plan)
@@ -197,7 +234,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     {
                         if (depth == 0 && stemSteps > 0)
                         {
-                            _plan.IvyStems.Add(new IvyStem(stemStart + lift, point + lift, face.Normal, 0.012f, 0.02f, 0.02f,
+                            AddStem(new IvyStem(stemStart + lift, point + lift, face.Normal, 0.012f, 0.02f, 0.02f,
                                 _field.WallOpenness(face.GroundOpenness, point.y, face.Height), stemStartDistance, false));
                         }
 
@@ -214,7 +251,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 if (depth == 0 && (stemSteps >= StepsPerStem || travelled + step >= length))
                 {
                     float width = Mathf.Lerp(0.026f, 0.01f, age);
-                    _plan.IvyStems.Add(new IvyStem(stemStart + lift, next + lift, face.Normal, width, 0.02f, 0.02f, openness, stemStartDistance, false));
+                    AddStem(new IvyStem(stemStart + lift, next + lift, face.Normal, width, 0.02f, 0.02f, openness, stemStartDistance, false));
                     stemStart = next;
                     stemStartDistance = rootDistance + travelled + step;
                     stemSteps = 0;
@@ -294,7 +331,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 return;
             }
 
-            _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
+            AddLeaf(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
                 random.Range(0, FoliageAtlas.IvyLeaves.Length), sway, openness, random.NextFloat(), 0.75f * random.NextFloat()));
         }
 
@@ -337,7 +374,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 return;
             }
 
-            _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size, IvyLeaf.SpraySprite,
+            AddLeaf(new IvyLeaf(position, axis, normal.normalized, face.Normal, size, IvyLeaf.SpraySprite,
                 0.04f + 0.3f * Mathf.Clamp01(standOff / 0.25f + sinTilt * 0.6f), openness, random.NextFloat(), 0.7f + 0.3f * random.NextFloat()));
         }
 
@@ -376,7 +413,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 float spraySize = Mathf.Lerp(_settings.IvySprayMin, _settings.IvySprayMax, random.NextFloat());
                 Vector3 sprayPosition = top + face.Right * sprayAlong + Vector3.up * (-0.12f + 0.1f * random.NextFloat())
                     + face.Normal * (0.02f + 0.06f * random.NextFloat());
-                _plan.IvyLeaves.Add(new IvyLeaf(sprayPosition, sprayAxis, sprayNormal.normalized, face.Normal, spraySize, IvyLeaf.SpraySprite,
+                AddLeaf(new IvyLeaf(sprayPosition, sprayAxis, sprayNormal.normalized, face.Normal, spraySize, IvyLeaf.SpraySprite,
                     0.12f + 0.15f * random.NextFloat(), 1f, random.NextFloat(), 0.8f + 0.2f * random.NextFloat()));
             }
 
@@ -413,7 +450,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 }
 
                 float size = Mathf.Lerp(_settings.IvyLeafMin, _settings.IvyLeafMax, random.NextFloat()) * 1.1f;
-                _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
+                AddLeaf(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
                     random.Range(0, FoliageAtlas.IvyLeaves.Length), 0.15f + 0.2f * random.NextFloat(), 1f, random.NextFloat(), 0.75f * random.NextFloat()));
             }
         }
@@ -440,7 +477,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 float age = travelled / length;
                 float openness = _field.WallOpenness(face.GroundOpenness, next.y, face.Height);
 
-                _plan.IvyStems.Add(new IvyStem(point, next, face.Normal, Mathf.Lerp(0.02f, 0.008f, age), pointSway, sway, openness, travelled, true));
+                AddStem(new IvyStem(point, next, face.Normal, Mathf.Lerp(0.02f, 0.008f, age), pointSway, sway, openness, travelled, true));
 
                 if (random.NextFloat() < 0.35f && _plan.IvyLeaves.Count < _settings.MaxIvyLeavesPerFragment)
                 {
@@ -450,7 +487,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     Vector3 sprayAxis = (Vector3.down + sprayRadial * (0.15f + 0.3f * random.NextFloat())).normalized;
                     Vector3 sprayNormal = Vector3.Cross(sprayAxis, Vector3.Cross(sprayRadial, sprayAxis)).normalized;
                     float spraySize = Mathf.Lerp(_settings.IvySprayMax, _settings.IvySprayMin, age) * (0.6f + 0.3f * random.NextFloat());
-                    _plan.IvyLeaves.Add(new IvyLeaf(point, sprayAxis, sprayNormal, face.Normal, spraySize, IvyLeaf.SpraySprite,
+                    AddLeaf(new IvyLeaf(point, sprayAxis, sprayNormal, face.Normal, spraySize, IvyLeaf.SpraySprite,
                         Mathf.Max(sway, 0.1f), openness, random.NextFloat(), 0.7f + 0.3f * random.NextFloat()));
                 }
 
@@ -465,7 +502,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     float size = Mathf.Lerp(_settings.IvyLeafMax, _settings.IvyLeafMin, age) * (0.75f + 0.35f * random.NextFloat());
                     Vector3 position = Vector3.Lerp(point, next, random.NextFloat()) + radial * 0.012f;
 
-                    _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal, face.Normal, size,
+                    AddLeaf(new IvyLeaf(position, axis, normal, face.Normal, size,
                         random.Range(0, FoliageAtlas.IvyLeaves.Length), Mathf.Max(sway, 0.1f), openness, random.NextFloat(), 0.75f * random.NextFloat()));
                 }
 

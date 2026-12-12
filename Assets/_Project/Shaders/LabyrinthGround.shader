@@ -5,6 +5,10 @@
 // wetter. Textures are projected in world space, so the mesh needs no UVs and neighbouring
 // fragments never show a seam.
 //
+// In a forest land (_LeavesCover above 0) dry leaves carpet most of the floor: deep against
+// the walls and in the corners, where the ground mesh itself rises into drifts, and thin in
+// the middle, where the paving shows through in ragged patches.
+//
 // Vertex colour (see FragmentMeshBuilder): r = sky openness, g = chamber weight (0 in a
 // corridor, 1 in a chamber), b = low-frequency noise, a = clearance from the walls (0 at a
 // wall foot, 1 two metres away or more).
@@ -62,6 +66,7 @@ Shader "Labyrinth/Ground"
         [HideInInspector] _LeavesCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
         _LeavesAtWalls("Amount along the walls", Range(0, 1)) = 0.8
         _LeavesScatter("Amount scattered elsewhere", Range(0, 1)) = 0.15
+        _LeavesCover("Carpet over the whole floor (forest lands)", Range(0, 1)) = 0
 
         [Header(Mud)]
         [NoScaleOffset] _MudAlbedo("Albedo", 2D) = "grey" {}

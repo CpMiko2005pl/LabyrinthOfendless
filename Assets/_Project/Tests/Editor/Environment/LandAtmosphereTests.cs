@@ -33,7 +33,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
                 }
             }
 
-            Assert.That(LandAtmospheres.Of(LandKind.DeadForest).FogScale, Is.EqualTo(1f), "the forest has no look of its own yet");
+            Assert.That(LandAtmospheres.Of(LandKind.OvergrownWalls).WindScale, Is.EqualTo(1f));
+            Assert.That(LandAtmospheres.Of(LandKind.OvergrownWalls).WetnessScale, Is.EqualTo(1f));
         }
 
         [Test]
@@ -170,6 +171,80 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
             AtmosphereState walls = state;
             LandAtmospheres.Overgrown.ApplyTo(ref walls);
             Assert.That(walls.FogColor, Is.EqualTo(state.FogColor));
+        }
+
+        [Test]
+        public void InTheDeadForest_OneSeesSixtyToNinetyMetresByDay_FurtherThanInTheMarsh()
+        {
+            LandAtmosphere forest = LandAtmospheres.Of(LandKind.DeadForest);
+            float noon = Visibility(forest, 0.5f, Atmosphere.WeatherPreset.Overcast);
+            float afternoon = Visibility(forest, 0.65f, Atmosphere.WeatherPreset.Overcast);
+            float marsh = Visibility(LandAtmospheres.Marsh, 0.5f, Atmosphere.WeatherPreset.Overcast);
+            float walls = Visibility(LandAtmospheres.Overgrown, 0.5f, Atmosphere.WeatherPreset.Overcast);
+            Assert.That(noon, Is.InRange(60f, 90f));
+            Assert.That(afternoon, Is.InRange(60f, 90f));
+            Assert.That(noon, Is.GreaterThan(marsh * 3f), "dry and clearer than the marsh");
+            Assert.That(noon, Is.LessThan(walls), "but dimmer than the walls");
+            Assert.That(Visibility(forest, 0f, Atmosphere.WeatherPreset.Overcast), Is.LessThan(noon));
+        }
+
+        [Test]
+        public void TheDeadForest_IsDryWindyAndAmber_AndFadesInLikeTheMarsh()
+        {
+            LandAtmosphere forest = LandAtmospheres.DeadForest;
+            Assert.That(forest.WindScale, Is.GreaterThan(1.2f), "stronger wind");
+            Assert.That(forest.WetnessScale, Is.LessThan(0.7f), "a dry land");
+
+            AtmosphereState state = DayCycle.Evaluate(0.5f);
+            AtmosphereState lit = state;
+            forest.ApplyTo(ref lit);
+            Assert.That(lit.LightColor.b / lit.LightColor.r, Is.LessThan(state.LightColor.b / state.LightColor.r), "amber light");
+            Assert.That(lit.LightIntensity, Is.LessThan(state.LightIntensity), "dim");
+
+            var fade = new LandFade(LandKind.OvergrownWalls);
+            fade.MoveTo(LandKind.DeadForest);
+            fade.Advance(1f);
+            Assert.That(fade.Current.WindScale, Is.LessThan(1.05f), "no snap after a second");
+            fade.Advance(LandFade.FadeSeconds);
+            Assert.That(fade.Current.FogScale, Is.EqualTo(forest.FogScale).Within(1e-4f));
+            Assert.That(fade.Current.WetnessScale, Is.EqualTo(forest.WetnessScale).Within(1e-4f));
+        }
+
+        [Test]
+        public void TheForestWeather_LeansToOvercastAndClearing_WithRareRain()
+        {
+            const int rolls = 2000;
+            int plainRain = 0;
+            int forestRain = 0;
+            int plainDry = 0;
+            int forestDry = 0;
+            WeatherBias bias = LandAtmospheres.DeadForest.Weather;
+            foreach (Atmosphere.WeatherPreset from in System.Enum.GetValues(typeof(Atmosphere.WeatherPreset)))
+            {
+                for (int i = 0; i < rolls; i++)
+                {
+                    float roll = (i + 0.5f) / rolls;
+                    Atmosphere.WeatherPreset plain = WeatherModel.Next(from, roll);
+                    Atmosphere.WeatherPreset forest = WeatherModel.Next(from, roll, bias);
+                    plainRain += IsRain(plain) ? 1 : 0;
+                    forestRain += IsRain(forest) ? 1 : 0;
+                    plainDry += IsDry(plain) ? 1 : 0;
+                    forestDry += IsDry(forest) ? 1 : 0;
+                }
+            }
+
+            Assert.That(forestRain, Is.LessThan(plainRain * 0.6f));
+            Assert.That(forestDry, Is.GreaterThan(plainDry * 1.2f));
+        }
+
+        private static bool IsRain(Atmosphere.WeatherPreset preset)
+        {
+            return preset == Atmosphere.WeatherPreset.Rain || preset == Atmosphere.WeatherPreset.Storm || preset == Atmosphere.WeatherPreset.Drizzle;
+        }
+
+        private static bool IsDry(Atmosphere.WeatherPreset preset)
+        {
+            return preset == Atmosphere.WeatherPreset.Overcast || preset == Atmosphere.WeatherPreset.Clearing;
         }
 
         private static bool IsFoggy(Atmosphere.WeatherPreset preset)

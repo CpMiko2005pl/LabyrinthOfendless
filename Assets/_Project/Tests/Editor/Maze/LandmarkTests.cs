@@ -72,6 +72,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             {
                 RegionData region = Region(0, y);
                 List<Landmark> landmarks = LandmarkPlanner.Plan(region);
+                float treeScale = LabyrinthOfEndless.Maze.Lands.LandProfiles.Of(region.Land).GreatTreeScale;
+                float spacing = LandmarkPlanner.Spacing * (treeScale > 1f ? 0.65f : 1f);
                 int towers = 0;
                 int trees = 0;
                 var loot = new HashSet<Vector2Int>(region.LootNodes);
@@ -101,12 +103,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
                     for (int j = 0; j < i; j++)
                     {
-                        Assert.That(Vector3.Distance(landmark.Position, landmarks[j].Position), Is.GreaterThanOrEqualTo(LandmarkPlanner.Spacing * 0.5f - 0.01f), "landmarks keep apart");
+                        Assert.That(Vector3.Distance(landmark.Position, landmarks[j].Position), Is.GreaterThanOrEqualTo(spacing * 0.5f - 0.01f), "landmarks keep apart");
                     }
                 }
 
                 Assert.That(towers, Is.InRange(LandmarkPlanner.MinTowers, LandmarkPlanner.MaxTowers), $"towers of region 0,{y}");
-                Assert.That(trees, Is.InRange(LandmarkPlanner.MinTrees, LandmarkPlanner.MaxTrees), $"great trees of region 0,{y}");
+                // A forest land wants more of them; a region may have too few free dead ends for all.
+                int most = Mathf.RoundToInt(LandmarkPlanner.MaxTrees * treeScale);
+                Assert.That(trees, Is.InRange(LandmarkPlanner.MinTrees, most), $"great trees of region 0,{y}");
             }
         }
 

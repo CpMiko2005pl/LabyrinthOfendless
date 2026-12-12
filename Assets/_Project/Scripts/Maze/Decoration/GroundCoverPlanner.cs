@@ -252,7 +252,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                             fit += 0.1f;
                         }
 
-                        chance = _settings.FernRate * VegetationField.Smooth01((fit - 0.32f) / 0.25f);
+                        chance = _settings.FernRate * VegetationField.Smooth01((fit - 0.32f) / 0.25f) * _land.FernAmount;
                     }
                     else
                     {

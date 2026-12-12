@@ -141,6 +141,10 @@ namespace LabyrinthOfEndless.Editor.World
             new Source { Kind = PropKind.Barrel, Folder = PropFolder + "/wine_barrel_01", Family = Family.Wood },
             new Source { Kind = PropKind.CookingPot, Folder = PropFolder + "/brass_pot_02", Family = Family.Metal },
             new Source { Kind = PropKind.Axe, Folder = PropFolder + "/wooden_axe_02", Family = Family.Wood },
+
+            // The Dead Forest: scans reduced in Blender (Tools/blender/props/decimate_scan.py).
+            new Source { Kind = PropKind.RootMass, Folder = PropFolder + "/root_cluster_01", Family = Family.Bark },
+            new Source { Kind = PropKind.ThinLog, Folder = PropFolder + "/dead_tree_trunk", Family = Family.Bark },
         };
 
         // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.

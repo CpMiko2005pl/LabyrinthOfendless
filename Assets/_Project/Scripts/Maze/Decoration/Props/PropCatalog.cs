@@ -85,6 +85,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.Barrel: return new Entry(new Vector3(0.74f, 0.87f, 0.76f), 0.01f, true, true, new Vector2(0.9f, 1f), 0.01f);
                 case PropKind.CookingPot: return new Entry(new Vector3(0.37f, 0.11f, 0.30f), 0.01f, false, true, s_fullBox, 0.025f);
                 case PropKind.Axe: return new Entry(new Vector3(0.05f, 0.70f, 0.23f), 0f, false, false, s_fullBox, 0.03f);
+
+                // The root mound sinks a little into the litter; its collider keeps to the solid middle.
+                case PropKind.RootMass: return new Entry(new Vector3(4.12f, 1.51f, 2.69f), 0.12f, true, true, new Vector2(0.72f, 0.7f), 0.005f);
+                case PropKind.ThinLog: return new Entry(new Vector3(3.05f, 0.29f, 0.28f), 0.2f, false, true, s_fullBox, 0.012f);
+
+                // Generated: the planner gives the size in the placement's scale.
+                case PropKind.WallRoots: return new Entry(Vector3.one, 0f, false, true, s_fullBox, 0.006f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
             }
         }

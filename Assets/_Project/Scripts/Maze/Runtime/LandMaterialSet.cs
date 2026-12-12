@@ -10,7 +10,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
     /// Overgrown Walls, and for every other land a copy changed by its <see cref="LandProfile"/>
     /// (same shader, other numbers, so the SRP Batcher still draws them in one go). A land with
     /// standing water starts its ground from the wet ground material (other mud and dirt
-    /// scans). Copies are made the first time a land is asked for and destroyed with the set.
+    /// scans), a dry land from the dry ground material (dry leaf litter and twiggy soil).
+    /// Copies are made the first time a land is asked for and destroyed with the set.
     /// </summary>
     internal sealed class LandMaterialSet
     {
@@ -18,18 +19,21 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private readonly Material _ground;
         private readonly Material _water;
         private readonly Material _wetGround;
+        private readonly Material _dryGround;
         private readonly Material[] _walls = new Material[LandMap.Count];
         private readonly Material[] _grounds = new Material[LandMap.Count];
         private readonly Material[] _waters = new Material[LandMap.Count];
         private readonly List<Material> _owned = new List<Material>(6);
 
         /// <param name="wetGround">Ground the lands with standing water start from; null: <paramref name="ground"/>.</param>
-        public LandMaterialSet(Material wall, Material ground, Material water, Material wetGround = null)
+        /// <param name="dryGround">Ground the dry lands start from; null: <paramref name="ground"/>.</param>
+        public LandMaterialSet(Material wall, Material ground, Material water, Material wetGround = null, Material dryGround = null)
         {
             _wall = wall;
             _ground = ground;
             _water = water;
             _wetGround = wetGround;
+            _dryGround = dryGround;
         }
 
         public Material Wall(LandKind land)
@@ -50,7 +54,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
             if (_grounds[index] == null)
             {
                 LandProfile profile = LandProfiles.Of(land);
-                Material source = profile.HasStandingWater && _wetGround != null ? _wetGround : _ground;
+                Material source = profile.HasStandingWater && _wetGround != null ? _wetGround
+                    : profile.UsesDryGround && _dryGround != null ? _dryGround
+                    : _ground;
                 _grounds[index] = ReferenceEquals(profile, LandProfiles.Overgrown) || source == null ? source : Copy(source, land, profile.ApplyToGround);
             }
 

@@ -59,6 +59,33 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return 0.1f + 0.022f * height;
         }
 
+        /// <summary>
+        /// The shape of a tree packed into a placement's scale: the height in y; the crown
+        /// pressed across the tree's x axis to <paramref name="squeeze"/> of its width (1 keeps
+        /// it round), as a tree grown up a narrow gap between walls; the whole tree leaning
+        /// toward +x by <paramref name="lean"/> metres per metre of height. (h, h, h) is a
+        /// round, upright tree.
+        /// </summary>
+        public static Vector3 ShapeScale(float height, float squeeze, float lean)
+        {
+            return new Vector3(height * squeeze, height, height * (1f + lean));
+        }
+
+        /// <summary>Reads what <see cref="ShapeScale"/> packed.</summary>
+        public static void ReadShape(Vector3 scale, out float height, out float squeeze, out float lean)
+        {
+            height = scale.y;
+            if (height <= 0f)
+            {
+                squeeze = 1f;
+                lean = 0f;
+                return;
+            }
+
+            squeeze = Mathf.Clamp(scale.x / height, 0.2f, 1f);
+            lean = Mathf.Clamp(scale.z / height - 1f, -0.5f, 0.5f);
+        }
+
         /// <summary>Grows a tree of the given height into a new mesh.</summary>
         public Mesh Build(uint seed, float height)
         {
@@ -70,6 +97,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Grows a tree of the given height into an existing mesh, replacing what it held.</summary>
         public void BuildInto(Mesh mesh, uint seed, float height)
         {
+            BuildInto(mesh, seed, height, 1f, 0f);
+        }
+
+        /// <summary>Grows a pressed or leaning tree (see <see cref="ShapeScale"/>) into an existing mesh.</summary>
+        public void BuildInto(Mesh mesh, uint seed, float height, float squeeze, float lean)
+        {
             _vertices.Clear();
             _normals.Clear();
             _uvs.Clear();
@@ -78,8 +111,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             _height = height;
 
             // A slight lean, the trunk itself up to where it forks.
-            Vector3 lean = new Vector3(RandomSigned() * 0.08f, 1f, RandomSigned() * 0.08f).normalized;
-            Grow(0, new Vector3(0f, -0.15f, 0f), lean, height * RandomRange(0.42f, 0.55f), TrunkRadius(height), 0f);
+            Vector3 leanDirection = new Vector3(RandomSigned() * 0.08f, 1f, RandomSigned() * 0.08f).normalized;
+            Grow(0, new Vector3(0f, -0.15f, 0f), leanDirection, height * RandomRange(0.42f, 0.55f), TrunkRadius(height), 0f);
+            if (squeeze < 0.999f || Mathf.Abs(lean) > 0.001f)
+            {
+                Shape(squeeze, lean);
+            }
 
             mesh.Clear();
             mesh.indexFormat = _vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
@@ -88,6 +125,24 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             mesh.SetUVs(0, _uvs);
             mesh.SetTriangles(_indices, 0, true);
             mesh.RecalculateTangents();
+        }
+
+        // Presses the crown across x above the foot and shears the tree toward +x; the
+        // normals follow the inverse transpose of the same map.
+        private void Shape(float squeeze, float lean)
+        {
+            for (int i = 0; i < _vertices.Count; i++)
+            {
+                Vector3 p = _vertices[i];
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.2f, 3.5f, p.y));
+                float sx = Mathf.Lerp(1f, squeeze, k);
+                float height = Mathf.Max(p.y, 0f);
+                _vertices[i] = new Vector3(p.x * sx + lean * height, p.y, p.z);
+
+                Vector3 n = _normals[i];
+                float nx = n.x / sx;
+                _normals[i] = new Vector3(nx, n.y - lean * nx, n.z).normalized;
+            }
         }
 
         private void Grow(int level, Vector3 start, Vector3 direction, float length, float radius, float vOffset)

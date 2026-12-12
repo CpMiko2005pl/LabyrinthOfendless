@@ -59,14 +59,22 @@ namespace LabyrinthOfEndless.Maze.Decoration
         internal void Bind(Vector2Int coordinates, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns,
             FoliageMeshData reeds, FoliageVisualSettings materials, bool ivyCastsShadows)
         {
+            Bind(coordinates, ivy, grass, ferns, reeds, materials.IvyMaterial, materials.GrassMaterial, materials.FernMaterial,
+                materials.ReedMaterial, ivyCastsShadows);
+        }
+
+        /// <summary>Fills the object for a fragment with the materials of its land.</summary>
+        internal void Bind(Vector2Int coordinates, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns,
+            FoliageMeshData reeds, Material ivyMaterial, Material grassMaterial, Material fernMaterial, Material reedMaterial, bool ivyCastsShadows)
+        {
             Coordinates = coordinates;
             _localBounds = new Bounds(Vector3.zero, Vector3.zero);
             bool any = false;
 
-            SetPart(0, ivy, materials.IvyMaterial, ivyCastsShadows, ref any);
-            SetPart(1, grass, materials.GrassMaterial, false, ref any);
-            SetPart(2, ferns, materials.FernMaterial, false, ref any);
-            SetPart(3, materials.ReedMaterial != null ? reeds : null, materials.ReedMaterial, false, ref any);
+            SetPart(0, ivy, ivyMaterial, ivyCastsShadows, ref any);
+            SetPart(1, grass, grassMaterial, false, ref any);
+            SetPart(2, ferns, fernMaterial, false, ref any);
+            SetPart(3, reedMaterial != null ? reeds : null, reedMaterial, false, ref any);
 
             IvyTriangles = ivy.TriangleCount;
             GrassTriangles = grass.TriangleCount;

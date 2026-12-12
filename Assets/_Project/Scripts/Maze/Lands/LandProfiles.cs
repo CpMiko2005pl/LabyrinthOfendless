@@ -64,6 +64,53 @@ namespace LabyrinthOfEndless.Maze.Lands
             ReedRate = 0.85f,
         };
 
+        /// <summary>
+        /// Martwy Las: dry, pale grey-brown stone with dead brown moss and pale lichen, a thick
+        /// carpet of dry leaves drifted against the walls, few puddles, bare woody vines, straw
+        /// grass and dead ferns; dead trees, fallen trunks and roots that burst the walls
+        /// (<see cref="ForestDressing"/>), more places for the Lost to hide and more great trees
+        /// on the skyline.
+        /// </summary>
+        public static readonly LandProfile DeadForest = new LandProfile(LandKind.DeadForest)
+        {
+            StoneTint = new Color(1.06f, 1.0f, 0.90f, 1f),
+            MossAmount = 0.55f,
+            MossTopReach = 0.55f,
+            WetBase = 0.45f,
+            MossColor = new Color(0.36f, 0.30f, 0.21f, 1f),
+            LichenColor = new Color(0.74f, 0.72f, 0.62f, 1f),
+            LichenAmount = 0.8f,
+            StreakAmount = 0.65f,
+
+            UsesDryGround = true,
+            MudAmount = 0.08f,
+            PuddleLevel = 0.12f,
+            LeavesAtWalls = 1f,
+            LeavesScatter = 0.45f,
+            LeavesCover = 0.72f,
+            DirtAmount = 0.42f,
+            LeavesColor = new Color(0.33f, 0.25f, 0.17f, 1f),
+            LeavesSaturation = 0.55f,
+            DirtColor = new Color(0.34f, 0.29f, 0.23f, 1f),
+            JointMoss = 0.12f,
+            SoilMoss = 0.1f,
+            SoilEdge = 0.9f,
+            LitterDrift = 0.11f,
+            Underfoot = GroundCover.LeafLitter,
+
+            GrassAmount = 0.45f,
+            FernAmount = 0.6f,
+            IvyThresholdShift = -0.04f,
+            IvyLeafShare = 0.1f,
+            IvyStemScale = 1.9f,
+            FoliageDryness = 0.92f,
+            FoliageDryColor = new Color(0.56f, 0.43f, 0.26f, 1f),
+
+            Forest = new ForestDressing(),
+            EnemySpotScale = 1.6f,
+            GreatTreeScale = 2.6f,
+        };
+
         /// <summary>The profile of a land.</summary>
         public static LandProfile Of(LandKind land)
         {
@@ -71,7 +118,8 @@ namespace LabyrinthOfEndless.Maze.Lands
             {
                 case LandKind.MistyMarshes:
                     return Marsh;
-                // The Dead Forest has no content yet (Package J, part 2): it looks overgrown.
+                case LandKind.DeadForest:
+                    return DeadForest;
                 default:
                     return Overgrown;
             }

@@ -33,7 +33,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private const int BrazierColdKey = 74;
         private const int TorchFireKey = 75;
         private const int LampFireKey = 76;
-        private const int KeyCount = 77;
+        private const int RootKey = 77;
+        private const int KeyCount = 78;
 
         // Logs in an iron basket: the pit's logs at this scale.
         private const float BrazierLogScale = 0.5f;
@@ -67,6 +68,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private readonly RubbleMeshBuilder _rubble;
         private readonly LOD[] _rubbleLods = new LOD[2];
         private readonly DeadTreeMeshBuilder _trees = new DeadTreeMeshBuilder();
+        private readonly WallRootMeshBuilder _roots = new WallRootMeshBuilder();
         private readonly List<Mesh> _ownedMeshes = new List<Mesh>();
         private readonly List<Renderer> _renderers = new List<Renderer>(16);
         private readonly List<MeshRenderer> _shaded = new List<MeshRenderer>(16);
@@ -275,7 +277,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 }
 
                 bool tree = kind == PropKind.DeadTree;
-                Vector3 scale = tree ? new Vector3(6f, 6f, 6f) : Vector3.one;
+                Vector3 scale = tree ? new Vector3(6f, 6f, 6f) : kind == PropKind.WallRoots ? new Vector3(2f, 2f, 1f) : Vector3.one;
                 bool solid = tree || PropCatalog.Get(kind).Solid;
                 bool burns = PropCatalog.TryGetFlameSocket(kind, out Vector3 _);
                 BuildProp(new PropPlacement(kind, 0, _origin, Quaternion.identity, scale, Vector3.one, default, solid, burns, 1u));
@@ -581,6 +583,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
+            if (prop.Kind == PropKind.WallRoots)
+            {
+                BuildRoots(prop);
+                return;
+            }
+
             PropModel model = _set.GetModel(prop.Kind);
             if (model == null || !model.IsValid)
             {
@@ -749,7 +757,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         private void BuildTree(in PropPlacement prop)
         {
-            float height = prop.Scale.y;
+            DeadTreeMeshBuilder.ReadShape(prop.Scale, out float height, out float squeeze, out float lean);
             PropInstance tree = Acquire(TreeKey, "Dead Tree", prop.Position - _origin, prop.Rotation, out bool created);
             LastStep = created ? "Dead Tree (new)" : "Dead Tree";
             if (created)
@@ -764,14 +772,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 AddCapsule(tree, Vector3.zero, 0.1f, 1f, 1);
             }
 
-            _trees.BuildInto(tree.OwnedMesh, prop.Seed, height);
+            _trees.BuildInto(tree.OwnedMesh, prop.Seed, height, squeeze, lean);
             tree.Renderers[0].SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed));
             tree.Triangles = _trees.TriangleCount;
             tree.Lods.RecalculateBounds();
 
             float radius = DeadTreeMeshBuilder.TrunkRadius(height) * 1.2f;
             float capsuleHeight = Mathf.Max(height * 0.5f, radius * 2f);
-            var centre = new Vector3(0f, height * 0.25f, 0f);
+            // A leaning trunk stands a little off its foot at the capsule's middle.
+            var centre = new Vector3(lean * height * 0.25f, height * 0.25f, 0f);
             tree.Capsule.center = centre;
             tree.Capsule.radius = radius;
             tree.Capsule.height = capsuleHeight;
@@ -779,6 +788,30 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             tree.Obstacle.radius = radius;
             tree.Obstacle.height = capsuleHeight;
             Count(tree);
+        }
+
+        // Roots at a wall: grown for each placement into the pooled piece's own mesh; they
+        // are low and pressed to the wall, so nothing collides with them.
+        private void BuildRoots(in PropPlacement prop)
+        {
+            PropInstance roots = Acquire(RootKey, "Wall Roots", prop.Position - _origin, prop.Rotation, out bool created);
+            LastStep = created ? "Wall Roots (new)" : "Wall Roots";
+            if (created)
+            {
+                roots.OwnedMesh = new Mesh { name = "Wall Roots" };
+                MeshRenderer made = AddRenderer(roots, roots.gameObject, roots.OwnedMesh, _set.BarkMaterial, ShadowCastingMode.On);
+                roots.Renderers = new[] { made };
+                LODGroup group = roots.gameObject.AddComponent<LODGroup>();
+                group.fadeMode = LODFadeMode.None;
+                group.SetLODs(new[] { new LOD(PropCatalog.Get(PropKind.WallRoots).CullScreenSize, new Renderer[] { made }) });
+                roots.Lods = group;
+            }
+
+            _roots.BuildInto(roots.OwnedMesh, prop.Seed, prop.Scale.x, prop.Scale.y, prop.Scale.z);
+            roots.Renderers[0].SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed));
+            roots.Triangles = _roots.TriangleCount;
+            roots.Lods.RecalculateBounds();
+            Count(roots);
         }
 
         // ---- Fire ----

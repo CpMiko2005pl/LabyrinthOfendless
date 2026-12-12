@@ -135,6 +135,7 @@ namespace LabyrinthOfEndless.Maze.Building
         private const int SoilCacheSide = 28;
         private readonly VegetationField _field;
         private readonly RegionWater _water;
+        private readonly float _litterDrift;
         private readonly float[] _soilCache = new float[SoilCacheSide * SoilCacheSide];
         private int _soilCacheX;
         private int _soilCacheZ;
@@ -179,6 +180,7 @@ namespace LabyrinthOfEndless.Maze.Building
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
             _field = new VegetationField(region, VegetationSettings.Default);
             _water = region.Water;
+            _litterDrift = Lands.LandProfiles.Of(region.Land).LitterDrift;
             _tintSeed = MazeHash.Combine(region.Seed, TintSalt);
             _mossSeed = MossSeed(region.WorldSeed);
             _noiseOffset = region.AbsoluteOrigin;
@@ -1095,8 +1097,7 @@ namespace LabyrinthOfEndless.Maze.Building
                         continue;
                     }
 
-                    _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color,
-                        new Vector2(Soil(x, z), 0f));
+                    AddDryGroundVertex(x, z, origin, color);
                 }
             }
 
@@ -1127,6 +1128,64 @@ namespace LabyrinthOfEndless.Maze.Building
             _buffer.AddVertex(new Vector3(x - origin.x, height, z - origin.z), normal, s_tangentX, new Vector2(x, z), color, new Vector2(soil, 0f));
         }
 
+        // A ground vertex of a region without standing water: on the floor, or in a forest land
+        // raised into the drift of leaves at a wall foot, facing up its slope.
+        private void AddDryGroundVertex(float x, float z, Vector3 origin, Color32 color)
+        {
+            float height = 0f;
+            Vector3 normal = Vector3.up;
+            if (_litterDrift > 0f)
+            {
+                height = LitterLift(x, z);
+                const float step = MaxQuadSize;
+                float slopeX = (LitterLift(x + step, z) - LitterLift(x - step, z)) / (2f * step);
+                float slopeZ = (LitterLift(x, z + step) - LitterLift(x, z - step)) / (2f * step);
+                normal = new Vector3(-slopeX, 1f, -slopeZ).normalized;
+            }
+
+            _buffer.AddVertex(new Vector3(x - origin.x, height, z - origin.z), normal, s_tangentX, new Vector2(x, z), color,
+                new Vector2(Soil(x, z), 0f));
+        }
+
+        /// <summary>
+        /// Height of the drifted leaf litter at a point of the 2 m lattice, metres: up to the
+        /// land's <see cref="Lands.LandProfile.LitterDrift"/> where the point touches a wall (more in
+        /// an inside corner, less at the end of a wall), varied along the wall by the noise,
+        /// and 0 away from the walls, at gates, in hideouts and their doorways, and in cisterns.
+        /// </summary>
+        internal float LitterLift(float x, float z)
+        {
+            if (_litterDrift <= 0f)
+            {
+                return 0f;
+            }
+
+            AxisTiles(Mathf.RoundToInt(x), out int ax, out int bx);
+            AxisTiles(Mathf.RoundToInt(z), out int az, out int bz);
+            int walls = (IsWall(ax, az) ? 1 : 0) + (IsWall(bx, az) ? 1 : 0) + (IsWall(ax, bz) ? 1 : 0) + (IsWall(bx, bz) ? 1 : 0);
+            if (walls == 0 || Keeps(ax, az) || Keeps(bx, az) || Keeps(ax, bz) || Keeps(bx, bz))
+            {
+                return 0f;
+            }
+
+            float noise = Mathf.Clamp01(MossNoise(_mossSeed, x * 1.7f + _noiseOffset.x + 41.3f, 3.1f, z * 1.7f + _noiseOffset.y - 17.9f));
+            float shape = walls >= 3 ? 1.6f : walls == 1 ? 0.55f : 1f;
+            return _litterDrift * shape * (0.25f + 0.75f * noise * noise * (3f - 2f * noise));
+        }
+
+        // Floor tiles where the litter must not rise: gateways, hideout rooms and doorways (the
+        // door and its NavMesh link sit on the bare floor) and the basin of a cistern.
+        private bool Keeps(int tx, int ty)
+        {
+            if (tx == int.MinValue || ty == int.MinValue || !_region.IsFloorTile(tx, ty))
+            {
+                return false;
+            }
+
+            return _region.IsBoundaryTile(tx, ty) || _region.IsHideoutRoomTile(tx, ty) || _region.IsHideoutDoorTile(tx, ty)
+                || _field.PoolOf(_region.GetChamberIndexAtTile(tx, ty)) != null;
+        }
+
         /// <summary>Soil weight of the dry points at the edge of standing water: a muddy bank.</summary>
         public const float BankSoil = 0.75f;
 
@@ -1139,8 +1198,7 @@ namespace LabyrinthOfEndless.Maze.Building
                 float x = x0 + (i & 1) * MaxQuadSize;
                 float z = z0 + (i >> 1) * MaxQuadSize;
                 var color = new Color32(ToByte(SampleOpenness(x, z)), ToByte(SampleChamber(x, z)), Moss(x, 0f, z), Clearance(x, z));
-                _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color,
-                    new Vector2(Soil(x, z), 0f));
+                AddDryGroundVertex(x, z, origin, color);
             }
 
             _buffer.AddGridQuads(first, 1, 1);

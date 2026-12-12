@@ -17,7 +17,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
     /// main route and from every door to the middle, and of thick grass and ferns they would
     /// be lower than.
     /// </summary>
-    public sealed class ChamberDresser
+    public sealed partial class ChamberDresser
     {
         /// <summary>Gap left between a prop and the wall it stands against, metres.</summary>
         public const float WallGap = 0.04f;
@@ -61,6 +61,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             _region = region;
             _cover = new GroundCoverEstimate(region);
+            _forest = Lands.LandProfiles.Of(region.Land).Forest;
         }
 
         /// <summary>Plans the props of every chamber of the region.</summary>
@@ -73,6 +74,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             for (int i = 0; i < region.Chambers.Count; i++)
             {
                 dresser.Dress(region.Chambers[i]);
+            }
+
+            // A forest land fills its corridors too (ChamberDresser.Forest.cs).
+            if (dresser._forest != null)
+            {
+                dresser.DressForestCorridors();
             }
 
             return new RegionDressing(region, dresser._props, dresser._pools);
@@ -113,6 +120,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case ChamberKind.Camp:
                     DressCamp();
                     break;
+            }
+
+            if (_forest != null)
+            {
+                DressForestChamber();
             }
         }
 
@@ -1379,7 +1391,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 position.y += GroundDrop(footprint);
             }
 
-            _props.Add(new PropPlacement(kind, _layout.Chamber.Index, position, rotation, scale, size, footprint, solid, lit, _rng.NextUInt()));
+            Place(kind, _layout.Chamber.Index, position, rotation, scale, size, footprint, solid, lit);
+        }
+
+        private void Place(PropKind kind, int chamber, Vector3 position, Quaternion rotation, Vector3 scale, Vector3 size, PropFootprint footprint, bool solid, bool lit = false)
+        {
+            _props.Add(new PropPlacement(kind, chamber, position, rotation, scale, size, footprint, solid, lit, _rng.NextUInt()));
             _taken.Add(footprint);
         }
 

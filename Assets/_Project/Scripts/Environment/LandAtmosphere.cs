@@ -46,6 +46,15 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>Which weather tends to follow in the land.</summary>
         public WeatherBias Weather;
 
+        /// <summary>Multiplies the strength of the wind the weather brings (stronger in a dead, open forest).</summary>
+        public float WindScale;
+
+        /// <summary>
+        /// Multiplies how wet the weather leaves the world (WorldWetness): below 1 a dry land
+        /// darkens and glosses less in the rain and fills fewer puddles.
+        /// </summary>
+        public float WetnessScale;
+
         /// <summary>
         /// The blend of two lands, <paramref name="t"/> 0..1. Fog scale and light intensity are
         /// blended in the logarithm, so a fade takes as long to thin as to thicken. The weather
@@ -64,6 +73,8 @@ namespace LabyrinthOfEndless.Environment
                 LightTint = Color.Lerp(a.LightTint, b.LightTint, t),
                 LightIntensity = Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(a.LightIntensity, 0.01f)), Mathf.Log(Mathf.Max(b.LightIntensity, 0.01f)), t)),
                 Weather = t < 0.5f ? a.Weather : b.Weather,
+                WindScale = Mathf.Lerp(a.WindScale, b.WindScale, t),
+                WetnessScale = Mathf.Lerp(a.WetnessScale, b.WetnessScale, t),
             };
         }
 

@@ -99,6 +99,7 @@ Material:
     - _EdgeOcclusion: 0.7
     - _JointMoss: 0.5
     - _LeavesAtWalls: 0.8
+    - _LeavesCover: 0
     - _LeavesSaturation: 0.35
     - _LeavesScatter: 0.15
     - _LeavesTile: 2

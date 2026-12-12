@@ -196,6 +196,13 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half leafAmount = saturate(nearWall * nearWall * _LeavesAtWalls * (0.4 + 1.2 * detail.a) * drifts
         + _LeavesScatter * smoothstep(0.45, 0.9, macro.a) * (0.5 + detail.r)
         + soilWeight * _SoilLeaves * smoothstep(0.3, 0.75, detail.a * 0.6 + macro.r * 0.4));
+
+    // A forest land: a carpet of litter over the whole floor, deepest at the wall foot and in
+    // the corners, thinning toward the middle of a corridor, where the paving breaks through
+    // in patches the noise shapes (the height blend below makes their edges ragged).
+    half carpet = _LeavesCover * saturate(0.5 + nearWall * 0.8 + (macro.a - 0.5) * 1.1
+        + (detail.r - 0.5) * 0.8 + (patchNoise - 0.5) * 0.7 - cobbleWeight * 0.1);
+    leafAmount = saturate(leafAmount + carpet);
     half leafWeight = LabyrinthHeightBlend(leafAmount, lerp(1.0 - leaves.height, detail.g, 0.4), 0.2);
     leaves.height = ground.height + 0.1 * leaves.height;
     BlendGroundLayer(ground, leaves, leafWeight);

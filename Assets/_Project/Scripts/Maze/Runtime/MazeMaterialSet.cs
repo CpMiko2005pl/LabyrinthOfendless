@@ -26,6 +26,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>The ground of the lands with standing water; null when the asset has none.</summary>
         public Material WetGround { get; private set; }
 
+        /// <summary>Ground of the dry lands (dry leaf litter); null when the settings have none.</summary>
+        public Material DryGround { get; private set; }
+
         /// <summary>The asset the materials came from; null when there is none.</summary>
         public MazeVisualSettings Settings { get; private set; }
 
@@ -42,6 +45,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 set.Ground = settings.GroundMaterial;
                 set.StandingWater = settings.StandingWaterMaterial;
                 set.WetGround = settings.WetGroundMaterial;
+                set.DryGround = settings.DryGroundMaterial;
                 set.Settings = settings;
             }
 

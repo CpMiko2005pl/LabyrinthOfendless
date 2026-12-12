@@ -304,13 +304,39 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return water;
         }
 
+        /// <summary>
+        /// What covers the floor at a scene position (the land's <see cref="LandProfile.Underfoot"/>:
+        /// leaf litter in the Dead Forest), not counting water; <see cref="GroundCover.Paving"/>
+        /// outside the loaded regions and on wall tops. See <see cref="WorldGround"/>.
+        /// </summary>
+        public GroundCover GroundCoverAt(Vector3 worldPosition)
+        {
+            RegionBundle bundle = _streamer?.GetBundle(RegionAt(worldPosition));
+            if (bundle == null)
+            {
+                return GroundCover.Paving;
+            }
+
+            RegionData region = bundle.Region;
+            Vector3 local = region.WorldToRegion(worldPosition);
+            if (!region.IsFloorTile(MazeMetrics.WorldToTile(local.x), MazeMetrics.WorldToTile(local.z)))
+            {
+                return GroundCover.Paving;
+            }
+
+            return LandProfiles.Of(region.Land).Underfoot;
+        }
+
         private Func<Vector3, float> _waterDepthSource;
+        private Func<Vector3, GroundCover> _groundCoverSource;
 
         private void Awake()
         {
             Instance = this;
             _waterDepthSource = WaterDepthAt;
             WorldWater.SetSource(_waterDepthSource, GroundHeightAt);
+            _groundCoverSource = GroundCoverAt;
+            WorldGround.SetSource(_groundCoverSource);
         }
 
         private IEnumerator Start()
@@ -330,7 +356,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
             _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
-            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround);
+            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround, _materials.DryGround);
             WorldWaterLook.Publish(_materials.Settings);
             _streamer.LandMaterials = _landMaterials;
             _streamer.Loaded += OnFragmentLoaded;
@@ -850,6 +876,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             }
 
             WorldWater.ClearSource(_waterDepthSource);
+            WorldGround.ClearSource(_groundCoverSource);
             if (Instance == this)
             {
                 Instance = null;

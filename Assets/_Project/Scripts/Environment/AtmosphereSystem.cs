@@ -223,6 +223,12 @@ namespace LabyrinthOfEndless.Environment
             }
 
             _land.Advance(delta);
+            if (_weather != null)
+            {
+                _weather.LandWind = _land.Current.WindScale;
+                _weather.LandWetness = _land.Current.WetnessScale;
+            }
+
             Apply(jumped);
             _reflection?.Tick();
         }

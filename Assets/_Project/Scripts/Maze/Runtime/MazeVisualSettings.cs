@@ -21,6 +21,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         [SerializeField] private Material _groundMaterial;
         [SerializeField] private Material _standingWaterMaterial;
         [SerializeField] private Material _wetGroundMaterial;
+        [SerializeField] private Material _dryGroundMaterial;
         [SerializeField] private Texture2D _waterRipplesA;
         [SerializeField] private Texture2D _waterRipplesB;
         [SerializeField] private Texture2D _waterRainRings;
@@ -47,6 +48,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         public Material WetGroundMaterial { get => _wetGroundMaterial; set => _wetGroundMaterial = value; }
 
         /// <summary>Fine ripples of all water, a tangent-space normal map (Labyrinth/Water, global _LabyrinthWaterRipplesA).</summary>
+        /// <summary>Ground the dry lands start from: dry leaf litter and twiggy forest soil.</summary>
+        public Material DryGroundMaterial { get => _dryGroundMaterial; set => _dryGroundMaterial = value; }
+
         public Texture2D WaterRipplesA { get => _waterRipplesA; set => _waterRipplesA = value; }
 
         /// <summary>Longer, wind-drawn ripples of all water, a tangent-space normal map.</summary>

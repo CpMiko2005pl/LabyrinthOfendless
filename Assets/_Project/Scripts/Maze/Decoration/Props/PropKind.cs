@@ -119,6 +119,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A wood axe standing on its head, the handle up; it is leaned against a wall.</summary>
         Axe = 35,
 
+        // ---- The Dead Forest (Poly Haven, CC0) ----
+
+        /// <summary>
+        /// A mound of earth with a knot of thick roots (root_cluster_01), 4.1 m long, 1.5 m
+        /// high and 2.7 m deep: a root mass that heaved up the paving at a wall foot.
+        /// </summary>
+        RootMass = 36,
+
+        /// <summary>A thin dead log lying along its x axis (dead_tree_trunk), 3 m long and 0.3 m thick: low enough to step over.</summary>
+        ThinLog = 37,
+
         // ---- Generated from code ----
 
         /// <summary>
@@ -132,5 +143,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         /// <summary>A drum of a fallen column, lying along its x axis; merged like the rubble blocks.</summary>
         RubbleDrum = 66,
+
+        /// <summary>
+        /// Roots that crawl over the ground to a wall and climb its face or burst out of its
+        /// joints and dive into the ground; the bark of the dead trees. Placed with +Z out of
+        /// the wall and the origin at the wall foot; its scale is width along the wall, height
+        /// reached and depth out from the wall, metres.
+        /// </summary>
+        WallRoots = 67,
     }
 }

@@ -38,6 +38,7 @@ CBUFFER_START(UnityPerMaterial)
     half _MudAmount;
     half _LeavesAtWalls;
     half _LeavesScatter;
+    half _LeavesCover;
     half _JointMoss;
     half _PuddleLevel;
     half _PuddleSmoothness;

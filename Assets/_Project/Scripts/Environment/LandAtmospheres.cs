@@ -19,6 +19,8 @@ namespace LabyrinthOfEndless.Environment
             LightTint = Color.white,
             LightIntensity = 1f,
             Weather = WeatherBias.None,
+            WindScale = 1f,
+            WetnessScale = 1f,
         };
 
         /// <summary>
@@ -37,6 +39,28 @@ namespace LabyrinthOfEndless.Environment
             LightIntensity = 0.8f,
             //                    overcast clearing fog   drizzle rain  storm
             Weather = new WeatherBias(0.8f, 0.3f, 2.8f, 2.2f, 0.9f, 0.45f),
+            WindScale = 1f,
+            WetnessScale = 1f,
+        };
+
+        /// <summary>
+        /// Dead Forest: dry and clearer than the marsh but dim and amber-grey; one sees 60 to 90 m
+        /// by day. The wind is stronger, the weather mostly overcast and clearing, rain is rare,
+        /// and what rain falls leaves the stone and litter less wet.
+        /// </summary>
+        public static readonly LandAtmosphere DeadForest = new LandAtmosphere
+        {
+            FogScale = 2.2f,
+            FogResponse = 0.8f,
+            GroundFogShare = 0.6f,
+            FogTint = new Color(1.0f, 0.95f, 0.86f, 1f),
+            FogGroundShade = 0.12f,
+            LightTint = new Color(1.0f, 0.90f, 0.76f, 1f),
+            LightIntensity = 0.82f,
+            //                    overcast clearing fog   drizzle rain  storm
+            Weather = new WeatherBias(2.0f, 1.7f, 0.55f, 0.45f, 0.3f, 0.35f),
+            WindScale = 1.55f,
+            WetnessScale = 0.45f,
         };
 
         /// <summary>The atmosphere of a land.</summary>
@@ -46,7 +70,8 @@ namespace LabyrinthOfEndless.Environment
             {
                 case LandKind.MistyMarshes:
                     return Marsh;
-                // The Dead Forest has no look of its own yet (Package J, part 2): it stays overgrown.
+                case LandKind.DeadForest:
+                    return DeadForest;
                 default:
                     return Overgrown;
             }

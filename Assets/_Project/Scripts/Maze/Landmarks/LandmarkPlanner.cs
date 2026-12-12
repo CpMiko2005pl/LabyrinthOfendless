@@ -94,19 +94,24 @@ namespace LabyrinthOfEndless.Maze.Landmarks
         // A great tree fills a dead end that holds no loot.
         private static void PlaceTrees(RegionData region, ref MazeRandom rng, int edge, List<Landmark> landmarks)
         {
+            // A forest land has more of them, closer together, and keeps them out of the dead
+            // ends that are hideouts or where enemies start.
+            float scale = Lands.LandProfiles.Of(region.Land).GreatTreeScale;
+            bool forest = scale > 1f;
             var candidates = new List<Vector2Int>();
             var loot = new HashSet<Vector2Int>(region.LootNodes);
             foreach (Vector2Int node in region.DeadEnds)
             {
                 bool inside = node.x >= edge && node.y >= edge && node.x < region.NodesX - edge && node.y < region.NodesY - edge;
-                if (inside && !loot.Contains(node) && region.GetChamberIndex(node.x, node.y) < 0)
+                bool kept = forest && (region.IsHideout(node.x, node.y) || ContainsNode(region.EnemySpawnNodes, node));
+                if (inside && !kept && !loot.Contains(node) && region.GetChamberIndex(node.x, node.y) < 0)
                 {
                     candidates.Add(node);
                 }
             }
 
-            int wanted = rng.Range(MinTrees, MaxTrees + 1);
-            float spacing = Spacing;
+            int wanted = Mathf.RoundToInt(rng.Range(MinTrees, MaxTrees + 1) * scale);
+            float spacing = forest ? Spacing * 0.65f : Spacing;
             int placed = 0;
             for (int attempt = 0; attempt < Attempts && placed < wanted && candidates.Count > 0; attempt++)
             {
@@ -128,6 +133,19 @@ namespace LabyrinthOfEndless.Maze.Landmarks
                 landmarks.Add(new Landmark(LandmarkKind.GreatTree, position, 0f, height, width, rng.NextUInt()));
                 placed++;
             }
+        }
+
+        private static bool ContainsNode(IReadOnlyList<Vector2Int> nodes, Vector2Int node)
+        {
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i] == node)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool IsClear(List<Landmark> landmarks, Vector3 position, float spacing)

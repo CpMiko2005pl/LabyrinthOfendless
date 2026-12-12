@@ -36,6 +36,7 @@ namespace LabyrinthOfEndless.Editor.World
         public const string WaterShaderName = "Labyrinth/Water";
         public const string StandingWaterMaterialPath = MaterialFolder + "/M_StandingWater.mat";
         public const string WetGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Wet.mat";
+        public const string DryGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Dry.mat";
         public const string NoisePath = TextureFolder + "/" + WorldNoiseTexture.AssetName + ".png";
         public const string SettingsPath = SettingsFolder + "/" + MazeVisualSettings.ResourceName + ".asset";
 
@@ -70,6 +71,17 @@ namespace LabyrinthOfEndless.Editor.World
             ("Dirt", WorldScan.PolyHaven("Ground", "brown_mud_rocks_01", 2.2f)),
             ("Leaves", WorldScan.PolyHaven("Ground", "forest_leaves_02", 2.0f, "diffuse")),
             ("Mud", WorldScan.PolyHaven("Ground", "mud_forest", 2.0f)),
+        };
+
+        // The ground of the dry lands (the Dead Forest): the same floors under a thick carpet of
+        // dry, decaying leaves, with twiggy dry forest soil as the dirt between the stones.
+        private static readonly (string slot, WorldScan scan)[] s_dryGroundLayers =
+        {
+            ("Slab", WorldScan.PolyHaven("Ground", "large_grey_tiles", 3.0f)),
+            ("Cobble", WorldScan.PolyHaven("Ground", "cobblestone_floor_08", 3.0f)),
+            ("Dirt", WorldScan.PolyHaven("Ground", "forest_leaves_04", 2.2f)),
+            ("Leaves", WorldScan.PolyHaven("Ground", "dry_decay_leaves", 1.9f)),
+            ("Mud", WorldScan.PolyHaven("Ground", "brown_mud_03", 1.6f)),
         };
 
         [MenuItem(MenuPath, priority = 20)]
@@ -116,6 +128,11 @@ namespace LabyrinthOfEndless.Editor.World
                 written += WriteMask(scan) ? 1 : 0;
             }
 
+            foreach ((string _, WorldScan scan) in s_dryGroundLayers)
+            {
+                written += WriteMask(scan) ? 1 : 0;
+            }
+
             int reimported = WorldTextureImportRules.Apply(ScanRoot + "/Stone", ScanRoot + "/Ground", TextureFolder);
             reimported += WaterTextureImportRules.Apply();
             report.Append($"Textures: {written} written, {reimported} import settings changed.\n");
@@ -152,6 +169,16 @@ namespace LabyrinthOfEndless.Editor.World
             wetGround.SetTexture("_NoiseMap", noise);
             EditorUtility.SetDirty(wetGround);
 
+            Material dryGround = LoadOrCreateMaterial(DryGroundMaterialPath, groundShader);
+            ResetToShaderDefaults(dryGround);
+            foreach ((string slot, WorldScan scan) in s_dryGroundLayers)
+            {
+                AssignLayer(dryGround, slot, scan, report);
+            }
+
+            dryGround.SetTexture("_NoiseMap", noise);
+            EditorUtility.SetDirty(dryGround);
+
             // The standing water of the lands: the shader's defaults; each land's profile
             // (Scripts/Maze/Lands/LandProfiles.cs) changes a copy of it at run time.
             Shader waterShader = Shader.Find(WaterShaderName);
@@ -178,6 +205,7 @@ namespace LabyrinthOfEndless.Editor.World
             settings.GroundMaterial = ground;
             settings.StandingWaterMaterial = water;
             settings.WetGroundMaterial = wetGround;
+            settings.DryGroundMaterial = dryGround;
             // The water textures go to every water surface (cisterns too) as shader globals.
             settings.WaterRipplesA = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RipplesAPath);
             settings.WaterRipplesB = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RipplesBPath);
@@ -187,7 +215,7 @@ namespace LabyrinthOfEndless.Editor.World
             EditorUtility.SetDirty(settings);
 
             AssetDatabase.SaveAssets();
-            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {WetGroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
+            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {WetGroundMaterialPath}, {DryGroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
             return report.ToString();
         }
 
