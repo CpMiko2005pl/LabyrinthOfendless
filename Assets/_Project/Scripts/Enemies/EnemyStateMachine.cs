@@ -153,6 +153,20 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
+        /// <summary>
+        /// Starts a search around <paramref name="point"/> at once (a dead ally lies there).
+        /// Ignored while dead, fighting or already searching or tracking.
+        /// </summary>
+        public void SearchAround(Vector3 point)
+        {
+            if (State == EnemyState.Dead || IsAlerted || State == EnemyState.Search || State == EnemyState.Track)
+            {
+                return;
+            }
+
+            BeginSearch(point);
+        }
+
         public void Kill()
         {
             if (State != EnemyState.Dead)

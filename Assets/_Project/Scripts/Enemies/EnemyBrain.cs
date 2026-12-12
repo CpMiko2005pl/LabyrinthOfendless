@@ -63,6 +63,12 @@ namespace LabyrinthOfEndless.Enemies
         private BloodTrailScent _scent;
         private Vector3 _scentPosition;
 
+        // Flares: the Lost keep out of the light, hunters come to look (FlareFear).
+        private bool _flareEngaged;
+        private bool _flareGoalSet;
+        private Vector3 _flareGoal;
+        private float _nextFlareCall;
+
         private EnemyAttackMove _attack;
         private int _lastAttackIndex = -1;
         private float _attackElapsed;
@@ -123,6 +129,15 @@ namespace LabyrinthOfEndless.Enemies
             _noisePosition = point;
         }
 
+        /// <summary>
+        /// Searches around <paramref name="point"/> at once (a dead ally found there).
+        /// Ignored while dead or fighting.
+        /// </summary>
+        public void SearchAround(Vector3 point)
+        {
+            Machine?.SearchAround(point);
+        }
+
         private void Update()
         {
             float deltaTime = Time.deltaTime;
@@ -173,6 +188,11 @@ namespace LabyrinthOfEndless.Enemies
         private void Sense()
         {
             _targetVisible = false;
+            if (_config.Faction == EnemyFaction.Hunter)
+            {
+                DrawToFlares();
+            }
+
             PlayerCharacter player = PlayerCharacter.Instance;
             bool playerAlive = player != null && !player.Health.IsDead;
 
@@ -324,6 +344,11 @@ namespace LabyrinthOfEndless.Enemies
                 return;
             }
 
+            if (_config.Faction == EnemyFaction.Lost && SteerAroundFlares(state))
+            {
+                return;
+            }
+
             if (!Machine.IsMoving || !CanSteer())
             {
                 Stop();
@@ -354,6 +379,88 @@ namespace LabyrinthOfEndless.Enemies
             {
                 _appliedDestinationVersion = Machine.DestinationVersion;
                 SetAgentDestination(Machine.Destination);
+            }
+        }
+
+        // The Lost never step into flare light: out of it at a run, to its edge instead of a goal
+        // inside it, and a stop where the path would lead in. True while a flare decides the move.
+        private bool SteerAroundFlares(EnemyState state)
+        {
+            IReadOnlyList<BurningFlare> flares = WorldFlares.Burning;
+            if (flares.Count == 0 || !CanSteer())
+            {
+                ReleaseFlare();
+                return false;
+            }
+
+            Vector3 position = transform.position;
+            Vector3 goal = Machine.IsMoving ? Machine.MoveTarget : position;
+            Vector3 steering = _agent.hasPath && !_agent.pathPending ? _agent.steeringTarget : position;
+            LostFlareStep step = FlareFear.DecideLost(position, goal, steering, flares);
+            if (!step.Engaged)
+            {
+                ReleaseFlare();
+                return false;
+            }
+
+            _flareEngaged = true;
+            bool newGoal = !_flareGoalSet || (step.Goal - _flareGoal).sqrMagnitude > RepathDistance * RepathDistance;
+            if (newGoal)
+            {
+                _flareGoal = step.Goal;
+                _flareGoalSet = true;
+                SetAgentDestination(step.Goal);
+            }
+
+            // The path just asked for is not the one being walked yet; its stretches are judged once it is.
+            if (step.Hold && !step.Flee && !newGoal)
+            {
+                Stop();
+                if (state == EnemyState.Chase || state == EnemyState.Investigate)
+                {
+                    Face(step.Flare, Time.deltaTime);
+                }
+
+                return true;
+            }
+
+            _agent.isStopped = false;
+            _agent.speed = step.Flee || state == EnemyState.Chase ? _config.ChaseSpeed : _config.WalkSpeed;
+            _agent.stoppingDistance = WaypointStoppingDistance;
+            return true;
+        }
+
+        // Back to the state machine's own goal, planned again.
+        private void ReleaseFlare()
+        {
+            if (!_flareEngaged)
+            {
+                return;
+            }
+
+            _flareEngaged = false;
+            _flareGoalSet = false;
+            _appliedDestinationVersion = -1;
+            _forceRepath = true;
+        }
+
+        // Hunters see the red glow over the walls and come to search round it, unless they are
+        // fighting or already searching there.
+        private void DrawToFlares()
+        {
+            if (Machine.IsAlerted || Time.time < _nextFlareCall
+                || !FlareFear.HunterDrawnTo(transform.position, WorldFlares.Burning, out Vector3 flare))
+            {
+                return;
+            }
+
+            EnemyState state = Machine.State;
+            bool searchingThere = (state == EnemyState.Investigate || state == EnemyState.Search)
+                && (Machine.PointOfInterest - flare).sqrMagnitude < FlareFear.HunterSearchingNear * FlareFear.HunterSearchingNear;
+            if (!searchingThere)
+            {
+                _nextFlareCall = Time.time + FlareFear.HunterRecall;
+                AlertTo(flare);
             }
         }
 
@@ -590,6 +697,7 @@ namespace LabyrinthOfEndless.Enemies
             _noisePosition += offset;
             _damageOrigin += offset;
             _lastChaseTarget += offset;
+            _flareGoal += offset;
             Vector3 shifted = transform.position + offset;
             if (_agent == null || !_agent.enabled || !_agent.Warp(shifted))
             {

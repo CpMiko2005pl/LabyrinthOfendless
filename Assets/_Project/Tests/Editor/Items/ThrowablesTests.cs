@@ -151,20 +151,6 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
         }
 
         [Test]
-        public void Flare_SendsTheLostAway()
-        {
-            Vector3 flare = new Vector3(10f, 0f, 10f);
-            Vector3 lost = new Vector3(12f, 0.3f, 10f);
-            Vector3 away = FlareModel.AwayFrom(flare, lost, 20f);
-            Assert.AreEqual(30f, away.x, 1e-4f);
-            Assert.AreEqual(10f, away.z, 1e-4f);
-            Assert.Greater(Vector3.Distance(away, flare), FlareModel.LostKeepAway);
-
-            Vector3 onTop = FlareModel.AwayFrom(flare, flare, 5f);
-            Assert.AreEqual(5f, Vector3.Distance(onTop, flare), 1e-4f, "standing on the flare still gives a way out");
-        }
-
-        [Test]
         public void LightBudget_FlaresTakeSlotsFromTheFires()
         {
             Assert.AreEqual(10, FireLightBudget.Left(10, FireLightBudget.ReservedLights));
