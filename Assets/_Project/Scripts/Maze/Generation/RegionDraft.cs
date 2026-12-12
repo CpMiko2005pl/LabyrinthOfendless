@@ -14,6 +14,7 @@ namespace LabyrinthOfEndless.Maze.Generation
         public readonly int Seed;
         public readonly int WorldSeed;
         public readonly Vector2Int Coordinates;
+        public readonly int Version;
         public readonly RegionSettings Settings;
         public readonly int NodesX;
         public readonly int NodesY;
@@ -53,11 +54,12 @@ namespace LabyrinthOfEndless.Maze.Generation
         public float[] WallHeight;
         public float[] SkyOpenness;
 
-        public RegionDraft(int worldSeed, Vector2Int coordinates, RegionSettings settings)
+        public RegionDraft(int worldSeed, Vector2Int coordinates, RegionSettings settings, int version = 0)
         {
             WorldSeed = worldSeed;
             Coordinates = coordinates;
-            Seed = WorldLayout.RegionSeed(worldSeed, coordinates);
+            Version = version;
+            Seed = WorldLayout.RegionSeed(worldSeed, coordinates, version);
             Settings = settings;
             NodesX = settings.NodesX;
             NodesY = settings.NodesY;

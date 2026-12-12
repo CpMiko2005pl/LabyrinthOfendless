@@ -74,8 +74,10 @@ namespace LabyrinthOfEndless.Player
             _landingOffset = Mathf.Clamp(_landingOffset + _landingVelocity * deltaTime, -MaxLandingOffset, MaxLandingOffset);
 
             float rollPerMetre = _settings.BobRollDegrees / Mathf.Max(0.001f, _settings.SprintBobAmplitude * 0.5f);
-            _target.localPosition = new Vector3(sideways, vertical + _landingOffset, 0f);
-            _target.localRotation = Quaternion.Euler(0f, 0f, -sideways * rollPerMetre);
+            // The ground shakes while the labyrinth shifts (Core.WorldTremor, published by the world).
+            Vector3 tremor = LabyrinthOfEndless.Core.WorldTremor.CameraOffset(Time.time, out float tremorRoll);
+            _target.localPosition = new Vector3(sideways, vertical + _landingOffset, 0f) + tremor;
+            _target.localRotation = Quaternion.Euler(0f, 0f, -sideways * rollPerMetre + tremorRoll);
         }
 
         private void OnLanded(float fallSpeed)

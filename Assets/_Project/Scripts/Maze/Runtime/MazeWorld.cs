@@ -65,6 +65,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private LandmarkSystem _landmarks;
         private FarWallSystem _farWalls;
         private LandTracker _land;
+        private WorldShifts _shifts;
+        private ShiftDust _dust;
+        private Func<Vector2Int, bool> _regionInUse;
         private int _landmarkWait;
         private RegionSettings _settings;
         private Vector3 _spawnLocal;
@@ -122,6 +125,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         /// <summary>The NavMesh of the loaded area. Null until the world starts building.</summary>
         public WorldNavMesh Navigation => _navMesh;
+
+        /// <summary>
+        /// The Shift of this run: the version of every region the world knows and the clock of
+        /// the next rebuild. Null until the world starts building.
+        /// </summary>
+        public WorldShifts Shifts => _shifts;
 
         /// <summary>The towers and great trees of every region the world knows.</summary>
         public LandmarkSystem Landmarks => _landmarks;
@@ -356,6 +365,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
             _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
+            // A continued run brings back the versions of the regions it knew; a new one starts at 0.
+            _shifts = new WorldShifts(Seed, WorldShifts.TakePending());
+            _streamer.Versions = _shifts.Versions;
+            _regionInUse = _streamer.IsInUse;
             _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround, _materials.DryGround);
             WorldWaterLook.Publish(_materials.Settings);
             _streamer.LandMaterials = _landMaterials;
@@ -524,6 +537,72 @@ namespace LabyrinthOfEndless.Maze.Runtime
                     ShiftOrigin();
                 }
             }
+
+            StepShifts();
+        }
+
+        // ---- The Shift ----
+
+        private void StepShifts()
+        {
+            float deltaTime = Time.deltaTime;
+            bool holding = !WorldShifts.Enabled || Dread.EpisodeActive || (WorldShifts.Holding != null && WorldShifts.Holding());
+            ShiftStep step = _shifts.Advance(deltaTime, holding);
+            float tremor = _shifts.Tremor;
+            WorldTremor.Publish(tremor);
+            if (tremor > 0f)
+            {
+                _dust ??= ShiftDust.Create(transform);
+                _dust.Tick(tremor, _viewerPosition, deltaTime);
+            }
+
+            if (step == ShiftStep.WarningStarted)
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "[MazeWorld] The labyrinth begins to shift ({0:F0} s of play, Shift {1}).", _shifts.Clock, _shifts.Count + 1));
+                try
+                {
+                    WorldEvents.RaiseShiftComing(ShiftSchedule.WarningSeconds);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+            else if (step == ShiftStep.Due)
+            {
+                RebuildNow();
+            }
+        }
+
+        /// <summary>
+        /// Rebuilds the regions far behind the player now, without a warning. The Shift does it
+        /// by itself on its clock (<see cref="WorldShifts"/>); this is for tests and tools.
+        /// </summary>
+        public IReadOnlyList<Vector2Int> RebuildNow()
+        {
+            IReadOnlyList<Vector2Int> rebuilt = _shifts.Rebuild(PlayerRegion, _regionInUse);
+            for (int i = 0; i < rebuilt.Count; i++)
+            {
+                _streamer.ForgetRebuilt(rebuilt[i]);
+            }
+
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[MazeWorld] Shift {0}: {1} of {2} known regions rebuilt (player in {3},{4}); the next in {5:F0} s of play.",
+                _shifts.Count, rebuilt.Count, _shifts.Versions.Count, PlayerRegion.x, PlayerRegion.y, _shifts.SecondsToNext));
+            try
+            {
+                WorldEvents.RaiseShifted(rebuilt);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+
+            if (_shifts.Count == 1)
+            {
+                Announcements.Post("Labirynt się przesunął", "To, co za tobą, nie jest już tym samym miejscem.");
+            }
+
+            return rebuilt;
         }
 
         // ---- Viewer ----
@@ -834,13 +913,15 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return _streamer.IsLoaded(new FragmentKey(region.Coordinates, fragment));
         }
 
+        // A rebuilt region has new places: what was taken or killed in its old layout is not remembered for them.
         private static long SpotId(RegionData region, int kind, Vector2Int node)
         {
             Vector2Int coordinates = region.Coordinates;
-            return ((long)(coordinates.x & 0xFFFFF) << 44)
+            long id = ((long)(coordinates.x & 0xFFFFF) << 44)
                 | ((long)(coordinates.y & 0xFFFFF) << 24)
                 | ((long)kind << 20)
                 | (uint)(node.y * region.NodesX + node.x);
+            return WorldLayout.VersionedId(id, region.Version);
         }
 
         private void SortByDistance(List<WorldSpot> spots)
@@ -877,6 +958,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             WorldWater.ClearSource(_waterDepthSource);
             WorldGround.ClearSource(_groundCoverSource);
+            WorldTremor.Publish(0f);
             if (Instance == this)
             {
                 Instance = null;

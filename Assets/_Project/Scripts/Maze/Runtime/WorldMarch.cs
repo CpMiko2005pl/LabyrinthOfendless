@@ -163,6 +163,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         private void StartMarch(bool keepEnemies)
         {
+            // A Shift in the middle of a measurement would only blur it.
+            WorldShifts.Enabled = false;
             Camera camera = Camera.main;
             if (camera != null)
             {
@@ -697,6 +699,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         private void OnDestroy()
         {
+            WorldShifts.Enabled = true;
             ReleaseWalker();
             if (Active == this)
             {

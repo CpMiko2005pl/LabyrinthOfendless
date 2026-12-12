@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Core
@@ -16,6 +17,8 @@ namespace LabyrinthOfEndless.Core
         private static Action s_areaChanged;
         private static Action<Vector3> s_originShifted;
         private static Action<LandKind, LandKind> s_landChanged;
+        private static Action<float> s_shiftComing;
+        private static Action<IReadOnlyList<Vector2Int>> s_shifted;
 
         /// <summary>The world that is ready right now, or null while none is.</summary>
         public static IWorld Current { get; private set; }
@@ -99,6 +102,44 @@ namespace LabyrinthOfEndless.Core
             remove => s_landChanged -= value;
         }
 
+        /// <summary>
+        /// Raised when the labyrinth begins to rebuild itself (the Shift, DESIGN 3.7): stone
+        /// grinds in the distance, the ground shakes (<see cref="WorldTremor"/>) and dust runs
+        /// down the walls. The argument is the number of seconds until the walls move
+        /// (<see cref="Shifted"/>); a chase or an episode of the One can hold them a little longer.
+        /// </summary>
+        public static event Action<float> ShiftComing
+        {
+            add => s_shiftComing += value;
+            remove => s_shiftComing -= value;
+        }
+
+        /// <summary>
+        /// Raised when the labyrinth has rebuilt itself, with the coordinates of the regions
+        /// that changed (sorted by row, then column; possibly none). Those regions lie at least two
+        /// regions from the player's, none of them is built or wanted, and the region of the
+        /// hideout of the last save is never among them; the next time one is loaded it has a new
+        /// layout, new places (new <see cref="WorldSpot.Id"/>s) and new hideouts, behind the same
+        /// gates. The list belongs to the world: copy what you keep.
+        /// </summary>
+        public static event Action<IReadOnlyList<Vector2Int>> Shifted
+        {
+            add => s_shifted += value;
+            remove => s_shifted -= value;
+        }
+
+        /// <summary>Called by the world when the warning of a Shift begins.</summary>
+        public static void RaiseShiftComing(float seconds)
+        {
+            s_shiftComing?.Invoke(seconds);
+        }
+
+        /// <summary>Called by the world when it has rebuilt the given regions.</summary>
+        public static void RaiseShifted(IReadOnlyList<Vector2Int> regions)
+        {
+            s_shifted?.Invoke(regions);
+        }
+
         /// <summary>Called by the world when the player's region belongs to another land than the one before.</summary>
         public static void RaiseLandChanged(LandKind previous, LandKind now)
         {
@@ -160,6 +201,8 @@ namespace LabyrinthOfEndless.Core
             s_areaChanged = null;
             s_originShifted = null;
             s_landChanged = null;
+            s_shiftComing = null;
+            s_shifted = null;
         }
     }
 }

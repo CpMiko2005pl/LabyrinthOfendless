@@ -42,6 +42,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             Seed = draft.Seed;
             WorldSeed = draft.WorldSeed;
             Coordinates = draft.Coordinates;
+            Version = draft.Version;
             Land = LandMap.Of(WorldSeed, Coordinates);
             Settings = draft.Settings;
             NodesX = draft.NodesX;
@@ -110,8 +111,14 @@ namespace LabyrinthOfEndless.Maze.Generation
             Checksum = ComputeChecksum();
         }
 
-        /// <summary>Seed of the region: the world seed hashed with <see cref="Coordinates"/>.</summary>
+        /// <summary>Seed of the region: the world seed hashed with <see cref="Coordinates"/> and <see cref="Version"/>.</summary>
         public int Seed { get; }
+
+        /// <summary>
+        /// How many times the labyrinth has rebuilt this region (the Shift); 0 for the region as
+        /// it was first made. See <see cref="WorldLayout.RegionSeed(int, Vector2Int, int)"/>.
+        /// </summary>
+        public int Version { get; }
 
         /// <summary>Seed of the world the region belongs to.</summary>
         public int WorldSeed { get; }
@@ -547,7 +554,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                 return true;
             }
 
-            if (WorldSeed != other.WorldSeed || Coordinates != other.Coordinates || Seed != other.Seed || NodesX != other.NodesX || NodesY != other.NodesY || Checksum != other.Checksum)
+            if (WorldSeed != other.WorldSeed || Coordinates != other.Coordinates || Version != other.Version || Seed != other.Seed || NodesX != other.NodesX || NodesY != other.NodesY || Checksum != other.Checksum)
             {
                 return false;
             }

@@ -1,0 +1,19 @@
+{
+    "name": "LabyrinthOfEndless.Maze.Shift",
+    "rootNamespace": "LabyrinthOfEndless.Maze.Shift",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Audio"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

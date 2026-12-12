@@ -35,6 +35,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         public Vector2Int Coordinates => Region.Coordinates;
 
+        /// <summary>How many times the Shift has rebuilt the region; see <see cref="RegionData.Version"/>.</summary>
+        public int Version => Region.Version;
+
         /// <summary>Time it took to generate the region and plan its dressing.</summary>
         public double GenerationMilliseconds { get; }
 
@@ -79,8 +82,14 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Generates a region and plans its dressing. Safe to call from any thread.</summary>
         public static RegionBundle Generate(int worldSeed, Vector2Int coordinates, RegionSettings settings)
         {
+            return Generate(worldSeed, coordinates, 0, settings);
+        }
+
+        /// <summary>Generates one version of a region and plans its dressing. Safe to call from any thread.</summary>
+        public static RegionBundle Generate(int worldSeed, Vector2Int coordinates, int version, RegionSettings settings)
+        {
             var watch = Stopwatch.StartNew();
-            RegionData region = RegionGenerator.Generate(worldSeed, coordinates, settings);
+            RegionData region = RegionGenerator.Generate(worldSeed, coordinates, version, settings);
             RegionDressing dressing = ChamberDresser.Plan(region);
             List<Landmark> landmarks = LandmarkPlanner.Plan(region);
             KeepDryUnder(region, dressing, landmarks);

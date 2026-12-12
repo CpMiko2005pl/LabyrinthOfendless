@@ -157,6 +157,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         public int WorldSeed => _worldSeed;
 
+        /// <summary>
+        /// The version every region is generated at (the Shift). Every region the streamer
+        /// generates becomes known to it. Replace it only before the first region is asked for.
+        /// </summary>
+        public RegionVersions Versions { get; set; } = new RegionVersions();
+
         public StreamingPlanner.Grid Grid => _grid;
 
         /// <summary>The region whose corner lies at the origin of the root object.</summary>
@@ -273,11 +279,56 @@ namespace LabyrinthOfEndless.Maze.Runtime
         {
             if (!_bundles.TryGetValue(region, out RegionBundle bundle))
             {
-                bundle = RegionBundle.Generate(_worldSeed, region, _settings);
+                bundle = RegionBundle.Generate(_worldSeed, region, Versions.Get(region), _settings);
                 AddBundle(bundle);
             }
 
             return bundle;
+        }
+
+        /// <summary>
+        /// True while any of a region is built or wanted: then it must not be rebuilt, because
+        /// what stands would no longer match its data.
+        /// </summary>
+        public bool IsInUse(Vector2Int region)
+        {
+            if (_bundles.TryGetValue(region, out RegionBundle bundle) && bundle.FragmentCount > 0)
+            {
+                return true;
+            }
+
+            foreach (KeyValuePair<FragmentKey, Slot> pair in _slots)
+            {
+                if (pair.Key.Region == region)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Lets go of what is kept of a region whose version has just been raised, so that it is
+        /// generated anew at the new version when the viewer comes near. A region still in use
+        /// (<see cref="IsInUse"/>) is left alone. A generation already under way at the old
+        /// version is dropped when it comes back.
+        /// </summary>
+        /// <returns>True when nothing of the old version is kept any more.</returns>
+        public bool ForgetRebuilt(Vector2Int region)
+        {
+            if (IsInUse(region))
+            {
+                return false;
+            }
+
+            if (_bundles.TryGetValue(region, out RegionBundle bundle))
+            {
+                _bundles.Remove(region);
+                RegionRemoved?.Invoke(bundle);
+            }
+
+            return true;
         }
 
         /// <summary>True when every fragment within <paramref name="radius"/> of the viewer is complete.</summary>
@@ -696,6 +747,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
                 _requestedRegions.Remove(bundle.Coordinates);
                 RegionMilliseconds += bundle.GenerationMilliseconds;
+                if (bundle.Version != Versions.Get(bundle.Coordinates))
+                {
+                    // Made before the Shift rebuilt the region; asked for again if still wanted.
+                    continue;
+                }
+
                 if (!_bundles.ContainsKey(bundle.Coordinates))
                 {
                     AddBundle(bundle);
@@ -706,6 +763,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private void AddBundle(RegionBundle bundle)
         {
             bundle.Region.WorldOrigin = RegionPosition(bundle.Coordinates);
+            Versions.Touch(bundle.Coordinates);
             _bundles.Add(bundle.Coordinates, bundle);
             RegionsGenerated++;
             RegionAdded?.Invoke(bundle);
@@ -1092,7 +1150,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 {
                     try
                     {
-                        RegionBundle bundle = RegionBundle.Generate(_worldSeed, region, _settings);
+                        RegionBundle bundle = RegionBundle.Generate(_worldSeed, region, Versions.Get(region), _settings);
                         lock (_gate)
                         {
                             _doneRegions.Enqueue(bundle);

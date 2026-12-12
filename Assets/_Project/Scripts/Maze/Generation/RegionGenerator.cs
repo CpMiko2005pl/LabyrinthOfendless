@@ -30,10 +30,24 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// <param name="settings">Shape of every region of the world; null for the defaults. The instance is copied.</param>
         public static RegionData Generate(int worldSeed, Vector2Int coordinates, RegionSettings settings = null)
         {
+            return Generate(worldSeed, coordinates, 0, settings);
+        }
+
+        /// <summary>
+        /// Generates one version of a region (the Shift rebuilds regions far behind the player).
+        /// The result depends only on the world seed, the coordinates, the version and the
+        /// settings; the gates in its walls are the same for every version.
+        /// </summary>
+        /// <param name="worldSeed">Seed of the world.</param>
+        /// <param name="coordinates">Which region; see <see cref="WorldLayout"/>.</param>
+        /// <param name="version">How many times the region has been rebuilt; 0 for the first layout.</param>
+        /// <param name="settings">Shape of every region of the world; null for the defaults. The instance is copied.</param>
+        public static RegionData Generate(int worldSeed, Vector2Int coordinates, int version, RegionSettings settings = null)
+        {
             settings = settings != null ? settings.Clone() : new RegionSettings();
             settings.Sanitize();
 
-            var draft = new RegionDraft(worldSeed, coordinates, settings);
+            var draft = new RegionDraft(worldSeed, coordinates, settings, version);
             int seed = draft.Seed;
 
             // The way onward is the gate in the north wall.

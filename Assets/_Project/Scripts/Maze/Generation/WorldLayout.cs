@@ -24,6 +24,7 @@ namespace LabyrinthOfEndless.Maze.Generation
         private const int RegionSalt = 0x52454749;
         private const int NorthGateSalt = 0x47415445;
         private const int EastGateSalt = 0x47415446;
+        private const int VersionSalt = 0x56455253;
 
         /// <summary>The region in which the player wakes.</summary>
         public static readonly Vector2Int Home = Vector2Int.zero;
@@ -32,6 +33,32 @@ namespace LabyrinthOfEndless.Maze.Generation
         public static int RegionSeed(int worldSeed, Vector2Int region)
         {
             return unchecked((int)MazeHash.Hash(worldSeed, region.x, region.y, RegionSalt));
+        }
+
+        /// <summary>
+        /// Seed of one version of a region. The labyrinth rebuilds regions far behind the player
+        /// (the Shift): each rebuild raises the region's version, and the version goes into the
+        /// seed of everything inside the region. Version 0 is the region as it was first made
+        /// and has exactly the seed of <see cref="RegionSeed(int, Vector2Int)"/>. The gates never
+        /// take part: they come from the shared edge alone (<see cref="NorthGateColumn"/>,
+        /// <see cref="EastGateRow"/>), so a rebuilt region still meets its neighbours.
+        /// </summary>
+        public static int RegionSeed(int worldSeed, Vector2Int region, int version)
+        {
+            int seed = RegionSeed(worldSeed, region);
+            return version == 0 ? seed : unchecked((int)MazeHash.Hash(seed, version, VersionSalt));
+        }
+
+        /// <summary>
+        /// Makes the identity of a place (a <c>WorldSpot.Id</c> and the like: region x in bits
+        /// 44-63, region y in bits 24-43) belong to one version of its region, so that what was
+        /// taken or killed in the old layout is not remembered for a place of the new one.
+        /// Version 0 leaves the identity as it was. The version goes into the top bits of the
+        /// region x field, which only collide for regions 4096 apart.
+        /// </summary>
+        public static long VersionedId(long id, int version)
+        {
+            return version == 0 ? id : id ^ ((long)(version & 0xFF) << 56);
         }
 
         /// <summary>
