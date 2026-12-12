@@ -98,6 +98,21 @@ namespace LabyrinthOfEndless.Tests.Editor.Footprints
         }
 
         [Test]
+        public void AnOriginShift_KeepsTheTrail_WhenTheTrackerShiftsWithIt()
+        {
+            FootprintTrail trail = PlayerTrail(0f, 10);
+            var tracker = new FootprintTracker();
+            Assert.That(tracker.Poll(trail, new Vector3(2f, 0f, 0f), 0f, false, out Vector3 point), Is.True);
+
+            var offset = new Vector3(-384f, 0f, 384f);
+            trail.Shift(offset);
+            tracker.Shift(offset);
+            Assert.That(tracker.Poll(trail, point + offset, 2f, true, out Vector3 next), Is.True,
+                "prints and tracker moved together, so the trail goes on");
+            Assert.That(next.x, Is.GreaterThan(point.x - 384f));
+        }
+
+        [Test]
         public void AWipe_LosesTheTrailCleanly()
         {
             FootprintTrail trail = PlayerTrail(0f, 8);
@@ -160,13 +175,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Footprints
         }
 
         [Test]
-        public void Default_NoLandThatExistsToday_IsAsh()
+        public void Default_OnlyPopielisko_IsAsh()
         {
             var ground = DefaultAshGround.Instance;
             for (int i = 0; i < LandMap.Count; i++)
             {
-                Assert.That(ground.IsAshLand((LandKind)i), Is.False,
-                    "Popielisko is not a LandKind yet, so the mechanic sleeps by default");
+                var land = (LandKind)i;
+                Assert.That(ground.IsAshLand(land), Is.EqualTo(land == LandKind.Popielisko),
+                    "ash everywhere in Popielisko, nowhere else");
             }
 
             Assert.That(ground.IsAshAt(Vector3.zero), Is.False, "and without a world there is no ash");

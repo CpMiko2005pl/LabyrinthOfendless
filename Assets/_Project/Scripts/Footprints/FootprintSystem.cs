@@ -199,6 +199,7 @@ namespace LabyrinthOfEndless.Footprints
             {
                 _walkers[i].LastFeet += offset;
                 _walkers[i].TrackGoal += offset;
+                _walkers[i].Tracker?.Shift(offset);
             }
         }
 

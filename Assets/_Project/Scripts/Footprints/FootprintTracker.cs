@@ -101,6 +101,12 @@ namespace LabyrinthOfEndless.Footprints
             return false;
         }
 
+        /// <summary>The world has re-centred itself: the remembered print moves with it.</summary>
+        public void Shift(Vector3 offset)
+        {
+            _cursorPoint += offset;
+        }
+
         /// <summary>
         /// The tracker gives the trail up from outside (it saw the player, left the ash,
         /// or is being reused): every print laid so far counts as followed, so the same
