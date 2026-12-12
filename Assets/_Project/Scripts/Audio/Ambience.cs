@@ -105,9 +105,11 @@ namespace LabyrinthOfEndless.Audio
 
             Openness = Mathf.MoveTowards(Openness, SampleOpenness(position), OpennessSmoothing * Time.deltaTime);
             float darkness = Mathf.Clamp01(Atmosphere.Darkness);
+            // Ono's dread: insects and birds fall silent, the wind drops to a dead calm.
+            float wildlife = Dread.WildlifeVolume(Dread.Value);
             _wind.Volume = Mathf.Lerp(_config.WindCorridorVolume, _config.WindChamberVolume, Openness)
-                * Mathf.Lerp(1f, 0.58f, darkness);
-            _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness);
+                * Mathf.Lerp(1f, 0.58f, darkness) * Mathf.Lerp(1f, wildlife, 0.6f);
+            _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness) * wildlife;
 
             Vector2 thresholds = _config.ChamberOpenness;
             if (_inChamber ? Openness < thresholds.x : Openness > thresholds.y)
@@ -127,7 +129,11 @@ namespace LabyrinthOfEndless.Audio
             if (Time.time >= _nextWildlifeTime)
             {
                 _nextWildlifeTime = Time.time + NextWildlifeDelay();
-                if (IsNight())
+                if (Dread.Value > 0.15f)
+                {
+                    // Birds keep quiet while Ono is about.
+                }
+                else if (IsNight())
                 {
                     PlayFromAbove(_config.NightBirdCalls, position, RandomRange(_config.MinNightBirdDistance, _config.MaxNightBirdDistance), _config.CrowVolume);
                 }

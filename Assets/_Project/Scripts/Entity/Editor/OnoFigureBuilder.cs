@@ -1,0 +1,108 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Entity.Editor
+{
+    /// <summary>
+    /// Builds Ono's figure asset (<see cref="OnoFigureAsset"/>) in Resources: the model and a
+    /// material of its own, darker than the statue it borrows from and without moss.
+    /// To use another model, change <see cref="SourceModel"/> (and <see cref="SourceMaterial"/>
+    /// if the new model has its own) and run the menu again.
+    /// </summary>
+    public static class OnoFigureBuilder
+    {
+        /// <summary>The model Ono is drawn with. Until the dedicated figure exists, the veiled statue.</summary>
+        public const string SourceModel = "Assets/_Project/Models/Props/Generated/veiled_statue/veiled_statue_1k.fbx";
+
+        /// <summary>The material whose textures and shader the figure's own material starts from.</summary>
+        public const string SourceMaterial = "Assets/_Project/Materials/Props/M_Prop_veiled_statue.mat";
+
+        public const string AssetPath = "Assets/_Project/Resources/Entity/OnoFigure.asset";
+        public const string MaterialPath = "Assets/_Project/Materials/Entity/M_Ono_Figure.mat";
+
+        [MenuItem("Tools/Labyrinth/Ono/Build Figure")]
+        public static void Build()
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(SourceModel);
+            var source = AssetDatabase.LoadAssetAtPath<Material>(SourceMaterial);
+            if (model == null || source == null)
+            {
+                Debug.LogError($"[Ono] Figure not built: model {(model != null ? "found" : "missing")} at {SourceModel}, material {(source != null ? "found" : "missing")} at {SourceMaterial}.");
+                return;
+            }
+
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            if (material == null)
+            {
+                EnsureFolder(Path.GetDirectoryName(MaterialPath));
+                material = new Material(source) { name = Path.GetFileNameWithoutExtension(MaterialPath) };
+                AssetDatabase.CreateAsset(material, MaterialPath);
+            }
+            else
+            {
+                material.shader = source.shader;
+                material.CopyPropertiesFromMaterial(source);
+            }
+
+            // Darker than any stone around it, almost colourless, dry and dull, with no moss:
+            // it should read as a shape cut out of the night, not as a statue someone left.
+            SetColor(material, "_Tint", new Color(0.085f, 0.085f, 0.09f, 1f));
+            SetFloat(material, "_Saturation", 0.08f);
+            SetFloat(material, "_Variation", 0f);
+            SetFloat(material, "_MossAmount", 0f);
+            SetFloat(material, "_Smoothness", 0.35f);
+            SetFloat(material, "_NormalStrength", 1.2f);
+            SetFloat(material, "_Porosity", 0.35f);
+            SetFloat(material, "_WetDarkening", 0.8f);
+            SetFloat(material, "_WetSmoothness", 0.3f);
+            SetFloat(material, "_SkyOcclusionFloor", 0.2f);
+            EditorUtility.SetDirty(material);
+
+            var asset = AssetDatabase.LoadAssetAtPath<OnoFigureAsset>(AssetPath);
+            if (asset == null)
+            {
+                EnsureFolder(Path.GetDirectoryName(AssetPath));
+                asset = ScriptableObject.CreateInstance<OnoFigureAsset>();
+                AssetDatabase.CreateAsset(asset, AssetPath);
+            }
+
+            asset.Model = model;
+            asset.Material = material;
+            asset.Height = 2.6f;
+            asset.Sink = 0.04f;
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ono] Figure built: " + AssetPath + " from " + SourceModel + ".");
+        }
+
+        private static void SetColor(Material material, string name, Color value)
+        {
+            if (material.HasProperty(name))
+            {
+                material.SetColor(name, value);
+            }
+        }
+
+        private static void SetFloat(Material material, string name, float value)
+        {
+            if (material.HasProperty(name))
+            {
+                material.SetFloat(name, value);
+            }
+        }
+
+        private static void EnsureFolder(string folder)
+        {
+            folder = folder.Replace('\\', '/');
+            if (AssetDatabase.IsValidFolder(folder))
+            {
+                return;
+            }
+
+            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
+        }
+    }
+}

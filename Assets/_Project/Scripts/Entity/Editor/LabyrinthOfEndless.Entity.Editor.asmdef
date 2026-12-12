@@ -1,0 +1,19 @@
+{
+    "name": "LabyrinthOfEndless.Entity.Editor",
+    "rootNamespace": "LabyrinthOfEndless.Entity.Editor",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Entity"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

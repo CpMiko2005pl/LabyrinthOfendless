@@ -1,3 +1,4 @@
+using LabyrinthOfEndless.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -30,6 +31,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private bool _lit;
         private bool _soundStarted;
         private FireProfile _profile;
+        private bool _guttering;
 
         public Light Light { get; private set; }
 
@@ -136,6 +138,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             if (!lit)
             {
                 SetShadows(false);
+                SetFlameHeight(1f);
             }
 
             UpdateEnabled();
@@ -164,8 +167,40 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             float fast = Mathf.PerlinNoise(time * 7.1f, _seed + 17.3f);
             float flutter = _profile.Flutter;
             float wave = 0.2f * slow + 0.16f * fast;
-            Light.intensity = _profile.Intensity * (1f - 0.28f * flutter + wave * flutter);
+            float kept = Guttering(time);
+            Light.intensity = _profile.Intensity * (1f - 0.28f * flutter + wave * flutter) * kept;
             Light.transform.localPosition = _lightHome + new Vector3(fast - 0.5f, slow * 0.6f - 0.3f, slow - 0.5f) * (0.06f * flutter);
+        }
+
+        // Ono's dread (Core.Dread) makes a fire burn low and gutter: the light sinks, with
+        // sudden dips as if starved of air, and the flames shrink with it.
+        private float Guttering(float time)
+        {
+            float dread = Dread.Value;
+            if (dread <= 0.001f)
+            {
+                if (_guttering)
+                {
+                    SetFlameHeight(1f);
+                }
+
+                return 1f;
+            }
+
+            float gasp = Mathf.PerlinNoise(time * 2.3f, _seed + 41.7f);
+            float dip = Mathf.Clamp01((0.42f - gasp) * 5f) * 0.5f * dread;
+            float kept = Dread.FireLight(dread) * (1f - dip);
+            SetFlameHeight(Mathf.Lerp(0.4f, 1f, kept));
+            return kept;
+        }
+
+        private void SetFlameHeight(float height)
+        {
+            _guttering = height < 0.999f;
+            if (Flames != null)
+            {
+                Flames.transform.localScale = new Vector3(Mathf.Lerp(1f, height, 0.5f), height, Mathf.Lerp(1f, height, 0.5f));
+            }
         }
     }
 }

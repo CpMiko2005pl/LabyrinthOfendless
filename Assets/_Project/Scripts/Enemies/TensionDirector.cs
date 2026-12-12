@@ -64,7 +64,7 @@ namespace LabyrinthOfEndless.Enemies
             }
 
             _areaChanged = false;
-            int pressure = Pressure(_elapsed, _stationary);
+            int pressure = LabyrinthOfEndless.Core.Dread.EpisodeActive ? 0 : Pressure(_elapsed, _stationary); // no waves on top of an Ono episode
             if (pressure == 0)
             {
                 _nextWave = _elapsed + 1f;

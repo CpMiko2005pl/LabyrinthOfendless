@@ -3,6 +3,8 @@
     "rootNamespace": "LabyrinthOfEndless.Tests.Editor.Entity",
     "references": [
         "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Entity",
+        "LabyrinthOfEndless.Maze",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
