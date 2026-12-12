@@ -142,12 +142,14 @@ namespace LabyrinthOfEndless.Entity
                 return;
             }
 
-            // Scale to the height, then stand the lowest point on the ground, centred on the feet.
-            float scale = asset.Height / bounds.size.y;
-            model.transform.localScale = Vector3.one * scale;
-            Vector3 centre = bounds.center * scale;
-            float bottom = bounds.min.y * scale;
-            model.transform.localPosition = new Vector3(-centre.x, -bottom - asset.Sink, -centre.z);
+            // Scale so the part above the buried base has the height, then stand that part on
+            // the ground, centred on the feet.
+            float cut = Mathf.Clamp(asset.BaseCut, 0f, 0.9f);
+            float scale = asset.Height / (bounds.size.y * (1f - cut));
+            float wide = scale * asset.Slender;
+            model.transform.localScale = new Vector3(wide, scale, wide);
+            float bottom = (bounds.min.y + bounds.size.y * cut) * scale;
+            model.transform.localPosition = new Vector3(-bounds.center.x * wide, -bottom - asset.Sink, -bounds.center.z * wide);
             foreach (Transform child in model.GetComponentsInChildren<Transform>(true))
             {
                 child.gameObject.layer = GameLayers.Enemy;

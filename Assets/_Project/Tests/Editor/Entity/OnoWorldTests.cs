@@ -1,8 +1,9 @@
-using System;
 using LabyrinthOfEndless.Entity;
 using LabyrinthOfEndless.Maze.Generation;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace LabyrinthOfEndless.Tests.Editor.Entity
 {
@@ -41,13 +42,13 @@ namespace LabyrinthOfEndless.Tests.Editor.Entity
             RegionData region = RegionGenerator.Generate(1978);
             var placement = new OnoPlacement();
             placement.Collect(region, region.StartNode, 30f, 60f);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 20; i++)
+            Assert.That(() =>
             {
-                placement.Collect(region, region.StartNode, 30f, 60f);
-            }
-
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+                for (int i = 0; i < 20; i++)
+                {
+                    placement.Collect(region, region.StartNode, 30f, 60f);
+                }
+            }, Is.Not.AllocatingGCMemory());
         }
 
         [Test]
@@ -59,10 +60,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Entity
             var conditions = new OnoConditions(1000f, 1f, 30f, 2, false);
             float sink = 0f;
             Run();
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            Run();
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
-            Assert.That(sink, Is.Not.NaN);
+            Assert.That(Run, Is.Not.AllocatingGCMemory());
+            Assert.That(float.IsNaN(sink), Is.False);
 
             void Run()
             {

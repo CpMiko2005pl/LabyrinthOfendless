@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
@@ -113,12 +112,6 @@ namespace LabyrinthOfEndless.Entity
 
         public int Relocations { get; private set; }
 
-        /// <summary>Bytes allocated by the director's frames since <see cref="ResetMeasure"/>.</summary>
-        public long AllocatedBytes { get; private set; }
-
-        /// <summary>Frames measured since <see cref="ResetMeasure"/>.</summary>
-        public int MeasuredFrames { get; private set; }
-
         public static OnoDirector Create(int seed)
         {
             var root = new GameObject(ObjectName);
@@ -199,11 +192,9 @@ namespace LabyrinthOfEndless.Entity
             _cornerCount = 0;
         }
 
-        /// <summary>Starts counting allocations and movement anew.</summary>
+        /// <summary>Starts counting the distance walked anew.</summary>
         public void ResetMeasure()
         {
-            AllocatedBytes = 0;
-            MeasuredFrames = 0;
             MetresUnwatched = 0f;
         }
 
@@ -216,20 +207,18 @@ namespace LabyrinthOfEndless.Entity
                    $"watched={Watched} path={PathLength:0.0} cover={Cover} hidden={HiddenSeconds:0.0} atDoor={AtDoor} " +
                    $"movedUnwatched={MetresUnwatched:0.0} kills={Kills} reloc={Relocations} " +
                    $"episodes={(_schedule != null ? _schedule.Episodes : 0)} nightSeen={(_schedule != null && _schedule.NightSeen)} " +
-                   $"last='{LastEnd}' alloc={AllocatedBytes}B/{MeasuredFrames}f darkness={Atmosphere.Darkness:0.00} vis={Atmosphere.VisibilityRange:0.0}";
+                   $"last='{LastEnd}' darkness={Atmosphere.Darkness:0.00} vis={Atmosphere.VisibilityRange:0.0}";
         }
 
         // ---- Frame ----
 
         private void Update()
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            Step(Time.deltaTime);
-            AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - before;
-            MeasuredFrames++;
+            Advance(Time.deltaTime);
         }
 
-        private void Step(float deltaTime)
+        /// <summary>One frame of the director; <see cref="Update"/> calls it, measurements may call it directly.</summary>
+        public void Advance(float deltaTime)
         {
             if (deltaTime <= 0f || _schedule == null)
             {

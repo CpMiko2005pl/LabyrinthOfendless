@@ -47,11 +47,11 @@ namespace LabyrinthOfEndless.Entity.Editor
 
             // Darker than any stone around it, almost colourless, dry and dull, with no moss:
             // it should read as a shape cut out of the night, not as a statue someone left.
-            SetColor(material, "_Tint", new Color(0.085f, 0.085f, 0.09f, 1f));
+            SetColor(material, "_Tint", new Color(0.05f, 0.05f, 0.055f, 1f));
             SetFloat(material, "_Saturation", 0.08f);
             SetFloat(material, "_Variation", 0f);
             SetFloat(material, "_MossAmount", 0f);
-            SetFloat(material, "_Smoothness", 0.35f);
+            SetFloat(material, "_Smoothness", 0.25f);
             SetFloat(material, "_NormalStrength", 1.2f);
             SetFloat(material, "_Porosity", 0.35f);
             SetFloat(material, "_WetDarkening", 0.8f);
@@ -69,8 +69,12 @@ namespace LabyrinthOfEndless.Entity.Editor
 
             asset.Model = model;
             asset.Material = material;
+            // The statue stands on a 0.75 m plinth (a quarter of its height): bury it. A figure
+            // made for Ono needs BaseCut 0 and Slender 1.
             asset.Height = 2.6f;
             asset.Sink = 0.04f;
+            asset.BaseCut = SourceModel.Contains("veiled_statue") ? 0.26f : 0f;
+            asset.Slender = SourceModel.Contains("veiled_statue") ? 0.72f : 1f;
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             Debug.Log("[Ono] Figure built: " + AssetPath + " from " + SourceModel + ".");

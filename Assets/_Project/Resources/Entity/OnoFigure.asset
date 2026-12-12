@@ -16,3 +16,5 @@ MonoBehaviour:
   _material: {fileID: 2100000, guid: 2f1f3a18f9675404480e32b0432b75e0, type: 2}
   _height: 2.6
   _sink: 0.04
+  _baseCut: 0.26
+  _slender: 0.72
