@@ -203,6 +203,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 - **claude10:** Pakiet AD — Przesunięcie: wersja regionu w ziarnie (bramy bez zmian), co 12–25 min gry poza pościgiem i Onym zapowiedź 20 s (drżenie kamery, pył, zgrzyt), potem regiony ≥ 2 od gracza i poza kryjówką zapisu przebudowane; `WorldEvents.ShiftComing`/`Shifted`, `Core.WorldTremor`, zapis w wersji 6. Zrzut `claude10_shift_dust.png` (pyłu nie widać), szczegóły w dzienniku.
 - **claude10:** Podpięcia Przesunięcia: kartki i handlarze z id z wersją regionu (`VersionedId`, wersja 0 = stare zapisy), kreda znika z przebudowanych regionów (`Items/ChalkShift.cs`), gęstszy i większy pył widoczny z ok. 10 m. Testy `NoteShiftTests`, `TraderShiftTests`, `ChalkShiftTests`. Pułapki zostają dla claude6.
+- **claude10:** Pył Przesunięcia od nowa (jasnoszary, miękki kłąb CC0 Unity Labs, spływa po murze i rozlewa się przy ziemi, oświetlany przez scenę) i poczytalność w zapisie (wersja 7, starsze pliki z pełną poczytalnością, `SanitySaveTests`).
 - **claude3, próba gry 2026-12-12:** zatwierdzona linia szkicownika gpt2 (31b4d34), wpis o kompilacji po Play w `AGENTS.md`, próba gry w `docs/proba-gry-2026-12-12.md` (sprawdzenia 1 do 3 i 5 zaliczone, 4 błąd w `RunMenu`, 6 wyjaśnione dla claude6).
 
 - **gpt1:** Pakiet O v2 — stroje i dodatki, `look_people_lineup_v2.png`, `look_people_close_v2.png`, noc z latarką `look_people_night_v3.png` (5 i 15 m), EnemyAppearanceTests 2/2.
