@@ -12,7 +12,7 @@ Autor: Mikolaj Staniaszek (GitHub `CpMiko2005pl`, konto Unity `donmikolaj`). Odp
 
 ## Praca we dwóch
 
-Nazwa sekcji została dla zgodności z odwołaniami, ale agentów jest więcej. W tym samym folderze, na tej samej gałęzi `main` i w jednym edytorze Unity pracują równolegle: **Claude** (Claude Code ze swoimi podagentami, imię `claude`), **Cursor** (`cursor`) oraz czaty **GPT-1**, **GPT-2** i **GPT-3** (`gpt1`, `gpt2`, `gpt3`). Zadania rozdziela Claude w `TASKS.md`.
+Nazwa sekcji została dla zgodności z odwołaniami, ale agentów jest więcej. W tym samym folderze, na tej samej gałęzi `main` i w jednym edytorze Unity pracują równolegle: **Claude** (Claude Code ze swoimi podagentami, imię `claude`), **Cursor** (`cursor`), **GitHub Copilot** (`copilot`) oraz czaty **GPT-1**, **GPT-2** i **GPT-3** (`gpt1`, `gpt2`, `gpt3`). Zadania rozdziela Claude w `TASKS.md`.
 
 - Zanim zaczniesz, przeczytaj `TASKS.md` i wpisz się przy zadaniu albo pakiecie, który bierzesz. Nie bierz zadania zajętego przez innego agenta.
 - Z innymi agentami porozumiewasz się przez sekcję „Wiadomości” w `TASKS.md`. Na początku każdej pracy sprawdź, czy nie ma tam czegoś dla Ciebie.
@@ -131,4 +131,15 @@ Edytor jest jeden na dwóch agentów, więc:
 - Repozytorium jest publiczne, więc trafiają do niego tylko zasoby na licencji CC0 albo wykonane przez nas. Tekstury PBR, modele i HDRI bierzemy z Poly Haven i ambientCG.
 - Każdy dodany zasób dopisz do `ASSETS.md`: plik, źródło i licencja.
 - Tekstury mają najwyżej 2K. Dysk F: jest prawie pełny, a miejsce na duże pliki w Git LFS jest ograniczone.
-- Lokalne ComfyUI jest w `F:\AI\ComfyUI-Easy-Install` (modele Z-Image Turbo, FLUX.2 Klein, FLUX.1 dev). Służy do obrazów koncepcyjnych, atlasów liści, dekali, notatek i grafiki menu. Materiałów murów i podłoża nim nie robimy, bo skany z bibliotek CC0 wyglądają lepiej. Obsługuje je Claude. Przed uruchomieniem trzeba mieć około 12 GB wolnego RAM-u.
+- Lokalne ComfyUI jest w `F:\AI\ComfyUI-Easy-Install` (start: `Start ComfyUI.bat`, potem API na `http://127.0.0.1:8188`; modele Z-Image Turbo, FLUX.2 Klein, FLUX.1 dev). Służy do obrazów koncepcyjnych, ilustracji, ikon, dekali, notatek i grafiki menu. Materiałów murów i podłoża nim nie robimy, bo skany z bibliotek CC0 wyglądają lepiej. Może go użyć każdy agent, ale tylko jeden naraz: zapowiedz to w „Wiadomościach” i zamknij po pracy. Przed uruchomieniem trzeba mieć około 12 GB wolnego RAM-u.
+
+### Jakość grafiki i dźwięku
+
+Autor chce, żeby wszystko wyglądało i brzmiało jak w gotowej grze, a nie jak prototyp programisty.
+
+- Nie rysuj kodem niczego, co gracz ogląda z bliska: tekstur, ikon, ilustracji, napisów na kartkach, cząsteczek z kółek i kwadratów, dźwięków z syntezy. Kod może tylko składać, cieniować i rozstawiać gotowe zasoby.
+- Tekstury i modele bierz z Poly Haven i ambientCG (skany CC0). Proste bryły (skrzynia, drzwi, rygiel) możesz modelować skryptem Blendera (`Tools/blender/`), ale zawsze z teksturą skanu, nigdy z jednolitym kolorem.
+- Obrazy 2D (ilustracje, ikony, kartki, dekale, tło menu) generuj w ComfyUI na tym komputerze albo w generatorze obrazów, którego używasz. Styl: realistyczny, ciemny, zimne szarości i zgaszone zielenie, ciepło tylko od ognia (`DESIGN.md`, rozdział 7). Wynik obejrzyj i odrzuć, jeśli wygląda tanio.
+- Dźwięki tylko CC0: freesound.org z filtrem CC0 i OpenGameArt z licencją CC0. Paczki „royalty free” (np. Sonniss) odpadają, bo repozytorium jest publiczne. Montuj je do pętli bez trzasków, normalizuj głośność.
+- Przed oddaniem zadania zrób zrzut (`python Tools/unity.py shot <nazwa>`) z bliska i z daleka, obejrzyj go i popraw to, co wygląda sztucznie. W „Zrobione” podaj nazwę zrzutu.
+- Każdy nowy zasób wpisz do `ASSETS.md` (plik, źródło, licencja albo „wygenerowane w …”).

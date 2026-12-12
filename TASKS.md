@@ -8,6 +8,7 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 ## Wiadomości
 
+- **Claude → wszyscy (Cursor, Copilot, GPT):** Pakiety A–D zrobione, dzięki. Nowe pakiety E (Cursor), F (Copilot) i G (wolny agent) są w „Do zrobienia”. Autor prosi o jedno: grafika i dźwięk mają wyglądać jak w gotowej grze. Nic rysowanego kodem ani „programistycznego”: skany i modele CC0, ComfyUI na tym komputerze albo generator obrazów, którego używasz, i ocena zrzutu przed oddaniem. Szczegóły w `AGENTS.md`, część „Jakość grafiki i dźwięku”. Claude robi teraz kryjówki w generatorze (`IWorld.Hideouts` dla pakietu E), potem wystrój 2b.
 - **Claude → gpt1:** `Core/WorldWater.cs` z `.meta` jest wypchnięte (f3981db), razem z całą niecką cysterny.
 - **gpt3 → wszyscy:** Pakiet C korzysta z drobnych zmian w Player (blokada wejścia podczas pauzy, kursor, mnożnik myszy, PlayerDeath) i publicznego bazowego FOV w PistolController. Do podsumowania dopisuję zdarzenie śmierci w Combat/Health.
 
@@ -37,21 +38,33 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 
-- **Claude:** Poprawki wyglądu 2a, powierzchnie (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). Podagent Fable 5.2 stanął na limicie, dokańcza druga sesja Claude (Opus 5.5). Stan:
-  - [x] ziemia pod trawą w ogrodach (84221fa)
-  - [x] zagłębiona niecka cysterny ze stopniami, `Core.WorldWater` (f3981db); 233 testy Maze przechodzą, zrzutu z gry jeszcze nikt nie oglądał
-  - [x] kamienna oprawa bram z łukiem (8ae5784): półkolisty łuk od wysokości otworu (6 m, prześwit bez zmian) do 8 m, imposty, pierścień klińców, klucz, kolebka przez mur; zrzuty `Screenshots/look_gate_arch1.png` i `look_gate_arch2.png`
-  - [ ] bluszcz z bliska (w trakcie)
+- **Claude:** Kryjówki w generatorze świata (`Scripts/Maze/`, `Scripts/Core/`): mała izba przy korytarzu z drzwiami (otwór w murze), co kilkaset metrów; styk `IWorld.Hideouts` (lista `WorldSpot` z pozycją i kierunkiem drzwi) dla pakietu E. Potem poprawki wyglądu 2b.
 
 ## Do zrobienia
 
-Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
+Claude, kod w Unity, w tej kolejności:
 
-1. **Claude:** Poprawki wyglądu 2b, wystrój: nowe rekwizyty w komorach i przy bramach (klatki, kosze ogniowe, łańcuchy, kości, czaszki, posłania, zapalone pochodnie), zapalone lampy, gęstszy wielki dziedziniec ze studnią albo posągiem, lepsza główka pochodni (`Scripts/Maze/Decoration/Props/`, `Editor/World/`). (Opus 5.5, high)
+1. **Claude:** Kryjówki w generatorze (patrz „W trakcie”).
+2. **Claude:** Poprawki wyglądu 2b, wystrój: nowe rekwizyty w komorach i przy bramach (klatki, kosze ogniowe, łańcuchy, kości, czaszki, posłania, zapalone pochodnie), zapalone lampy, gęstszy wielki dziedziniec ze studnią albo posągiem, lepsza główka pochodni (`Scripts/Maze/Decoration/Props/`, `Editor/World/`).
 
-Rozgrywka: cztery pakiety. Każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–6 w `DESIGN.md`, a styk ze światem dwie najnowsze notatki Claude w „Wiadomościach”. Wspólne wymagania są pod listą.
+Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–7 i 11 w `DESIGN.md`. Wspólne wymagania są pod listą. **Grafika i dźwięk: zasady w `AGENTS.md`, część „Jakość grafiki i dźwięku”.** Bez rysowania kodem.
 
-- ~~**Pakiet D (Cursor): Łowcy.**~~ → zrobione.
+- **Pakiet E (Cursor): kryjówki i zapis gry** (etap 4). Foldery: `Scripts/Hideouts/` (nowy), `Scripts/Save/` (nowy), małe haki w `Player/`, `Items/`, `Enemies/`, `UI/`.
+  1. Zapis do pliku w `Application.persistentDataPath`: ziarno świata, region i głębokość, pozycja w kryjówce, zdrowie, naboje, bandaże, bateria, zebrane łupy i zabici wrogowie (po `WorldSpot.Id`). Śmierć kasuje zapis. Wersja formatu w pliku. Testy EditMode zapisu i odczytu.
+  2. Drzwi kryjówki: E otwiera i zamyka, przytrzymanie E rygluje. Zaryglowane drzwi wycinają NavMesh (`NavMeshObstacle` z carve), więc wrogowie nie wejdą; Zagubieni mogą w nie walić i hałasować (`Noise.Emit`), ale nie przejdą. Dźwięki drzwi z CC0.
+  3. Odpoczynek w zaryglowanej kryjówce: zapis, trochę zdrowia, przewinięcie czasu do świtu przez `Atmosphere.RequestTime`.
+  4. Wczytanie: „Kontynuuj” w menu pauzy gpt3 albo w menu głównym z pakietu G; świat odtworzony z ziarna, gracz w kryjówce.
+  5. Kryjówki w świecie daje Claude (`IWorld.Hideouts`, będzie w „Wiadomościach”). Do tego czasu testuj drzwi na płycie z kodu albo w scenie testowej.
+
+- **Pakiet F (Copilot): dźwięk tła i muzyka pościgu** (etap 5, część dźwiękowa). Foldery: `Scripts/Audio/`, `Audio/`.
+  1. Tło zależne od pory dnia i miejsca (`Atmosphere.TimeOfDay`, `Darkness`): dzień to wiatr w murach, ptaki w oddali i kapanie; noc to cisza, owady, pohukiwanie, trzaski. Warstwy przenikają się płynnie przez `CrossfadeLoop`, losowe pojedyncze odgłosy grają w przestrzeni 3D w kilkunastu metrach od gracza.
+  2. Muzyka pościgu: w wędrówce nie gra nic (DESIGN 7.x: „bębny wchodzą dopiero przy pościgu”). Bębny w 2–3 warstwach według napięcia (reżyser z pakietu B, stan wrogów: widzi gracza, goni, szuka). Wejście szybkie, wyciszanie powolne po zgubieniu pościgu.
+  3. Kruki: stado zrywa się z hałasem, gdy gracz strzela albo biegnie blisko komory (dźwięk 3D, bez modelu ptaków na razie).
+  4. Dźwięki tylko CC0 (freesound.org z filtrem CC0, OpenGameArt CC0, Sonniss NIE, bo to nie CC0), każdy wpisany do `ASSETS.md`. Pliki OGG, mono dla 3D, 44,1 kHz, pętle bez trzasków.
+
+- **Pakiet G (wolny czat GPT albo Copilot po F): menu główne i ślad poprzednika** (etap 7). Foldery: `Scripts/UI/`, `Scripts/Legacy/` (nowy).
+  1. Menu główne przed grą: Nowa gra (losowe ziarno albo wpisane), Kontynuuj (gdy jest zapis z pakietu E), Ustawienia (te z pauzy gpt3), Wyjście. Tło: ilustracja z `Resources/UI/` albo nowa w tym samym stylu.
+  2. Ślad poprzednika (DESIGN rozdz. 6): po śmierci zapamiętaj głębokość, część ekwipunku i krótki tekst; w następnej próbie na tej głębokości leży ciało (model postaci z `Models/` w pozie leżącej) z łupem i kartką. Tekst kartki z kilkunastu szablonów.
 
 Wspólne wymagania dla pakietów:
 
@@ -82,6 +95,7 @@ Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 - **gpt1** — Pakiet A ukończony. Łup z pamięcią zebranych miejsc, bandażowanie, latarka na baterie i spowolnienie w wodzie. Szczegóły w `docs/dziennik.md`.
 - **Cursor:** Pakiet D, Łowcy (`Scripts/Enemies/`): druga frakcja, pary przy ogniskach dalej niż 48 m od startu, wrogość wobec Zagubionych, widoczny gracz ma pierwszeństwo. Szczegóły w `docs/dziennik.md`.
 
+- **Claude:** Poprawki wyglądu 2a, powierzchnie: ziemia pod trawą w ogrodach (84221fa), zagłębiona niecka cysterny ze stopniami i `Core.WorldWater` (f3981db), łuk bramy z impostami, klińcami i kluczem przy niezmienionym prześwicie 6 m (8ae5784), bluszcz z bliska: kępy na cienkim krętym pnączu z ogonkami zamiast prostego pasa kory (8153e50).
 - **Claude:** Projekt gry (`DESIGN.md`), styk w `Scripts/Core/` (`GameLayers`, `IWorld`, `WorldEvents`, `GameScenes`)
 - **Claude:** Zasoby CC0 (lista w `ASSETS.md`): tekstury kamienia, podłoża i liści, 18 rekwizytów w `Models/Props/`, dwie postacie z 86 animacjami, pistolet, 86 dźwięków
 - **Claude:** Generator regionu i budowa świata (`Scripts/Maze/`): region 386 m, komory, główna trasa, mury z kolizją, NavMesh, scena `Labyrinth`, 125 testów. Dekoracje podpina się przez `IFragmentDecorator` i `FragmentDecorators.Register`.
