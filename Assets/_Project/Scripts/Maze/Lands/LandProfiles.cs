@@ -41,19 +41,20 @@ namespace LabyrinthOfEndless.Maze.Lands
             WaterLineBand = 0.14f,
             SoilEdge = 0.9f,
 
+            // Colours are gamma values (as in the Inspector); the shader gets them linear.
             // Murky green-brown below a hand's depth, the bottom showing through the first
             // centimetres. The sky in it is kept a little dull (in the fog a bright one turns
             // the water the colour of the air); near the walls they darken it.
-            WaterDeep = new Color(0.030f, 0.032f, 0.018f, 1f),
-            WaterShallow = new Color(0.070f, 0.068f, 0.040f, 1f),
+            WaterDeep = new Color(0.20f, 0.20f, 0.12f, 1f),
+            WaterShallow = new Color(0.30f, 0.28f, 0.17f, 1f),
             WaterAbsorption = 11f,
             WaterOpacity = 0.96f,
             WaterRipples = 0.32f,
             WaterRippleTile = 1.7f,
-            WaterReflection = 0.55f,
+            WaterReflection = 0.9f,
             WaterGlint = 2.5f,
             WaterSkyOcclusion = 0.2f,
-            WaterWallColor = new Color(0.10f, 0.11f, 0.085f, 1f),
+            WaterWallColor = new Color(0.30f, 0.32f, 0.26f, 1f),
             WaterShoreLine = 0.9f,
             WaterDuckweed = 1f,
             WaterLeaves = 0.8f,

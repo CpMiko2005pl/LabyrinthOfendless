@@ -34,7 +34,7 @@ Shader "Labyrinth/Water"
         _SkyOcclusionFloor("Reflection left where the walls hide the sky", Range(0, 1)) = 0.25
 
         [Header(Walls in the water)]
-        _WallColor("Colour of the walls mirrored in it (times the sky light)", Color) = (0.16, 0.17, 0.14, 1)
+        _WallColor("Colour of the walls mirrored in it (times the sky light)", Color) = (0.30, 0.31, 0.27, 1)
         _WallReflection("How much of the reflection a wall takes at its foot", Range(0, 1)) = 0.9
 
         [Header(Shore)]
@@ -48,10 +48,10 @@ Shader "Labyrinth/Water"
         [Header(Floating debris)]
         _DuckweedAmount("Duckweed", Range(0, 1)) = 1.0
         _DuckweedTile("Metres per tile of the duckweed", Range(0.1, 4)) = 0.55
-        _DuckweedColor("Tint of the duckweed", Color) = (0.50, 0.56, 0.38, 1)
+        _DuckweedColor("Tint of the duckweed", Color) = (0.85, 1.0, 0.45, 1)
         _LeavesAmount("Fallen leaves", Range(0, 1)) = 1.0
         _LeavesTile("Metres per tile of the leaves", Range(0.2, 6)) = 1.7
-        _LeavesColor("Tint of the leaves (wet and old)", Color) = (0.42, 0.36, 0.28, 1)
+        _LeavesColor("Tint of the leaves (wet and old)", Color) = (0.66, 0.58, 0.48, 1)
     }
 
     SubShader
@@ -235,19 +235,29 @@ Shader "Labyrinth/Water"
 
                 half3 normalWS = normalize(half3(slope.x, 1.0, slope.y));
                 half NdotV = saturate(dot(normalWS, viewDirWS));
-                half fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
+                // Schlick with a little more at middle angles than clean water has: the film of
+                // silt and the fine ripples smaller than the normal maps scatter the sky in.
+                half grazing = 1.0 - NdotV;
+                half grazing2 = grazing * grazing;
+                half fresnel = 0.04 + 0.96 * grazing2 * grazing2;
 
                 // ---------------------------------------------------------------------------
-                // What the water mirrors: the sky as far as the walls let it see, and near a
-                // wall the wall itself. A ray that leaves the water steeply sees the sky even
-                // at a wall's foot; a flat one sees the wall.
+                // What the water mirrors. The walls stand above it up to a horizon: low in
+                // the middle of a chamber, higher in a corridor, nearly overhead at a wall's
+                // foot. A reflected ray above it sees the sky, one below it the dark wall, and
+                // the ripples move the ray across that line, so the surface shows a broken,
+                // shifting edge of light and dark: what makes a flooded alley read as water.
+                // The sky is read from the cubemap straight (the Forward+ probe path would
+                // skip the atmosphere's sky here).
                 // ---------------------------------------------------------------------------
                 half skyShare = lerp(_SkyOcclusionFloor, 1.0, saturate(openness * 1.4));
                 half3 reflectVector = reflect(-viewDirWS, normalWS);
-                half3 sky = GlossyEnvironmentReflection(reflectVector, positionWS, 1.0 - _Smoothness, 1.0, screenUV) * (_ReflectionStrength * skyShare);
+                half3 sky = GlossyEnvironmentReflection(reflectVector, 1.0 - _Smoothness, 1.0) * (_ReflectionStrength * skyShare);
                 half3 skyLight = SampleSH(half3(0.0, 1.0, 0.0));
                 half3 wall = _WallColor.rgb * SampleSH(half3(-reflectVector.x, 0.0, -reflectVector.z)) * skyShare;
-                half wallShare = saturate(nearWall * 1.15) * _WallReflection * (1.0 - smoothstep(0.45, 0.9, reflectVector.y));
+                half horizon = saturate(0.6 - openness) * 0.55;
+                horizon = lerp(horizon, 0.85, smoothstep(0.15, 1.0, nearWall) * _WallReflection);
+                half wallShare = 1.0 - smoothstep(horizon - 0.06, horizon + 0.06, reflectVector.y);
                 half3 reflection = lerp(sky, wall, wallShare);
 
                 // ---------------------------------------------------------------------------
@@ -324,7 +334,7 @@ Shader "Labyrinth/Water"
 
                     // Mats of duckweed whose edges break up: at the rim of a patch only the
                     // densest clusters of fronds show.
-                    half patch = saturate((gather * 1.25 - 0.3 + (patches.g - 0.5) * 0.9) * 2.2) * _DuckweedAmount;
+                    half patch = saturate((gather * 1.3 - 0.55 + (patches.g - 0.5) * 1.0) * 2.2) * _DuckweedAmount;
                     half duckCover = saturate((duck.a - 1.0 + patch * 1.1) * 3.5);
                     half leafCover = leaf.a * saturate(gather * 1.1 + (patches.b - 0.5) * 0.8) * _LeavesAmount;
                     leafCover = saturate(leafCover * 1.5);
