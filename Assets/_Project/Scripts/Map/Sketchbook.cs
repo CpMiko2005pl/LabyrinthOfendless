@@ -16,6 +16,7 @@ namespace LabyrinthOfEndless.Map
         private Vector2Int _previous;
         private Vector3 _sample;
         private bool _sampled;
+        private bool _placing;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -28,6 +29,7 @@ namespace LabyrinthOfEndless.Map
         {
             player.gameObject.AddComponent<Sketchbook>();
             player.gameObject.AddComponent<HeldSketchbook>();
+            player.gameObject.AddComponent<SketchCheckpoint>();
         }
 
         private void OnEnable()
@@ -53,8 +55,20 @@ namespace LabyrinthOfEndless.Map
                 Observe(world.Region, transform.position);
         }
 
+        public void Restore(List<SketchPage> pages)
+        {
+            Pages.Clear();
+            Pages.AddRange(pages);
+            _page = Pages.Count > 0 ? Pages[Pages.Count - 1] : null;
+            _placing = _page != null;
+            _sampled = false;
+            Revision++;
+        }
+
         public void Observe(RegionData region, Vector3 position)
         {
+            if (_placing && _page.region != region.Coordinates) return;
+            _placing = false;
             if (_page == null || _page.region != region.Coordinates)
             {
                 if (Pages.Count == PageLimit) Pages.RemoveAt(0);
