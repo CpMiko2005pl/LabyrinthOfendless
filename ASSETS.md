@@ -97,5 +97,7 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Audio/Human/grunt_male_compilation_01` | Freesound: Male Grunts (kilka chrząknięć w jednym pliku) | https://freesound.org/s/256603/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
 | `Assets/_Project/Audio/Human/breathing_heavy_01` | Freesound: heavy breathing while running | https://freesound.org/s/456037/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
 | `Assets/_Project/Audio/Human/breathing_heavy_02` | Freesound: Heavy Breathing Man/Boy.WAV | https://freesound.org/s/321669/ | CC0 (Creative Commons 0) | MP3, podgląd HQ (oryginał wymaga logowania) |
+| `Assets/_Project/Textures/Ground/stone_tiles_02/` | Stone Tiles 02 (nieregularne, szare płyty kamienne, ok. 2 x 2 m) | https://polyhaven.com/a/stone_tiles_02 | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
+| `Assets/_Project/Textures/Ground/large_grey_tiles/` | Large Grey Tiles (duże, zwietrzałe szare płyty, ok. 3 x 3 m) | https://polyhaven.com/a/large_grey_tiles | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
 
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
