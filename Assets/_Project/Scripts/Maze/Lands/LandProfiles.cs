@@ -73,18 +73,19 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// </summary>
         public static readonly LandProfile DeadForest = new LandProfile(LandKind.DeadForest)
         {
-            // Dry, pale grey-brown: warmer and greyer than the Overgrown Walls, the green film
-            // of damp stone turned a dull brown and the moss mostly gone.
-            StoneTint = new Color(1.3f, 1.25f, 1.19f, 1f),
-            StoneSaturation = 0.4f,
-            StainColor = new Color(0.9f, 0.84f, 0.74f, 1f),
-            MossAmount = 0.2f,
+            // Dry, pale warm grey: the scans' own olive cast taken out (saturation 0, the warmth
+            // comes from the tint alone), the film before the moss only a faint dusty darkening
+            // and the moss almost gone, so no green is left on the stone.
+            StoneTint = new Color(1.42f, 1.3f, 1.14f, 1f),
+            StoneSaturation = 0f,
+            StainColor = new Color(0.93f, 0.9f, 0.86f, 1f),
+            MossAmount = 0.08f,
             MossTopReach = 0.45f,
             WetBase = 0.45f,
             MossColor = new Color(0.40f, 0.33f, 0.25f, 1f),
-            LichenColor = new Color(0.70f, 0.64f, 0.54f, 1f),
+            LichenColor = new Color(0.74f, 0.70f, 0.64f, 1f),
             LichenAmount = 0.9f,
-            MossSaturation = 0.1f,
+            MossSaturation = 0f,
             StreakAmount = 0.65f,
 
             UsesDryGround = true,

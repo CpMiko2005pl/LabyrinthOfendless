@@ -1,5 +1,14 @@
 # Dziennik prac
 
+## Martwy Las, część 2c: drzewa, kamień, noc, brama (claude9 po claude2, pakiet J, 2026-12-12)
+
+- **Drzewa**: `PropKind.DeadOak`, `DeadOakSmall`, `DeadAsh`, `DeadAshTall` (43–46) z modeli gpt3 (`Models/Props/Generated/dead_trees/`, własne materiały, `PropSetBuilder` z `OwnMaterials` i `KeepOrigin`). Rozmiar w `PropCatalog` to granice modelu, kolider to kapsuła na pniu (3 m, promień 0,32–1,04 m). W korytarzu (`CorridorTree` 0,3) jesiony i mały dąb stoją po stronie pasa, pień do krawędzi przejścia, korona obracana o 90° i ściskana w poprzek, żeby nie wchodziła w mury (najmniej 45 % szerokości). Na zakrętach jesion w zewnętrznym narożniku. W komorach 1–3 grupy po 2–4 drzewa, dęby częściej, korona w obrysie komory. Pas korytarza trzyma się strony, po której leżą bloki z wyrwy (inaczej drzewo i blok zamykały przejście, region (1,2) ziarna 1977). Testy: korony nie wchodzą w mury ani poza komorę, drzewo w ≥ 50 % prostych odcinków, przejścia drożne; `DeadForest` 13/13.
+- **Kamień**: `StoneSaturation` 0 (oliwka skanu znika, ciepło tylko z `StoneTint` 1,42/1,3/1,14), `StainColor` prawie neutralny, mchu 0,08, porosty szare. Inne krainy bez zmian.
+- **Noc**: `NightLift` 1,4 → 0,15, `NightTint` chłodny i ciemniejszy (0,6/0,66/0,78). Niebo wyraźnie ciemniejsze od muru w latarce, korony odcinają się na jego tle.
+- **Liczby** (8 regionów leśnych, ziarna 1977 i 42): rekwizytów na region 2556 → 3055 (korytarze 1530), w tym 766 drzew stojących (656 w korytarzach); generowanie regionu mediana 55,7 ms (47,4–60,5) wobec 54–59 ms. GPU nie mierzyłem; drzewo ma 11 tys. trójkątów na LOD0, warto to sprawdzić.
+- **Zrzuty** 960×540: `look_deadforest_corridor_v12.png` dobry (jesion z bliska, drugi w głębi, kamień szary bez zieleni; broń w kadrze), `look_deadforest_night_v12.png` dobry (latarka na pniu i murze, niebo ciemnoszare, korona czarna na niebie), `look_deadforest_gate_v12.png` dobry (zmierzch, łuk z filarami zajmuje ok. 60 % kadru, pochodnie świecą lokalnie; u stóp muru granicznego zielony pas mchu sąsiedniej krainy), `look_deadforest_vs_overgrown_v12.png` (ten sam korytarz: suchy ciepły kamień i ściółka wobec zielonego mchu i mokrego bruku). Ściśnięty dąb przy murze wygląda na spłaszczony.
+- **Nie zrobione** (tryb oszczędny): pełne `test` i `smoke`. `ChamberDresserTests` padały, bo w edytorze był wymuszony Martwy Las jako region startowy; przywrócone.
+
 ## Układ pauzy, ekranu śmierci i strona „Sterowanie” (claude20, 2026-12-12)
 
 - **Przejęte po gpt1**: gpt1 zaczął poprawkę w `UI/RunMenu.cs`, `UI/RunMenuPages.cs` i `Tests/Editor/UI/RunMenuPagesTests.cs` (stos wierszy liczony w kodzie, wszystkie łącza w jednej kolumnie, zmniejszanie całego panelu, gdy stos się nie mieści) i przerwał go limit o 21:47. Zastąpiłem tę wersję (kopia w `AgentScripts/claude20/*.gpt1.cs`). Zostawiłem z niej: osobny wiersz na ostrzeżenie, `Close()` bez zapisu `PlayerPrefs` w EditMode, wspólne `Leave()` i przyciemnioną ilustrację pod „Sterowaniem”.

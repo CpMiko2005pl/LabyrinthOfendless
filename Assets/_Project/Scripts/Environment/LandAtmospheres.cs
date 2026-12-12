@@ -64,10 +64,11 @@ namespace LabyrinthOfEndless.Environment
             FallingLeaves = 1f,
             Dryness = 1f,
 
-            // Night: a pale, cold overcast glow over the bare crowns, so trunks stand black
-            // against the sky and shapes read a few metres off without a light.
-            NightLift = 1.4f,
-            NightTint = new Color(0.86f, 0.92f, 1.06f, 1f),
+            // Night: a dim, cold overcast over the bare crowns, darker than the base night so a
+            // wall in the torch's beam stays well above the sky, yet still lighter than the
+            // trunks and walls, which stand black against it.
+            NightLift = 0.15f,
+            NightTint = new Color(0.6f, 0.66f, 0.78f, 1f),
         };
 
         /// <summary>The atmosphere of a land.</summary>
