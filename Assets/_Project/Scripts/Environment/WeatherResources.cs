@@ -53,6 +53,24 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>Thunder of far strikes: a low roll.</summary>
         public AudioClip[] ThunderFar { get => _thunderFar; set => _thunderFar = value ?? new AudioClip[0]; }
 
+        /// <summary>Destroys an object the weather made for itself, in Play Mode or out of it (tests).</summary>
+        internal static void Release(Object obj)
+        {
+            if (obj == null)
+            {
+                return;
+            }
+
+            if (Application.isPlaying)
+            {
+                Destroy(obj);
+            }
+            else
+            {
+                DestroyImmediate(obj);
+            }
+        }
+
         /// <summary>Loads the asset, or a stand-in whose shaders are found by name and which has no textures or sounds.</summary>
         public static WeatherResources Load()
         {

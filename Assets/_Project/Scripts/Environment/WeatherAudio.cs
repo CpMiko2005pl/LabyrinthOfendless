@@ -136,7 +136,7 @@ namespace LabyrinthOfEndless.Environment
         {
             if (_host != null)
             {
-                Object.Destroy(_host);
+                WeatherResources.Release(_host);
             }
         }
     }

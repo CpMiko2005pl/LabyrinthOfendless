@@ -339,6 +339,64 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
         }
 
         [Test]
+        public void SteadyFrames_AllocateNothing()
+        {
+            var host = new GameObject("WeatherAllocTest");
+            var eye = new GameObject("WeatherAllocCamera");
+            Camera camera = eye.AddComponent<Camera>();
+            eye.transform.position = new Vector3(-6000f, 1.7f, 6000f);
+            WeatherResources resources = WeatherResources.Load();
+            var schedule = new WeatherSchedule(5u, Atmosphere.WeatherPreset.Storm);
+            var occlusion = new RainOcclusion();
+            var rain = new RainRenderer(host.transform, resources, occlusion);
+            var smoke = new SmokeSystem(host.transform, resources);
+            var audio = new WeatherAudio(host.transform, resources);
+            var random = new WeatherRandom(9u);
+            var strike = LightningModel.Create(ref random, 1f);
+            float wetness = 0.5f;
+            try
+            {
+                smoke.SetSeed(1977);
+                void Frame(int i)
+                {
+                    schedule.Advance(0.016f);
+                    WeatherLook look = schedule.Look;
+                    wetness = WeatherModel.StepWetness(wetness, look.Rain, look.DryWetness, 0.016f);
+                    LightningModel.Flash(strike, i * 0.01f);
+                    occlusion.Update(eye.transform.position);
+                    rain.Draw(camera, look.Rain, RainRenderer.WindVelocity(Vector3.right, look.Wind), 0.016f);
+                    smoke.Draw(camera, Vector3.right * look.Wind, 0.5f, look.Rain);
+                    audio.Tick(0.016f, look.Rain, 0f);
+                }
+
+                for (int i = 0; i < 200; i++)
+                {
+                    Frame(i);
+                }
+
+                long before = System.GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 300; i++)
+                {
+                    Frame(i);
+                }
+
+                long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+                Assert.That(rain.VisibleDrops, Is.GreaterThan(0), "it rains");
+                Assert.That(smoke.PlumesDrawn, Is.GreaterThan(0), "far fires smoke");
+                Assert.That(allocated, Is.EqualTo(0), "bytes allocated in 300 steady frames");
+            }
+            finally
+            {
+                audio.Dispose();
+                smoke.Dispose();
+                rain.Dispose();
+                occlusion.Dispose();
+                Object.DestroyImmediate(eye);
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void RainOcclusion_SlotsWrapAroundTheMap()
         {
             Assert.That(RainOcclusion.SlotOf(0, 0), Is.EqualTo(0));

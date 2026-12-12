@@ -162,17 +162,17 @@ namespace LabyrinthOfEndless.Environment
         {
             if (_host != null)
             {
-                UnityEngine.Object.Destroy(_host);
+                WeatherResources.Release(_host);
             }
 
             if (_mesh != null)
             {
-                UnityEngine.Object.Destroy(_mesh);
+                WeatherResources.Release(_mesh);
             }
 
             if (_material != null)
             {
-                UnityEngine.Object.Destroy(_material);
+                WeatherResources.Release(_material);
             }
         }
 

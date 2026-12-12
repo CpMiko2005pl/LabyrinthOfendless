@@ -139,6 +139,10 @@ namespace LabyrinthOfEndless.Environment
                 }
             }
 
+            // A hideout's roof is collided only from below, where the player stands under it; a
+            // drop comes from above. Back faces count for these rays only.
+            bool backfaces = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;
             int budget = _pendingCount > CellCount / 4 ? BurstCells : SteadyCells;
             for (int i = 0; i < CellCount && budget > 0 && _pendingCount > 0; i++)
             {
@@ -166,6 +170,8 @@ namespace LabyrinthOfEndless.Environment
                 }
             }
 
+            Physics.queriesHitBackfaces = backfaces;
+
             Upload();
         }
 
@@ -180,19 +186,7 @@ namespace LabyrinthOfEndless.Environment
 
         public void Dispose()
         {
-            if (_texture == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(_texture);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(_texture);
-            }
+            WeatherResources.Release(_texture);
         }
 
         private void Measure(int slot, int x, int z, float eyeY)
