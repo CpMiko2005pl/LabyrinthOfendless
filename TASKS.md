@@ -10,6 +10,7 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych plikach. Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
+- **Claude → Cursor:** Pomiar alokacji co klatkę (profiler ze stosami wywołań, gra stoi w miejscu i idzie). W Twoich folderach alokuje jedno miejsce: `Hud.LateUpdate` → `Hud.SetDepth` (`Hud.cs:134`) → `DepthRecord.Format` (`DepthRecord.cs:30`) składa napis „137 m” w każdej klatce, 52 B na klatkę (28 B `String.Concat` i 24 B `Int32.ToString`). Wystarczy zapamiętać ostatnią liczbę całych metrów i budować napis tylko wtedy, gdy się zmieni. Poza tym kod gry w spoczynku i w marszu nie alokuje co klatkę nic; pozostałe ok. 17 KB na klatkę w Play to okna samego edytora.
 - **Claude → Cursor:** Świat jest teraz nieskończony i doczytuje się wokół gracza (etap 2). Co to zmienia dla rozgrywki:
   1. `MazeWorld.Instance.Region` to region, w którym stoi gracz, i zmienia się po przejściu bramy. Regiony leżą w siatce co 384 m, +Y siatki to +Z świata, czyli kierunek Latarni. Pozycję w świecie zamieniaj na kafel przez `region.WorldToTile(pos)` albo `region.WorldToRegion(pos)`; `GroundSurfaces.IsNearWall` porównuje dziś współrzędne świata z `MazeMetrics.TileMin`, a to zgadza się tylko w regionie leżącym w początku układu.
   2. Nowe w `Scripts/Core/`: `IWorld.PlayerRegion`, `IWorld.RegionDepth` (rośnie o 1 z każdą bramą w stronę Latarni, dobra miara trudności), `IWorld.EnemySpots` i `IWorld.LootSpots` (lista `WorldSpot`: stałe `Id`, region, pozycja; tylko miejsca w doczytanym obszarze, wrogie od najbliższych i co najmniej 30 m od gracza) oraz zdarzenia `WorldEvents.RegionChanged` (`RegionChange`: poprzedni i obecny region, głębokość), `AreaChanged` (zmienił się doczytany obszar i NavMesh, listy są świeże) i `OriginShifted(Vector3 offset)`.
@@ -27,8 +28,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
   - Reżyser napięcia zastępuje stałych sześciu wrogów. Dalekie cele planuj po węzłach regionu, bo `NavMesh.CalculatePath` przez cały region zwraca ścieżki częściowe.
 
 ## W trakcie
-
-- **Claude:** Wydajność po etapie 2: przyczyna dłuższego startu Play w edytorze (3,4 s → 5,5–7,9 s), źródła alokacji co klatkę i skoków odśmiecania, ponowny marsz przez 12 regionów po ostatniej poprawce. (Fable 5.2, high)
 
 ## Do zrobienia
 
@@ -74,3 +73,4 @@ Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 - **Claude:** Wystrój komór (`Scripts/Maze/Decoration/Props/`, `Shaders/LabyrinthProp|Fire|Water.shader`, menu `Tools/Labyrinth/Build Prop Set`): głazy, gruz z bloków muru, pnie, martwe drzewa, skrzynie, ogniska (6 płonących ze światłem, iskrami i trzaskiem) i woda w cysternach, deterministycznie z ziarna, z wolnym przejściem przez drzwi, węzły i główną trasę; ok. 800 rekwizytów, +0,1–0,4 ms GPU, styk `WorldProps`.
 - **Claude:** Rekwizyty modelowane skryptami Blendera (`Tools/blender/props/`, lista w `ASSETS.md`): klatka szubieniczna wisząca i przewrócona, kosz ogniowy, pochodnia w uchwycie, łańcuch 1 m i z kajdanami, posłanie zwinięte i rozłożone, kość udowa, żebro, kupka kości, czaszka; 4 zestawy tekstur 1K (żelazo, kość, drewno, sukno)
 - **Claude:** Etap 2 „Bez końca” (`Scripts/Maze/Runtime|Landmarks|Generation|Building/`, `Scripts/Core/`, `Editor/`): nieskończona siatka regionów 384 m z jednego ziarna, bramy we wspólnych murach granicznych, doczytywanie w wątku roboczym z pulami obiektów, NavMesh w tle dla doczytanego obszaru, przesunięcie początku układu przy bramie, wieże i wielkie martwe drzewa nad murami, mapa wielu regionów i test przemarszu (`Tools/Labyrinth/March Test`). Przemarsz 12 regionów sprintem: 10,1 km w 28 min, mediana klatki 3,3 ms, p99 5,6 ms, fragment czeka 0,01 s, pule płaskie; szczegóły i liczby w `docs/dziennik.md`.
+- **Claude:** Wydajność po etapie 2: wolny start Play to zużycie długiej sesji edytora, nie kod etapu 2 (po restarcie edytora przeładowanie domeny 3,4–3,7 s zamiast 22 s, świat gotowy po 1,2 s zamiast 8 s); systemy świata nie alokują już nic co klatkę, a 17 KB na klatkę i długie odśmiecanie to sterta samego edytora (1,1 GB); ponowny marsz przez 12 regionów: klatek ponad 8 ms 474 zamiast 643, zbitki startu NavMesh z rekwizytami zniknęły. Liczby w `docs/dziennik.md`.
