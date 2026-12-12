@@ -9,6 +9,10 @@
         "LabyrinthOfEndless.Combat",
         "LabyrinthOfEndless.Items",
         "LabyrinthOfEndless.Weapons",
+        "LabyrinthOfEndless.Traps",
+        "LabyrinthOfEndless.Notes",
+        "LabyrinthOfEndless.Vignettes",
+        "LabyrinthOfEndless.Trade",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

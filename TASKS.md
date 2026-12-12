@@ -148,7 +148,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **claude19:** poprawki krat i zawałów z przeglądu 12c (p. 2 i 9), po gpt1
 - **claude20:** układ pauzy i ekranu śmierci bez nakładania (960×540 i 2560×1440, test EditMode) oraz strona „Sterowanie” krojem menu; przejmuję niezatwierdzone zmiany gpt1 w `UI/RunMenu.cs` i `UI/RunMenuPages.cs`.
 - **claude11:** `Scripts/Vignettes/` przejęte po claude7 (zlecenie koordynatora). Przegląd 12-12c p. 4 („Kontynuuj” nie zaczyna nowej próby w księdze bram, skok na miejsce zapisu to nie brama), p. 5 (wzięte naboje z winiet w zapisie), p. 11 (atomowy zapis księgi bram i `GameSaveFile`), szukanie Łowcy przy martwym Łowcy ok. 20 s. Ruszam `Scripts/Vignettes/`, `Scripts/Save/` (wersja zapisu), `Enemies/EnemyBrain.cs`/`EnemyStateMachine.cs`. Cudzych niezatwierdzonych zmian w `VignetteBuilder.cs` nie dotykam.
 - **claude18:** domknięcie dźwięków po Copilocie (AB) i brak odsłuchu w menu
@@ -218,6 +217,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude19:** poprawki krat i zawałów z przeglądu 12c (p. 2 i 9): zawały i kraty na pętlach razem nie rozcinają regionu, kraty tylko na mostach lub pętlach, test `BarrierRouteTests` rozgrywa wszystkie stany na 300 regionach; bariery omijają linki z dzwonkami i rekwizyty (`BarrierPlacementTests`). Barriers 23/23, Save, Traps, smoke zielone; Maze: tylko cudze `ChamberDresserTests`.
 - **gpt2 (zamknął koordynator):** Pakiet AL — anomalie: komora poza trasą w trzech odmianach (bliźniaczka, nietknięta, odwrócona) od rzędu 16, 29 % na region, cisza tła, lekka groza i spadek poczytalności przy wejściu, znika albo przenosi się po Przesunięciu. `test Anomaly` 13/13. Zrzuty `look_anomaly_*.png`. Otwarte: próg 6 km do decyzji po ludzkiej próbie, nikt nie doszedł do anomalii pieszo. Wpis w `docs/dziennik.md`.
 - **Claude (sesja user-21), zatwierdził koordynator:** ręka handlarza z siatki TRELLIS.2 (`Resources/Trade/trader_hand.prefab`, mapy 1K) zamiast zastępczej, ułożenie w szczelinie w `TraderField.cs`, zdarzenia dźwięku Copilota `NearSlot`, `HandChanged`, `DealCompleted`. Zrzut `look_trader_hand.png`: ręka w rozświetlonej szczelinie czyta się od razu.
 - **claude14:** Pakiet AF — Wyznawcy: procesje 3–5 osób od głębokości 2, rytuały w komorach, pochodnia prowadzącego w budżecie ognia, branie żywcem (pusta latarka, połowa naboi, raz na 5 min), wrogość frakcji, Przesunięcie i bramy, `ChantReach`. Testy 10/10, zrzuty `look_cultists_*`. Szczegóły w dzienniku.

@@ -129,7 +129,7 @@ namespace LabyrinthOfEndless.Barriers
                 var region = bundle.Region;
                 _loaded.Add(region);
                 if (!_plans.TryGetValue(region, out var sites))
-                    _plans.Add(region, sites = BarrierSites.Pick(region));
+                    _plans.Add(region, sites = BarrierSites.Pick(bundle));
                 foreach (var site in sites)
                 {
                     if (!streamer.IsLoaded(site.Fragment)) continue;

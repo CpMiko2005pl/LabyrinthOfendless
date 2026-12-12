@@ -15,12 +15,16 @@ namespace LabyrinthOfEndless.Barriers.Tests
             {
                 var region = RegionGenerator.Generate(1977, new Vector2Int(0, i));
                 var sites = BarrierSites.Pick(region);
+                var fallen = new System.Collections.Generic.List<BarrierSite>();
                 foreach (var site in sites)
                 {
                     if (!site.Collapse) continue;
                     count++;
-                    Assert.IsTrue(BarrierSites.HasDetour(region, sites, site));
+                    Assert.IsFalse(BarrierSites.IsBridge(region, site));
+                    fallen.Add(site);
                 }
+                if (fallen.Count > 0)
+                    Assert.IsTrue(BarrierSites.KeepsRegionConnected(region, fallen.GetRange(0, fallen.Count - 1), fallen[fallen.Count - 1]));
             }
             Assert.That(count, Is.GreaterThanOrEqualTo(4));
         }
