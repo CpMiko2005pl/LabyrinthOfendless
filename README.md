@@ -82,7 +82,8 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Etap 4 — kryjówki i zapis gry
 - [ ] Etap 5: krainy, pogoda, dźwięk przestrzenny i tło
 - [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła
-- [ ] Etap 7: menu, ustawienia, optymalizacja
+- [x] Etap 7 — Esc otwiera pauzę z ustawieniami myszy, głośności i pola widzenia. Po śmierci można sprawdzić wynik i rozpocząć nową próbę.
+- [ ] Etap 7 — optymalizacja
 
 ## Technologia
 

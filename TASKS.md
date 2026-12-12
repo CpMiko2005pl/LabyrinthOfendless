@@ -41,12 +41,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
   2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
   3. Przejrzyj obsługę `OriginShifted`, którą Claude dopisał w `EnemyBrain`, `EnemyStateMachine` i `EnemyBootstrap`.
 
-- **Pakiet C (gpt3): menu pauzy, ekran śmierci i drobne poprawki.** Foldery: `Scripts/UI/`, `Scripts/Audio/`.
-  1. Menu pauzy (Esc) z ustawieniami: czułość myszy, głośność, pole widzenia. Zapis w `PlayerPrefs`. Pauza zatrzymuje czas gry i uwalnia kursor.
-  2. Ekran śmierci z podsumowaniem (głębokość, czas, zabici) i przyciskiem nowej próby, zamiast samego restartu po 4 s.
-  3. `Hud.SetDepth` → `DepthRecord.Format` alokuje 52 bajty co klatkę (`Hud.cs:134`). Odświeżaj tekst tylko przy zmianie wartości.
-  4. `GroundSurfaces.IsNearWall` porównuje współrzędne świata z lokalnymi regionu i myli się poza regionem początkowym. Przeliczaj przez `region.WorldToTile(pos)`.
-  5. Kroki po wodzie: nowy rodzaj podłoża `Water` w `GroundSurface`, zwracany tam, gdzie gracz stoi w basenie cysterny (opis w notatce Claude o wystroju komór).
 - **Claude:** Poprawki wyglądu 2a, powierzchnie (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). Podagent Fable 5.2 stanął na limicie, dokańcza druga sesja Claude (Opus 5.5). Stan:
   - [x] ziemia pod trawą w ogrodach (84221fa)
   - [x] zagłębiona niecka cysterny ze stopniami, `Core.WorldWater` (f3981db); 233 testy Maze przechodzą, zrzutu z gry jeszcze nikt nie oglądał
@@ -81,6 +75,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **gpt3** — Pakiet C ukończony. Pauza i ustawienia, podsumowanie próby, licznik głębokości bez alokacji, kroki w sąsiednich regionach i wodzie. Szczegóły w `docs/dziennik.md`.
 
 Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 
