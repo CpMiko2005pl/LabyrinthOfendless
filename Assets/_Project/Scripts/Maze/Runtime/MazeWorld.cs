@@ -41,9 +41,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private const float ViewerTurnCosine = 0.966f;
         private const float ViewerInterval = 0.5f;
 
-        // The player counts as inside the next region once they have cleared its boundary wall.
-        private const float BorderBefore = 1.5f;
-        private const float BorderAfter = 3.5f;
+        /// <summary>The player still counts as inside a region this far south or west of its corner, metres.</summary>
+        public const float BorderBefore = 1.5f;
+
+        /// <summary>The player still counts as inside a region this far past its north or east edge: the boundary wall and a step more, metres.</summary>
+        public const float BorderAfter = 3.5f;
 
         private readonly List<Vector3> _enemySpawnPoints = new List<Vector3>(64);
         private readonly List<WorldSpot> _enemySpots = new List<WorldSpot>(64);
@@ -74,7 +76,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// Whether the world re-centres itself on the player's region when they pass a gate
         /// (see <see cref="WorldEvents.OriginShifted"/>).
         /// </summary>
-        public static bool OriginShiftEnabled { get; set; }
+        public static bool OriginShiftEnabled { get; set; } = true;
 
         /// <summary>The world that exists right now (ready or still building), or null.</summary>
         public static MazeWorld Instance { get; private set; }
@@ -196,6 +198,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 Debug.Log($"[MazeWorld] No complete '{MazeVisualSettings.ResourcePath}' asset in Resources: using plain grey materials. Run Tools/Labyrinth/Build World Materials.");
             }
 
+            WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
             _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
             _streamer.Loaded += OnFragmentLoaded;
             _streamer.Unloading += OnFragmentUnloading;
@@ -366,21 +369,30 @@ namespace LabyrinthOfEndless.Maze.Runtime
             VegetationSystem.Instance?.SetFocus(_viewerPosition);
         }
 
-        private void UpdatePlayerRegion()
+        /// <summary>
+        /// Which region the player is in, given the region they were in and where they stand
+        /// relative to its corner (x, z). The region changes only once the player has cleared
+        /// the boundary wall, so standing in a gateway does not flip it back and forth.
+        /// </summary>
+        public static Vector2Int TrackRegion(in StreamingPlanner.Grid grid, Vector2Int region, Vector2 local)
         {
-            StreamingPlanner.Grid grid = _streamer.Grid;
-            Vector3 local = _viewerPosition - _streamer.RegionPosition(PlayerRegion);
-            Vector2Int region = PlayerRegion;
             if (local.x < -BorderBefore || local.x > grid.PitchX + BorderAfter)
             {
                 region.x += Mathf.FloorToInt(local.x / grid.PitchX);
             }
 
-            if (local.z < -BorderBefore || local.z > grid.PitchZ + BorderAfter)
+            if (local.y < -BorderBefore || local.y > grid.PitchZ + BorderAfter)
             {
-                region.y += Mathf.FloorToInt(local.z / grid.PitchZ);
+                region.y += Mathf.FloorToInt(local.y / grid.PitchZ);
             }
 
+            return region;
+        }
+
+        private void UpdatePlayerRegion()
+        {
+            Vector3 local = _viewerPosition - _streamer.RegionPosition(PlayerRegion);
+            Vector2Int region = TrackRegion(_streamer.Grid, PlayerRegion, new Vector2(local.x, local.z));
             if (region == PlayerRegion)
             {
                 return;
@@ -411,7 +423,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             VegetationSystem.Instance?.Shift(offset);
             PropSystem.Instance?.Shift(offset);
-            WorldOrigin.Publish(_streamer.RegionPosition(Vector2Int.zero));
+            WorldOrigin.Publish(_streamer.OriginRegion, _streamer.Grid.PitchX, _streamer.Grid.PitchZ);
             Physics.SyncTransforms();
             OriginShiftCount++;
 
@@ -565,7 +577,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _streamer?.Dispose();
             _navMesh?.Dispose();
             _navMesh = null;
-            WorldOrigin.Publish(Vector3.zero);
+            WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
 
             _materials?.Release();
             _materials = null;

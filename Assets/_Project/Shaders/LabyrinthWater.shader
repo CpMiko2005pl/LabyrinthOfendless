@@ -125,7 +125,7 @@ Shader "Labyrinth/Water"
                 // strength and gusts decide how rough the surface is.
                 float2 wind = _LabyrinthWind.xz;
                 float2 across = float2(-wind.y, wind.x);
-                float2 baseUV = positionWS.xz / (_RippleScale * 24.0);
+                float2 baseUV = LabyrinthPatternPosition(positionWS).xz / (_RippleScale * 24.0);
                 float2 uvA = baseUV + wind * (_LabyrinthWindPhase.x * 0.0035);
                 float2 uvB = baseUV * 2.3 + across * (_LabyrinthWindPhase.y * 0.0021) + wind * (_LabyrinthWindPhase.x * 0.006);
                 half power = LabyrinthWindPower(LabyrinthWindSpace(positionWS));

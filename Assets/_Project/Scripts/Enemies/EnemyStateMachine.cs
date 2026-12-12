@@ -49,7 +49,7 @@ namespace LabyrinthOfEndless.Enemies
         public float TimeInState { get; private set; }
 
         /// <summary>The lair the enemy wanders around and returns to.</summary>
-        public Vector3 Home { get; }
+        public Vector3 Home { get; private set; }
 
         /// <summary>Where the player was last seen, or where the last hit came from.</summary>
         public Vector3 LastKnownTargetPosition { get; private set; }
@@ -288,6 +288,17 @@ namespace LabyrinthOfEndless.Enemies
             SetDestination(point);
             _nextSearchMoveAt = -1f;
             Enter(EnemyState.Search);
+        }
+
+        /// <summary>The world has re-centred itself: every remembered place moves by the same offset.</summary>
+        public void Shift(Vector3 offset)
+        {
+            _position += offset;
+            Home += offset;
+            LastKnownTargetPosition += offset;
+            ChaseOrigin += offset;
+            PointOfInterest += offset;
+            Destination += offset;
         }
 
         private void SetDestination(Vector3 point)

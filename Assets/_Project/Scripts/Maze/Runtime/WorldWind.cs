@@ -69,6 +69,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// </summary>
         public static float SampleGust(Vector3 worldPosition)
         {
+            // The gusts stay where they are when the origin of the world shifts.
+            worldPosition += WorldOrigin.PatternOffset;
             float along = worldPosition.x * s_direction.x + worldPosition.z * s_direction.z - (float)s_gustTravel;
             float across = worldPosition.z * s_direction.x - worldPosition.x * s_direction.z;
             float broad = Mathf.Sin(along * 0.11f + Mathf.Sin(across * 0.07f) * 1.3f);

@@ -41,6 +41,22 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _camera = GetComponent<Camera>();
         }
 
+        private void OnEnable()
+        {
+            LabyrinthOfEndless.Core.WorldEvents.OriginShifted += OnOriginShifted;
+        }
+
+        private void OnDisable()
+        {
+            LabyrinthOfEndless.Core.WorldEvents.OriginShifted -= OnOriginShifted;
+        }
+
+        // The world has re-centred itself; the camera moves along, so nothing changes on screen.
+        private void OnOriginShifted(Vector3 offset)
+        {
+            transform.position += offset;
+        }
+
         private void Update()
         {
             if (AnotherMainCameraExists())

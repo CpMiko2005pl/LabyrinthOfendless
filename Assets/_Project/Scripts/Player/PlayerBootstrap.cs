@@ -16,6 +16,17 @@ namespace LabyrinthOfEndless.Player
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.Unloaded -= OnWorldUnloaded;
             WorldEvents.Unloaded += OnWorldUnloaded;
+            WorldEvents.OriginShifted -= OnOriginShifted;
+            WorldEvents.OriginShifted += OnOriginShifted;
+        }
+
+        // The world re-centres itself on the player's region; the player moves with it.
+        private static void OnOriginShifted(Vector3 offset)
+        {
+            if (PlayerCharacter.Instance != null)
+            {
+                PlayerCharacter.Instance.Motor.Shift(offset);
+            }
         }
 
         private static void OnWorldReady(IWorld world)

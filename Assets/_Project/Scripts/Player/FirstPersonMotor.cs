@@ -110,6 +110,20 @@ namespace LabyrinthOfEndless.Player
             _groundStateStale = true;
         }
 
+        /// <summary>
+        /// The world has re-centred itself (<c>WorldEvents.OriginShifted</c>): the body moves by
+        /// the same offset and keeps its speed, stance and footing, so nothing is felt.
+        /// </summary>
+        public void Shift(Vector3 offset)
+        {
+            bool wasEnabled = _controller.enabled;
+            _controller.enabled = false;
+            transform.position += offset;
+            _controller.enabled = wasEnabled;
+            _mantleFrom += offset;
+            _mantleTo += offset;
+        }
+
         public void Tick(in PlayerInputFrame input, float deltaTime)
         {
             if (deltaTime <= 0f || _settings == null)

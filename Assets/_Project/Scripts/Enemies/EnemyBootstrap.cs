@@ -19,6 +19,20 @@ namespace LabyrinthOfEndless.Enemies
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.Unloaded -= OnWorldUnloaded;
             WorldEvents.Unloaded += OnWorldUnloaded;
+            WorldEvents.OriginShifted -= OnOriginShifted;
+            WorldEvents.OriginShifted += OnOriginShifted;
+        }
+
+        // The world re-centres itself on the player's region; every enemy moves with it.
+        private static void OnOriginShifted(Vector3 offset)
+        {
+            foreach (EnemyCharacter enemy in EnemyCharacter.All)
+            {
+                if (enemy != null && enemy.Brain != null)
+                {
+                    enemy.Brain.Shift(offset);
+                }
+            }
         }
 
         /// <summary>The config from Resources, or one with the defaults while the asset does not exist.</summary>

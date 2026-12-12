@@ -2,6 +2,7 @@ using System.Globalization;
 using LabyrinthOfEndless.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace LabyrinthOfEndless.Environment
 {
@@ -138,6 +139,7 @@ namespace LabyrinthOfEndless.Environment
             _grade = new ImageGrade(transform);
 
             WorldEvents.Subscribe(OnWorldReady);
+            WorldEvents.OriginShifted += OnOriginShifted;
             Apply(true);
         }
 
@@ -150,6 +152,7 @@ namespace LabyrinthOfEndless.Environment
 
             Instance = null;
             WorldEvents.Unsubscribe(OnWorldReady);
+            WorldEvents.OriginShifted -= OnOriginShifted;
 
             if (_reflection != null)
             {
@@ -220,6 +223,17 @@ namespace LabyrinthOfEndless.Environment
             }
 
             return jumped;
+        }
+
+        // The whole world and the camera have just jumped by the same offset. The picture is the
+        // same, but the temporal history (anti-aliasing) belongs to the old place: start it anew.
+        private static void OnOriginShifted(Vector3 offset)
+        {
+            Camera camera = Camera.main;
+            if (camera != null && camera.TryGetComponent(out UniversalAdditionalCameraData data))
+            {
+                data.resetHistory = true;
+            }
         }
 
         private void OnWorldReady(IWorld world)

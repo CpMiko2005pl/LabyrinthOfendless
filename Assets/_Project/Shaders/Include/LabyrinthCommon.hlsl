@@ -8,6 +8,8 @@
 // Every global of the project is named _Labyrinth...
 // -----------------------------------------------------------------------------------------
 
+#include "LabyrinthOrigin.hlsl"
+
 // 0 = dry, 1 = soaked. Driven by the weather; WorldWetness.cs (Scripts/Maze/Runtime) sets the default.
 float _LabyrinthWetness;
 
@@ -53,6 +55,9 @@ struct LabyrinthProjection
 
 LabyrinthProjection LabyrinthProject(float3 positionWS, half3 normalWS)
 {
+    // The textures stay where they are when the origin of the world shifts.
+    positionWS = LabyrinthPatternPosition(positionWS);
+
     LabyrinthProjection projection;
     half3 a = abs(normalWS);
 

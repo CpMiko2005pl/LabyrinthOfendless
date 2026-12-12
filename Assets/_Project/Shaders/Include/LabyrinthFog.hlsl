@@ -1,6 +1,8 @@
 #ifndef LABYRINTH_FOG_INCLUDED
 #define LABYRINTH_FOG_INCLUDED
 
+#include "LabyrinthOrigin.hlsl"
+
 // =========================================================================================
 // The fog of the labyrinth, in one place. Include after URP's Core.hlsl.
 //
@@ -85,7 +87,7 @@ half LabyrinthFogAmount(float3 positionWS)
 
     // The banks are read a little short of the surface, so they slide over it with the
     // camera instead of looking painted on.
-    float2 noiseUV = (_WorldSpaceCameraPos.xz + toPoint.xz * 0.7) * _LabyrinthFogShape.z + _LabyrinthFogOffset.xy;
+    float2 noiseUV = (_WorldSpaceCameraPos.xz + _LabyrinthOrigin.xz + toPoint.xz * 0.7) * _LabyrinthFogShape.z + _LabyrinthFogOffset.xy;
     half noise = SAMPLE_TEXTURE2D_LOD(_LabyrinthNoise, sampler_LinearRepeat, noiseUV, 0).r;
     float banks = 1.0 + _LabyrinthFogShape.y * (noise * 2.0 - 1.0);
 

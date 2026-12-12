@@ -119,7 +119,8 @@ void LabyrinthPropFragment(
 
     // Moss and green stain on whatever faces the sky, in patches of the world noise; the
     // noise is read in world space, so a row of props does not repeat one pattern.
-    half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, input.positionWS.xz / 9.0 + input.positionWS.y * 0.05);
+    float3 patternWS = LabyrinthPatternPosition(input.positionWS);
+    half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz / 9.0 + patternWS.y * 0.05);
     half facingUp = saturate((detailNormal.y * 0.6 + geometricNormal.y * 0.4 - 0.2) / 0.55);
     half patches = noise.g * 0.55 + noise.b * 0.25 + user.z * 0.4;
     half heightAboveGround = max(input.positionWS.y, 0.0);

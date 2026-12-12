@@ -418,6 +418,31 @@ namespace LabyrinthOfEndless.Enemies
             return remaining <= _agent.stoppingDistance + ReachedSlack;
         }
 
+        /// <summary>
+        /// The world has re-centred itself (<c>WorldEvents.OriginShifted</c>): the body and
+        /// everything it remembers move by the same offset, and the path is planned again on
+        /// the NavMesh, which has moved as well.
+        /// </summary>
+        public void Shift(Vector3 offset)
+        {
+            Machine?.Shift(offset);
+            _seenTargetPosition += offset;
+            _noisePosition += offset;
+            _damageOrigin += offset;
+            _lastChaseTarget += offset;
+            if (_agent != null && _agent.enabled)
+            {
+                _agent.Warp(transform.position + offset);
+            }
+            else
+            {
+                transform.position += offset;
+            }
+
+            _appliedDestinationVersion = -1;
+            _forceRepath = true;
+        }
+
         private void SetAgentDestination(Vector3 point)
         {
             if (NavMesh.SamplePosition(point, out NavMeshHit hit, DestinationSampleRadius, NavMesh.AllAreas))

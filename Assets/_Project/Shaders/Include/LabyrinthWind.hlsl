@@ -15,12 +15,15 @@
 //                        w: gustiness 0..1: 0 blows evenly, 1 swings between lulls and gusts
 // =========================================================================================
 
+#include "LabyrinthOrigin.hlsl"
+
 float4 _LabyrinthWind;
 float4 _LabyrinthWindPhase;
 
 // Coordinates of a place along and across the wind, metres.
 float2 LabyrinthWindSpace(float3 positionWS)
 {
+    positionWS = LabyrinthPatternPosition(positionWS);
     float2 direction = _LabyrinthWind.xz;
     return float2(dot(positionWS.xz, direction), dot(positionWS.xz, float2(-direction.y, direction.x)));
 }
