@@ -22,9 +22,9 @@ Shader "Labyrinth/Rain"
         [NoScaleOffset] _MainTex("Streak atlas", 2D) = "white" {}
         _Tiles("Streaks in the atlas", Float) = 8
         _TileAspect("Width / height of one streak tile", Float) = 0.125
-        _Opacity("Opacity", Range(0, 1)) = 0.9
-        _Brightness("Brightness", Range(0, 4)) = 1.3
-        _StreakScale("Streak length / fall in one shutter", Range(0.5, 4)) = 1.6
+        _Opacity("Opacity", Range(0, 1)) = 0.65
+        _Brightness("Brightness", Range(0, 4)) = 1.1
+        _StreakScale("Streak length / fall in one shutter", Range(0.5, 4)) = 2.0
         _RainBox("Box: x across, y high, z above the camera", Vector) = (22, 16, 3, 0)
         _RainCenter("Centre of the box, world", Vector) = (0, 0, 0, 0)
         _RainOffset("Fallen and drifted at speed 1, m (wrapped)", Vector) = (0, 0, 0, 0)
@@ -143,8 +143,11 @@ Shader "Labyrinth/Rain"
                 float acrossLength = length(across);
                 across = acrossLength > 0.001 ? across / acrossLength : float3(1.0, 0.0, 0.0);
 
-                // Too close to the eye a streak would fill the screen; a drop seen end-on is gone.
-                alpha *= saturate((toDropLength - 0.35) * 2.0) * saturate(acrossLength * 3.0);
+                // Too close to the eye a streak would cross the screen as a hard line: the eye does
+                // not focus there, so near drops fade out over the first two and a half metres.
+                // A drop seen end-on is gone; drops differ a little in how much light they catch.
+                alpha *= saturate((toDropLength - 0.6) * 0.4) * saturate(acrossLength * 3.0);
+                alpha *= lerp(0.55, 1.0, input.rank.y);
 
                 // A streak's core is about a quarter of its tile. Below a pixel and a half it is
                 // widened, and faded by as much, so its total light stays the same.
