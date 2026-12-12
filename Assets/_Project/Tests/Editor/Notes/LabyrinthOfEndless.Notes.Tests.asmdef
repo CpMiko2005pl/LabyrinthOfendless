@@ -1,0 +1,26 @@
+{
+    "name": "LabyrinthOfEndless.Notes.Tests",
+    "rootNamespace": "LabyrinthOfEndless.Tests.Editor.Notes",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Notes",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -2,6 +2,7 @@
   "entries": [
     {
       "id": "leaf-01",
+      "page": "leaf-01",
       "title": "Guzik",
       "author": "Janka, szwaczka",
       "body": "Franulku, twój płaszcz wisi na gwoździu przy studni. Przyszyłam guzik zieloną nitką, bo czarnej już nie mam. Teraz nawet po ciemku poznasz palcem, który jest twój.",
@@ -9,6 +10,7 @@
     },
     {
       "id": "leaf-02",
+      "page": "leaf-02",
       "title": "Racja",
       "author": "Bury, kwatermistrz",
       "body": "Wydałem sześć misek na pięć osób. Szóstą umyto i odstawiono na półkę, dnem do góry. Z mąki potrącę sobie.",
@@ -16,6 +18,7 @@
     },
     {
       "id": "leaf-03",
+      "page": "leaf-03",
       "title": "Poziom",
       "author": "Irena, miernicza",
       "body": "Kreska na cembrowinie wypada dokładnie na wysokości mojej dolnej wargi. Woda stoi dwie dłonie niżej. Kiedy mówię nad studnią, czuję ją w ustach.",
@@ -23,6 +26,7 @@
     },
     {
       "id": "leaf-04",
+      "page": "leaf-04",
       "title": "Podszewka",
       "author": "Janka, szwaczka",
       "body": "Wszyłam ci w podszewkę pół kromki. Jeśli ją znajdziesz dopiero jutro, umocz w wodzie. Okruchy wytrzep u siebie, bo tu już ptaki chodzą za mną z izby do izby.",
@@ -30,6 +34,7 @@
     },
     {
       "id": "leaf-05",
+      "page": "leaf-05",
       "title": "Kwit",
       "author": "Bury, kwatermistrz",
       "body": "Kto pobiera koc, stawia krzyżyk. Kto wraca bez koca, podaje nazwisko. Dzisiaj musiałem doszyć do księgi pasek papieru na same nazwiska.",
@@ -37,6 +42,7 @@
     },
     {
       "id": "leaf-06",
+      "page": "leaf-06",
       "title": "Łata",
       "author": "Irena, miernicza",
       "body": "Do pomiaru zabrakło nam łaty, więc chłopak stanął wyprostowany pod murem. Zaznaczyłam ołówkiem czubek jego głowy. Nazajutrz trzeba było drabiny, żeby zetrzeć kreskę.",
@@ -44,6 +50,7 @@
     },
     {
       "id": "leaf-07",
+      "page": "leaf-07",
       "title": "Mankiet",
       "author": "Janka, szwaczka",
       "body": "W mule znalazłam sam mankiet. Ścieg mój, poznałam po supełku, zawsze robię dwa. Dziecko, co cię tak ucieszyło po drugiej stronie wody, żeś nawet rękawa nie odplątał?",
@@ -51,6 +58,7 @@
     },
     {
       "id": "leaf-08",
+      "page": "leaf-08",
       "title": "Opał",
       "author": "Bury, kwatermistrz",
       "body": "Mokra deska paliła się od środka. Po rozłupaniu znaleźliśmy w niej suchą zapałkę z całym łebkiem. Poszła do pudełka, stan bez zmian.",
@@ -58,6 +66,7 @@
     },
     {
       "id": "leaf-09",
+      "page": "leaf-09",
       "title": "Reper",
       "author": "Irena, miernicza",
       "body": "Mosiężny gwóźdź osadziłam po suchej stronie bramy. Wracając, wymacałam łepek pod tynkiem od mokradeł. Buty miałam suche w obie strony.",
@@ -65,6 +74,7 @@
     },
     {
       "id": "leaf-10",
+      "page": "leaf-10",
       "title": "Podszycie",
       "author": "Janka, szwaczka",
       "body": "Tutejsi podszywają płaszcze dzwoneczkami. Mówią, że po tym w mgle poznają swoich. Przynieśli mi dziś dziecięcy.",
@@ -72,6 +82,7 @@
     },
     {
       "id": "leaf-11",
+      "page": "leaf-11",
       "title": "Fajrant",
       "author": "Bury, kwatermistrz",
       "body": "Po obchodzie Gwizdek oddał dwie lewe rękawice. Obie ciepłe. Podpisałem jedną, drugą położyłem pod ławą, niech właściciel sam odbierze.",
@@ -79,6 +90,7 @@
     },
     {
       "id": "leaf-12",
+      "page": "leaf-12",
       "title": "Słój",
       "author": "Irena, miernicza",
       "body": "Korzeń przecięty przy bramie ma trzydzieści słojów. Po drugiej stronie przekroju naliczyłam cztery. Kora wciąż pasuje do kory, zadra do zadry.",
@@ -86,6 +98,7 @@
     },
     {
       "id": "leaf-13",
+      "page": "leaf-13",
       "title": "Fastryga",
       "author": "Janka, szwaczka",
       "body": "Matka uczyła, że fastrygę po robocie się wypruwa. Tutaj ktoś zostawia ją w murze. Pociągnęłam za biały koniec i zza kamienia posypała się ziemia z naszego ogródka.",
@@ -93,6 +106,7 @@
     },
     {
       "id": "leaf-14",
+      "page": "leaf-14",
       "title": "Menażka",
       "author": "Bury, kwatermistrz",
       "body": "Nowy przyniósł menażkę z moim nazwiskiem wydrapanym na dnie. Dałem mu za nią dwie cebule. Nie chciałem, żeby ją mył przy ludziach.",
@@ -100,6 +114,7 @@
     },
     {
       "id": "leaf-15",
+      "page": "leaf-15",
       "title": "Prześwit",
       "author": "Irena, miernicza",
       "body": "Z obu końców alei widać tę samą wieżę w tym samym prześwicie. W połowie drogi znika. Tam właśnie chłopak wyjął z kieszeni okulary, chociaż od tygodnia mówił, że je zgubił.",
@@ -107,6 +122,7 @@
     },
     {
       "id": "leaf-16",
+      "page": "leaf-16",
       "title": "Miara",
       "author": "Janka, szwaczka",
       "body": "Przyszedł po płaszcz mężczyzna o twoich oczach. Rozłożył ręce do miary, jak robiłeś jako mały. Taśma krawiecka skończyła się, zanim doszłam do drugiego łokcia.",
@@ -114,6 +130,7 @@
     },
     {
       "id": "leaf-17",
+      "page": "leaf-17",
       "title": "Zmiana",
       "author": "Bury, kwatermistrz",
       "body": "Na rusztowaniu zostają dwie osoby do dzwonu. Po dzwonie schodzi pierwsza, a druga czeka, aż ją z dołu zawołają po imieniu. Od wczoraj trzeba na górę nosić jedzenie.",
@@ -121,6 +138,7 @@
     },
     {
       "id": "leaf-18",
+      "page": "leaf-18",
       "title": "Przekrój",
       "author": "Irena, miernicza",
       "body": "Z rozbitej cegły wystaje kawałek ceraty w wiśnie. Taką ceratą wykładało się szuflady u mnie w kuchni. Odchyliłam róg i pod spodem, jak w domu, została przyklejona łuska cebuli.",
@@ -128,6 +146,7 @@
     },
     {
       "id": "leaf-19",
+      "page": "leaf-19",
       "title": "Cerowanie",
       "author": "Janka, szwaczka",
       "body": "Popiół wchodzi w dziury po igle. Podniosłam kartkę do światła i na czysto odbił się wykrój kieszeni. Wsadziłam w nią dwa palce po twój kasztan.",
@@ -135,6 +154,7 @@
     },
     {
       "id": "leaf-20",
+      "page": "leaf-20",
       "title": "Spis popiołu",
       "author": "Bury, kwatermistrz",
       "body": "Po pożarze ocalała tylko księga. Papier szary do połowy, każda liczba biała. Zliczyłem puste miejsca i wyszło tylu, ilu nas było na początku.",
@@ -142,6 +162,7 @@
     },
     {
       "id": "leaf-21",
+      "page": "leaf-21",
       "title": "Próba głosu",
       "author": "Irena, miernicza",
       "body": "Dyktowałam wymiary chłopcu za murem. Przestałam przy siódmym, bo złamał mi się ołówek. On zapisał też ósmy i dziewiąty, moim głosem poprosił, żebym mówiła wolniej.",
@@ -149,6 +170,7 @@
     },
     {
       "id": "leaf-22",
+      "page": "leaf-22",
       "title": "Lewy szew",
       "author": "Janka, szwaczka",
       "body": "Dziś mogłam wywrócić mur na lewą stronę, tyle odstawało przy ziemi. W środku ktoś drobniutko obrębił brzegi. Palców bym sobie nie dała uciąć, czy to nie moja robota.",
@@ -156,6 +178,7 @@
     },
     {
       "id": "leaf-23",
+      "page": "leaf-23",
       "title": "Pokwitowanie",
       "author": "Bury, kwatermistrz",
       "body": "Dostałem kartkę z własnym podpisem na odbiór kluczy do wieży. W dacie puste miejsce. Od rana noszę klucze w zaciśniętej garści, żeby mi nikt nie kazał ich wydać.",
@@ -163,6 +186,7 @@
     },
     {
       "id": "leaf-24",
+      "page": "leaf-24",
       "title": "Martwe pole",
       "author": "Irena, miernicza",
       "body": "U stóp Latarni nie mogę zobaczyć jej światła. Widzę za to każdą dziurkę w swoim płaszczu, osobno, na kamieniach przede mną. Jedną zasłoniłam i gdzieś za murem trzasnęły drzwi.",
@@ -170,6 +194,7 @@
     },
     {
       "id": "leaf-25",
+      "page": "leaf-25",
       "title": "Naprasowanka",
       "author": "Janka, szwaczka",
       "body": "Zostało mi po tobie imię wyszyte na tasiemce. Przyłożyłam ją do mokrego kamienia literami do dołu. Po drugiej stronie chłopiec spytał bardzo grzecznie, czy już można zdjąć płaszcz.",
@@ -177,6 +202,7 @@
     },
     {
       "id": "leaf-26",
+      "page": "leaf-26",
       "title": "Ubytek",
       "author": "Bury, kwatermistrz",
       "body": "Klucz wchodzi w zamek po samo ucho. Po każdym obrocie ubywa mu jednego zęba. Mam jeszcze dwa i wcale mi się nie spieszy do środka.",
@@ -184,6 +210,7 @@
     },
     {
       "id": "leaf-27",
+      "page": "leaf-27",
       "title": "Obrót",
       "author": "Irena, miernicza",
       "body": "Światło przeszło po mojej dłoni i na mgnienie zobaczyłam czarne kreski pod skórą. Przyłożyłam dłoń do planu. Dawniej brakowało mi właśnie tych czterech ulic.",
@@ -191,6 +218,7 @@
     },
     {
       "id": "leaf-28",
+      "page": "leaf-28",
       "title": "Dziurka",
       "author": "Janka, szwaczka",
       "body": "Z dołu widać w Latarni maleńkie uszko. Przewlekłabym przez nie nitkę, gdyby kto przytrzymał drugi koniec. Franulku, poluzuj troszeczkę, bo mi się wrzyna.",
@@ -198,6 +226,7 @@
     },
     {
       "id": "leaf-29",
+      "page": "leaf-29",
       "title": "Rozchód",
       "author": "Bury, kwatermistrz",
       "body": "Zamknąłem księgę i podłożyłem pod chwiejną nogę stołu. Wreszcie można nalać po brzegi. Tylko tej szóstej miski proszę nie ruszać, on zawsze przychodzi późno.",
@@ -205,6 +234,7 @@
     },
     {
       "id": "leaf-30",
+      "page": "leaf-30",
       "title": "Margines",
       "author": "Irena, miernicza",
       "body": "Na ostatnim arkuszu zostawiłam szeroki margines, żeby było za co trzymać mokry tusz. Światło doszło do brzegu i stanęło. Pod kciukiem mam jeszcze kawałek suchego papieru.",

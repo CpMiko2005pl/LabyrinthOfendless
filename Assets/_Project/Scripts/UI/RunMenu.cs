@@ -75,7 +75,7 @@ namespace LabyrinthOfEndless.UI
                     ShowSummary();
                 return;
             }
-            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+            if (Notes.JournalReader.HandlesMenuInput || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             if (_panel == null) Pause();
             else Resume();
         }
@@ -107,10 +107,11 @@ namespace LabyrinthOfEndless.UI
         private void ShowSummary()
         {
             Open("Koniec próby", true);
-            Result("Głębokość", DepthRecord.Format(_depth), 132);
-            Result("Czas próby", FormatDuration(_elapsed), 36);
-            Result("Zabici", _kills.ToString(), -60);
-            Result("Ziarno świata", WorldEvents.Current?.Seed.ToString() ?? "—", -156);
+            Result("Głębokość", DepthRecord.Format(_depth), 148);
+            Result("Czas próby", FormatDuration(_elapsed), 64);
+            Result("Zabici", _kills.ToString(), -20);
+            Result("Znalezione kartki", Notes.NoteJournal.FoundThisRun.ToString(), -104);
+            Result("Ziarno świata", WorldEvents.Current?.Seed.ToString() ?? "—", -188);
             ActionButton("Nowa próba", () =>
             {
                 Close();
@@ -128,6 +129,21 @@ namespace LabyrinthOfEndless.UI
         private void Pause()
         {
             Settings("Pauza", "Wznów grę", Resume);
+            // The journal of pages found (package I), styled like the main menu's entries.
+            var link = Label(_panel, $"Dziennik   <size=26><color=#b3ab99>{Notes.NoteJournal.Count} z {Notes.NoteJournal.Total}</color></size>",
+                -238, 40, TextAnchor.MiddleLeft);
+            link.font = _display;
+            link.supportRichText = true;
+            link.rectTransform.sizeDelta = new Vector2(560, 64);
+            link.raycastTarget = true;
+            link.color = Color.white;
+            var button = link.gameObject.AddComponent<Button>();
+            button.targetGraphic = link;
+            var colors = button.colors;
+            colors.normalColor = Ivory;
+            colors.highlightedColor = colors.selectedColor = new Color(1f, 0.77f, 0.4f);
+            button.colors = colors;
+            button.onClick.AddListener(Notes.JournalReader.OpenArchive);
         }
 
         internal void Settings(string title, string button, UnityEngine.Events.UnityAction done)

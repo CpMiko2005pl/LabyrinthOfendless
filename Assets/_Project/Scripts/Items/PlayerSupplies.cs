@@ -10,6 +10,8 @@ namespace LabyrinthOfEndless.Items
     {
         private readonly Supplies _bag = new Supplies();
         public Supplies Bag => _bag;
+        /// <summary>Prompt for something else the player looks at (a note); empty when nothing.</summary>
+        public static System.Func<string> ExtraPrompt;
         private PlayerCharacter _player;
         private LootField _field;
         private Light _beam;
@@ -104,6 +106,8 @@ namespace LabyrinthOfEndless.Items
                 _hint.Show(_message);
             else if (item)
                 _hint.Show(item.Prompt);
+            else if (ExtraPrompt?.Invoke() is { Length: > 0 } extra)
+                _hint.Show(extra);
             else
                 _hint.Show(_bag.Bandages > 0 && _player.Health.Normalized < 1f ? "Przytrzymaj [H], aby opatrzyć ranę" : "");
         }

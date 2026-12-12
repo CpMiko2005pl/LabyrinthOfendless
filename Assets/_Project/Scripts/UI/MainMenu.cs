@@ -49,7 +49,7 @@ namespace LabyrinthOfEndless.UI
 
         private void Update()
         {
-            if (_subpage && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (!Notes.JournalReader.HandlesMenuInput && _subpage && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 Home();
         }
 
@@ -67,7 +67,8 @@ namespace LabyrinthOfEndless.UI
                 _subpage = true;
                 _view.Settings("Ustawienia", "Wróć", Home);
             });
-            Option("Wyjście", -264, Quit);
+            Option("Dziennik", -208, Notes.JournalReader.OpenArchive);
+            Option("Wyjście", -360, Quit);
         }
 
         private Button Option(string caption, int y, UnityEngine.Events.UnityAction action)
@@ -128,7 +129,11 @@ namespace LabyrinthOfEndless.UI
                     hint.text = "Zakres od −2147483648 do 2147483647";
                     return;
                 }
-                Begin(() => MazeWorld.SeedOverride = seed);
+                Begin(() =>
+                {
+                    MazeWorld.SeedOverride = seed;
+                    Notes.NoteJournal.ForgetRun(seed);
+                });
             });
         }
 

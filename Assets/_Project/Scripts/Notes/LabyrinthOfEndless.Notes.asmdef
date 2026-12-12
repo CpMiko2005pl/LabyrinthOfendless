@@ -1,4 +1,13 @@
 {
     "name": "LabyrinthOfEndless.Notes",
-    "references": ["LabyrinthOfEndless.Core", "LabyrinthOfEndless.Player", "LabyrinthOfEndless.Combat", "LabyrinthOfEndless.Maze", "Unity.InputSystem", "UnityEngine.UI"]
+    "rootNamespace": "LabyrinthOfEndless.Notes",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Items",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ]
 }
