@@ -45,7 +45,13 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
                 var trigger = pickup.GetComponent<BoxCollider>();
                 var bounds = new Bounds(trigger.center, trigger.size + Vector3.one * .001f);
                 var renderers = pickup.GetComponentsInChildren<Renderer>();
-                Assert.IsNotEmpty(renderers);
+                Assert.AreEqual(1, renderers.Length);
+                var mesh = pickup.GetComponent<MeshFilter>().sharedMesh;
+                Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0));
+                Assert.Less(mesh.GetIndexCount(0) / 3, 5000);
+                var surface = renderers[0].sharedMaterial;
+                Assert.IsNotNull(surface.GetTexture("_BaseMap"));
+                Assert.IsNotNull(surface.GetTexture("_BumpMap"));
                 var model = renderers[0].bounds;
                 foreach (var renderer in renderers) model.Encapsulate(renderer.bounds);
                 Assert.That(model.min.y, Is.EqualTo(0).Within(.001f));

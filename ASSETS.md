@@ -4,6 +4,9 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 
 | Plik | Zastosowanie | Źródło i prawa |
 | --- | --- | --- |
+| `Ammo.fbx` | Wytłaczana puszka z klamrą i zawiasami, 3104 trójkąty | Własny model z Blendera 5.1, `Tools/blender/props/supplies.py` |
+| `Bandage.fbx` | Zwój gazy z wiązaniem i luźną końcówką, 4088 trójkątów | Własny model z Blendera 5.1, ten sam skrypt |
+| `Battery.fbx` | Ogniwo z wytartą etykietą i mosiężnymi obręczami, 1536 trójkątów | Własny model z Blendera 5.1, ten sam skrypt |
 | `FieldSupplies.png` | Atlas koloru gazy, etykiety, blachy i mosiądzu | Własna grafika wygenerowana w OpenAI ImageGen |
 | `rough_linen_nor_gl_1k.jpg` | Splot bandaża | [Poly Haven, Rough Linen](https://polyhaven.com/a/rough_linen), CC0 |
 | `rusty_metal_02_nor_gl_1k.jpg` | Wżery puszki i ogniwa | [Poly Haven, Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), CC0 |
