@@ -1,3 +1,4 @@
+using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Player;
 using UnityEngine;
 
@@ -24,6 +25,7 @@ namespace LabyrinthOfEndless.Save
         private static void OnDied(LabyrinthOfEndless.Combat.DamageInfo damage)
         {
             GameSaveFile.Delete(GameSaveFile.DefaultPath);
+            EnemyBootstrap.ForgetKilled();
         }
     }
 }

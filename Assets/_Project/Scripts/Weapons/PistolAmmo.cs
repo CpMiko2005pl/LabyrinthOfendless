@@ -53,6 +53,14 @@ namespace LabyrinthOfEndless.Weapons
             return moved;
         }
 
+        /// <summary>Replaces both counts from a checkpoint.</summary>
+        public void Restore(int loaded, int reserve)
+        {
+            Loaded = Mathf.Clamp(loaded, 0, MagazineSize);
+            Reserve = Mathf.Max(0, reserve);
+            Changed?.Invoke();
+        }
+
         /// <summary>Adds loose rounds, for example from loot.</summary>
         public void AddReserve(int rounds)
         {

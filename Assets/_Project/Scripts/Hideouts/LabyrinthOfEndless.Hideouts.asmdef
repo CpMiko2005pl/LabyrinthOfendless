@@ -6,6 +6,7 @@
         "LabyrinthOfEndless.Combat",
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Save",
         "Unity.AI.Navigation"
     ],
     "includePlatforms": [],

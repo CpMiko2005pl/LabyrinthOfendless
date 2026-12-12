@@ -43,6 +43,11 @@ namespace LabyrinthOfEndless.Hideouts
 
         public long HideoutId { get; set; }
 
+        public static IReadOnlyList<HideoutDoor> All => s_all;
+
+        /// <summary>True while the player is looking at this door, so a hold lifts the bar instead of resting.</summary>
+        public bool PlayerIsLooking { get; private set; }
+
         public static HideoutDoor Create(Vector3 position, Quaternion rotation, long hideoutId)
         {
             GameObject prefab = Resources.Load<GameObject>("Hideouts/HideoutDoor");
@@ -188,7 +193,8 @@ namespace LabyrinthOfEndless.Hideouts
         private void ReadUse()
         {
             PlayerCharacter player = PlayerCharacter.Instance;
-            if (player == null || !player.ControlEnabled || player.Health.IsDead || !LookingAt(player))
+            PlayerIsLooking = player != null && player.ControlEnabled && !player.Health.IsDead && LookingAt(player);
+            if (!PlayerIsLooking)
             {
                 _pressing = false;
                 _held = 0f;

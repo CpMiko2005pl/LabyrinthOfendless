@@ -93,6 +93,19 @@ namespace LabyrinthOfEndless.Combat
             return restored;
         }
 
+        /// <summary>Sets the current points from a checkpoint. Does nothing once dead.</summary>
+        public void Restore(float current)
+        {
+            EnsureInitialized();
+            if (IsDead)
+            {
+                return;
+            }
+
+            _current = Mathf.Clamp(current, 1f, _maxHealth);
+            Changed?.Invoke(this);
+        }
+
         private void Awake()
         {
             EnsureInitialized();

@@ -7,6 +7,7 @@ namespace LabyrinthOfEndless.Enemies
     {
         private readonly HashSet<long> _occupied = new();
         private readonly HashSet<long> _killed = new();
+        private readonly HashSet<long> _remembered = new();
 
         public static int Target(int baseline, int depth) =>
             baseline <= 0 ? 0 : Mathf.Min(8, baseline + Mathf.Clamp(depth, 0, 4));
@@ -17,10 +18,38 @@ namespace LabyrinthOfEndless.Enemies
         public void Release(long id) => _occupied.Remove(id);
         public void Kill(long id) => _killed.Add(id);
 
+        public void CopyKilled(List<long> into)
+        {
+            into.Clear();
+            foreach (long id in _killed)
+            {
+                into.Add(id);
+            }
+        }
+
+        public void Remember(IReadOnlyList<long> ids)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                _remembered.Add(ids[i]);
+                _killed.Add(ids[i]);
+            }
+        }
+
         public void Clear()
         {
             _occupied.Clear();
             _killed.Clear();
+            foreach (long id in _remembered)
+            {
+                _killed.Add(id);
+            }
+        }
+
+        public void Forget()
+        {
+            _remembered.Clear();
+            Clear();
         }
     }
 }

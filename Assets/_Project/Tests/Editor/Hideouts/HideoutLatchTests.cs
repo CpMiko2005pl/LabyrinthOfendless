@@ -1,5 +1,6 @@
 using LabyrinthOfEndless.Hideouts;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace LabyrinthOfEndless.Tests.Editor.Hideouts
 {
@@ -27,6 +28,16 @@ namespace LabyrinthOfEndless.Tests.Editor.Hideouts
             Assert.That(HideoutLatch.BlocksPassage(HideoutDoorState.Closed), Is.True);
             Assert.That(HideoutLatch.BlocksPassage(HideoutDoorState.Barred), Is.True);
             Assert.That(HideoutLatch.BlocksPassage(HideoutDoorState.Open), Is.False);
+        }
+
+        [Test]
+        public void Rest_IsOnlyInsideTheRoom()
+        {
+            Vector3 door = Vector3.zero;
+            Vector3 outward = Vector3.forward;
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, -2f)), Is.True);
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, 2f)), Is.False);
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, -8f)), Is.False);
         }
     }
 }

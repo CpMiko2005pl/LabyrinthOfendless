@@ -36,14 +36,14 @@ def join(objects, name):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     planks = []
-    width = 0.22
+    width = 0.28
     for index in range(4):
-        x = 0.06 + width * 0.5 + index * (width + 0.02)
-        planks.append(box("plank%d" % index, (x, 0.0, 1.08), (width, 0.045, 2.16)))
-    planks.append(box("rail_top", (0.50, 0.012, 1.92), (0.90, 0.03, 0.12)))
-    planks.append(box("rail_bottom", (0.50, 0.012, 0.28), (0.90, 0.03, 0.12)))
+        x = 0.05 + width * 0.5 + index * (width + 0.02)
+        planks.append(box("plank%d" % index, (x, 0.0, 1.16), (width, 0.045, 2.30)))
+    planks.append(box("rail_top", (0.64, 0.012, 2.08), (1.16, 0.03, 0.12)))
+    planks.append(box("rail_bottom", (0.64, 0.012, 0.28), (1.16, 0.03, 0.12)))
     join(planks, "Door")
-    box("Bar", (0.50, 0.045, 1.2), (0.84, 0.05, 0.07))
+    box("Bar", (0.64, 0.045, 1.25), (1.05, 0.05, 0.07))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.fbx(

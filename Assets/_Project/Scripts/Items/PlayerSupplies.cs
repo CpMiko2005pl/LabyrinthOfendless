@@ -9,6 +9,7 @@ namespace LabyrinthOfEndless.Items
     public sealed class PlayerSupplies : MonoBehaviour
     {
         private readonly Supplies _bag = new Supplies();
+        public Supplies Bag => _bag;
         private PlayerCharacter _player;
         private LootField _field;
         private Light _beam;

@@ -17,6 +17,12 @@ namespace LabyrinthOfEndless.Items
 
         public void Toggle() => IsOn = !IsOn && Remaining > 0;
 
+        public void Restore(double seconds, bool on)
+        {
+            Remaining = System.Math.Max(0, seconds);
+            IsOn = on && Remaining > 0;
+        }
+
         public float Tick(float seconds)
         {
             if (!IsOn) return 0;

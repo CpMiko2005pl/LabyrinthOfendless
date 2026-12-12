@@ -205,9 +205,15 @@ namespace LabyrinthOfEndless.Enemies
         private static void ResetStatics()
         {
             Residents.Clear();
-            Population.Clear();
+            Population.Forget();
             s_director = null;
             s_defaults = null;
         }
+
+        public static void CopyKilled(List<long> into) => Population.CopyKilled(into);
+
+        public static void RememberKilled(IReadOnlyList<long> ids) => Population.Remember(ids);
+
+        public static void ForgetKilled() => Population.Forget();
     }
 }

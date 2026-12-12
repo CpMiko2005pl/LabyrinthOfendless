@@ -11,6 +11,12 @@ namespace LabyrinthOfEndless.Items
         public float HoldSeconds { get; private set; }
         private bool _used;
 
+        public void Restore(int bandages, double batterySeconds, bool flashlightOn)
+        {
+            Bandages = bandages < 0 ? 0 : bandages > 3 ? 3 : bandages;
+            Lamp.Restore(batterySeconds, flashlightOn);
+        }
+
         public bool Take(SupplyKind kind, PistolAmmo ammo)
         {
             switch (kind)

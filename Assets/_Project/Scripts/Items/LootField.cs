@@ -111,6 +111,38 @@ namespace LabyrinthOfEndless.Items
             Release(item.Key);
         }
 
+        public void CopyTaken(List<long> spots, List<long> crates)
+        {
+            spots.Clear();
+            crates.Clear();
+            foreach (Key key in _taken)
+            {
+                if (key.Item1)
+                {
+                    crates.Add(key.Item2);
+                }
+                else
+                {
+                    spots.Add(key.Item2);
+                }
+            }
+        }
+
+        public void Remember(IReadOnlyList<long> spots, IReadOnlyList<long> crates)
+        {
+            for (int i = 0; i < spots.Count; i++)
+            {
+                _taken.Add((false, spots[i]));
+            }
+
+            for (int i = 0; i < crates.Count; i++)
+            {
+                _taken.Add((true, crates[i]));
+            }
+
+            _dirty = true;
+        }
+
         private void Release(Key key)
         {
             var item = _active[key];
