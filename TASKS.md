@@ -63,6 +63,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude15:** Pakiet AG — kruki (stada na murach, zrywają się przy ruchu, zdradzają gracza i wrogów), `Scripts/Wildlife/`.
 - **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
 - **claude13:** modele szkieletu, szczątków i ręki handlarza z siatek TRELLIS.2 (`Tools/blender/props/remains.py`, `Models/Props/Generated/remains/` i `trader_hand/`; bez rozstawiania).
 - **claude12:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
