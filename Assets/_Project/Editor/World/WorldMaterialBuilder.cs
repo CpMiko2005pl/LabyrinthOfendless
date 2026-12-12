@@ -233,6 +233,14 @@ namespace LabyrinthOfEndless.Editor.World
             Vector2 tilt = WorldMaskPacker.NormalTilt(scan.NormalPath, out float normalLength);
             material.SetVector("_" + slot + "Calibration", new Vector4(tilt.x, tilt.y, luminance, 0f));
 
+            // Layers whose scan has a strong colour of its own (moss) also divide out its average colour.
+            string averageName = "_" + slot + "Average";
+            if (material.HasProperty(averageName))
+            {
+                // SetVector: the value is linear already and must not be converted like a colour.
+                material.SetVector(averageName, WorldMaskPacker.AverageLinearColor(scan.ColorPath));
+            }
+
             report.Append(string.Format(
                 CultureInfo.InvariantCulture,
                 "  {0} = {1}: {2} m per tile, average luminance {3:F3}, normal tilt ({4:F3}, {5:F3}){6}\n",

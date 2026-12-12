@@ -33,6 +33,17 @@ namespace LabyrinthOfEndless.Environment
         private static readonly Vector4 s_midtones = new Vector4(1f, 1f, 1f, 0f);
         private static readonly Vector4 s_highlights = new Vector4(0.95f, 0.99f, 1.05f, 0f);
 
+        // Night vision. The night is lifted by up to two stops of exposure and still sits in the
+        // toe of ACES, which spreads the channels of a dark colour apart: moss that leaves the
+        // lighting green 1.9 times red came out of the tonemapper 2.2 times red, as saturated
+        // as by day, while everything around it had lost its colour. The eye at night sees
+        // dark things without colour and bright ones (fire, a torch) with it, so at night the
+        // saturation of dark tones falls to this share; at this luminance (after exposure and
+        // contrast) and above, colour is kept whole. Dawn and dusk are barely touched: the
+        // effect follows the square of the darkness.
+        private const float NightDarkSaturation = 0.45f;
+        private const float NightColourLuminance = 0.06f;
+
         // Added to the exposure of the time of day: ACES darkens the middle of the range.
         private const float BaseExposure = 0.4f;
 
@@ -50,6 +61,8 @@ namespace LabyrinthOfEndless.Environment
         private readonly GameObject _object;
         private readonly VolumeProfile _profile;
         private readonly ColorAdjustments _colorAdjustments;
+        private readonly TextureCurve _luminanceVsSaturation;
+        private float _darkSaturation = -1f;
 
         public ImageGrade(Transform parent)
         {
@@ -74,6 +87,14 @@ namespace LabyrinthOfEndless.Environment
             WhiteBalance whiteBalance = _profile.Add<WhiteBalance>();
             Set(whiteBalance.temperature, Temperature);
             Set(whiteBalance.tint, Tint);
+
+            // Curve values are multipliers / 2: 0.5 keeps the saturation. Key 0 (black) follows
+            // the darkness in Apply; the flat tangents ease it into the neutral key.
+            _luminanceVsSaturation = new TextureCurve(
+                new[] { new Keyframe(0f, 0.5f, 0f, 0f), new Keyframe(NightColourLuminance, 0.5f, 0f, 0f), new Keyframe(1f, 0.5f, 0f, 0f) },
+                0.5f, false, new Vector2(0f, 1f));
+            ColorCurves curves = _profile.Add<ColorCurves>();
+            Set(curves.lumVsSat, _luminanceVsSaturation);
 
             ShadowsMidtonesHighlights tones = _profile.Add<ShadowsMidtonesHighlights>();
             Set(tones.shadows, s_shadows);
@@ -117,6 +138,14 @@ namespace LabyrinthOfEndless.Environment
             // Squared: dawn and dusk keep their colour, only the real night loses it.
             darkness = Mathf.Clamp01(darkness);
             _colorAdjustments.saturation.value = Mathf.Lerp(Saturation, NightSaturation, darkness * darkness);
+
+            // The curve texture is rebuilt only when the value has really moved.
+            float darkSaturation = Mathf.Lerp(1f, NightDarkSaturation, darkness * darkness);
+            if (Mathf.Abs(darkSaturation - _darkSaturation) > 0.004f)
+            {
+                _darkSaturation = darkSaturation;
+                _luminanceVsSaturation.MoveKey(0, new Keyframe(0f, 0.5f * darkSaturation, 0f, 0f));
+            }
         }
 
         public void Dispose()
@@ -136,6 +165,8 @@ namespace LabyrinthOfEndless.Environment
 
                 UnityEngine.Object.Destroy(_profile);
             }
+
+            _luminanceVsSaturation.Release();
         }
 
         private static void Set<T>(VolumeParameter<T> parameter, T value)

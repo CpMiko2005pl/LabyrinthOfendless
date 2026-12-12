@@ -135,7 +135,8 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half3 mossNormal = LabyrinthUnpackNormal(SAMPLE_TEXTURE2D(_MossNormal, sampler_StoneAAlbedo, uvMoss), _MossCalibration.xy, _MossNormalStrength);
     half3 mossMask = SAMPLE_TEXTURE2D(_MossMask, sampler_StoneAAlbedo, uvMoss).rgb;
 
-    mossAlbedo = LabyrinthGrade(mossAlbedo, _MossCalibration.z, _MossColor.rgb, _MossSaturation);
+    // The moss scan is green on its own: its colour is divided out, not only its brightness.
+    mossAlbedo = LabyrinthGradeColored(mossAlbedo, _MossAverage.rgb, _MossColor.rgb, _MossSaturation);
     mossAlbedo *= lerp(0.7, 1.3, detail.r);
     mossAlbedo = lerp(mossAlbedo, LabyrinthLuma(mossAlbedo) * half3(1.25, 1.05, 0.55), detail.b * 0.3 * (1.0 - wetness * 0.6));
 

@@ -80,6 +80,26 @@ namespace LabyrinthOfEndless.Editor.World
             return (float)(sum / count);
         }
 
+        /// <summary>Average colour of a colour map, in linear space as the shader sees it.</summary>
+        public static Color AverageLinearColor(string colorFile)
+        {
+            Color32[] pixels = LoadPixels(colorFile, out int _, out int _);
+            double r = 0d;
+            double g = 0d;
+            double b = 0d;
+            int count = 0;
+            for (int i = 0; i < pixels.Length; i += 3)
+            {
+                Color32 pixel = pixels[i];
+                r += Mathf.GammaToLinearSpace(pixel.r / 255f);
+                g += Mathf.GammaToLinearSpace(pixel.g / 255f);
+                b += Mathf.GammaToLinearSpace(pixel.b / 255f);
+                count++;
+            }
+
+            return new Color((float)(r / count), (float)(g / count), (float)(b / count), 1f);
+        }
+
         /// <summary>
         /// Mean x and y of a tangent-space normal map: the constant tilt the shader subtracts.
         /// <paramref name="meanLength"/> is the average vector length, close to 1 for a healthy

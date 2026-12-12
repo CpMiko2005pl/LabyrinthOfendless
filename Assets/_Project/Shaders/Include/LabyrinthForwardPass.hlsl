@@ -5,7 +5,9 @@
 // included its input file and defined
 //     LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
 // Modelled on URP 17.3 LitForwardPass.hlsl, without lightmaps (the world is generated at
-// run time, nothing is baked).
+// run time, nothing is baked) and without URP's fog: RenderSettings.fog stays off, so no fog
+// keyword is ever set and MixFog returned the colour unchanged. The fog of the labyrinth is
+// drawn over every opaque pixel by the full-screen pass (Include/LabyrinthFog.hlsl).
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -24,9 +26,7 @@ struct Varyings
     half4 color       : TEXCOORD2;
 
 #ifdef _ADDITIONAL_LIGHTS_VERTEX
-    half4 fogFactorAndVertexLight : TEXCOORD3; // x: fogFactor, yzw: vertex light
-#else
-    half fogFactor    : TEXCOORD3;
+    half3 vertexLight : TEXCOORD3;
 #endif
 
 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
@@ -50,12 +50,6 @@ Varyings LabyrinthForwardVertex(Attributes input)
 
     VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);
     half3 normalWS = TransformObjectToWorldNormal(input.normalOS);
-    half3 vertexLight = VertexLighting(vertexInput.positionWS, normalWS);
-
-    half fogFactor = 0;
-#if !defined(_FOG_FRAGMENT)
-    fogFactor = ComputeFogFactor(vertexInput.positionCS.z);
-#endif
 
     output.positionWS = vertexInput.positionWS;
     output.normalWS = normalWS;
@@ -65,9 +59,7 @@ Varyings LabyrinthForwardVertex(Attributes input)
     OUTPUT_SH4(vertexInput.positionWS, normalWS, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);
 
 #ifdef _ADDITIONAL_LIGHTS_VERTEX
-    output.fogFactorAndVertexLight = half4(fogFactor, vertexLight);
-#else
-    output.fogFactor = fogFactor;
+    output.vertexLight = VertexLighting(vertexInput.positionWS, normalWS);
 #endif
 
 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
@@ -129,10 +121,7 @@ void LabyrinthForwardFragment(
 #endif
 
 #ifdef _ADDITIONAL_LIGHTS_VERTEX
-    inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x);
-    inputData.vertexLighting = input.fogFactorAndVertexLight.yzw;
-#else
-    inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor);
+    inputData.vertexLighting = input.vertexLight;
 #endif
 
     inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
@@ -158,7 +147,6 @@ void LabyrinthForwardFragment(
     surfaceData.occlusion = screenSpaceOcclusion.indirectAmbientOcclusion * surfaceData.occlusion * surface.skyOcclusion;
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
-    color.rgb = MixFog(color.rgb, inputData.fogCoord);
     outColor = half4(color.rgb, 1.0);
 
 #ifdef _WRITE_RENDERING_LAYERS

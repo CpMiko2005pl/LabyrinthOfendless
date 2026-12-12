@@ -40,10 +40,11 @@ Shader "Labyrinth/Stone Wall"
         [NoScaleOffset] [Normal] _MossNormal("Normal", 2D) = "bump" {}
         [NoScaleOffset] _MossMask("Mask (AO, roughness, height)", 2D) = "white" {}
         _MossTile("Metres per tile", Float) = 1.5
-        _MossColor("Tint", Color) = (0.33, 0.41, 0.23, 1)
+        _MossColor("Average colour", Color) = (0.31, 0.42, 0.20, 1)
         _MossSaturation("Saturation kept", Range(0, 1)) = 0.7
         _MossNormalStrength("Normal strength", Range(0, 4)) = 1.2
         [HideInInspector] _MossCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.07, 0)
+        [HideInInspector] _MossAverage("Average linear colour of the albedo", Vector) = (0.034, 0.082, 0.009, 0)
         _MossAmount("Amount", Range(0, 2)) = 1.0
         _MossBaseHeight("Height it climbs from the ground (m)", Range(0.1, 6)) = 2.2
         _MossTopReach("Depth it hangs below the top (m)", Range(0.05, 3)) = 1.2
@@ -123,7 +124,7 @@ Shader "Labyrinth/Stone Wall"
             // Unity defined keywords
             #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            // No URP fog keywords: the labyrinth's own fog pass fogs this surface.
 
             //--------------------------------------
             // GPU Instancing

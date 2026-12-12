@@ -126,7 +126,7 @@ Shader "Labyrinth/Ground"
             // Unity defined keywords
             #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            // No URP fog keywords: the labyrinth's own fog pass fogs this surface.
 
             //--------------------------------------
             // GPU Instancing

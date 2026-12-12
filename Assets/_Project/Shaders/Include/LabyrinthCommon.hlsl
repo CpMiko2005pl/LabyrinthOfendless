@@ -103,6 +103,21 @@ half3 LabyrinthGrade(half3 albedo, half averageLuma, half3 tint, half saturation
     return graded * (tint / max(averageLuma, 0.01));
 }
 
+// LabyrinthGrade for a scan with a strong colour of its own, such as moss. LabyrinthGrade
+// divides out only the brightness, so the scan's own cast is multiplied with the tint: a
+// green scan under a green tint came out far greener than the tint (Moss004 averaged
+// (0.058, 0.163, 0.017) linear, green 2.8 times red, for a tint of (0.089, 0.141, 0.043),
+// green 1.6 times red). Here the scan's average colour,
+// after the same loss of saturation, is divided out per channel, so the result averages
+// exactly `tint` and keeps only the scan's variation around its own average.
+half3 LabyrinthGradeColored(half3 albedo, half3 averageColor, half3 tint, half saturation)
+{
+    half luma = LabyrinthLuma(albedo);
+    half3 graded = lerp(luma.xxx, albedo, saturation);
+    half3 gradedAverage = lerp(LabyrinthLuma(averageColor).xxx, averageColor, saturation);
+    return graded * (tint / max(gradedAverage, 0.005));
+}
+
 // -----------------------------------------------------------------------------------------
 // Normals
 // -----------------------------------------------------------------------------------------

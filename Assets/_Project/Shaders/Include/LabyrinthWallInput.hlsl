@@ -11,6 +11,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _StoneBCalibration;
     half4 _MossColor;
     half4 _MossCalibration;
+    half4 _MossAverage;         // rgb: average linear colour of the moss albedo
     half4 _LichenColor;
     half4 _StreakColor;
     half _StoneATile;
