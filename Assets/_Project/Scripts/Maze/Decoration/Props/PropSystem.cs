@@ -105,6 +105,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         public double SecondsToComplete { get; private set; }
 
+        /// <summary>The longest single building step so far, and what it built.</summary>
+        public double LongestStepMilliseconds { get; private set; }
+
+        public string LongestStep { get; private set; } = string.Empty;
+
         /// <summary>The builder, with the counts of what stands right now and its pools. Null until the prop set is loaded.</summary>
         public PropFragmentBuilder Builder => _builder;
 
@@ -234,6 +239,27 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             PublishWorldProps();
+        }
+
+        /// <summary>
+        /// Loads the prop set if it is not loaded yet and fills the pools with one piece of
+        /// every kind. For the loading phase of the world; later it would be a hitch.
+        /// </summary>
+        public void Prewarm()
+        {
+            if (Plan != null && EnsureBuilder(true))
+            {
+                _builder.Prewarm(Plan, FieldFor(Plan.Region));
+            }
+        }
+
+        /// <summary>Starts the timing statistics afresh.</summary>
+        public void ResetStatistics()
+        {
+            BuildMilliseconds = 0d;
+            LongestFrameMilliseconds = 0d;
+            LongestStepMilliseconds = 0d;
+            LongestStep = string.Empty;
         }
 
         /// <summary>Refills <see cref="WorldProps"/> now if the loaded fragments have changed since the last time.</summary>
@@ -447,7 +473,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     entry.Part = _builder.Begin(entry.Dressing, FieldFor(entry.Dressing.Region), entry.Coordinates, entry.Root);
                 }
 
-                if (!_builder.Step())
+                double before = watch.Elapsed.TotalMilliseconds;
+                bool more = _builder.Step();
+                double step = watch.Elapsed.TotalMilliseconds - before;
+                if (step > LongestStepMilliseconds)
+                {
+                    LongestStepMilliseconds = step;
+                    LongestStep = _builder.LastStep;
+                }
+
+                if (!more)
                 {
                     _building = null;
                     FragmentsBuilt++;

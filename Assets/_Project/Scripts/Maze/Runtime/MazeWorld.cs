@@ -241,12 +241,20 @@ namespace LabyrinthOfEndless.Maze.Runtime
             double surroundingsAt = total.Elapsed.TotalMilliseconds;
             int startFragments = _streamer.LoadedFragments.Count;
 
+            // The NavMesh is built in the background; meanwhile the prop pools are filled.
             watch.Restart();
             _navMesh.MarkDirty();
             _streamer.HoldReleased = true;
-            while (!_navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, true))
+            bool navMeshDone = _navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, true);
+
+            var prewarm = Stopwatch.StartNew();
+            PropSystem.Instance?.Prewarm();
+            double prewarmMilliseconds = prewarm.Elapsed.TotalMilliseconds;
+
+            while (!navMeshDone)
             {
                 yield return null;
+                navMeshDone = _navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, true);
             }
 
             _streamer.HoldReleased = false;
@@ -262,9 +270,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _streamer.ResetStatistics();
             Debug.Log(string.Format(
                 CultureInfo.InvariantCulture,
-                "[MazeWorld] Ready in {0:F0} ms. World seed {1}: home region {2:F1} ms, {3} fragments within {4:F0} m standing after {5:F0} ms (main thread {6:F0} ms of that), NavMesh {7:F0} ms, enemy spots {8}, loot spots {9}.",
+                "[MazeWorld] Ready in {0:F0} ms. World seed {1}: home region {2:F1} ms, {3} fragments within {4:F0} m standing after {5:F0} ms (main thread {6:F0} ms of that), NavMesh {7:F0} ms, prop pools {10:F0} ms, enemy spots {8}, loot spots {9}.",
                 ReadyMilliseconds, Seed, GenerationMilliseconds, startFragments, ReadyRadius, surroundingsAt, MeshBuildMilliseconds,
-                NavMeshBuildMilliseconds, _enemySpots.Count, _lootSpots.Count));
+                NavMeshBuildMilliseconds, _enemySpots.Count, _lootSpots.Count, prewarmMilliseconds));
 
             try
             {

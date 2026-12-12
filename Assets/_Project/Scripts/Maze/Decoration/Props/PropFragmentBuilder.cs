@@ -30,9 +30,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private const int WaterKey = 39;
         private const int DripKey = 40;
         private const int KeyCount = 41;
+        private const int RubbleBlocksPerStep = 8;
 
         // Screen heights at which a scanned model drops to its next level of detail.
         private static readonly float[] s_lodHeights = { 0.2f, 0.07f, 0.03f };
+        private static readonly string[] s_kindNames = new string[KeyCount];
 
         private readonly PropSet _set;
         private readonly Material _wallMaterial;
@@ -57,6 +59,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private IReadOnlyList<int> _props;
         private IReadOnlyList<int> _poolIndices;
         private int _step;
+        private int _rubbleCursor;
 
         /// <param name="poolRoot">
         /// An inactive object that holds the pieces nobody needs at the moment; null makes one
@@ -124,6 +127,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         public bool IsBuilding => _current != null;
 
+        /// <summary>What the last <see cref="Step"/> built: "Rubble", "Water", "Fire" or the kind of a prop; with " (new)" when it was not taken from a pool.</summary>
+        public string LastStep { get; private set; } = string.Empty;
+
         /// <summary>The fragment being built, or null.</summary>
         public PropFragment Current => _current;
 
@@ -143,6 +149,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             _props = plan.GetFragmentProps(coordinates.x, coordinates.y);
             _poolIndices = plan.GetFragmentPools(coordinates.x, coordinates.y);
             _step = -1;
+            _rubbleCursor = 0;
+            _rubble.Clear();
 
             PropFragment part;
             if (_freeParts.Count > 0)
@@ -173,8 +181,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             if (_step < 0)
             {
-                BuildRubble();
-                _step = 0;
+                LastStep = "Rubble";
+                if (BuildRubble())
+                {
+                    _step = 0;
+                }
+
                 return true;
             }
 
@@ -193,6 +205,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             int pool = _step - _props.Count;
             if (pool < _poolIndices.Count)
             {
+                LastStep = "Water";
                 BuildPool(_plan.Pools[_poolIndices[pool]]);
                 _step++;
                 return true;
@@ -211,6 +224,40 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             return part;
+        }
+
+        /// <summary>
+        /// Makes one piece of every kind and puts it into the pools, so that the first time a
+        /// kind is needed in the game costs no more than any other time. Call it while the
+        /// world is still loading; it takes some tens of milliseconds.
+        /// </summary>
+        public void Prewarm(RegionDressing plan, VegetationField field)
+        {
+            if (_current != null || plan == null || field == null)
+            {
+                return;
+            }
+
+            PropFragment part = Begin(plan, field, Vector2Int.zero, _poolRoot);
+            foreach (PropKind kind in (PropKind[])System.Enum.GetValues(typeof(PropKind)))
+            {
+                if (kind == PropKind.RubbleBlock)
+                {
+                    continue;
+                }
+
+                bool tree = kind == PropKind.DeadTree;
+                Vector3 scale = tree ? new Vector3(6f, 6f, 6f) : Vector3.one;
+                bool solid = tree || PropCatalog.Get(kind).Solid;
+                BuildProp(new PropPlacement(kind, 0, _origin, Quaternion.identity, scale, Vector3.one, default, solid, kind == PropKind.FirePit, 1u));
+                if (kind == PropKind.FirePit)
+                {
+                    BuildFire(new PropPlacement(kind, 0, _origin, Quaternion.identity, scale, Vector3.one, default, solid, false, 1u));
+                }
+            }
+
+            Finish();
+            Release(part);
         }
 
         /// <summary>Gives up the fragment being built and returns what was made of it to the pools.</summary>
@@ -381,17 +428,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         // ---- Rubble ----
 
-        private void BuildRubble()
+        // A few blocks per step: a ruin holds hundreds, and each is a small mesh of its own
+        // with moss noise at every corner. Returns true once the rubble mesh is complete.
+        private bool BuildRubble()
         {
-            _rubble.Clear();
-            foreach (int index in _props)
+            int budget = RubbleBlocksPerStep;
+            while (_rubbleCursor < _props.Count && budget > 0)
             {
-                PropPlacement block = _plan.Props[index];
+                PropPlacement block = _plan.Props[_props[_rubbleCursor++]];
                 if (block.Kind != PropKind.RubbleBlock)
                 {
                     continue;
                 }
 
+                budget--;
                 _rubble.Add(block, _origin);
                 CountProp();
                 if (!block.Solid)
@@ -411,9 +461,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 Count(piece);
             }
 
+            if (_rubbleCursor < _props.Count)
+            {
+                return false;
+            }
+
             if (_rubble.BlockCount == 0)
             {
-                return;
+                return true;
             }
 
             PropInstance rubble = Acquire(RubbleKey, "Rubble", Vector3.zero, Quaternion.identity, out bool createdRubble);
@@ -426,6 +481,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             _rubble.ApplyTo(rubble.OwnedMesh);
             rubble.Triangles = _rubble.TriangleCount;
             Count(rubble);
+            _rubble.Clear();
+            return true;
         }
 
         // ---- Props ----
@@ -445,8 +502,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
-            PropInstance root = Acquire((int)prop.Kind, prop.Kind.ToString(), prop.Position - _origin, prop.Rotation, out bool created);
+            PropInstance root = Acquire((int)prop.Kind, KindName(prop.Kind), prop.Position - _origin, prop.Rotation, out bool created);
             root.transform.localScale = prop.Scale;
+            LastStep = created ? root.name + " (new)" : root.name;
             if (created)
             {
                 BuildModel(root, prop.Kind, model);
@@ -556,6 +614,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             float height = prop.Scale.y;
             PropInstance tree = Acquire(TreeKey, "Dead Tree", prop.Position - _origin, prop.Rotation, out bool created);
+            LastStep = created ? "Dead Tree (new)" : "Dead Tree";
             if (created)
             {
                 tree.OwnedMesh = new Mesh { name = "Dead Tree" };
@@ -748,6 +807,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         }
 
         // ---- Helpers ----
+
+        private static string KindName(PropKind kind)
+        {
+            int index = (int)kind;
+            if (s_kindNames[index] == null)
+            {
+                s_kindNames[index] = kind.ToString();
+            }
+
+            return s_kindNames[index];
+        }
 
         private static GameObject NewChild(string name, Transform parent, Vector3 localPosition, Quaternion localRotation)
         {

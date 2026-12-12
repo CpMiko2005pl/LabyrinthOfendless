@@ -127,6 +127,14 @@ namespace LabyrinthOfEndless.Maze.Decoration
         /// <summary>The most the main thread spent on vegetation in a single frame.</summary>
         public double LongestUploadMilliseconds { get; private set; }
 
+        /// <summary>Starts the timing statistics afresh.</summary>
+        public void ResetStatistics()
+        {
+            UploadMilliseconds = 0d;
+            LongestUploadMilliseconds = 0d;
+            WorkerMilliseconds = 0d;
+        }
+
         /// <summary>Seconds from the first fragment handed over until the queue first ran empty; 0 until then.</summary>
         public double SecondsToComplete { get; private set; }
 
