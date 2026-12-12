@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LabyrinthOfEndless.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,6 +15,9 @@ namespace LabyrinthOfEndless.Map
         private readonly List<int> _indices = new();
         private Mesh _mesh;
         private Material _material;
+        private Light _lamp;
+        private static readonly int Daylight = Shader.PropertyToID("_Daylight");
+        private static readonly int Lamp = Shader.PropertyToID("_Lamp");
         private Vector2 _center;
         private float _scale;
 
@@ -22,16 +26,19 @@ namespace LabyrinthOfEndless.Map
             _mesh = new Mesh { name = "Field notes", indexFormat = IndexFormat.UInt32 };
             _mesh.MarkDynamic();
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
-            _material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            _material = new Material(Resources.Load<Shader>("Sketchbook/SketchPaper"));
             _material.SetTexture("_BaseMap", Resources.Load<Texture2D>("Sketchbook/FieldBook"));
-            _material.SetFloat("_AlphaClip", 1f);
-            _material.SetFloat("_Cutoff", 0.12f);
-            _material.SetFloat("_Smoothness", 0f);
-            _material.EnableKeyword("_ALPHATEST_ON");
-            _material.renderQueue = (int)RenderQueue.AlphaTest;
+            var beam = transform.parent.Find("Flashlight");
+            if (beam != null) _lamp = beam.GetComponent<Light>();
             var renderer = gameObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = _material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        private void LateUpdate()
+        {
+            _material.SetFloat(Daylight, 1f - Atmosphere.Darkness);
+            _material.SetFloat(Lamp, _lamp != null && _lamp.isActiveAndEnabled ? Mathf.Clamp01(_lamp.intensity) : 0f);
         }
 
         public void Draw(SketchPage page)
@@ -58,7 +65,7 @@ namespace LabyrinthOfEndless.Map
             {
                 var a = new Vector2(link.x % page.columns, link.x / page.columns);
                 var b = new Vector2(link.y % page.columns, link.y / page.columns);
-                Stroke(a, b, link == page.lastLink ? .0045f : .0027f);
+                Stroke(a, b, link == page.lastLink ? .008f : .005f);
             }
             foreach (var room in page.chambers)
             {
@@ -66,10 +73,10 @@ namespace LabyrinthOfEndless.Map
                 Vector2 c = room.max - Vector2.one * .5f;
                 Vector2 b = new(c.x, a.y);
                 Vector2 d = new(a.x, c.y);
-                Stroke(a,b,.003f);
-                Stroke(b,c,.003f);
-                Stroke(c,d,.003f);
-                Stroke(d,a,.003f);
+                Stroke(a,b,.005f);
+                Stroke(b,c,.005f);
+                Stroke(c,d,.005f);
+                Stroke(d,a,.005f);
             }
             foreach (var mark in page.marks)
             {
@@ -99,7 +106,7 @@ namespace LabyrinthOfEndless.Map
             b = PencilPoint(b);
             Vector2 axis = b - a;
             Quad((a + b) * .5f, axis, Vector2.Perpendicular(axis).normalized * width,
-                50, 922, 1200, 940, -.0007f);
+                180, 924, 246, 937, -.0007f);
         }
 
         private void Quad(Vector2 center, Vector2 x, Vector2 y, int left, int top, int right, int bottom, float z)

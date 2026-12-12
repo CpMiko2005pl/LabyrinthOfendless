@@ -53,9 +53,9 @@ namespace LabyrinthOfEndless.Map
             {
                 var sheet = new GameObject("Held field sketchbook");
                 sheet.transform.SetParent(_player.Camera.transform, false);
-                sheet.transform.localPosition = new Vector3(.045f, -.095f, .43f);
+                sheet.transform.localPosition = new Vector3(-.022f, -.055f, .325f);
                 sheet.transform.localRotation = Quaternion.Euler(12f, -5f, -4f);
-                sheet.transform.localScale = Vector3.one * .47f;
+                sheet.transform.localScale = Vector3.one * .60f;
                 _drawing = sheet.AddComponent<SketchDrawing>();
             }
             _drawing.gameObject.SetActive(true);
