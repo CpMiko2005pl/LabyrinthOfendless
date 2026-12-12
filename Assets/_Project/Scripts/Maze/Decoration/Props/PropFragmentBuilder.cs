@@ -21,15 +21,22 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
     {
         public const string PartObjectName = "Props";
 
-        // Pool keys: the scanned models use their kind, the rest follow.
-        private const int TreeKey = 34;
-        private const int BlockKey = 35;
-        private const int RubbleKey = 36;
-        private const int FireKey = 37;
-        private const int ColdFireKey = 38;
-        private const int WaterKey = 39;
-        private const int DripKey = 40;
-        private const int KeyCount = 41;
+        // Pool keys: the models use their kind, the rest follow the generated kinds.
+        private const int TreeKey = 66;
+        private const int BlockKey = 67;
+        private const int RubbleKey = 68;
+        private const int FireKey = 69;
+        private const int ColdFireKey = 70;
+        private const int WaterKey = 71;
+        private const int DripKey = 72;
+        private const int BrazierFireKey = 73;
+        private const int BrazierColdKey = 74;
+        private const int TorchFireKey = 75;
+        private const int LampFireKey = 76;
+        private const int KeyCount = 77;
+
+        // Logs in an iron basket: the pit's logs at this scale.
+        private const float BrazierLogScale = 0.5f;
         private const int RubbleBlocksPerStep = 8;
 
         // Screen heights at which a scanned model drops to its next level of detail.
@@ -47,7 +54,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private readonly Stack<PropInstance>[] _pools = new Stack<PropInstance>[KeyCount];
         private readonly Stack<PropFragment> _freeParts = new Stack<PropFragment>(16);
         private readonly Material[] _oneMaterial = new Material[1];
-        private Mesh _flameMesh;
+        private readonly Mesh[] _flameMeshes = new Mesh[4];
         private Mesh _logMesh;
 
         // The fragment being built.
@@ -84,7 +91,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
         }
 
-        /// <summary>Burning fires that stand in the world right now.</summary>
+        /// <summary>Everything burning that stands in the world right now: fire pits, braziers, torches and lamps.</summary>
         public List<PropFire> Fires { get; } = new List<PropFire>();
 
         /// <summary>Hosts of the dripping water sound, one per pool that exists right now.</summary>
@@ -249,9 +256,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 bool tree = kind == PropKind.DeadTree;
                 Vector3 scale = tree ? new Vector3(6f, 6f, 6f) : Vector3.one;
                 bool solid = tree || PropCatalog.Get(kind).Solid;
-                BuildProp(new PropPlacement(kind, 0, _origin, Quaternion.identity, scale, Vector3.one, default, solid, kind == PropKind.FirePit, 1u));
-                if (kind == PropKind.FirePit)
+                bool burns = PropCatalog.TryGetFlameSocket(kind, out Vector3 _);
+                BuildProp(new PropPlacement(kind, 0, _origin, Quaternion.identity, scale, Vector3.one, default, solid, burns, 1u));
+                if (kind == PropKind.FirePit || kind == PropKind.Brazier)
                 {
+                    // The cold fuel too.
                     BuildFire(new PropPlacement(kind, 0, _origin, Quaternion.identity, scale, Vector3.one, default, solid, false, 1u));
                 }
             }
@@ -510,7 +519,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 BuildModel(root, prop.Kind, model);
             }
 
-            uint shading = PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed);
+            // A burning torch or lamp glows in its head or its glass.
+            uint shading = PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed, prop.Lit);
             MeshRenderer[] renderers = root.Renderers;
             for (int i = 0; i < renderers.Length; i++)
             {
@@ -518,7 +528,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             Count(root);
-            if (prop.Kind == PropKind.FirePit)
+            if (prop.Kind == PropKind.FirePit || prop.Kind == PropKind.Brazier || (prop.Lit && PropCatalog.TryGetFlameSocket(prop.Kind, out Vector3 _)))
             {
                 BuildFire(prop);
             }
@@ -646,32 +656,102 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         // ---- Fire ----
 
+        private static FireStyle StyleOf(PropKind kind)
+        {
+            switch (kind)
+            {
+                case PropKind.Brazier: return FireStyle.Brazier;
+                case PropKind.WallTorch: return FireStyle.Torch;
+                case PropKind.OilLamp:
+                case PropKind.Lantern: return FireStyle.Lamp;
+                default: return FireStyle.Pit;
+            }
+        }
+
+        private Mesh FlameMesh(FireStyle style)
+        {
+            int index = (int)style;
+            if (_flameMeshes[index] == null)
+            {
+                _flameMeshes[index] = FireMeshes.BuildFlames(style);
+                _ownedMeshes.Add(_flameMeshes[index]);
+            }
+
+            return _flameMeshes[index];
+        }
+
+        // The fire of a prop: burnt logs in a pit or a basket (cold or burning), the flame of a
+        // torch or a lamp. It is a piece of its own beside the prop, at the prop's flame socket;
+        // the fire is not scaled with the prop.
         private void BuildFire(in PropPlacement prop)
         {
             if (_logMesh == null)
             {
                 _logMesh = FireMeshes.BuildLogs();
-                _flameMesh = FireMeshes.BuildFlames();
                 _ownedMeshes.Add(_logMesh);
-                _ownedMeshes.Add(_flameMesh);
             }
 
-            // The fire is not scaled with the stones of the pit.
-            PropInstance fire = Acquire(prop.Lit ? FireKey : ColdFireKey, prop.Lit ? "Fire" : "Cold Fire",
-                prop.Position - _origin + Vector3.up * 0.02f, prop.Rotation, out bool created);
+            FireStyle style = StyleOf(prop.Kind);
+            bool logs = style == FireStyle.Pit || style == FireStyle.Brazier;
+            int key;
+            string name;
+            switch (style)
+            {
+                case FireStyle.Brazier:
+                    key = prop.Lit ? BrazierFireKey : BrazierColdKey;
+                    name = prop.Lit ? "Brazier Fire" : "Brazier Coals";
+                    break;
+                case FireStyle.Torch:
+                    key = TorchFireKey;
+                    name = "Torch Flame";
+                    break;
+                case FireStyle.Lamp:
+                    key = LampFireKey;
+                    name = "Lamp Flame";
+                    break;
+                default:
+                    key = prop.Lit ? FireKey : ColdFireKey;
+                    name = prop.Lit ? "Fire" : "Cold Fire";
+                    break;
+            }
+
+            PropCatalog.TryGetFlameSocket(prop.Kind, out Vector3 socket);
+            Vector3 local = prop.Position - _origin + prop.Rotation * Vector3.Scale(socket, prop.Scale);
+            PropInstance fire = Acquire(key, name, local, prop.Rotation, out bool created);
             if (created)
             {
                 fire.gameObject.layer = 0;
-                MeshRenderer logs = AddRenderer(fire, fire.gameObject, _logMesh, _set.CharredMaterial, ShadowCastingMode.On);
-                fire.Renderers = new[] { logs };
-                fire.Triangles = TriangleCount(_logMesh);
+                if (logs)
+                {
+                    GameObject host = fire.gameObject;
+                    if (style == FireStyle.Brazier)
+                    {
+                        host = NewChild("Coals", fire.transform, Vector3.zero, Quaternion.identity);
+                        host.transform.localScale = Vector3.one * BrazierLogScale;
+                    }
+
+                    MeshRenderer logRenderer = AddRenderer(fire, host, _logMesh, _set.CharredMaterial, ShadowCastingMode.On);
+                    fire.Renderers = new[] { logRenderer };
+                    fire.Triangles = TriangleCount(_logMesh);
+                }
+                else
+                {
+                    fire.Renderers = System.Array.Empty<MeshRenderer>();
+                }
+
                 if (prop.Lit)
                 {
-                    BuildFlames(fire, prop.Seed);
+                    BuildFlames(fire, style, prop.Seed);
                 }
             }
 
-            fire.Renderers[0].SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed >> 3));
+            // The logs glow where they burn.
+            uint shading = PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed >> 3, prop.Lit);
+            for (int i = 0; i < fire.Renderers.Length; i++)
+            {
+                fire.Renderers[i].SetShaderUserValue(shading);
+            }
+
             Count(fire);
             if (!prop.Lit)
             {
@@ -680,49 +760,65 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             // The embers drift in the space of the fragment, so they move with the world when
             // its origin shifts.
-            ParticleSystem.MainModule main = fire.Embers.main;
-            main.customSimulationSpace = _part;
+            if (fire.Embers != null)
+            {
+                ParticleSystem.MainModule main = fire.Embers.main;
+                main.customSimulationSpace = _part;
+            }
+
             fire.Fire.Rebind(prop.Seed);
             Fires.Add(fire.Fire);
         }
 
-        private void BuildFlames(PropInstance fire, uint seed)
+        private void BuildFlames(PropInstance fire, FireStyle style, uint seed)
         {
+            FireProfile profile = FireProfile.Get(style);
             GameObject flames = NewChild("Flames", fire.transform, Vector3.zero, Quaternion.identity);
             flames.layer = 0;
-            MeshRenderer flameRenderer = AddRenderer(fire, flames, _flameMesh, _set.FlameMaterial, ShadowCastingMode.Off);
+            MeshRenderer flameRenderer = AddRenderer(fire, flames, FlameMesh(style), _set.FlameMaterial, ShadowCastingMode.Off);
             flameRenderer.receiveShadows = false;
             flameRenderer.lightProbeUsage = LightProbeUsage.Off;
 
-            GameObject lightObject = NewChild("Light", fire.transform, new Vector3(0f, 0.7f, 0f), Quaternion.identity);
+            GameObject lightObject = NewChild("Light", fire.transform, profile.LightOffset, Quaternion.identity);
             lightObject.layer = 0;
             Light light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = PropFire.LightColor;
-            light.intensity = PropFire.LightIntensity;
-            light.range = PropFire.LightRange;
+            light.color = style == FireStyle.Lamp ? PropFire.LampColor : PropFire.LightColor;
+            light.intensity = profile.Intensity;
+            light.range = profile.Range;
             light.shadows = LightShadows.None;
-            light.shadowNearPlane = 0.2f;
+            light.shadowNearPlane = style == FireStyle.Pit ? 0.2f : 0.1f;
             light.shadowStrength = 0.85f;
             light.renderMode = LightRenderMode.ForcePixel;
 
-            ParticleSystem embers = BuildEmbers(fire.transform, seed);
-            fire.RendererCount++;
-            fire.Embers = embers;
+            ParticleSystem embers = null;
+            if (profile.HasEmbers)
+            {
+                embers = BuildEmbers(fire.transform, seed, profile);
+                fire.RendererCount++;
+                fire.Embers = embers;
+            }
 
-            GameObject sound = NewChild("Crackle", fire.transform, new Vector3(0f, 0.4f, 0f), Quaternion.identity);
-            sound.layer = 0;
-            AudioClip[] loops = _set.FireLoops;
-            AudioClip clip = loops != null && loops.Length > 0 ? loops[(int)(seed % (uint)loops.Length)] : null;
+            GameObject sound = null;
+            AudioClip clip = null;
+            if (profile.HasSound)
+            {
+                sound = NewChild("Crackle", fire.transform, new Vector3(0f, 0.4f * profile.LightOffset.y / 0.7f, 0f), Quaternion.identity);
+                sound.layer = 0;
+                AudioClip[] loops = _set.FireLoops;
+                clip = loops != null && loops.Length > 0 ? loops[(int)(seed % (uint)loops.Length)] : null;
+            }
 
             PropFire component = fire.gameObject.AddComponent<PropFire>();
-            component.Initialize(light, embers, flameRenderer, sound, clip, seed);
+            component.Initialize(style, light, embers, flameRenderer, sound, clip, seed);
             fire.Fire = component;
         }
 
-        private ParticleSystem BuildEmbers(Transform fire, uint seed)
+        private ParticleSystem BuildEmbers(Transform fire, uint seed, in FireProfile profile)
         {
-            GameObject host = NewChild("Embers", fire, new Vector3(0f, 0.15f, 0f), Quaternion.Euler(-90f, 0f, 0f));
+            // A torch sheds a few sparks from its head, a brazier fewer than a camp fire.
+            float size = Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(0.035f, 0.22f, profile.EmberRadius));
+            GameObject host = NewChild("Embers", fire, new Vector3(0f, 0.15f * size, 0f), Quaternion.Euler(-90f, 0f, 0f));
             host.layer = 0;
             ParticleSystem system = host.AddComponent<ParticleSystem>();
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -733,23 +829,24 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             main.playOnAwake = false;
             main.loop = true;
             main.duration = 4f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.6f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.3f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.03f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f * size, 2.6f * size);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f * size, 1.3f * size);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.012f * size, 0.03f * size);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.18f), new Color(1f, 0.32f, 0.08f));
             main.gravityModifier = -0.04f;
             main.simulationSpace = ParticleSystemSimulationSpace.Custom;
-            main.maxParticles = 48;
+            main.maxParticles = Mathf.CeilToInt(48f * profile.EmbersPerSecond / 14f);
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
             ParticleSystem.EmissionModule emission = system.emission;
-            emission.rateOverTime = 14f;
-            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 3, 6, 4, 1.3f) });
+            emission.rateOverTime = profile.EmbersPerSecond;
+            short burst = (short)Mathf.Max(1, Mathf.RoundToInt(profile.EmbersPerSecond * 0.3f));
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, burst, (short)(burst * 2), 4, 1.3f) });
 
             ParticleSystem.ShapeModule shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 14f;
-            shape.radius = 0.22f;
+            shape.radius = profile.EmberRadius;
 
             ParticleSystem.NoiseModule noise = system.noise;
             noise.enabled = true;

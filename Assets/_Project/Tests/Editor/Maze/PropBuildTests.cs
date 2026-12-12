@@ -107,9 +107,17 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 Assert.That(fire.Light, Is.Not.Null);
                 Assert.That(fire.Light.type, Is.EqualTo(LightType.Point));
                 Assert.That(fire.Light.shadows, Is.EqualTo(LightShadows.None), "fires start without shadows");
-                Assert.That(fire.Embers, Is.Not.Null);
+                Assert.That(fire.Light.enabled, Is.False, "fires start without a light; the light budget hands them out");
                 Assert.That(fire.Flames, Is.Not.Null);
                 Assert.That(fire.Flames.sharedMaterial, Is.SameAs(_set.FlameMaterial));
+                if (fire.Style == FireStyle.Lamp)
+                {
+                    Assert.That(fire.Embers, Is.Null, "a lamp has no embers");
+                    Assert.That(fire.SoundHost, Is.Null, "a lamp makes no sound");
+                    continue;
+                }
+
+                Assert.That(fire.Embers, Is.Not.Null);
                 Assert.That(fire.SoundHost, Is.Not.Null);
                 Assert.That(fire.Clip, Is.Not.Null);
                 Assert.That(fire.Clip.name, Does.StartWith("fire_crackle_loop_"));

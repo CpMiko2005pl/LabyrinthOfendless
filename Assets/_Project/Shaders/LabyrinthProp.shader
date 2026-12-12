@@ -37,6 +37,10 @@ Shader "Labyrinth/Prop"
         _Porosity("How readily it gets wet", Range(0, 1)) = 1.0
         _WetDarkening("Albedo when soaked", Range(0.2, 1)) = 0.55
         _WetSmoothness("Smoothness when soaked", Range(0, 1)) = 0.65
+
+        [Header(Burning)]
+        [HDR] _GlowColor("Glow while burning", Color) = (0, 0, 0, 1)
+        _GlowPattern("Glow pattern (0 even, 1 embers)", Range(0, 1)) = 0
     }
 
     SubShader

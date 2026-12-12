@@ -61,7 +61,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             var dressed = new HashSet<ChamberKind>();
             foreach (PropPlacement prop in plan.Props)
             {
-                dressed.Add(region.Chambers[prop.Chamber].Kind);
+                // The torches at the gates belong to no chamber.
+                if (prop.Chamber >= 0)
+                {
+                    dressed.Add(region.Chambers[prop.Chamber].Kind);
+                }
             }
 
             foreach (Chamber chamber in region.Chambers)
@@ -72,6 +76,69 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(plan.Count(PropKind.RubbleBlock), Is.GreaterThan(50), "rubble blocks");
             Assert.That(plan.Count(PropKind.DeadTree), Is.GreaterThan(0), "dead trees");
             Assert.That(plan.Count(PropKind.FirePit), Is.GreaterThan(0), "fire pits");
+            Assert.That(plan.Count(PropKind.WallTorch), Is.GreaterThan(4), "wall torches");
+        }
+
+        [Test]
+        public void NewProps_AppearAcrossTheSeeds()
+        {
+            var seen = new HashSet<PropKind>();
+            foreach (int seed in new[] { 1977, 42, 7, 3, 11, 2024 })
+            {
+                foreach (PropPlacement prop in Get(seed).plan.Props)
+                {
+                    seen.Add(prop.Kind);
+                }
+            }
+
+            foreach (PropKind kind in new[]
+                     {
+                         PropKind.Cage, PropKind.CageFallen, PropKind.Brazier, PropKind.WallTorch, PropKind.Chain, PropKind.ChainManacle,
+                         PropKind.Bedroll, PropKind.BedrollRolled, PropKind.Femur, PropKind.Rib, PropKind.BonesPile, PropKind.Skull,
+                     })
+            {
+                Assert.That(seen, Does.Contain(kind), $"no {kind} in six regions");
+            }
+        }
+
+        [Test]
+        public void EveryGate_HasTorchesOnItsCorridorWalls([ValueSource(nameof(s_seeds))] int seed)
+        {
+            (RegionData region, RegionDressing plan) = Get(seed);
+            for (int side = 0; side < 4; side++)
+            {
+                Vector3 gate = region.GetNodeCenter(region.GetGateNode((MazeDirection)side));
+                int torches = 0;
+                foreach (PropPlacement prop in plan.Props)
+                {
+                    if (prop.Kind == PropKind.WallTorch && Vector2.Distance(new Vector2(prop.Position.x, prop.Position.z), new Vector2(gate.x, gate.z)) < 4.5f)
+                    {
+                        torches++;
+                        Assert.That(prop.Lit, Is.True, "gate torches burn");
+                        Assert.That(prop.Position.y, Is.InRange(1.5f, 2.1f), "gate torches hang at head height");
+                    }
+                }
+
+                Assert.That(torches, Is.InRange(1, 2), $"torches at the {(MazeDirection)side} gate");
+            }
+        }
+
+        [Test]
+        public void WallMountedProps_HangInFrontOfAWall([ValueSource(nameof(s_seeds))] int seed)
+        {
+            (RegionData region, RegionDressing plan) = Get(seed);
+            foreach (PropPlacement prop in plan.Props)
+            {
+                if (prop.Kind != PropKind.WallTorch && prop.Kind != PropKind.ChainManacle)
+                {
+                    continue;
+                }
+
+                // Behind the plate (its -Z) there is a wall within a few centimetres.
+                Vector3 back = prop.Position + prop.Rotation * new Vector3(0f, 0f, -prop.Size.z * 0.5f - 0.15f);
+                Vector2Int tile = region.WorldToTile(back);
+                Assert.That(region.IsWallTile(tile.x, tile.y), Is.True, $"{prop.Kind} at {prop.Position} hangs in the air");
+            }
         }
 
         [Test]
@@ -132,6 +199,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     Assert.That(prop.Footprint.DistanceTo(point), Is.GreaterThanOrEqualTo(ChamberLayout.PointClearance - 0.001f),
                         $"{prop.Kind} at {prop.Position} stands too close to {what} at {point}");
                 }
+
+                Assert.That(prop.Chamber, Is.GreaterThanOrEqualTo(0), $"solid {prop.Kind} outside a chamber");
 
                 // The opening of every door of the chamber, from one side of the doorway to the other.
                 foreach (MazeDoor door in region.Chambers[prop.Chamber].Doors)
@@ -242,14 +311,16 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             (RegionData region, RegionDressing plan) = Get(seed);
             int solid = 0;
             int lit = 0;
+            int lights = 0;
             long triangles = 0;
             var heavyPerChamber = new Dictionary<int, int>();
 
             foreach (PropPlacement prop in plan.Props)
             {
                 solid += prop.Solid ? 1 : 0;
-                lit += prop.Lit ? 1 : 0;
-                Assert.That(prop.Lit, Is.EqualTo(prop.Lit && prop.Kind == PropKind.FirePit), "only fire pits burn");
+                lit += prop.Lit && prop.Kind == PropKind.FirePit ? 1 : 0;
+                lights += prop.Lit && prop.Kind != PropKind.FirePit ? 1 : 0;
+                Assert.That(prop.Lit, Is.EqualTo(prop.Lit && PropCatalog.TryGetFlameSocket(prop.Kind, out Vector3 _)), $"a {prop.Kind} cannot burn");
                 triangles += ModelTriangles(prop.Kind);
 
                 if (prop.Kind == PropKind.Stump || prop.Kind == PropKind.StumpWide || prop.Kind == PropKind.FallenTrunk)
@@ -262,6 +333,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(plan.Props.Count, Is.LessThanOrEqualTo(PropBudget), "props in the region");
             Assert.That(solid, Is.LessThanOrEqualTo(SolidPropBudget), "solid props in the region");
             Assert.That(lit, Is.LessThanOrEqualTo(ChamberDresser.MaxLitFires), "lit fires in the region");
+            Assert.That(lights, Is.LessThanOrEqualTo(ChamberDresser.MaxLitLights), "burning braziers, torches and lamps in the region");
             Assert.That(triangles, Is.LessThanOrEqualTo(ModelTriangleBudget), "triangles of the scanned models at full detail");
             foreach (KeyValuePair<int, int> heavy in heavyPerChamber)
             {
@@ -359,6 +431,19 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 case PropKind.Branches: return 16803;
                 case PropKind.Ladder: return 8492;
                 case PropKind.FallenTrunk: return 41564;
+                case PropKind.Cage:
+                case PropKind.CageFallen: return 5083;
+                case PropKind.Brazier: return 4362;
+                case PropKind.WallTorch: return 3593;
+                case PropKind.Chain: return 1680;
+                case PropKind.ChainManacle: return 1182;
+                case PropKind.Bedroll: return 2456;
+                case PropKind.BedrollRolled: return 1496;
+                case PropKind.Femur: return 1200;
+                case PropKind.Rib: return 252;
+                case PropKind.BonesPile: return 1330;
+                case PropKind.Skull: return 3800;
+                case PropKind.Well: return 3887;
                 default: return 0;
             }
         }

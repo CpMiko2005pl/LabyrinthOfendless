@@ -37,6 +37,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _GlowPattern: 0
     - _Metallic: 0
     - _MossAmount: 0.35
     - _NormalStrength: 1
@@ -50,6 +51,7 @@ Material:
     - _WetSmoothness: 0.45
     m_Colors:
     - _Calibration: {r: 0.087452985, g: 0, b: 0, a: 0}
+    - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
     - _MossColor: {r: 0.24, g: 0.31, b: 0.15, a: 1}
     - _Tint: {r: 0.27, g: 0.245, b: 0.215, a: 1}
   m_BuildTextureStacks: []

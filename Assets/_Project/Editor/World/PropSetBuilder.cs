@@ -49,6 +49,9 @@ namespace LabyrinthOfEndless.Editor.World
             Metal,
             Glass,
             Charred,
+            Iron,
+            Bone,
+            Cloth,
         }
 
         private sealed class Source
@@ -57,7 +60,30 @@ namespace LabyrinthOfEndless.Editor.World
             public string Folder;
             public Family Family;
             public int FirstLod;
+
+            /// <summary>The FBX in the folder when it holds more than one.</summary>
+            public string File;
+
+            /// <summary>
+            /// Models scripted in Blender name their materials after the texture sets of
+            /// <see cref="s_textureSets"/> and may use several; the scans have one body material.
+            /// </summary>
+            public bool TextureSets;
         }
+
+        // The texture sets of the models scripted in Blender (Tools/blender/props/proplib.py,
+        // SETS): material name in the FBX -> folder that holds the textures, texture prefix, look.
+        private static readonly Dictionary<string, (string folder, string prefix, Family family)> s_textureSets =
+            new Dictionary<string, (string, string, Family)>(StringComparer.Ordinal)
+            {
+                ["rusty_iron"] = (PropFolder + "/iron_gibbet_cage", "rusty_iron", Family.Iron),
+                ["wet_wood"] = (PropFolder + "/wall_torch", "wet_wood", Family.Wood),
+                ["bone"] = (PropFolder + "/bones", "bone", Family.Bone),
+                ["dirty_cloth"] = (PropFolder + "/bedroll", "dirty_cloth", Family.Cloth),
+
+                // The burnt, wrapped head of the wall torch: the rag half of the wood set, charred.
+                ["torch_head"] = (PropFolder + "/wall_torch", "wet_wood", Family.Charred),
+            };
 
         // Kind -> folder with one FBX and a textures/ folder, and how its surface behaves.
         private static readonly Source[] s_sources =
@@ -84,6 +110,23 @@ namespace LabyrinthOfEndless.Editor.World
 
             // The most detailed level has 83 thousand triangles; the next one is plenty.
             new Source { Kind = PropKind.FallenTrunk, Folder = ModelRoot + "/dead_tree_trunk_02", Family = Family.Bark, FirstLod = 1 },
+
+            // Scripted in Blender, one level of detail each.
+            new Source { Kind = PropKind.Cage, Folder = PropFolder + "/iron_gibbet_cage", File = "iron_gibbet_cage.fbx", TextureSets = true },
+            new Source { Kind = PropKind.CageFallen, Folder = PropFolder + "/iron_gibbet_cage", File = "iron_gibbet_cage_fallen.fbx", TextureSets = true },
+            new Source { Kind = PropKind.Brazier, Folder = PropFolder + "/iron_brazier", TextureSets = true },
+            new Source { Kind = PropKind.WallTorch, Folder = PropFolder + "/wall_torch", TextureSets = true },
+            new Source { Kind = PropKind.Chain, Folder = PropFolder + "/iron_chain", File = "iron_chain_1m.fbx", TextureSets = true },
+            new Source { Kind = PropKind.ChainManacle, Folder = PropFolder + "/iron_chain", File = "iron_chain_manacle.fbx", TextureSets = true },
+            new Source { Kind = PropKind.Bedroll, Folder = PropFolder + "/bedroll", File = "bedroll_flat.fbx", TextureSets = true },
+            new Source { Kind = PropKind.BedrollRolled, Folder = PropFolder + "/bedroll", File = "bedroll_rolled.fbx", TextureSets = true },
+            new Source { Kind = PropKind.Femur, Folder = PropFolder + "/bones", File = "bone_femur.fbx", TextureSets = true },
+            new Source { Kind = PropKind.Rib, Folder = PropFolder + "/bones", File = "bone_rib.fbx", TextureSets = true },
+            new Source { Kind = PropKind.BonesPile, Folder = PropFolder + "/bones", File = "bones_pile.fbx", TextureSets = true },
+            new Source { Kind = PropKind.Skull, Folder = PropFolder + "/skull", TextureSets = true },
+
+            // Until package H brings the well, its curb is the stone ring of the fire pit.
+            new Source { Kind = PropKind.Well, Folder = PropFolder + "/stone_fire_pit", Family = Family.Stone },
         };
 
         // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.
@@ -113,11 +156,36 @@ namespace LabyrinthOfEndless.Editor.World
             {
                 ("_Tint", new Color(0.10f, 0.11f, 0.10f)), ("_Saturation", 0.3f), ("_MossAmount", 0f), ("_Porosity", 0.1f),
                 ("_Smoothness", 1f), ("_NormalStrength", 0.3f), ("_Variation", 0f),
+                ("_GlowColor", new Color(1.9f, 0.85f, 0.34f)), ("_GlowPattern", 0f),
             },
             [Family.Charred] = new (string, object)[]
             {
                 ("_Tint", new Color(0.035f, 0.032f, 0.03f)), ("_Saturation", 0.15f), ("_MossAmount", 0f), ("_Porosity", 0.5f),
                 ("_Smoothness", 0.35f), ("_Variation", 0.25f),
+
+                // Embers in the logs of a burning fire and in the head of a lit torch.
+                ("_GlowColor", new Color(2.4f, 0.62f, 0.12f)), ("_GlowPattern", 1f),
+            },
+
+            // Rust over forged iron: the mask's metal channel keeps the bare spots metallic.
+            [Family.Iron] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.20f, 0.175f, 0.155f)), ("_Saturation", 0.5f), ("_MossAmount", 0.12f), ("_Porosity", 0.45f),
+                ("_Smoothness", 0.75f), ("_Metallic", 1f), ("_WetDarkening", 0.7f), ("_WetSmoothness", 0.6f), ("_Variation", 0.15f),
+            },
+
+            // Old bone: pale, dull, a little yellow, stained where it lay.
+            [Family.Bone] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.47f, 0.45f, 0.40f)), ("_Saturation", 0.4f), ("_MossAmount", 0.3f), ("_Porosity", 0.8f),
+                ("_Smoothness", 0.6f), ("_WetDarkening", 0.7f), ("_WetSmoothness", 0.45f), ("_Variation", 0.15f),
+            },
+
+            // Dirty wool and leather: dark, matt, soaks up the rain.
+            [Family.Cloth] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.21f, 0.195f, 0.175f)), ("_Saturation", 0.4f), ("_MossAmount", 0.1f), ("_Porosity", 1f),
+                ("_Smoothness", 0.45f), ("_WetDarkening", 0.5f), ("_WetSmoothness", 0.3f), ("_Variation", 0.18f),
             },
         };
 
@@ -151,19 +219,26 @@ namespace LabyrinthOfEndless.Editor.World
             var models = new List<PropModel>(s_sources.Length);
             int totalTriangles = 0;
 
+            var setMaterials = new Dictionary<string, Material>(StringComparer.Ordinal);
             foreach (Source source in s_sources)
             {
-                string fbx = FindSingle(source.Folder, "*.fbx");
+                string fbx = source.File != null ? source.Folder + "/" + source.File : FindSingle(source.Folder, "*.fbx");
                 reimported += ApplyModelImport(fbx) ? 1 : 0;
                 reimported += ApplyTextureImport(source.Folder + "/textures");
 
-                string baseName = Regex.Replace(Path.GetFileNameWithoutExtension(fbx), @"_\dk$", string.Empty);
-                Material body = BuildMaterial(propShader, source.Folder, baseName, string.Empty, source.Family);
-                Material glass = HasTextures(source.Folder, baseName, "_glass")
-                    ? BuildMaterial(propShader, source.Folder, baseName, "_glass", Family.Glass)
-                    : null;
+                Material body = null;
+                Material glass = null;
+                if (!source.TextureSets)
+                {
+                    string baseName = Regex.Replace(Path.GetFileNameWithoutExtension(fbx), @"_\dk$", string.Empty);
+                    string materialName = source.Kind == PropKind.Well ? "M_Prop_Well" : null;
+                    body = BuildMaterial(propShader, source.Folder, baseName, string.Empty, source.Family, materialName);
+                    glass = HasTextures(source.Folder, baseName, "_glass")
+                        ? BuildMaterial(propShader, source.Folder, baseName, "_glass", Family.Glass)
+                        : null;
+                }
 
-                PropModel model = BuildModel(source, fbx, body, glass);
+                PropModel model = BuildModel(source, fbx, body, glass, name => SetMaterial(propShader, name, setMaterials, ref reimported));
                 models.Add(model);
                 totalTriangles += model.Triangles;
 
@@ -220,7 +295,36 @@ namespace LabyrinthOfEndless.Editor.World
 
         // ---- Models ----
 
-        private static PropModel BuildModel(Source source, string fbx, Material body, Material glass)
+        // The material of a texture set, made once per build.
+        private static Material SetMaterial(Shader shader, string sourceName, Dictionary<string, Material> made, ref int reimported)
+        {
+            string key = null;
+            foreach (string name in s_textureSets.Keys)
+            {
+                // Blender may add ".001" and the importer the file name; the longest match wins.
+                if (sourceName.StartsWith(name, StringComparison.Ordinal) && (key == null || name.Length > key.Length))
+                {
+                    key = name;
+                }
+            }
+
+            if (key == null)
+            {
+                throw new InvalidDataException($"Material '{sourceName}' is not one of the texture sets of the scripted props.");
+            }
+
+            if (!made.TryGetValue(key, out Material material))
+            {
+                (string folder, string prefix, Family family) = s_textureSets[key];
+                reimported += ApplyTextureImport(folder + "/textures");
+                material = BuildMaterial(shader, folder, prefix, string.Empty, family, "M_Prop_" + key);
+                made.Add(key, material);
+            }
+
+            return material;
+        }
+
+        private static PropModel BuildModel(Source source, string fbx, Material body, Material glass, Func<string, Material> setMaterial)
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
             if (root == null)
@@ -284,6 +388,12 @@ namespace LabyrinthOfEndless.Editor.World
                     string sourceName = renderer != null && s < renderer.sharedMaterials.Length && renderer.sharedMaterials[s] != null
                         ? renderer.sharedMaterials[s].name
                         : detailed.name;
+                    if (source.TextureSets)
+                    {
+                        materials[s] = setMaterial(sourceName);
+                        continue;
+                    }
+
                     bool isGlass = sourceName.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0
                         || (mesh.subMeshCount == 1 && detailed.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0);
                     materials[s] = isGlass && glass != null ? glass : body;
@@ -359,6 +469,11 @@ namespace LabyrinthOfEndless.Editor.World
         private static int ApplyTextureImport(string folder)
         {
             int changed = 0;
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                return 0;
+            }
+
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);

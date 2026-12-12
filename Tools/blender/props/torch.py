@@ -2,8 +2,9 @@
 about 0.6 m long. The origin is the centre of the back of the wall plate; the
 torch leans out along Blender -Y, which is Unity +Z (forward, away from the wall).
 
-Materials: 0 rusty_iron, 1 wet_wood (handle on the wood half of the texture,
-head on the wrap half).
+Materials: 0 rusty_iron, 1 wet_wood (the handle, on the wood half of the texture),
+2 torch_head (the wrapped head, on the wrap half of the same texture; a material of
+its own so that Unity can char it and let embers glow in it while the torch burns).
 
 blender -b -P torch.py
 """
@@ -55,23 +56,48 @@ def build(seed=11):
     hs = wobble(hs, 0.0025, 4.0, seed + 2)
     mb.sweep(hs, prof_round(7, 1.0, jit=0.06, rnd=rnd), scale=lambda i, n: 0.0165 + 0.003 * i / (n - 1),
              caps=(True, False), mat=1, group="wood")
-    # rag-wrapped head, bulging and ridged, rounded top
-    head = []
-    radii = []
-    n = 19
-    for i in range(n):
-        t = i / (n - 1)
-        head.append(C + d * (0.255 + 0.15 * t))
-        r = 0.021 + 0.013 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.5 + 0.0022 * abs(math.sin(t * math.pi * 7.5))
+    # rag-wrapped head: a stuffed core, then three layers of torn cloth strips wound round
+    # it in alternating directions, the ends hanging loose; the top is the burnt, rounded core
+    def axis_at(t):
+        return C + d * (0.255 + 0.15 * t)
+
+    def radius_at(t):
+        r = 0.022 + 0.014 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.5
         if t > 0.8:
             r *= math.cos((t - 0.8) / 0.2 * 1.25) ** 0.6
-        radii.append(max(r, 0.008))
-    head = wobble(head, 0.003, 10, seed + 3)
-    mb.sweep(head, prof_round(10, 1.0, jit=0.07, rnd=rnd), scale=lambda i, n: radii[i], twist=0.6, mat=1, group="wrap")
+        return max(r, 0.008)
+
+    n = 19
+    head = [axis_at(i / (n - 1)) for i in range(n)]
+    radii = [radius_at(i / (n - 1)) * 0.92 for i in range(n)]
+    head = wobble(head, 0.002, 10, seed + 3)
+    mb.sweep(head, prof_round(12, 1.0, jit=0.12, rnd=rnd), scale=lambda i, n: radii[i], twist=0.6, mat=2, group="wrap")
+    for layer, (t0, t1, turns, hand, lift) in enumerate(((0.02, 0.78, 3.2, 1, 0.0028), (0.08, 0.7, 2.4, -1, 0.0052),
+                                                        (0.16, 0.6, 1.7, 1, 0.0074))):
+        phase = rnd.uniform(0, 2 * math.pi)
+        steps = 46
+        strip = []
+        for i in range(steps):
+            t = t0 + (t1 - t0) * i / (steps - 1)
+            a = phase + hand * turns * 2 * math.pi * i / (steps - 1)
+            r = radius_at(t) * 0.92 + lift + 0.0012 * math.sin(i * 1.7 + layer)
+            strip.append(axis_at(t) + (a1 * math.cos(a) + a2 * math.sin(a)) * r)
+        strip = wobble(strip, 0.0012, 18, seed + 10 + layer)
+        # the outer end hangs loose: it leaves the head and droops
+        last = strip[-1]
+        out = (last - axis_at(t1)).normalized()
+        for k in range(1, 3):
+            strip.append(last + out * 0.004 * k + V(0, 0, -0.006 * k * k))
+        width = 0.0105 - 0.0012 * layer
+        mb.sweep(strip, prof_bar(0.0016, width, 0.5), up=lambda i, p, s=strip: p - axis_at(
+            max(0.0, min(1.0, ((p - C).dot(d) - 0.255) / 0.15))), mat=2, group="wrap")
     mb.pack(groups={"iron"})
     mb.pack(region=(0.0, 0.0, 0.5, 1.0), groups={"wood"}, rotate=False)
     mb.pack(region=(0.5, 0.0, 1.0, 1.0), groups={"wrap"}, rotate=False)
     ob = mb.obj("wall_torch", ["rusty_iron", "wet_wood"])
+    head_material = material("wet_wood").copy()
+    head_material.name = "torch_head"
+    ob.data.materials.append(head_material)
     smooth(ob, 60)
     return ob
 

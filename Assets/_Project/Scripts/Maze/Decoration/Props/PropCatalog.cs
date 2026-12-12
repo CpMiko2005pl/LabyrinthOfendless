@@ -65,7 +65,38 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.Branches: return new Entry(new Vector3(1.06f, 0.34f, 1.30f), 0f, true, true, new Vector2(0.85f, 0.8f), 0.01f);
                 case PropKind.Ladder: return new Entry(new Vector3(0.96f, 1.33f, 0.50f), 0f, true, true, new Vector2(0.9f, 1f), 0.01f);
                 case PropKind.FallenTrunk: return new Entry(new Vector3(4.05f, 1.06f, 1.06f), 0.08f, true, true, new Vector2(0.9f, 0.85f), 0.006f);
+                case PropKind.Cage: return new Entry(new Vector3(0.63f, 1.79f, 0.63f), 0f, true, true, new Vector2(0.85f, 1f), 0.008f);
+                case PropKind.CageFallen: return new Entry(new Vector3(1.72f, 0.60f, 0.64f), 0.04f, true, true, new Vector2(0.9f, 0.9f), 0.008f);
+                case PropKind.Brazier: return new Entry(new Vector3(0.77f, 0.97f, 0.80f), 0f, true, true, new Vector2(0.6f, 1f), 0.008f);
+                case PropKind.WallTorch: return new Entry(new Vector3(0.12f, 0.54f, 0.31f), 0f, false, false, s_fullBox, 0.008f);
+                case PropKind.Chain: return new Entry(new Vector3(0.05f, 1.03f, 0.05f), 0f, false, false, s_fullBox, 0.01f);
+                case PropKind.ChainManacle: return new Entry(new Vector3(0.13f, 0.52f, 0.05f), 0f, false, false, s_fullBox, 0.01f);
+                case PropKind.Bedroll: return new Entry(new Vector3(1.92f, 0.11f, 0.75f), 0f, false, true, s_fullBox, 0.012f);
+                case PropKind.BedrollRolled: return new Entry(new Vector3(0.73f, 0.19f, 0.21f), 0f, false, true, s_fullBox, 0.015f);
+                case PropKind.Femur: return new Entry(new Vector3(0.45f, 0.07f, 0.11f), 0.1f, false, false, s_fullBox, 0.02f);
+                case PropKind.Rib: return new Entry(new Vector3(0.17f, 0.05f, 0.15f), 0.1f, false, false, s_fullBox, 0.03f);
+                case PropKind.BonesPile: return new Entry(new Vector3(0.39f, 0.12f, 0.46f), 0.05f, false, false, s_fullBox, 0.02f);
+                case PropKind.Skull: return new Entry(new Vector3(0.15f, 0.17f, 0.21f), 0.08f, false, false, s_fullBox, 0.025f);
+                case PropKind.Well: return new Entry(new Vector3(1.45f, 0.39f, 1.43f), 0.05f, true, true, new Vector2(0.9f, 1f), 0.008f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
+            }
+        }
+
+        /// <summary>
+        /// Where the flame of a burning prop sits, in the prop's own frame before scaling (the
+        /// middle of its base at the origin); false for kinds that never burn. Fire pits burn on
+        /// the ground; a brazier in its basket; a torch at its wrapped head; lamps behind their glass.
+        /// </summary>
+        public static bool TryGetFlameSocket(PropKind kind, out Vector3 socket)
+        {
+            switch (kind)
+            {
+                case PropKind.FirePit: socket = new Vector3(0f, 0.02f, 0f); return true;
+                case PropKind.Brazier: socket = new Vector3(0f, 0.6f, 0f); return true;
+                case PropKind.WallTorch: socket = new Vector3(0f, 0.49f, 0.11f); return true;
+                case PropKind.OilLamp: socket = new Vector3(0f, 0.34f, 0f); return true;
+                case PropKind.Lantern: socket = new Vector3(0f, 0.2f, 0f); return true;
+                default: socket = Vector3.zero; return false;
             }
         }
 

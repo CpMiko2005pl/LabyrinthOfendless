@@ -8,7 +8,8 @@
 //
 // Per renderer the prop system packs three bytes into Renderer.SetShaderUserValue
 // (PropShading.Pack): bits 0-7 sky openness where the prop stands, 8-15 a random brightness
-// variation, 16-23 a moss bias; bit 31 marks the value as set. Unset means open sky.
+// variation, 16-23 a moss bias, bit 24 burning (the material's glow shows); bit 31 marks the
+// value as set. Unset means open sky.
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "LabyrinthCommon.hlsl"
@@ -55,6 +56,33 @@ half3 LabyrinthPropUserValues()
     }
 
     return half3(packed & 0xFFu, (packed >> 8) & 0xFFu, (packed >> 16) & 0xFFu) / 255.0;
+}
+
+// 1 while the prop burns: lamp glass lit from inside, embers in the wrapped head of a torch.
+half LabyrinthPropBurning()
+{
+    uint packed = unity_RendererUserValue;
+    return (packed & 0x81000000u) == 0x81000000u ? 1.0 : 0.0;
+}
+
+// What a burning prop gives off. The embers creep through the world noise and breathe with
+// a slow flicker, so two torches never glow alike.
+half3 LabyrinthPropGlow(float3 patternWS, half3 albedo)
+{
+    half burning = LabyrinthPropBurning();
+    if (burning <= 0.0 || max(_GlowColor.r, max(_GlowColor.g, _GlowColor.b)) <= 0.0)
+    {
+        return half3(0.0, 0.0, 0.0);
+    }
+
+    float time = _Time.y;
+    half4 fine = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz * 1.9 + patternWS.y * 2.7 + float2(time * 0.031, -time * 0.047));
+    half4 slow = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, float2(patternWS.x * 0.07 + time * 0.11, patternWS.z * 0.07));
+    half embers = saturate((fine.g * 0.7 + fine.b * 0.3 - 0.42) * 3.2);
+    embers *= embers * saturate(1.15 - Luminance(albedo) * 3.0);
+    half pattern = lerp(1.0, embers, _GlowPattern);
+    half flicker = 0.7 + 0.3 * slow.a;
+    return _GlowColor.rgb * (pattern * flicker * burning);
 }
 
 PropVaryings LabyrinthPropVertex(PropAttributes input)
@@ -154,7 +182,7 @@ void LabyrinthPropFragment(
     surfaceData.smoothness = smoothness;
     surfaceData.normalTS = normalTS;
     surfaceData.occlusion = occlusion;
-    surfaceData.emission = half3(0.0, 0.0, 0.0);
+    surfaceData.emission = LabyrinthPropGlow(patternWS, albedo);
     surfaceData.alpha = 1.0;
 
     InputData inputData = (InputData)0;

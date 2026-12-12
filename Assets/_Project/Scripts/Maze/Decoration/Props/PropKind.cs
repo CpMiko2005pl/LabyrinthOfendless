@@ -61,12 +61,54 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A fallen tree trunk, about 4 m long and 1 m high.</summary>
         FallenTrunk = 18,
 
+        // ---- Models scripted in Blender (Tools/blender/props) ----
+
+        /// <summary>A riveted iron gibbet cage, 1.8 m, hanging on a chain from the top of a wall.</summary>
+        Cage = 19,
+
+        /// <summary>The gibbet cage lying on its side, dented, about 1.7 m long.</summary>
+        CageFallen = 20,
+
+        /// <summary>An iron fire basket on three legs, 0.97 m; burns like a fire pit when lit.</summary>
+        Brazier = 21,
+
+        /// <summary>A torch in a forged wall sconce; the back of the plate is against the wall, the torch leans out along +Z.</summary>
+        WallTorch = 22,
+
+        /// <summary>One metre of iron chain hanging from its top end; the next length goes exactly a metre lower.</summary>
+        Chain = 23,
+
+        /// <summary>Half a metre of chain ending in an open manacle, hanging from its top end.</summary>
+        ChainManacle = 24,
+
+        /// <summary>A blanket lying unrolled and rumpled on the ground, 1.9 x 0.75 m.</summary>
+        Bedroll = 25,
+
+        /// <summary>The blanket rolled and strapped, 0.73 m.</summary>
+        BedrollRolled = 26,
+
+        Femur = 27,
+
+        Rib = 28,
+
+        /// <summary>A small heap of eight bones.</summary>
+        BonesPile = 29,
+
+        /// <summary>A human skull without the jaw, facing +Z.</summary>
+        Skull = 30,
+
+        /// <summary>
+        /// The stone curb of a well, about 1.6 m across. Until the model of package H is there,
+        /// the stone ring of the fire pit stands in for it.
+        /// </summary>
+        Well = 31,
+
         // ---- Generated from code ----
 
         /// <summary>A block fallen from a wall: an irregular box or wedge drawn with the wall material.</summary>
-        RubbleBlock = 32,
+        RubbleBlock = 64,
 
         /// <summary>A standing, leafless tree.</summary>
-        DeadTree = 33,
+        DeadTree = 65,
     }
 }

@@ -19,6 +19,8 @@ CBUFFER_START(UnityPerMaterial)
     half _WetDarkening;
     half _WetSmoothness;
     half _SkyOcclusionFloor;
+    half4 _GlowColor;          // light given off while the prop burns (bit 24 of the user value)
+    half _GlowPattern;         // 0: even (lamp glass), 1: embers creeping in the noise (torch head)
 CBUFFER_END
 
 TEXTURE2D(_BaseMap);

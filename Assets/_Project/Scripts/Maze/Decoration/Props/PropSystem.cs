@@ -19,8 +19,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
     /// are loaded right now.
     /// </para>
     /// <para>
-    /// Burning fires and dripping water further than <see cref="FireRange"/> from the camera go
-    /// quiet and dark; only the nearest fire casts shadows.
+    /// Burning fires, braziers, torches and lamps further than <see cref="FireRange"/> from the
+    /// camera go quiet and dark, and so does dripping water. Of those within range only the
+    /// <see cref="MaxLights"/> that matter most (nearest for the reach of their light) keep a
+    /// light, and only the <see cref="MaxShadowLights"/> nearest of those within
+    /// <see cref="ShadowRange"/> cast shadows.
     /// </para>
     /// </summary>
     [DisallowMultipleComponent]
@@ -31,6 +34,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         /// <summary>Only a fire this close may cast shadows, metres.</summary>
         public const float ShadowRange = 18f;
+
+        /// <summary>Most fire lights at once; the rest burn with flames only.</summary>
+        public const int MaxLights = 10;
+
+        /// <summary>Most fire lights with shadows at once.</summary>
+        public const int MaxShadowLights = 2;
 
         private const double BuildBudgetMilliseconds = 1.5;
         private const float CullInterval = 0.2f;
@@ -65,7 +74,10 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private bool _loggedComplete;
         private double _startTime;
         private float _nextCull;
-        private PropFire _shadowFire;
+        private readonly PropFire[] _chosen = new PropFire[MaxLights];
+        private readonly float[] _chosenScore = new float[MaxLights];
+        private readonly float[] _chosenDistance = new float[MaxLights];
+        private readonly PropFire[] _shadowed = new PropFire[MaxShadowLights];
         private int _worldSeed;
 
         private sealed class Entry
@@ -536,14 +548,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
         }
 
-        // Fires within range burn with light, embers and sound; the nearest within the shadow
-        // range also throws shadows. Pools within range drip.
+        /// <summary>Fires that have a light right now.</summary>
+        public int LitLightCount { get; private set; }
+
+        /// <summary>Fire lights that cast shadows right now.</summary>
+        public int ShadowLightCount { get; private set; }
+
+        // Fires within range crackle and throw embers. The ones that matter most get a light:
+        // nearest for the reach of their light, so a camp fire is lit from further away than a
+        // lamp. The nearest lit ones within the shadow range also throw shadows; lamps never do.
         private void CullByDistance(Vector3 viewer)
         {
-            PropFire nearest = null;
-            float nearestDistance = ShadowRange * ShadowRange;
             float rangeSquared = FireRange * FireRange;
             List<PropFire> fires = _builder.Fires;
+            int chosen = 0;
             for (int i = fires.Count - 1; i >= 0; i--)
             {
                 PropFire fire = fires[i];
@@ -553,28 +571,96 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     continue;
                 }
 
-                float distance = (fire.transform.position - viewer).sqrMagnitude;
-                fire.SetNear(distance < rangeSquared);
-                if (distance < nearestDistance)
+                float distanceSquared = (fire.transform.position - viewer).sqrMagnitude;
+                bool near = distanceSquared < rangeSquared;
+                fire.SetNear(near);
+                if (!near)
                 {
-                    nearestDistance = distance;
-                    nearest = fire;
+                    continue;
                 }
+
+                float distance = Mathf.Sqrt(distanceSquared);
+                float score = distance / Mathf.Max(1f, fire.Profile.Range);
+                int slot = chosen < MaxLights ? chosen++ : MaxLights;
+                if (slot == MaxLights)
+                {
+                    if (score >= _chosenScore[MaxLights - 1])
+                    {
+                        continue;
+                    }
+
+                    slot = MaxLights - 1;
+                }
+
+                // Insertion into the list sorted by score.
+                while (slot > 0 && _chosenScore[slot - 1] > score)
+                {
+                    _chosen[slot] = _chosen[slot - 1];
+                    _chosenScore[slot] = _chosenScore[slot - 1];
+                    _chosenDistance[slot] = _chosenDistance[slot - 1];
+                    slot--;
+                }
+
+                _chosen[slot] = fire;
+                _chosenScore[slot] = score;
+                _chosenDistance[slot] = distance;
             }
 
-            if (nearest != _shadowFire)
+            // The nearest of the chosen within the shadow range, lamps aside.
+            int shadowed = 0;
+            for (int i = 0; i < MaxShadowLights; i++)
             {
-                if (_shadowFire != null)
+                _shadowed[i] = null;
+            }
+
+            for (int pick = 0; pick < MaxShadowLights; pick++)
+            {
+                int best = -1;
+                float bestDistance = ShadowRange;
+                for (int i = 0; i < chosen; i++)
                 {
-                    _shadowFire.SetShadows(false);
+                    PropFire fire = _chosen[i];
+                    if (fire.Style == FireStyle.Lamp || _chosenDistance[i] >= bestDistance || IsShadowed(fire, shadowed))
+                    {
+                        continue;
+                    }
+
+                    best = i;
+                    bestDistance = _chosenDistance[i];
                 }
 
-                _shadowFire = nearest;
-                if (_shadowFire != null)
+                if (best < 0)
                 {
-                    _shadowFire.SetShadows(true);
+                    break;
                 }
+
+                _shadowed[shadowed++] = _chosen[best];
             }
+
+            for (int i = 0; i < fires.Count; i++)
+            {
+                PropFire fire = fires[i];
+                bool lit = false;
+                for (int c = 0; c < chosen; c++)
+                {
+                    if (_chosen[c] == fire)
+                    {
+                        lit = true;
+                        break;
+                    }
+                }
+
+                fire.SetLit(lit);
+                fire.SetShadows(lit && IsShadowed(fire, shadowed));
+            }
+
+            for (int i = chosen; i < MaxLights; i++)
+            {
+                _chosen[i] = null;
+            }
+
+            LitLightCount = chosen;
+            ShadowLightCount = shadowed;
 
             List<GameObject> water = _builder.WaterSounds;
             for (int i = water.Count - 1; i >= 0; i--)
@@ -597,6 +683,19 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     }
                 }
             }
+        }
+
+        private bool IsShadowed(PropFire fire, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (_shadowed[i] == fire)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void OnDestroy()

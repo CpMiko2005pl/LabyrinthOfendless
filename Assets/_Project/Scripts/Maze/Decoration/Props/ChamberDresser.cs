@@ -9,7 +9,10 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
     /// same seed always gives the same props. Each kind of chamber gets its own character:
     /// boulders and stones against the walls, piles of fallen wall blocks at the wall foot
     /// (a field of them in a rubble chamber), dead trees in courtyards and gardens, a fire
-    /// with seats and crates in a camp, a pool in a cistern. Solid props keep clear of the
+    /// with seats, bedrolls, torches and crates in a camp, a pool in a cistern. Some rubble
+    /// fields are boneyards (bones, skulls, chains with manacles, gibbet cages) and some small
+    /// courtyards are execution yards; the great courtyard holds a well, the plinth of a statue
+    /// and braziers. Torches burn on both sides of every gate. Solid props keep clear of the
     /// doors, of the nodes the game uses (start, gate, loot, enemy spawns), of a lane along the
     /// main route and from every door to the middle, and of thick grass and ferns they would
     /// be lower than.
@@ -19,8 +22,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Gap left between a prop and the wall it stands against, metres.</summary>
         public const float WallGap = 0.04f;
 
-        /// <summary>Most lit fires a region gets.</summary>
+        /// <summary>Most lit fire pits a region gets.</summary>
         public const int MaxLitFires = 12;
+
+        /// <summary>Most burning braziers, torches and lamps a region gets, gates included.</summary>
+        public const int MaxLitLights = 72;
+
+        /// <summary>Height of the base of a wall torch above the floor; its head burns half a metre higher.</summary>
+        public const float TorchHeight = 1.72f;
+
+        /// <summary>Share of rubble chambers that are boneyards.</summary>
+        public const float BoneyardChance = 0.4f;
+
+        /// <summary>Share of the smaller courtyards that are execution yards with hanging cages.</summary>
+        public const float GallowsChance = 0.3f;
 
         private const int Salt = 0x44524553;
         private const float OverlapMargin = 0.04f;
@@ -35,6 +50,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private WaterPool _pool;
         private MazeRandom _rng;
         private int _litFires;
+        private int _litLights;
 
         private ChamberDresser(RegionData region)
         {
@@ -51,6 +67,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 dresser.Dress(region.Chambers[i]);
             }
 
+            dresser.DressGates();
             return new RegionDressing(region, dresser._props, dresser._pools);
         }
 
@@ -73,7 +90,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     DressGarden();
                     break;
                 case ChamberKind.Rubble:
-                    DressRubble();
+                    if (_rng.Chance(BoneyardChance))
+                    {
+                        DressBoneyard();
+                    }
+                    else
+                    {
+                        DressRubble();
+                    }
+
                     break;
                 case ChamberKind.Cistern:
                     DressCistern();
@@ -100,6 +125,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 AddFirePit(_layout.Center, 3f, false);
             }
 
+            // Somebody slept here before.
+            if (_rng.Chance(0.55f))
+            {
+                AtWalls(_rng.Chance(0.6f) ? PropKind.Bedroll : PropKind.BedrollRolled, 1, 1f, 1f);
+            }
+
             ScatterStones(4, 0.4f);
         }
 
@@ -107,13 +138,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void DressCourtyard()
         {
             bool great = _layout.Area > 1600f;
-            AddTree(_layout.Center, great ? 11f : 8.5f, great ? 2.5f : 2f, 4f);
             if (great)
             {
-                for (int i = 0; i < 2; i++)
-                {
-                    AddTree(RandomInterior(4f), 7f, 1.5f, 6f);
-                }
+                DressGreatCourtyard();
+            }
+            else
+            {
+                AddTree(_layout.Center, 8.5f, 2f, 4f);
             }
 
             int boulders = Mathf.Clamp(Mathf.RoundToInt(_layout.Perimeter / 22f), 2, 6);
@@ -155,7 +186,67 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 AddFirePit(RandomInterior(3f), 5f, _rng.Chance(0.4f));
             }
 
-            ScatterStones(Mathf.RoundToInt(_layout.Perimeter / 8f), 0.5f);
+            if (!great && _rng.Chance(GallowsChance))
+            {
+                // An execution yard: cages hanging from the walls, bones below them.
+                int cages = _rng.Range(1, 3);
+                for (int i = 0; i < cages; i++)
+                {
+                    HangingCage(true);
+                }
+
+                ChainsOnWalls(_rng.Range(1, 3));
+            }
+
+            ScatterStones(Mathf.RoundToInt(_layout.Perimeter / (great ? 6f : 8f)), 0.5f);
+        }
+
+        // The great square: the plinth of a fallen statue near the middle with braziers beside
+        // it, a well, three dead trees, a fallen column, a gibbet cage and more rubble.
+        private void DressGreatCourtyard()
+        {
+            Vector2 plinth = StatuePlinth(_layout.Center, 7f);
+            if (!float.IsNaN(plinth.x))
+            {
+                float start = _rng.NextFloat() * 360f;
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector2 spot = plinth + Direction(start + i * 180f + RandomRange(-15f, 15f)) * RandomRange(2.4f, 2.9f);
+                    AddBrazier(spot, 0.8f, _rng.Chance(0.75f));
+                }
+
+                ScatterBones(plinth, 2.6f, _rng.Range(2, 5));
+            }
+
+            // The well on the far side of the square from the plinth.
+            Vector2 away = float.IsNaN(plinth.x) ? RandomInterior(6f) : _layout.Center + (_layout.Center - plinth).normalized * RandomRange(7f, 11f);
+            if (AddNear(PropKind.Well, away, 7f, RandomRange(1.05f, 1.15f), RandomYaw()))
+            {
+                Vector2 well = _taken[_taken.Count - 1].Center;
+                AddNear(PropKind.Bucket, well + Direction(RandomYaw()) * 1.3f, 0.6f, 1f, RandomYaw());
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                AddTree(RandomInterior(5f), i == 0 ? 11f : 7.5f, i == 0 ? 2.5f : 1.5f, 6f);
+            }
+
+            FallenColumn(RandomInterior(5f));
+            if (_rng.Chance(0.6f))
+            {
+                FallenColumn(RandomInterior(5f));
+            }
+
+            HangingCage(_rng.Chance(0.6f));
+            if (_rng.Chance(0.5f))
+            {
+                AtWalls(PropKind.CageFallen, 1, 1f, 1f);
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                LooseBlock(RandomInterior(4f), false);
+            }
         }
 
         // Tall grass with a dead tree, stumps, a fallen trunk and dry branches.
@@ -267,6 +358,23 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 }
 
                 AddNear(PropKind.Branches, fire + Direction(start + 180f / seats) * 1.8f, 1f, RandomRange(0.8f, 1f), RandomYaw());
+
+                // Bedrolls between the seats, the head end toward the fire.
+                int beds = _rng.Range(1, seats + 1);
+                for (int i = 0; i < beds; i++)
+                {
+                    float angle = start + (i + 0.5f) * 360f / seats + RandomRange(-12f, 12f);
+                    Vector2 direction = Direction(angle);
+                    AddNear(PropKind.Bedroll, fire + direction * RandomRange(3.1f, 3.7f), 0.8f, RandomRange(0.95f, 1.05f), angle + RandomRange(-15f, 15f));
+                }
+            }
+
+            bool burning = _taken.Count > 0 && LastFireLit();
+            AtWalls(PropKind.BedrollRolled, _rng.Range(1, 3), 1f, 1f, 0.7f);
+            TorchesOnWalls(_rng.Range(2, 5), burning ? 0.9f : 0.3f);
+            if (_rng.Chance(0.45f))
+            {
+                AddBrazier(RandomInterior(2.5f), 3f, burning);
             }
 
             CrateStack();
@@ -290,7 +398,422 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             ScatterStones(Mathf.RoundToInt(_layout.Perimeter / 12f), 0.4f);
         }
 
+        // A rubble field where the dead were left: fewer piles, bones and skulls along the
+        // walls and in heaps, chains with manacles on the walls, a cage hanging and one fallen.
+        private void DressBoneyard()
+        {
+            int piles = Mathf.RoundToInt(_layout.Perimeter / 10f);
+            for (int i = 0; i < piles; i++)
+            {
+                RubblePile(0.8f);
+            }
+
+            int blocks = Mathf.RoundToInt(_layout.Area / 90f) + 1;
+            for (int i = 0; i < blocks; i++)
+            {
+                LooseBlock(RandomInterior(2f), true);
+            }
+
+            HangingCage(true);
+            if (_layout.Perimeter > 60f && _rng.Chance(0.6f))
+            {
+                HangingCage(true);
+            }
+
+            if (_rng.Chance(0.7f))
+            {
+                AtWalls(PropKind.CageFallen, 1, 1f, 1f);
+            }
+
+            ChainsOnWalls(_rng.Range(2, 5));
+
+            // Heaps of bones at the walls and out on the floor.
+            int heaps = Mathf.Clamp(Mathf.RoundToInt(_layout.Perimeter / 9f), 3, 9);
+            for (int i = 0; i < heaps; i++)
+            {
+                Vector2 spot;
+                if (_rng.Chance(0.65f))
+                {
+                    Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 _);
+                    spot = edge + inward * RandomRange(0.35f, 1.1f);
+                }
+                else
+                {
+                    spot = RandomInterior(1.5f);
+                }
+
+                ScatterBones(spot, 0.9f, _rng.Range(2, 6));
+            }
+
+            AtWalls(RandomBoulder(), _rng.Range(1, 3), 0.9f, 1.3f);
+            if (_rng.Chance(0.35f))
+            {
+                AddBrazier(RandomInterior(3f), 4f, false);
+            }
+
+            ScatterStones(Mathf.RoundToInt(_layout.Perimeter / 7f), 0.5f);
+        }
+
+        // Torches at the four gates of the region, on the region's side, one on each side of
+        // the arch. Where the corridor runs into the gate, they hang on its walls just short of
+        // the boundary wall; where it runs along the boundary, on the boundary wall beside the
+        // arch, clear of its voussoirs.
+        private void DressGates()
+        {
+            const float BesideArch = MazeMetrics.CellSize * 0.5f + 0.95f;
+            for (int side = 0; side < 4; side++)
+            {
+                var direction = (MazeDirection)side;
+                Vector2Int node = _region.GetGateNode(direction);
+                if (!_region.ContainsNode(node.x, node.y))
+                {
+                    continue;
+                }
+
+                _rng = new MazeRandom(MazeHash.Combine(_region.Seed, Salt + 1), side);
+                Vector3 centre3 = _region.GetNodeCenter(node);
+                var centre = new Vector2(centre3.x, centre3.z);
+                Vector3 outward3 = MazeDirections.ToVector3(direction);
+                var outward = new Vector2(outward3.x, outward3.z);
+                for (int turn = 1; turn <= 3; turn += 2)
+                {
+                    var wallSide = (MazeDirection)((side + turn) & 3);
+                    Vector3 across3 = MazeDirections.ToVector3(wallSide);
+                    var across = new Vector2(across3.x, across3.z);
+                    float height = TorchHeight + RandomRange(-0.05f, 0.08f);
+                    bool lit = _litLights < MaxLitLights;
+                    if (!_region.IsOpen(node, wallSide))
+                    {
+                        Vector2 foot = centre + across * (MazeMetrics.CellSize * 0.5f) + outward * RandomRange(1.05f, 1.35f);
+                        MountOnWall(PropKind.WallTorch, foot, -across, height, 1f, lit, -1, true);
+                    }
+                    else
+                    {
+                        Vector2 foot = centre + outward * (MazeMetrics.CellSize * 0.5f) + across * (BesideArch + RandomRange(0f, 0.2f));
+                        MountOnWall(PropKind.WallTorch, foot, -outward, height, 1f, lit, -1, true);
+                    }
+                }
+            }
+        }
+
         // ---- Building blocks ----
+
+        // True when the fire pit placed last burns.
+        private bool LastFireLit()
+        {
+            for (int i = _props.Count - 1; i >= 0; i--)
+            {
+                if (_props[i].Chamber != _layout.Chamber.Index)
+                {
+                    break;
+                }
+
+                if (_props[i].Kind == PropKind.FirePit)
+                {
+                    return _props[i].Lit;
+                }
+            }
+
+            return false;
+        }
+
+        // A brazier near a point; burning ones count against the region's lights.
+        private void AddBrazier(Vector2 near, float searchRadius, bool lit)
+        {
+            lit &= _litLights < MaxLitLights;
+            if (AddNear(PropKind.Brazier, near, searchRadius, RandomRange(0.95f, 1.05f), RandomYaw(), lit) && lit)
+            {
+                _litLights++;
+            }
+        }
+
+        // Torches in their sconces on the chamber walls, high enough to walk under.
+        private void TorchesOnWalls(int count, float litChance)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 _);
+                    bool lit = _rng.Chance(litChance) && _litLights < MaxLitLights;
+                    if (MountOnWall(PropKind.WallTorch, edge, inward, TorchHeight + RandomRange(-0.06f, 0.1f), 1f, lit, _layout.Chamber.Index, false))
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Chains hanging from the walls, a metre or two of plain chain ending in a manacle; bones
+        // lie below some of them.
+        private void ChainsOnWalls(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 along);
+                    float top = RandomRange(2.1f, 2.7f);
+                    int lengths = _rng.Chance(0.4f) ? 1 : 0;
+                    if (!HangChain(edge, inward, top, lengths, PropKind.ChainManacle))
+                    {
+                        continue;
+                    }
+
+                    // A second chain beside the first now and then: a pair of manacles.
+                    if (_rng.Chance(0.5f))
+                    {
+                        HangChain(edge + along * RandomRange(0.45f, 0.7f), inward, top + RandomRange(-0.1f, 0.1f), lengths, PropKind.ChainManacle);
+                    }
+
+                    if (_rng.Chance(0.6f))
+                    {
+                        ScatterBones(edge + inward * 0.45f, 0.4f, _rng.Range(1, 4));
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        // A gibbet cage hanging on a chain from the top of the wall, its floor a little above the
+        // ground and its back almost against the wall; bones under it, if asked.
+        private void HangingCage(bool bones)
+        {
+            Vector3 cage = PropCatalog.Get(PropKind.Cage).Size;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 along);
+                Vector2 spot = edge + inward * (cage.z * 0.5f + 0.12f + _rng.NextFloat() * 0.15f);
+                Vector2Int wallTile = _region.WorldToTile(new Vector3(edge.x - inward.x * 1f, 0f, edge.y - inward.y * 1f));
+                float wallHeight = _region.GetWallHeight(wallTile.x, wallTile.y);
+                if (wallHeight < 4f || !WallBehind(edge, inward, 0.8f, 4f))
+                {
+                    continue;
+                }
+
+                float floor = RandomRange(0.35f, 1.1f);
+                float yaw = WallYaw(along) + RandomRange(-25f, 25f);
+                if (!TryAdd(PropKind.Cage, new Vector3(spot.x, floor, spot.y), yaw, 1f, stacked: true))
+                {
+                    continue;
+                }
+
+                // The chain from the ring on the cage's top to the coping of the wall.
+                float top = Mathf.Min(wallHeight - 0.15f, 18f);
+                float ring = floor + cage.y;
+                int lengths = Mathf.CeilToInt(Mathf.Max(0f, top - ring));
+                for (int i = 0; i < lengths; i++)
+                {
+                    float pieceTop = top - i;
+                    TryAdd(PropKind.Chain, new Vector3(spot.x, pieceTop - PropCatalog.Get(PropKind.Chain).Size.y, spot.y), yaw, 1f,
+                        allowOverlap: true, stacked: true);
+                }
+
+                if (bones)
+                {
+                    ScatterBones(spot + inward * 0.6f, 0.7f, _rng.Range(2, 5));
+                }
+
+                return;
+            }
+        }
+
+        // Plain lengths of chain from a point on the wall, the last one ending in `end`.
+        private bool HangChain(Vector2 edge, Vector2 inward, float top, int lengths, PropKind end)
+        {
+            if (!WallBehind(edge, inward, 0.3f, top))
+            {
+                return false;
+            }
+
+            Vector2 spot = edge + inward * (WallGap + 0.04f);
+            float yaw = WallYaw(new Vector2(inward.y, -inward.x));
+            for (int i = 0; i < lengths; i++)
+            {
+                float pieceTop = top - i;
+                if (!TryAdd(PropKind.Chain, new Vector3(spot.x, pieceTop - PropCatalog.Get(PropKind.Chain).Size.y, spot.y), yaw, 1f,
+                    allowOverlap: i > 0, stacked: true))
+                {
+                    return false;
+                }
+            }
+
+            float endTop = top - lengths;
+            return TryAdd(end, new Vector3(spot.x, endTop - PropCatalog.Get(end).Size.y, spot.y), yaw + RandomRange(-20f, 20f), 1f,
+                allowOverlap: lengths > 0, stacked: true);
+        }
+
+        // A few bones and a skull or two strewn around a point.
+        private void ScatterBones(Vector2 near, float radius, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float roll = _rng.NextFloat();
+                PropKind kind = roll < 0.25f ? PropKind.BonesPile : roll < 0.5f ? PropKind.Femur : roll < 0.75f ? PropKind.Rib : PropKind.Skull;
+                Vector2 spot = near + Direction(RandomYaw()) * (radius * Mathf.Sqrt(_rng.NextFloat()));
+                TryAdd(kind, new Vector3(spot.x, 0f, spot.y), RandomYaw(), RandomRange(0.9f, 1.1f));
+            }
+        }
+
+        // A thing hung on a wall: its back against the wall foot `edge`, its +Z into the room.
+        // In a chamber it keeps clear of the other props; at a gate only the floor tiles decide,
+        // and it belongs to the chamber it hangs in, if any.
+        private bool MountOnWall(PropKind kind, Vector2 edge, Vector2 inward, float height, float scale, bool lit, int chamber, bool atGate)
+        {
+            Vector3 size = PropCatalog.Get(kind).Size * scale;
+            if (!WallBehind(edge, inward, Mathf.Max(size.x, 0.3f), height + size.y))
+            {
+                return false;
+            }
+
+            Vector2 spot = edge + inward * (size.z * 0.5f + WallGap);
+            float yaw = WallYaw(new Vector2(inward.y, -inward.x));
+            if (!atGate)
+            {
+                if (!TryAdd(kind, new Vector3(spot.x, height, spot.y), yaw, scale, lit, stacked: true))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+                PropFootprint footprint = PropFootprint.FromBox(new Vector3(spot.x, height + size.y * 0.5f, spot.y), rotation, size);
+                Vector2Int under = _region.WorldToTile(new Vector3(spot.x, 0f, spot.y));
+                chamber = _region.GetChamberIndexAtTile(under.x, under.y);
+                if (!OnFloor(footprint, chamber))
+                {
+                    return false;
+                }
+
+                _props.Add(new PropPlacement(kind, chamber, new Vector3(spot.x, height, spot.y), rotation, Vector3.one * scale, size, footprint, false, lit, _rng.NextUInt()));
+            }
+
+            if (lit)
+            {
+                _litLights++;
+            }
+
+            return true;
+        }
+
+        // A wall at least `height` tall behind a point on the edge of the floor, across `width`
+        // along it: not a doorway, not the end of a wall.
+        private bool WallBehind(Vector2 edge, Vector2 inward, float width, float height)
+        {
+            var along = new Vector2(inward.y, -inward.x);
+            for (int i = -1; i <= 1; i++)
+            {
+                Vector2 point = edge - inward * 0.5f + along * (i * (width * 0.5f + 0.25f));
+                Vector2Int tile = _region.WorldToTile(new Vector3(point.x, 0f, point.y));
+                if (!_region.IsWallTile(tile.x, tile.y) || _region.GetWallHeight(tile.x, tile.y) < height)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Every corner and the middle of a footprint on a floor tile of the given chamber (or of
+        // no chamber).
+        private bool OnFloor(in PropFootprint footprint, int chamber)
+        {
+            Vector2 c = footprint.Center;
+            Vector2 a = footprint.Axis * footprint.HalfLength;
+            Vector2 b = footprint.Side * footprint.HalfWidth;
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2 point = i == 0 ? c : c + a * ((i & 1) == 0 ? 1f : -1f) + b * (i < 3 ? 1f : -1f);
+                Vector2Int tile = _region.WorldToTile(new Vector3(point.x, 0f, point.y));
+                if (!_region.IsFloorTile(tile.x, tile.y) || _region.GetChamberIndexAtTile(tile.x, tile.y) != chamber)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // The plinth of a statue that has fallen: two steps of wall stone and the stump of the
+        // figure. Package H's statue will stand on it; until then it holds the place and the
+        // collision. Returns its centre, or NaN.
+        private Vector2 StatuePlinth(Vector2 near, float searchRadius)
+        {
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                Vector2 spot = near + Direction(_rng.NextFloat() * 360f) * (searchRadius * attempt / 19f);
+                float yaw = RandomYaw();
+                Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+                var lower = new Vector3(RandomRange(2.0f, 2.3f), 0.55f, RandomRange(2.0f, 2.3f));
+                var centre = new Vector3(spot.x, lower.y * 0.5f - 0.05f, spot.y);
+
+                // The whole reserved square must fit before anything is placed.
+                PropFootprint reserve = PropFootprint.FromBox(centre, rotation, lower + new Vector3(0.6f, 0f, 0.6f));
+                if (!Fits(reserve, true, 3f, false))
+                {
+                    continue;
+                }
+
+                if (!TryAddBlock(centre, rotation, lower, false))
+                {
+                    continue;
+                }
+
+                float lowerTop = centre.y + lower.y * 0.5f;
+                var upper = new Vector3(lower.x * 0.7f, 0.45f, lower.z * 0.7f);
+                Quaternion upperRotation = Quaternion.Euler(0f, yaw + RandomRange(-4f, 4f), 0f);
+                TryAddBlock(new Vector3(spot.x, lowerTop + upper.y * 0.5f - 0.03f, spot.y), upperRotation, upper, true);
+
+                // What is left of the figure: a broken, leaning stump.
+                float upperTop = lowerTop + upper.y - 0.03f;
+                var stump = new Vector3(RandomRange(0.6f, 0.8f), RandomRange(0.9f, 1.4f), RandomRange(0.55f, 0.7f));
+                Quaternion lean = Quaternion.Euler(0f, yaw + RandomRange(-30f, 30f), 0f) * Quaternion.Euler(RandomRange(-6f, 6f), 0f, RandomRange(-6f, 6f));
+                TryAddBlock(new Vector3(spot.x, upperTop + HalfHeight(lean, stump) - 0.08f, spot.y), lean, stump, true);
+
+                // Its head and shoulders lie on the paving nearby.
+                Vector2 fallen = spot + Direction(RandomYaw()) * RandomRange(2.2f, 3f);
+                var piece = new Vector3(RandomRange(0.8f, 1.1f), RandomRange(0.5f, 0.7f), RandomRange(0.6f, 0.8f));
+                Quaternion tumble = Quaternion.Euler(RandomRange(-20f, 20f), RandomYaw(), RandomRange(-25f, 25f));
+                TryAddBlock(new Vector3(fallen.x, HalfHeight(tumble, piece) - 0.1f, fallen.y), tumble, piece, false);
+                return spot;
+            }
+
+            return new Vector2(float.NaN, float.NaN);
+        }
+
+        // A column lying broken on the paving: two or three long drums in a row, end to end.
+        private void FallenColumn(Vector2 near)
+        {
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                Vector2 spot = near + Direction(_rng.NextFloat() * 360f) * (attempt * 0.7f);
+                float yaw = RandomYaw();
+                Vector2 axis = Direction(yaw);
+                float thickness = RandomRange(0.65f, 0.85f);
+                int drums = _rng.Range(2, 4);
+                int placed = 0;
+                float cursor = 0f;
+                for (int i = 0; i < drums; i++)
+                {
+                    float length = RandomRange(1.1f, 1.7f);
+                    Vector2 at = spot + axis * (cursor + length * 0.5f);
+                    cursor += length + RandomRange(0.05f, 0.35f);
+                    var size = new Vector3(length, thickness, thickness);
+                    Quaternion rotation = Quaternion.Euler(0f, yaw + RandomRange(-8f, 8f), 0f) * Quaternion.Euler(RandomRange(-10f, 10f), 0f, 0f);
+                    if (TryAddBlock(new Vector3(at.x, HalfHeight(rotation, size) - 0.06f, at.y), rotation, size, false))
+                    {
+                        placed++;
+                    }
+                }
+
+                if (placed > 0)
+                {
+                    return;
+                }
+            }
+        }
 
         /// <summary>A fire pit near a point; returns where it went, or NaN.</summary>
         private Vector2 AddFirePit(Vector2 near, float searchRadius, bool lit)
@@ -317,7 +840,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             {
                 PropKind light = _rng.Chance(0.5f) ? PropKind.OilLamp : PropKind.Lantern;
                 float scale = light == PropKind.OilLamp ? 0.55f : 1f;
-                AddNear(light, pit + Direction(_rng.NextFloat() * 360f) * RandomRange(1.1f, 1.5f), 0.5f, scale, RandomYaw());
+                bool burning = lit && _litLights < MaxLitLights;
+                if (AddNear(light, pit + Direction(_rng.NextFloat() * 360f) * RandomRange(1.1f, 1.5f), 0.5f, scale, RandomYaw(), burning) && burning)
+                {
+                    _litLights++;
+                }
             }
 
             return pit;
@@ -585,7 +1112,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return false;
         }
 
-        private bool TryAdd(PropKind kind, Vector3 basePosition, float yaw, float scale, bool lit = false, bool allowOverlap = false)
+        // `stacked`: the prop stands (or hangs) at the height given, not on the ground below it.
+        private bool TryAdd(PropKind kind, Vector3 basePosition, float yaw, float scale, bool lit = false, bool allowOverlap = false, bool stacked = false)
         {
             PropCatalog.Entry entry = PropCatalog.Get(kind);
             Vector3 size = entry.Size * scale;
@@ -598,7 +1126,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             var position = new Vector3(basePosition.x, basePosition.y - entry.Sink * size.y, basePosition.z);
-            Commit(kind, position, rotation, Vector3.one * scale, size, footprint, entry.Solid, lit, allowOverlap);
+            Commit(kind, position, rotation, Vector3.one * scale, size, footprint, entry.Solid, lit, allowOverlap || stacked);
             return true;
         }
 
