@@ -17,7 +17,7 @@ namespace LabyrinthOfEndless.Environment
         public const float ThinCloud = 1.25f;
         public const float ThickCloud = 0.36f;
         private const float MeanCloud = (ThinCloud + ThickCloud) * 0.5f;
-        private const float NightBoost = 1f;
+        private const float NightBoost = 1.4f;
 
         /// <summary>
         /// How much of the sky's brightness reaches the stone. Below 1: the walls are wet and

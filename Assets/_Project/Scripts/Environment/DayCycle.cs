@@ -51,18 +51,18 @@ namespace LabyrinthOfEndless.Environment
         //                       time    tint                                 bright  sun    glow   moon  dark   stars  fog    beacon exposure
         private static readonly DayKey[] s_keys =
         {
-            new DayKey(0.000f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.00f, 0.45f, 1.5f), // midnight
-            new DayKey(0.120f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.15f, 0.45f, 1.5f),
-            new DayKey(0.150f, s_twilightTint,                     0.120f, 0.00f, 0.25f, 0f, 0.80f, 0.35f, 1.20f, 0.70f, 1.0f), // first light
+            new DayKey(0.000f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.00f, 0.34f, 1.5f), // midnight
+            new DayKey(0.120f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.15f, 0.34f, 1.5f),
+            new DayKey(0.150f, s_twilightTint,                     0.120f, 0.00f, 0.25f, 0f, 0.80f, 0.35f, 1.20f, 0.60f, 1.0f), // first light
             new DayKey(0.172f, new Color(0.64f, 0.81f, 0.97f),     0.410f, 0.00f, 0.50f, 0f, 0.50f, 0.00f, 1.30f, 1.30f, 0.35f), // sunrise
             new DayKey(0.200f, new Color(0.67f, 0.87f, 1.00f),     0.780f, 0.38f, 0.60f, 0f, 0.28f, 0.00f, 1.30f, 1.90f, 0f), // dawn: the game starts here
             new DayKey(0.270f, new Color(0.69f, 0.88f, 1.00f),     0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.90f, 2.30f, -0.3f),
-            new DayKey(0.500f, new Color(0.71f, 0.89f, 1.00f),     1.100f, 0.38f, 0.45f, 0f, 0.00f, 0.00f, 0.60f, 2.50f, -0.5f), // noon
+            new DayKey(0.500f, new Color(0.71f, 0.89f, 1.00f),     1.100f, 0.38f, 0.45f, 0f, 0.00f, 0.00f, 0.60f, 2.50f, -0.4f), // noon
             new DayKey(0.730f, new Color(0.69f, 0.88f, 1.00f),     0.970f, 0.40f, 0.50f, 0f, 0.05f, 0.00f, 0.80f, 2.30f, -0.3f),
             new DayKey(0.800f, new Color(0.64f, 0.84f, 0.99f),     0.590f, 0.33f, 0.60f, 0f, 0.32f, 0.00f, 1.20f, 1.70f, 0.1f), // dusk
             new DayKey(0.828f, new Color(0.61f, 0.77f, 0.94f),     0.310f, 0.00f, 0.45f, 0f, 0.55f, 0.00f, 1.25f, 1.20f, 0.45f), // sunset
-            new DayKey(0.850f, s_twilightTint,                     0.120f, 0.00f, 0.20f, 0f, 0.82f, 0.40f, 1.20f, 0.70f, 1.0f), // last light
-            new DayKey(0.880f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.10f, 0.45f, 1.5f),
+            new DayKey(0.850f, s_twilightTint,                     0.120f, 0.00f, 0.20f, 0f, 0.82f, 0.40f, 1.20f, 0.60f, 1.0f), // last light
+            new DayKey(0.880f, s_nightTint,                        0.060f, 0.00f, 0.00f, 1f, 1.00f, 1.00f, 1.10f, 0.34f, 1.5f),
         };
 
         /// <summary>The look of the world at a time of day (0..1, wraps around).</summary>

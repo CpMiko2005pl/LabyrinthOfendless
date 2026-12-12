@@ -40,7 +40,7 @@ Shader "Labyrinth/Stone Wall"
         [NoScaleOffset] [Normal] _MossNormal("Normal", 2D) = "bump" {}
         [NoScaleOffset] _MossMask("Mask (AO, roughness, height)", 2D) = "white" {}
         _MossTile("Metres per tile", Float) = 1.5
-        _MossColor("Tint", Color) = (0.36, 0.40, 0.27, 1)
+        _MossColor("Tint", Color) = (0.33, 0.41, 0.23, 1)
         _MossSaturation("Saturation kept", Range(0, 1)) = 0.7
         _MossNormalStrength("Normal strength", Range(0, 4)) = 1.2
         [HideInInspector] _MossCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.07, 0)
