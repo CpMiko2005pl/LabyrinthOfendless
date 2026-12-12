@@ -50,6 +50,9 @@ namespace LabyrinthOfEndless.Editor
             }
         }
 
+        // Floor under the standing water of a land that has it.
+        private static readonly Color32 s_standingWater = new Color32(46, 92, 112, 255);
+
         private static Color32 Tint(Color32 color, Color32 tint)
         {
             return new Color32((byte)(color.r * tint.r / 255), (byte)(color.g * tint.g / 255), (byte)(color.b * tint.b / 255), color.a);
@@ -358,6 +361,10 @@ namespace LabyrinthOfEndless.Editor
                     {
                         int chamber = region.GetChamberIndexAtTile(tx, ty);
                         color = chamber >= 0 ? chamberColors[chamber] : corridorColor;
+                        if (region.Water != null && region.Water.IsFloodedTile(tx, ty))
+                        {
+                            color = Color32.Lerp(color, s_standingWater, 0.6f);
+                        }
                     }
                     else
                     {
