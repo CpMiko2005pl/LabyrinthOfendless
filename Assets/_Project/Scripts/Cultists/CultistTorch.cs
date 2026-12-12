@@ -6,7 +6,9 @@ namespace LabyrinthOfEndless.Cultists
 {
     /// <summary>
     /// The torch a Cultist carries: the hand torch model (<c>Resources/Cultists/CultistTorch</c>,
-    /// wood and rag head of the wall torch) held upright in the right fist, with the flame of the
+    /// wood and rag head of the wall torch) held out to the right and forward at chest height, the
+    /// flame well clear of the hood; the right arm is bent onto the grip after the animation (two-bone
+    /// reach in <see cref="LateUpdate"/>), so the fist holds it in every clip. It has the flame of the
     /// wall torches (<see cref="FireMeshes"/>, the props' flame material). Only the one who leads
     /// has a real light, which takes a slot of <see cref="FireLightBudget"/> while it burns; the
     /// others glow by their flames alone. A fallen torch lies burning beside the body.
@@ -21,9 +23,14 @@ namespace LabyrinthOfEndless.Cultists
         private const float LightIntensity = 6f;
         private const float LightRange = 10f;
 
-        // The fist swings with the walk; a torch-bearer keeps the torch steadier than that.
-        private const float HandFollow = 0.35f;
-        private static readonly Vector3 CarryPoint = new Vector3(0.28f, 0.98f, 0.26f);
+        /// <summary>Where the torch is gripped, in the bearer's space (right, up, forward), metres.</summary>
+        public static readonly Vector3 CarryPoint = new Vector3(0.36f, 1.1f, 0.3f);
+
+        // Leaning out and a little forward, so the flame stands beside the hood, never before the face.
+        private const float LeanOut = 14f;
+        private const float LeanForward = 8f;
+        // From the wrist bone to the middle of the fist.
+        private const float FistReach = 0.07f;
 
         private static GameObject s_prefab;
         private static bool s_prefabMissingLogged;
@@ -32,6 +39,8 @@ namespace LabyrinthOfEndless.Cultists
 
         private Transform _body;
         private Transform _hand;
+        private Transform _upperArm;
+        private Transform _lowerArm;
         private Light _light;
         private float _seed;
         private bool _reserved;
@@ -62,7 +71,13 @@ namespace LabyrinthOfEndless.Cultists
             root.name = "Torch";
             var torch = root.AddComponent<CultistTorch>();
             torch._body = body;
-            torch._hand = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (animator != null && animator.isHuman)
+            {
+                torch._hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                torch._lowerArm = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                torch._upperArm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            }
+
             torch._seed = (seed & 0xFFFF) / 655.36f;
 
             foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>(true))
@@ -162,10 +177,17 @@ namespace LabyrinthOfEndless.Cultists
         {
             if (!_dropped && _body != null)
             {
-                Vector3 carry = _body.TransformPoint(CarryPoint);
-                Vector3 position = _hand != null ? Vector3.Lerp(carry, _hand.position, HandFollow) : carry;
-                Quaternion upright = Quaternion.AngleAxis(10f, _body.right) * Quaternion.Euler(0f, _body.eulerAngles.y, 0f);
-                transform.SetPositionAndRotation(position, upright);
+                Vector3 grip = _body.TransformPoint(CarryPoint);
+                Quaternion upright = Quaternion.AngleAxis(LeanForward, _body.right) * Quaternion.AngleAxis(-LeanOut, _body.forward)
+                    * Quaternion.Euler(0f, _body.eulerAngles.y, 0f);
+                if (_upperArm != null && _lowerArm != null && _hand != null)
+                {
+                    Reach(grip);
+                    // The torch sits in the fist the arm actually reached, a hair from the planned grip at most.
+                    grip = _hand.position + (_hand.position - _lowerArm.position).normalized * FistReach;
+                }
+
+                transform.SetPositionAndRotation(grip, upright);
             }
 
             if (_light != null && _light.enabled)
@@ -175,6 +197,29 @@ namespace LabyrinthOfEndless.Cultists
                 float fast = Mathf.PerlinNoise(time * 7.1f, _seed + 17.3f);
                 _light.intensity = LightIntensity * (0.8f + 0.2f * slow + 0.15f * fast) * Dread.FireLight(Dread.Value);
             }
+        }
+
+        // Two-bone reach of the right arm: the fist to the grip, the elbow bent down and out.
+        private void Reach(Vector3 grip)
+        {
+            Vector3 shoulder = _upperArm.position;
+            float upper = Vector3.Distance(shoulder, _lowerArm.position);
+            float lower = Vector3.Distance(_lowerArm.position, _hand.position);
+            Vector3 toGrip = grip - shoulder;
+            Vector3 wrist = grip - toGrip.normalized * FistReach;
+            Vector3 toWrist = wrist - shoulder;
+            float reach = Mathf.Clamp(toWrist.magnitude, Mathf.Abs(upper - lower) + 0.01f, upper + lower - 0.005f);
+            Vector3 along = toWrist.normalized;
+            Vector3 pole = Vector3.ProjectOnPlane(_body.right * 0.6f - _body.up - _body.forward * 0.2f, along);
+            if (pole.sqrMagnitude < 1e-6f)
+            {
+                pole = Vector3.ProjectOnPlane(-_body.up, along);
+            }
+
+            float cos = Mathf.Clamp((upper * upper + reach * reach - lower * lower) / (2f * upper * reach), -1f, 1f);
+            Vector3 elbow = shoulder + along * (upper * cos) + pole.normalized * (upper * Mathf.Sqrt(1f - cos * cos));
+            _upperArm.rotation = Quaternion.FromToRotation(_lowerArm.position - shoulder, elbow - shoulder) * _upperArm.rotation;
+            _lowerArm.rotation = Quaternion.FromToRotation(_hand.position - _lowerArm.position, shoulder + along * reach - _lowerArm.position) * _lowerArm.rotation;
         }
 
         private void OnDestroy()

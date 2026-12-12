@@ -5,7 +5,10 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Cultists.Editor
 {
     /// <summary>
-    /// Tools/Labyrinth/Cultists/Build Cultist Assets: the four robe materials
+    /// Tools/Labyrinth/Cultists/Build Cultist Assets: the robed bodies (<c>Models/Characters/Resources/Cultists/Cultist_*.fbx</c>
+    /// from <c>Tools/blender/characters/cultist_robe.py</c>, humanoid with the peasants' bone mapping and
+    /// materials) with their robe and mantle materials (<c>Resources/Cultists/M_CultistRobe0..1</c>,
+    /// <c>M_CultistMantle</c>), the four older robe materials
     /// (<c>Resources/Cultists/M_Cultist0..3</c>, copies of the Hunters' outfit materials with the
     /// red maps from <c>Tools/cultists/make_robes.py</c>) and the hand torch prefab
     /// (<c>Resources/Cultists/CultistTorch</c>: <c>Models/Props/hand_torch</c> with the wall
@@ -20,6 +23,10 @@ namespace LabyrinthOfEndless.Cultists.Editor
         private const string TorchModel = "Assets/_Project/Models/Props/hand_torch/hand_torch.fbx";
         private const string WoodMaterial = "Assets/_Project/Materials/Props/M_Prop_wet_wood.mat";
         private const string HeadMaterial = "Assets/_Project/Materials/Props/M_Prop_torch_head.mat";
+        private const string BodyFolder = "Assets/_Project/Models/Characters/Resources/Cultists/";
+        private const string PeasantFolder = "Assets/_Project/Models/Characters/QuaterniusPeasant/";
+        private const string RobeTextures = "Assets/_Project/Models/Characters/Cultists/Textures/";
+        private const string WoolMaterial = "Assets/_Project/Models/Characters/Resources/People/Wool.mat";
 
         [MenuItem("Tools/Labyrinth/Cultists/Build Cultist Assets")]
         public static void Build()
@@ -32,8 +39,141 @@ namespace LabyrinthOfEndless.Cultists.Editor
             }
 
             BuildTorch();
+            string bodies = BuildBodies();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Cultists] Built robe materials and the torch prefab in " + OutputFolder);
+            Debug.Log("[Cultists] Built robe materials, the torch prefab and the robed bodies in " + OutputFolder + ": " + bodies);
+        }
+
+        [MenuItem("Tools/Labyrinth/Cultists/Build Robed Bodies")]
+        public static void BuildBodiesMenu()
+        {
+            string report = BuildBodies();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Cultists] " + report);
+        }
+
+        /// <summary>Robe and mantle materials and the import of both robed bodies; returns a short report.</summary>
+        public static string BuildBodies()
+        {
+            Material robe0 = BuildCloth("M_CultistRobe0", "T_CultistRobe0.jpg", "T_CultistRobe_Normal.png");
+            Material robe1 = BuildCloth("M_CultistRobe1", "T_CultistRobe1.jpg", "T_CultistRobe_Normal.png");
+            Material mantle = BuildCloth("M_CultistMantle", "T_CultistMantle.jpg", "T_CultistMantle_Normal.png");
+            if (robe0 == null || robe1 == null || mantle == null)
+            {
+                return "missing robe textures in " + RobeTextures;
+            }
+
+            return ConfigureBody("Male", robe0, mantle) + "; " + ConfigureBody("Female", robe0, mantle);
+        }
+
+        private static Material BuildCloth(string name, string albedo, string normal)
+        {
+            var baseMap = LoadTexture(RobeTextures + albedo, false);
+            var bumpMap = LoadTexture(RobeTextures + normal, true);
+            var wool = AssetDatabase.LoadAssetAtPath<Material>(WoolMaterial);
+            if (baseMap == null || bumpMap == null || wool == null)
+            {
+                Debug.LogError("[Cultists] Missing " + RobeTextures + albedo + ", " + normal + " or " + WoolMaterial);
+                return null;
+            }
+
+            var material = new Material(wool.shader) { name = name };
+            material.SetTexture("_BaseMap", baseMap);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_BumpMap", bumpMap);
+            material.SetFloat("_BumpScale", 1f);
+            material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_Smoothness", 0.08f);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_EnvironmentReflections", 0f);
+            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            material.enableInstancing = true;
+            string path = OutputFolder + "/" + name + ".mat";
+            Save(material, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
+        }
+
+        private static Texture2D LoadTexture(string path, bool normal)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer)
+            {
+                bool changed = importer.maxTextureSize != 1024
+                    || (normal && importer.textureType != TextureImporterType.NormalMap);
+                importer.maxTextureSize = 1024;
+                if (normal)
+                {
+                    importer.textureType = TextureImporterType.NormalMap;
+                }
+
+                if (changed)
+                {
+                    importer.SaveAndReimport();
+                }
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // Same rig as the peasant: copy its humanoid mapping and its material remaps, add the robe's own.
+        private static string ConfigureBody(string sex, Material robe, Material mantle)
+        {
+            string path = BodyFolder + "Cultist_" + sex + ".fbx";
+            var source = AssetImporter.GetAtPath(PeasantFolder + "Peasant_" + sex + ".fbx") as ModelImporter;
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (source == null || importer == null)
+            {
+                return "missing " + path;
+            }
+
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.humanDescription = source.humanDescription;
+            importer.bakeAxisConversion = source.bakeAxisConversion;
+            importer.importAnimation = false;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importBlendShapes = false;
+            importer.materialImportMode = source.materialImportMode;
+            foreach (var remap in source.GetExternalObjectMap())
+            {
+                if (remap.Key.type == typeof(Material))
+                {
+                    importer.AddRemap(remap.Key, remap.Value);
+                }
+            }
+
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "MI_CultistRobe"), robe);
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "MI_CultistMantle"), mantle);
+            importer.SaveAndReimport();
+
+            Avatar avatar = null;
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                avatar = asset as Avatar ?? avatar;
+            }
+
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            int triangles = 0;
+            foreach (SkinnedMeshRenderer renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                triangles += renderer.sharedMesh.triangles.Length / 3;
+            }
+
+            float height = 0f;
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            try
+            {
+                foreach (SkinnedMeshRenderer renderer in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    height = Mathf.Max(height, renderer.bounds.max.y);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+
+            return $"Cultist_{sex}: avatar {(avatar != null && avatar.isValid && avatar.isHuman ? "humanoid" : "INVALID")}, {triangles} triangles in all parts, {height:F2} m tall";
         }
 
         private static void BuildRobe(int index)

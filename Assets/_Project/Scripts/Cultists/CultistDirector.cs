@@ -388,7 +388,7 @@ namespace LabyrinthOfEndless.Cultists
             Quaternion facing = Quaternion.LookRotation(procession.Heading);
             EnemyCharacter enemy = EnemyCharacter.Spawn(config, point, facing, seed);
             enemy.Health.Initialize(config.MaxHealth * LostPopulation.Strength(s_pendingDepth));
-            CultistLook.Dress(enemy, seed);
+            CultistLook.Dress(enemy, seed, slot == 0, CultistLook.RobeVariant(plan.Id, index));
             CultistTorch torch = CultistTorch.Give(enemy.transform, enemy.Animator, (uint)seed);
             procession.AddMember(index, enemy, torch);
         }
