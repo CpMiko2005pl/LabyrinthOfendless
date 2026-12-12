@@ -178,6 +178,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse10:** integracja Popieliska w generatorze (arkusz `docs/krainy/popielisko.md`): `LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`, `GroundCover.Ash`, `PropKind`/`PropCatalog`/`PropSetBuilder`, `AshenDressing` w `ChamberDresser`, ślady stóp (jedna linia `IsAshLand`), testy i zrzuty. **Tylko muse10 rusza teraz wspólne pliki krain i rekwizytów.**
 - **muse8:** zbliżenie na szaty Wyznawców z 6 m (noc, latarka, procesja ze skryptu) — zrzut `look_cultists_close_v3.png` i ocena chusty prowadzącego po muse1
 - **muse4:** ślady stóp w popiele dla Popieliska (`Assets/_Project/Scripts/Footprints/`, własny asmdef, testy w `Tests/Editor/Footprints/`): odciski wszystkich chodzących, `IAshGround` z debug override (domyślnie popiół tylko w Popielisku, którego jeszcze nie ma w `LandKind`), Łowcy i Wyznawcy idą po świeżym tropie gracza przez publiczne `EnemyBrain.AlertTo`. Folderów Maze i Environment nie ruszam.
 - **muse7:** drobiazgi w `UI/` po claude20: kroje suwaków/przełączników, pusty pas w pauzie, klawisze w podpowiedziach
