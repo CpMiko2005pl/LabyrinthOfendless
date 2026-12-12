@@ -3,6 +3,7 @@
     "rootNamespace": "LabyrinthOfEndless.UI",
     "references": [
         "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Combat",
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Weapons",

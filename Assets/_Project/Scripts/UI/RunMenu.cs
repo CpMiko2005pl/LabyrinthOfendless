@@ -35,6 +35,7 @@ namespace LabyrinthOfEndless.UI
         private int _mouse;
         private int _volume;
         private int _fov;
+        private bool _editingSettings;
 
         public void Bind(PlayerCharacter player)
         {
@@ -45,14 +46,15 @@ namespace LabyrinthOfEndless.UI
             _kills = 0;
             _mouse = Mathf.Clamp(PlayerPrefs.GetInt(MouseKey, 100), 10, 300);
             _volume = Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, 100), 0, 100);
-            _fov = Mathf.Clamp(PlayerPrefs.GetInt(FovKey, Mathf.RoundToInt(player.MovementSettings.FieldOfView)), 55, 100);
+            _fov = Mathf.Clamp(PlayerPrefs.GetInt(FovKey, player == null ? 70 : Mathf.RoundToInt(player.MovementSettings.FieldOfView)), 55, 100);
             Apply();
         }
 
         private void Apply()
         {
-            if (_player.InputSource is InputSystemPlayerInput input) input.MouseScale = _mouse / 100f;
             AudioListener.volume = _volume / 100f;
+            if (_player == null) return;
+            if (_player.InputSource is InputSystemPlayerInput input) input.MouseScale = _mouse / 100f;
             _player.Camera.fieldOfView = _fov;
             if (PistolController.Instance != null) PistolController.Instance.BaseFieldOfView = _fov;
         }
@@ -60,13 +62,13 @@ namespace LabyrinthOfEndless.UI
         // Resolve Escape after the player has processed cursor input for this frame.
         private void LateUpdate()
         {
-            if (_player == null) return;
             if (_panel != null && _curtain.alpha < 1f)
             {
                 float t = Mathf.Clamp01((Time.unscaledTime - _openedAt) / _fadeTime);
                 _curtain.alpha = Mathf.SmoothStep(0f, 1f, t);
                 _panel.anchoredPosition = new Vector2(0, -16f * (1f - _curtain.alpha));
             }
+            if (_player == null) return;
             if (_player.Death.IsDead)
             {
                 if (_panel == null && _player.Death.SecondsSinceDeath >= _player.HealthSettings.SummaryDelay)
@@ -125,14 +127,22 @@ namespace LabyrinthOfEndless.UI
 
         private void Pause()
         {
-            Open("Pauza", false);
+            Settings("Pauza", "Wznów grę", Resume);
+        }
+
+        internal void Settings(string title, string button, UnityEngine.Events.UnityAction done)
+        {
+            _editingSettings = true;
+            Open(title, false);
             Setting("Czułość myszy", 144, 10, 300, _mouse, "%", value => _mouse = value);
             Setting("Głośność", 8, 0, 100, _volume, "%", value => _volume = value);
             Setting("Pole widzenia", -128, 55, 100, _fov, "°", value => _fov = value);
-            ActionButton("Wznów grę", Resume);
+            ActionButton(button, done);
         }
 
-        private void Open(string title, bool summary)
+        internal RectTransform Panel => _panel;
+        internal Font Display => _display;
+        internal void Open(string title, bool summary)
         {
             _speed = Time.timeScale;
             _audioPaused = AudioListener.pause;
@@ -170,7 +180,7 @@ namespace LabyrinthOfEndless.UI
             var name = Label(_panel, "L A B Y R I N T H   O F   E N D L E S S", 398, 24, TextAnchor.MiddleLeft);
             name.rectTransform.anchoredPosition += Vector2.right * 72;
             name.color = _accent;
-            var heading = Label(_panel, title, 286, summary ? 82 : 102, TextAnchor.MiddleLeft);
+            var heading = Label(_panel, title, 286, title.Length > 8 ? 78 : summary ? 82 : 102, TextAnchor.MiddleLeft);
             heading.font = _display;
             heading.rectTransform.sizeDelta = new Vector2(600, 150);
             heading.rectTransform.anchoredPosition += Vector2.right * 16;
@@ -236,7 +246,7 @@ namespace LabyrinthOfEndless.UI
             });
         }
 
-        private void ActionButton(string caption, UnityEngine.Events.UnityAction action)
+        internal void ActionButton(string caption, UnityEngine.Events.UnityAction action)
         {
             var face = Block(_panel, caption, 0, -330, 560, 98, Color.white);
             var button = face.gameObject.AddComponent<Button>();
@@ -268,7 +278,7 @@ namespace LabyrinthOfEndless.UI
             return image;
         }
 
-        private static Text Label(Transform parent, string caption, int y, int size, TextAnchor alignment)
+        internal static Text Label(Transform parent, string caption, int y, int size, TextAnchor alignment)
         {
             var text = new GameObject(caption, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             text.rectTransform.SetParent(parent, false);
@@ -289,15 +299,20 @@ namespace LabyrinthOfEndless.UI
             _player.Look.CaptureCursor();
         }
 
-        private void Close()
+        internal void Close()
         {
             if (_panel == null) return;
-            PlayerPrefs.SetInt(MouseKey, _mouse);
-            PlayerPrefs.SetInt(VolumeKey, _volume);
-            PlayerPrefs.SetInt(FovKey, _fov);
-            PlayerPrefs.Save();
+            if (_editingSettings)
+            {
+                _editingSettings = false;
+                PlayerPrefs.SetInt(MouseKey, _mouse);
+                PlayerPrefs.SetInt(VolumeKey, _volume);
+                PlayerPrefs.SetInt(FovKey, _fov);
+                PlayerPrefs.Save();
+            }
             Time.timeScale = _speed;
             AudioListener.pause = _audioPaused;
+            _panel.parent.gameObject.SetActive(false);
             Destroy(_panel.parent.gameObject);
             _panel = null;
         }
