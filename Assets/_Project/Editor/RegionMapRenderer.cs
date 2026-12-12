@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Landmarks;
 using UnityEngine;
@@ -38,6 +39,22 @@ namespace LabyrinthOfEndless.Editor
         private static readonly Color32 s_boundaryWall = new Color32(10, 10, 12, 255);
 
         /// <summary>Colour of a chamber of the given kind on the map.</summary>
+        /// <summary>The tint the floor of a region of a land gets on the map: grey-blue marsh, brown forest.</summary>
+        public static Color32 GetLandColor(LandKind land)
+        {
+            switch (land)
+            {
+                case LandKind.MistyMarshes: return new Color32(150, 205, 215, 255);
+                case LandKind.DeadForest: return new Color32(222, 178, 128, 255);
+                default: return new Color32(255, 255, 255, 255);
+            }
+        }
+
+        private static Color32 Tint(Color32 color, Color32 tint)
+        {
+            return new Color32((byte)(color.r * tint.r / 255), (byte)(color.g * tint.g / 255), (byte)(color.b * tint.b / 255), color.a);
+        }
+
         public static Color32 GetChamberColor(ChamberKind kind)
         {
             switch (kind)
@@ -232,11 +249,13 @@ namespace LabyrinthOfEndless.Editor
             float route = 0f;
             float shortest = float.MaxValue;
             float longest = 0f;
+            var lands = new int[LandMap.Count];
             var min = new Vector2Int(int.MaxValue, int.MaxValue);
             var max = new Vector2Int(int.MinValue, int.MinValue);
             foreach (RegionData region in regions)
             {
                 chambers += region.Chambers.Count;
+                lands[(int)region.Land]++;
                 float length = (region.MainRoute.Count - 1) * MazeMetrics.NodePitch;
                 route += length;
                 shortest = Mathf.Min(shortest, length);
@@ -258,8 +277,9 @@ namespace LabyrinthOfEndless.Editor
 
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "world seed {0}: {1} regions ({2},{3})..({4},{5}), {6} chambers, main routes {7:F0}..{8:F0} m ({9:F0} m on average), {10} towers, {11} great trees",
-                worldSeed, regions.Count, min.x, min.y, max.x, max.y, chambers, shortest, longest, regions.Count > 0 ? route / regions.Count : 0f, towers, trees);
+                "world seed {0}: {1} regions ({2},{3})..({4},{5}), {6} chambers, main routes {7:F0}..{8:F0} m ({9:F0} m on average), {10} towers, {11} great trees; lands: {12} overgrown, {13} marsh, {14} dead forest",
+                worldSeed, regions.Count, min.x, min.y, max.x, max.y, chambers, shortest, longest, regions.Count > 0 ? route / regions.Count : 0f, towers, trees,
+                lands[(int)LandKind.OvergrownWalls], lands[(int)LandKind.MistyMarshes], lands[(int)LandKind.DeadForest]);
         }
 
         /// <summary>Writes the map of a region to a PNG file.</summary>
@@ -314,10 +334,13 @@ namespace LabyrinthOfEndless.Editor
                 tileOfRow[y] = Mathf.Clamp(MazeMetrics.WorldToTile((y + 0.5f) / ppm), 0, region.TilesY - 1);
             }
 
+            // The floor takes the tint of the region's land.
+            Color32 landTint = GetLandColor(region.Land);
+            Color32 corridorColor = Tint(CorridorColor, landTint);
             var chamberColors = new Color32[region.Chambers.Count];
             for (int i = 0; i < chamberColors.Length; i++)
             {
-                chamberColors[i] = GetChamberColor(region.Chambers[i].Kind);
+                chamberColors[i] = Tint(GetChamberColor(region.Chambers[i].Kind), landTint);
             }
 
             for (int y = 0; y < height; y++)
@@ -334,7 +357,7 @@ namespace LabyrinthOfEndless.Editor
                     else if (region.IsFloorTile(tx, ty))
                     {
                         int chamber = region.GetChamberIndexAtTile(tx, ty);
-                        color = chamber >= 0 ? chamberColors[chamber] : CorridorColor;
+                        color = chamber >= 0 ? chamberColors[chamber] : corridorColor;
                     }
                     else
                     {

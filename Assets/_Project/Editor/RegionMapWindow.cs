@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
 using UnityEditor;
@@ -145,6 +146,14 @@ namespace LabyrinthOfEndless.Editor
                 LegendEntry("Gate", RegionMapRenderer.GateColor);
                 LegendEntry("Tower", RegionMapRenderer.TowerColor);
                 LegendEntry("Great tree", RegionMapRenderer.GreatTreeColor);
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                foreach (LandKind land in Enum.GetValues(typeof(LandKind)))
+                {
+                    LegendEntry(LandMap.DisplayName(land), RegionMapRenderer.GetLandColor(land));
+                }
             }
         }
 

@@ -1,0 +1,195 @@
+using System.Collections.Generic;
+using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Lands;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Tests.Editor.Maze
+{
+    /// <summary>
+    /// The land model: which land a region is (a pure function of the world seed and the
+    /// coordinates), the start region, the shares of the rows, and the event that tells the
+    /// game the player has walked into another land.
+    /// </summary>
+    public sealed class LandTests
+    {
+        private static readonly int[] s_seeds = { 1977, 1, -42, 123456789, 20261212 };
+
+        private readonly List<(LandKind previous, LandKind now)> _changes = new List<(LandKind, LandKind)>();
+
+        [SetUp]
+        public void Listen()
+        {
+            LandMap.HomeOverride = null;
+            _changes.Clear();
+            WorldEvents.LandChanged += OnLandChanged;
+        }
+
+        [TearDown]
+        public void StopListening()
+        {
+            WorldEvents.LandChanged -= OnLandChanged;
+            LandMap.HomeOverride = null;
+        }
+
+        private void OnLandChanged(LandKind previous, LandKind now)
+        {
+            _changes.Add((previous, now));
+        }
+
+        [Test]
+        public void TheMapping_IsDeterministic()
+        {
+            foreach (int seed in s_seeds)
+            {
+                for (int y = -3; y <= 9; y++)
+                {
+                    for (int x = -12; x <= 12; x++)
+                    {
+                        var region = new Vector2Int(x, y);
+                        LandKind first = LandMap.Of(seed, region);
+                        Assert.That(LandMap.Of(seed, region), Is.EqualTo(first), $"seed {seed}, region {region}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void TheStartRegion_AndEverythingBehindIt_AreOvergrownWalls()
+        {
+            foreach (int seed in s_seeds)
+            {
+                Assert.That(LandMap.Of(seed, Vector2Int.zero), Is.EqualTo(LandKind.OvergrownWalls), $"seed {seed}");
+                for (int x = -20; x <= 20; x++)
+                {
+                    for (int y = -6; y <= 0; y++)
+                    {
+                        Assert.That(LandMap.Of(seed, new Vector2Int(x, y)), Is.EqualTo(LandKind.OvergrownWalls), $"seed {seed}, region {x},{y}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void TheRows_HaveTheirLands()
+        {
+            int[] rowOne = new int[LandMap.Count];
+            int[] forest = new int[LandMap.Count];
+            int[] deep = new int[LandMap.Count];
+            foreach (int seed in s_seeds)
+            {
+                for (int x = -100; x < 100; x++)
+                {
+                    rowOne[(int)LandMap.Of(seed, new Vector2Int(x, 1))]++;
+                    forest[(int)LandMap.Of(seed, new Vector2Int(x, 2))]++;
+                    forest[(int)LandMap.Of(seed, new Vector2Int(x, 3))]++;
+                    deep[(int)LandMap.Of(seed, new Vector2Int(x, 4 + (x & 7)))]++;
+                }
+            }
+
+            float rowOneCount = s_seeds.Length * 200f;
+            Assert.That(rowOne[(int)LandKind.MistyMarshes] / rowOneCount, Is.InRange(0.65f, 0.85f), "row 1 is mostly marsh");
+            Assert.That(rowOne[(int)LandKind.OvergrownWalls] / rowOneCount, Is.InRange(0.15f, 0.35f), "some columns of row 1 stay overgrown");
+            Assert.That(rowOne[(int)LandKind.DeadForest], Is.Zero, "no forest in row 1");
+
+            float forestCount = rowOneCount * 2f;
+            Assert.That(forest[(int)LandKind.DeadForest] / forestCount, Is.InRange(0.6f, 0.8f), "rows 2 and 3 are mostly dead forest");
+            Assert.That(forest[(int)LandKind.MistyMarshes] / forestCount, Is.InRange(0.2f, 0.4f), "with marsh pockets");
+            Assert.That(forest[(int)LandKind.OvergrownWalls], Is.Zero);
+
+            for (int land = 0; land < LandMap.Count; land++)
+            {
+                Assert.That(deep[land] / rowOneCount, Is.InRange(0.25f, 0.42f), $"the deep rows mix the lands: {(LandKind)land}");
+            }
+        }
+
+        [Test]
+        public void TheSeed_ChangesWhichColumnsAreMarsh()
+        {
+            int differ = 0;
+            for (int x = -50; x < 50; x++)
+            {
+                if (LandMap.Of(1977, new Vector2Int(x, 1)) != LandMap.Of(1978, new Vector2Int(x, 1)))
+                {
+                    differ++;
+                }
+            }
+
+            Assert.That(differ, Is.GreaterThan(10));
+        }
+
+        [Test]
+        public void TheOverride_ChangesOnlyTheStartRegion()
+        {
+            LandMap.HomeOverride = LandKind.MistyMarshes;
+            Assert.That(LandMap.Of(1977, Vector2Int.zero), Is.EqualTo(LandKind.MistyMarshes));
+            Assert.That(LandMap.Of(1977, new Vector2Int(1, 0)), Is.EqualTo(LandKind.OvergrownWalls));
+            Assert.That(LandMap.Of(1977, new Vector2Int(0, -1)), Is.EqualTo(LandKind.OvergrownWalls));
+            Assert.That(RegionGenerator.Generate(1977).Land, Is.EqualTo(LandKind.MistyMarshes), "the generator honours it");
+
+            LandMap.HomeOverride = null;
+            Assert.That(LandMap.Of(1977, Vector2Int.zero), Is.EqualTo(LandKind.OvergrownWalls));
+        }
+
+        [Test]
+        public void ARegion_KnowsItsLand()
+        {
+            for (int x = -2; x <= 2; x++)
+            {
+                var coordinates = new Vector2Int(x, 1);
+                Assert.That(RegionGenerator.Generate(1977, coordinates).Land, Is.EqualTo(LandMap.Of(1977, coordinates)));
+            }
+        }
+
+        [Test]
+        public void TheTracker_FollowsTheRegions_AndTellsWhenTheLandChanges()
+        {
+            const int seed = 1977;
+            Vector2Int marsh = FindRegion(seed, 1, LandKind.MistyMarshes);
+            Vector2Int overgrown = FindRegion(seed, 1, LandKind.OvergrownWalls);
+
+            var tracker = new LandTracker(seed, Vector2Int.zero);
+            Assert.That(tracker.Current, Is.EqualTo(LandKind.OvergrownWalls));
+
+            Assert.That(tracker.Enter(new Vector2Int(1, 0)), Is.False, "same land, no event");
+            Assert.That(_changes, Is.Empty);
+
+            Assert.That(tracker.Enter(marsh), Is.True);
+            Assert.That(tracker.Current, Is.EqualTo(LandKind.MistyMarshes));
+            Assert.That(tracker.Region, Is.EqualTo(marsh));
+            Assert.That(_changes, Is.EqualTo(new List<(LandKind, LandKind)> { (LandKind.OvergrownWalls, LandKind.MistyMarshes) }));
+
+            Assert.That(tracker.Enter(overgrown), Is.True);
+            Assert.That(tracker.Enter(new Vector2Int(overgrown.x, 0)), Is.False, "overgrown to overgrown");
+            Assert.That(_changes.Count, Is.EqualTo(2));
+            Assert.That(_changes[1], Is.EqualTo((LandKind.MistyMarshes, LandKind.OvergrownWalls)));
+        }
+
+        [Test]
+        public void TheNames_AreInPolish()
+        {
+            Assert.That(LandMap.DisplayName(LandKind.OvergrownWalls), Is.EqualTo("Zarośnięte Mury"));
+            Assert.That(LandMap.DisplayName(LandKind.MistyMarshes), Is.EqualTo("Mgliste Mokradła"));
+            Assert.That(LandMap.DisplayName(LandKind.DeadForest), Is.EqualTo("Martwy Las"));
+        }
+
+        private static Vector2Int FindRegion(int seed, int row, LandKind land)
+        {
+            for (int x = 0; x < 200; x++)
+            {
+                foreach (int sign in new[] { 1, -1 })
+                {
+                    var region = new Vector2Int(x * sign, row);
+                    if (LandMap.Of(seed, region) == land)
+                    {
+                        return region;
+                    }
+                }
+            }
+
+            Assert.Fail($"no {land} region in row {row}");
+            return default;
+        }
+    }
+}

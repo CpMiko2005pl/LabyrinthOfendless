@@ -8,6 +8,7 @@ using LabyrinthOfEndless.Maze.Building;
 using LabyrinthOfEndless.Maze.Decoration;
 using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Lands;
 using LabyrinthOfEndless.Maze.Landmarks;
 using UnityEngine;
 using UnityEngine.AI;
@@ -62,6 +63,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private WorldNavMesh _navMesh;
         private LandmarkSystem _landmarks;
         private FarWallSystem _farWalls;
+        private LandTracker _land;
         private int _landmarkWait;
         private RegionSettings _settings;
         private Vector3 _spawnLocal;
@@ -104,6 +106,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         /// <summary>How many regions deep the player is: 0 at home, +1 for every gate passed toward the Beacon.</summary>
         public int RegionDepth => PlayerRegion.y;
+
+        /// <summary>The land of the player's region; see <see cref="LandMap"/>.</summary>
+        public LandKind Land => _land != null ? _land.Current : LandMap.Of(Seed, PlayerRegion);
 
         /// <summary>The region whose corner lies at the scene's origin right now.</summary>
         public Vector2Int OriginRegion => _streamer != null ? _streamer.OriginRegion : Vector2Int.zero;
@@ -303,6 +308,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             GenerationMilliseconds = watch.Elapsed.TotalMilliseconds;
             Region = home.Region;
             PlayerRegion = WorldLayout.Home;
+            _land = new LandTracker(Seed, PlayerRegion);
 
             _spawnLocal = Region.GetNodeCenter(Region.StartNode);
             PlayerSpawnRotation = Quaternion.LookRotation(MazeDirections.ToVector3(Region.StartFacing), Vector3.up);
@@ -548,6 +554,15 @@ namespace LabyrinthOfEndless.Maze.Runtime
             catch (Exception exception)
             {
                 // A listener that fails must not take the world down with it.
+                Debug.LogException(exception);
+            }
+
+            try
+            {
+                _land.Enter(region);
+            }
+            catch (Exception exception)
+            {
                 Debug.LogException(exception);
             }
         }

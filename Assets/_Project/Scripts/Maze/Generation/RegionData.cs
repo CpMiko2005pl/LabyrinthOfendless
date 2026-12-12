@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LabyrinthOfEndless.Core;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Maze.Generation
@@ -41,6 +42,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             Seed = draft.Seed;
             WorldSeed = draft.WorldSeed;
             Coordinates = draft.Coordinates;
+            Land = LandMap.Of(WorldSeed, Coordinates);
             Settings = draft.Settings;
             NodesX = draft.NodesX;
             NodesY = draft.NodesY;
@@ -116,6 +118,9 @@ namespace LabyrinthOfEndless.Maze.Generation
 
         /// <summary>Which region of the world this is; see <see cref="WorldLayout"/>.</summary>
         public Vector2Int Coordinates { get; }
+
+        /// <summary>The land the region belongs to (<see cref="LandMap"/>); it decides how the region is dressed.</summary>
+        public LandKind Land { get; }
 
         /// <summary>True for the region in which the player wakes; only it has a start chamber.</summary>
         public bool IsHome => Coordinates == WorldLayout.Home;

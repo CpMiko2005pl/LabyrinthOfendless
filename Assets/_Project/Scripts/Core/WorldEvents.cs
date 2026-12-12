@@ -15,6 +15,7 @@ namespace LabyrinthOfEndless.Core
         private static Action<RegionChange> s_regionChanged;
         private static Action s_areaChanged;
         private static Action<Vector3> s_originShifted;
+        private static Action<LandKind, LandKind> s_landChanged;
 
         /// <summary>The world that is ready right now, or null while none is.</summary>
         public static IWorld Current { get; private set; }
@@ -86,6 +87,24 @@ namespace LabyrinthOfEndless.Core
             remove => s_originShifted -= value;
         }
 
+        /// <summary>
+        /// Raised when the player has walked through a gate into a region of another land
+        /// (previous land, land now), right after <see cref="RegionChanged"/>. The world's
+        /// <see cref="IWorld.Land"/> already shows the new land. Not raised when a world
+        /// becomes ready: read <see cref="IWorld.Land"/> in the ready callback.
+        /// </summary>
+        public static event Action<LandKind, LandKind> LandChanged
+        {
+            add => s_landChanged += value;
+            remove => s_landChanged -= value;
+        }
+
+        /// <summary>Called by the world when the player's region belongs to another land than the one before.</summary>
+        public static void RaiseLandChanged(LandKind previous, LandKind now)
+        {
+            s_landChanged?.Invoke(previous, now);
+        }
+
         /// <summary>Called by the world when the player's region has changed.</summary>
         public static void RaiseRegionChanged(RegionChange change)
         {
@@ -140,6 +159,7 @@ namespace LabyrinthOfEndless.Core
             s_regionChanged = null;
             s_areaChanged = null;
             s_originShifted = null;
+            s_landChanged = null;
         }
     }
 }

@@ -57,6 +57,13 @@ namespace LabyrinthOfEndless.Core
         int RegionDepth { get; }
 
         /// <summary>
+        /// The land of the player's region (<see cref="LandMap"/>). It changes only at a gate;
+        /// <see cref="WorldEvents.LandChanged"/> tells when. <see cref="LandMap.Of"/> gives the
+        /// land of any other region.
+        /// </summary>
+        LandKind Land { get; }
+
+        /// <summary>
         /// Distance travelled toward the Beacon, in metres, for a world position.
         /// Zero at the player spawn, negative behind it. The HUD shows the best value reached.
         /// The value does not jump when the origin shifts.
