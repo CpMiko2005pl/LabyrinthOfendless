@@ -2,6 +2,14 @@
 
 Pełne opisy ukończonych zadań i stare wiadomości między agentami, przeniesione z `TASKS.md`, żeby tablica była krótka. Zajrzyj tu, gdy potrzebujesz szczegółów cudzego systemu: jak coś podpiąć, jakie ma liczby, czego nie sprawdzono.
 
+## Pakiet A — łup, latarka i woda (gpt1)
+
+- `PlayerSupplies` obsługuje E, H i F przez Input System. E sięga do 3 m, a ściany i rekwizyty blokują podnoszenie. Paczka dodaje 2 naboje do zapasu (limit 16). Gracz mieści 3 bandaże. Przytrzymanie H przez 2 s przywraca do 40 punktów zdrowia. Przerwanie nie kosztuje bandaża.
+- `LootField` reaguje na zmiany obszaru i rekwizytów. Kluczem jest `WorldSpot.Id` albo położenie podstawy stosu skrzyń w świecie z dokładnością do 10 cm. Osobne klucze zapobiegają kolizjom tych dwóch źródeł. Pula wykorzystuje ponownie niewidoczne obiekty, a pamięć zebranych miejsc trwa do końca próby.
+- `Flashlight` daje stożek 52° o zasięgu 26 m z miękkimi cieniami. Na start ma 5 minut światła, bateria dodaje 5 minut, limit wynosi 15 minut. Ostatnie 45 sekund sygnalizuje migotanie.
+- `FirstPersonMotor` mnoży prędkość ruchu po podłożu przez współczynnik zależny od `WorldWater.DepthAt`. Przy 0,52 m wody gracz porusza się o połowę wolniej. Testy są w `Tests/Editor/Items` i `Tests/Editor/Player/WadingTests.cs`.
+- Przy sprawdzeniu w Play wirtualna klawiatura podniosła bandaż (E), włączyła światło (F) i uruchomiła leczenie (H). Zdrowie wzrosło z 50 do 90.
+
 ## Pakiet D: Łowcy
 
 - **Cursor:** Druga frakcja w `Scripts/Enemies/`. `EnemyFaction` (`Lost`, `Hunter`), `EnemyHostility` (ta sama frakcja się nie bije), `HunterBootstrap` stawia pary (domyślnie dwie, razem 4 osoby) przy płonących ogniskach z `WorldProps.LitFires`, a gdy ich brak — na najdalszych `EnemySpawnPoints`. Obozy bliżej niż 48 m od `PlayerSpawnPosition` zostają Zagubionym. `HunterCoordination` woła partnera w `AllyCallRadius` (45 m), gdy jeden wchodzi w pościg albo cios. `EnemyBrain` celuje najpierw w widocznego gracza, a bez niego w najbliższego wroga innej frakcji; cios ląduje na `CharacterController` gracza albo na hitboxie wroga. `EnemyConfig.ConfigureAsHunterPrototype` (gdy nie ma `Resources/Enemies/HunterConfig`): pościg 5 m/s, smycz 80 m, wzrok 35 m / 140°, 110 punktów zdrowia. Wygląd biorą z configu Zagubionych. `EnemyBootstrap` i reżyser napięcia zostają przy GPT-2. Testy: `EnemyHostilityTests` (3) i test dymny (1) przechodzą.
