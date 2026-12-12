@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using LabyrinthOfEndless.Maze.Generation;
@@ -9,12 +10,15 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Editor
 {
     /// <summary>
-    /// Shows the map of the region a seed generates, so a layout can be judged without
-    /// entering Play Mode.
+    /// Shows the map of the regions a world seed generates, so a layout can be judged without
+    /// entering Play Mode: the home region alone or a block of adjoining regions with their
+    /// gates, main routes, chambers and landmarks.
     /// </summary>
     public sealed class RegionMapWindow : EditorWindow
     {
         [SerializeField] private int _seed = MazeWorld.DefaultSeed;
+        [SerializeField] private int _columns = 1;
+        [SerializeField] private int _rows = 1;
 
         private RegionData _region;
         private Texture2D _texture;
@@ -27,6 +31,13 @@ namespace LabyrinthOfEndless.Editor
             window.titleContent = new GUIContent("Region Map");
             window.minSize = new Vector2(420f, 480f);
             window.Show();
+        }
+
+        /// <summary>Saves the map of the default world, three regions across and four toward the Beacon, to the Screenshots folder.</summary>
+        [MenuItem("Tools/Labyrinth/Export World Map (3 x 4 regions)", priority = 21)]
+        public static void ExportWorldMap()
+        {
+            RegionMapRenderer.ExportWorldPng(PlaySeedOverride.Seed ?? MazeWorld.DefaultSeed);
         }
 
         private void OnEnable()
@@ -72,7 +83,23 @@ namespace LabyrinthOfEndless.Editor
 
                 if (GUILayout.Button("Export PNG", EditorStyles.toolbarButton, GUILayout.Width(80f)))
                 {
-                    RegionMapRenderer.ExportPng(_seed);
+                    string exported = IsWorld ? RegionMapRenderer.ExportWorldPng(_seed, _columns, _rows) : RegionMapRenderer.ExportPng(_seed);
+                    ShowNotification(new GUIContent("Saved to " + exported.Substring(0, exported.IndexOf(" | ", StringComparison.Ordinal))));
+                }
+            }
+
+            // One region shows the home region; more show a block with the home region in
+            // the middle of the bottom row, so the way toward the Beacon runs up the map.
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUI.BeginChangeCheck();
+                EditorGUILayout.LabelField("Regions across", GUILayout.Width(96f));
+                _columns = EditorGUILayout.IntSlider(_columns, 1, 5);
+                EditorGUILayout.LabelField("toward the Beacon", GUILayout.Width(112f));
+                _rows = EditorGUILayout.IntSlider(_rows, 1, 6);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    Regenerate();
                 }
             }
 
@@ -116,6 +143,8 @@ namespace LabyrinthOfEndless.Editor
                 LegendEntry("Enemy", RegionMapRenderer.EnemyColor);
                 LegendEntry("Start", RegionMapRenderer.StartColor);
                 LegendEntry("Gate", RegionMapRenderer.GateColor);
+                LegendEntry("Tower", RegionMapRenderer.TowerColor);
+                LegendEntry("Great tree", RegionMapRenderer.GreatTreeColor);
             }
         }
 
@@ -128,15 +157,28 @@ namespace LabyrinthOfEndless.Editor
             GUILayout.Space(6f);
         }
 
+        private bool IsWorld => _columns > 1 || _rows > 1;
+
         private void Regenerate()
         {
             var watch = Stopwatch.StartNew();
-            _region = RegionGenerator.Generate(_seed);
-            double milliseconds = watch.Elapsed.TotalMilliseconds;
-
             DestroyTexture();
-            _texture = RegionMapRenderer.Render(_region);
-            _summary = string.Format(CultureInfo.InvariantCulture, "{0}. Generated in {1:F1} ms. North (the Beacon) is up.", RegionMapRenderer.Describe(_region), milliseconds);
+            if (IsWorld)
+            {
+                var regions = new List<RegionData>();
+                _texture = RegionMapRenderer.RenderWorld(_seed, new Vector2Int(-(_columns / 2), 0), _columns, _rows, 1, regions);
+                _region = regions[_columns / 2];
+                _summary = string.Format(CultureInfo.InvariantCulture, "{0}. Generated and drawn in {1:F0} ms. North (the Beacon) is up; the home region is in the middle of the bottom row.",
+                    RegionMapRenderer.DescribeWorld(_seed, regions), watch.Elapsed.TotalMilliseconds);
+            }
+            else
+            {
+                _region = RegionGenerator.Generate(_seed);
+                double milliseconds = watch.Elapsed.TotalMilliseconds;
+                _texture = RegionMapRenderer.Render(_region);
+                _summary = string.Format(CultureInfo.InvariantCulture, "{0}. Generated in {1:F1} ms. North (the Beacon) is up.", RegionMapRenderer.Describe(_region), milliseconds);
+            }
+
             Repaint();
         }
 

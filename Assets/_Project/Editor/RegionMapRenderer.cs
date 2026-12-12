@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Landmarks;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -9,7 +11,9 @@ namespace LabyrinthOfEndless.Editor
 {
     /// <summary>
     /// Draws a region from above: walls, chambers coloured by kind, the main route, dead
-    /// ends, loot, enemy spawn points, the start and the gate. North (the Beacon) is up.
+    /// ends, loot, enemy spawn points, the start, the four gates and the landmarks. Several
+    /// adjoining regions of one world can be drawn into one picture, each exactly as the
+    /// game generates it. North (the Beacon) is up.
     /// </summary>
     public static class RegionMapRenderer
     {
@@ -22,6 +26,11 @@ namespace LabyrinthOfEndless.Editor
         public static readonly Color32 EnemyColor = new Color32(222, 40, 40, 255);
         public static readonly Color32 StartColor = new Color32(30, 190, 80, 255);
         public static readonly Color32 GateColor = new Color32(0, 228, 232, 255);
+        public static readonly Color32 TowerColor = new Color32(255, 255, 255, 255);
+        public static readonly Color32 GreatTreeColor = new Color32(150, 92, 40, 255);
+
+        /// <summary>Name of the picture of several regions in the Screenshots folder.</summary>
+        public const string WorldMapFileName = "region-map-multi.png";
 
         private static readonly Color32 s_outline = new Color32(16, 16, 18, 255);
         private static readonly Color32 s_lowWall = new Color32(76, 78, 86, 255);
@@ -50,8 +59,61 @@ namespace LabyrinthOfEndless.Editor
             int width = Mathf.CeilToInt(region.SizeX * pixelsPerMetre);
             int height = Mathf.CeilToInt(region.SizeZ * pixelsPerMetre);
             var pixels = new Color32[width * height];
-            var canvas = new Canvas(pixels, width, height, pixelsPerMetre);
+            DrawRegion(region, new Canvas(pixels, width, height, pixelsPerMetre, 0f, 0f));
+            return ToTexture(pixels, width, height, $"Region map {region.Seed}");
+        }
 
+        /// <summary>
+        /// Renders a block of adjoining regions of one world to a new texture: columns x rows
+        /// regions, the south-west one being <paramref name="first"/>. The caller destroys
+        /// the texture. <paramref name="regions"/> receives the regions, row by row.
+        /// </summary>
+        public static Texture2D RenderWorld(int worldSeed, Vector2Int first, int columns, int rows, int pixelsPerMetre, List<RegionData> regions = null, RegionSettings settings = null)
+        {
+            pixelsPerMetre = Mathf.Clamp(pixelsPerMetre, 1, 8);
+            columns = Mathf.Clamp(columns, 1, 8);
+            rows = Mathf.Clamp(rows, 1, 8);
+
+            Color32[] pixels = null;
+            int width = 0;
+            int height = 0;
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    RegionData region = RegionGenerator.Generate(worldSeed, first + new Vector2Int(column, row), settings);
+                    regions?.Add(region);
+                    if (pixels == null)
+                    {
+                        // Neighbours share their boundary wall, so regions repeat every pitch.
+                        width = Mathf.CeilToInt((region.PitchX * (columns - 1) + region.SizeX) * pixelsPerMetre);
+                        height = Mathf.CeilToInt((region.PitchZ * (rows - 1) + region.SizeZ) * pixelsPerMetre);
+                        pixels = new Color32[width * height];
+                    }
+
+                    DrawRegion(region, new Canvas(pixels, width, height, pixelsPerMetre, column * region.PitchX, row * region.PitchZ));
+                }
+            }
+
+            return ToTexture(pixels, width, height, $"World map {worldSeed}");
+        }
+
+        private static Texture2D ToTexture(Color32[] pixels, int width, int height, string name)
+        {
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = name,
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave,
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
+        private static void DrawRegion(RegionData region, Canvas canvas)
+        {
             DrawTiles(region, canvas);
             DrawMainRoute(region, canvas);
 
@@ -74,28 +136,43 @@ namespace LabyrinthOfEndless.Editor
                 canvas.FillDisc(center.x, center.z, 1.7f, EnemyColor);
             }
 
-            Vector3 start = region.GetNodeCenter(region.StartNode);
-            Vector3 facing = MazeDirections.ToVector3(region.StartFacing);
-            canvas.FillDisc(start.x, start.z, 2.6f, s_outline);
-            canvas.FillDisc(start.x, start.z, 2f, StartColor);
-            canvas.FillDisc(start.x + facing.x * 3f, start.z + facing.z * 3f, 1f, StartColor);
-
-            Vector3 gate = region.GetTileCenter(region.GateTile.x, region.GateTile.y);
-            canvas.FillRect(gate.x - 2f, gate.z - 1f, gate.x + 2f, gate.z + 1f, GateColor);
-            Vector3 gateNode = region.GetNodeCenter(region.GateNode);
-            canvas.FillDisc(gateNode.x, gateNode.z, 2.6f, s_outline);
-            canvas.FillDisc(gateNode.x, gateNode.z, 2f, GateColor);
-
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            // Only the home region has a place where the player wakes.
+            if (region.Coordinates == WorldLayout.Home)
             {
-                name = $"Region map {region.Seed}",
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave,
-            };
-            texture.SetPixels32(pixels);
-            texture.Apply(false, false);
-            return texture;
+                Vector3 start = region.GetNodeCenter(region.StartNode);
+                Vector3 facing = MazeDirections.ToVector3(region.StartFacing);
+                canvas.FillDisc(start.x, start.z, 2.6f, s_outline);
+                canvas.FillDisc(start.x, start.z, 2f, StartColor);
+                canvas.FillDisc(start.x + facing.x * 3f, start.z + facing.z * 3f, 1f, StartColor);
+            }
+
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                Vector2Int tile = region.GetGateTile((MazeDirection)side);
+                canvas.FillRect(MazeMetrics.TileMin(tile.x), MazeMetrics.TileMin(tile.y), MazeMetrics.TileMax(tile.x), MazeMetrics.TileMax(tile.y), GateColor);
+                Vector3 gateNode = region.GetNodeCenter(region.GetGateNode((MazeDirection)side));
+                canvas.FillDisc(gateNode.x, gateNode.z, 2.2f, s_outline);
+                canvas.FillDisc(gateNode.x, gateNode.z, 1.6f, GateColor);
+            }
+
+            foreach (Landmark landmark in LandmarkPlanner.Plan(region))
+            {
+                Vector3 at = landmark.Position;
+                if (landmark.IsTower)
+                {
+                    canvas.FillRect(at.x - 3.5f, at.z - 3.5f, at.x + 3.5f, at.z + 3.5f, s_outline);
+                    canvas.FillRect(at.x - 2.5f, at.z - 2.5f, at.x + 2.5f, at.z + 2.5f, TowerColor);
+                    if (landmark.Kind == LandmarkKind.BrokenTower)
+                    {
+                        canvas.FillRect(at.x, at.z, at.x + 2.5f, at.z + 2.5f, s_outline);
+                    }
+                }
+                else
+                {
+                    canvas.FillDisc(at.x, at.z, 3.6f, s_outline);
+                    canvas.FillDisc(at.x, at.z, 2.8f, GreatTreeColor);
+                }
+            }
         }
 
         /// <summary>
@@ -116,6 +193,73 @@ namespace LabyrinthOfEndless.Editor
             string summary = string.Format(CultureInfo.InvariantCulture, "{0} | generated in {1:F1} ms | {2}", path, milliseconds, Describe(region));
             Debug.Log("[RegionMap] " + summary);
             return summary;
+        }
+
+        /// <summary>
+        /// Draws columns x rows adjoining regions of a world, the home region in the middle of
+        /// the bottom row so the way toward the Beacon runs up the picture, and writes it to
+        /// <c>Screenshots/region-map-multi.png</c>. Returns a line with the file path and the
+        /// figures of the regions, so it can be called from the shell.
+        /// </summary>
+        public static string ExportWorldPng(int worldSeed, int columns = 3, int rows = 4, int pixelsPerMetre = 1)
+        {
+            var watch = Stopwatch.StartNew();
+            var regions = new List<RegionData>();
+            var first = new Vector2Int(-(Mathf.Clamp(columns, 1, 8) / 2), 0);
+            Texture2D texture = RenderWorld(worldSeed, first, columns, rows, pixelsPerMetre, regions);
+            string path = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Screenshots", WorldMapFileName);
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+            }
+            finally
+            {
+                Object.DestroyImmediate(texture);
+            }
+
+            string summary = string.Format(CultureInfo.InvariantCulture, "{0} | {1} ms | {2}", path, (int)watch.Elapsed.TotalMilliseconds, DescribeWorld(worldSeed, regions));
+            Debug.Log("[RegionMap] " + summary);
+            return summary;
+        }
+
+        /// <summary>One line with the figures of a block of regions.</summary>
+        public static string DescribeWorld(int worldSeed, List<RegionData> regions)
+        {
+            int chambers = 0;
+            int towers = 0;
+            int trees = 0;
+            float route = 0f;
+            float shortest = float.MaxValue;
+            float longest = 0f;
+            var min = new Vector2Int(int.MaxValue, int.MaxValue);
+            var max = new Vector2Int(int.MinValue, int.MinValue);
+            foreach (RegionData region in regions)
+            {
+                chambers += region.Chambers.Count;
+                float length = (region.MainRoute.Count - 1) * MazeMetrics.NodePitch;
+                route += length;
+                shortest = Mathf.Min(shortest, length);
+                longest = Mathf.Max(longest, length);
+                min = Vector2Int.Min(min, region.Coordinates);
+                max = Vector2Int.Max(max, region.Coordinates);
+                foreach (Landmark landmark in LandmarkPlanner.Plan(region))
+                {
+                    if (landmark.IsTower)
+                    {
+                        towers++;
+                    }
+                    else
+                    {
+                        trees++;
+                    }
+                }
+            }
+
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "world seed {0}: {1} regions ({2},{3})..({4},{5}), {6} chambers, main routes {7:F0}..{8:F0} m ({9:F0} m on average), {10} towers, {11} great trees",
+                worldSeed, regions.Count, min.x, min.y, max.x, max.y, chambers, shortest, longest, regions.Count > 0 ? route / regions.Count : 0f, towers, trees);
         }
 
         /// <summary>Writes the map of a region to a PNG file.</summary>
@@ -153,16 +297,21 @@ namespace LabyrinthOfEndless.Editor
         private static void DrawTiles(RegionData region, Canvas canvas)
         {
             RegionSettings settings = region.Settings;
-            var tileOfColumn = new int[canvas.Width];
-            var tileOfRow = new int[canvas.Height];
-            for (int x = 0; x < canvas.Width; x++)
+            int ppm = canvas.PixelsPerMetre;
+            int firstX = Mathf.RoundToInt(canvas.OriginX * ppm);
+            int firstY = Mathf.RoundToInt(canvas.OriginZ * ppm);
+            int width = Mathf.Min(Mathf.CeilToInt(region.SizeX * ppm), canvas.Width - firstX);
+            int height = Mathf.Min(Mathf.CeilToInt(region.SizeZ * ppm), canvas.Height - firstY);
+            var tileOfColumn = new int[width];
+            var tileOfRow = new int[height];
+            for (int x = 0; x < width; x++)
             {
-                tileOfColumn[x] = Mathf.Clamp(MazeMetrics.WorldToTile((x + 0.5f) / canvas.PixelsPerMetre), 0, region.TilesX - 1);
+                tileOfColumn[x] = Mathf.Clamp(MazeMetrics.WorldToTile((x + 0.5f) / ppm), 0, region.TilesX - 1);
             }
 
-            for (int y = 0; y < canvas.Height; y++)
+            for (int y = 0; y < height; y++)
             {
-                tileOfRow[y] = Mathf.Clamp(MazeMetrics.WorldToTile((y + 0.5f) / canvas.PixelsPerMetre), 0, region.TilesY - 1);
+                tileOfRow[y] = Mathf.Clamp(MazeMetrics.WorldToTile((y + 0.5f) / ppm), 0, region.TilesY - 1);
             }
 
             var chamberColors = new Color32[region.Chambers.Count];
@@ -171,14 +320,18 @@ namespace LabyrinthOfEndless.Editor
                 chamberColors[i] = GetChamberColor(region.Chambers[i].Kind);
             }
 
-            for (int y = 0; y < canvas.Height; y++)
+            for (int y = 0; y < height; y++)
             {
                 int ty = tileOfRow[y];
-                for (int x = 0; x < canvas.Width; x++)
+                for (int x = 0; x < width; x++)
                 {
                     int tx = tileOfColumn[x];
                     Color32 color;
-                    if (region.IsFloorTile(tx, ty))
+                    if (region.IsGateTile(tx, ty))
+                    {
+                        color = GateColor;
+                    }
+                    else if (region.IsFloorTile(tx, ty))
                     {
                         int chamber = region.GetChamberIndexAtTile(tx, ty);
                         color = chamber >= 0 ? chamberColors[chamber] : CorridorColor;
@@ -197,7 +350,7 @@ namespace LabyrinthOfEndless.Editor
                         }
                     }
 
-                    canvas.Pixels[y * canvas.Width + x] = color;
+                    canvas.Pixels[(firstY + y) * canvas.Width + firstX + x] = color;
                 }
             }
         }
@@ -205,6 +358,27 @@ namespace LabyrinthOfEndless.Editor
         private static void DrawMainRoute(RegionData region, Canvas canvas)
         {
             const float halfWidth = 0.75f;
+
+            // The route runs on through the gates it starts and ends at.
+            if (region.MainRoute.Count > 0)
+            {
+                for (int side = 0; side < MazeDirections.Count; side++)
+                {
+                    Vector2Int node = region.GetGateNode((MazeDirection)side);
+                    if (node == region.MainRoute[0] || node == region.MainRoute[region.MainRoute.Count - 1])
+                    {
+                        Vector2Int tile = region.GetGateTile((MazeDirection)side);
+                        Vector3 a = region.GetNodeCenter(node);
+                        Vector3 b = region.GetTileCenter(tile.x, tile.y);
+                        Vector3 reach = (b - a).normalized * 1.5f;
+                        b += reach;
+                        canvas.FillRect(
+                            Mathf.Min(a.x, b.x) - halfWidth, Mathf.Min(a.z, b.z) - halfWidth,
+                            Mathf.Max(a.x, b.x) + halfWidth, Mathf.Max(a.z, b.z) + halfWidth, MainRouteColor);
+                    }
+                }
+            }
+
             for (int i = 1; i < region.MainRoute.Count; i++)
             {
                 Vector3 a = region.GetNodeCenter(region.MainRoute[i - 1]);
@@ -215,28 +389,32 @@ namespace LabyrinthOfEndless.Editor
             }
         }
 
-        // A pixel buffer addressed in metres.
+        // A pixel buffer addressed in metres of region space; the origin says where the region lies in the picture.
         private readonly struct Canvas
         {
             public readonly Color32[] Pixels;
             public readonly int Width;
             public readonly int Height;
             public readonly int PixelsPerMetre;
+            public readonly float OriginX;
+            public readonly float OriginZ;
 
-            public Canvas(Color32[] pixels, int width, int height, int pixelsPerMetre)
+            public Canvas(Color32[] pixels, int width, int height, int pixelsPerMetre, float originX, float originZ)
             {
                 Pixels = pixels;
                 Width = width;
                 Height = height;
                 PixelsPerMetre = pixelsPerMetre;
+                OriginX = originX;
+                OriginZ = originZ;
             }
 
             public void FillRect(float minX, float minZ, float maxX, float maxZ, Color32 color)
             {
-                int x0 = Mathf.Max(0, Mathf.RoundToInt(minX * PixelsPerMetre));
-                int y0 = Mathf.Max(0, Mathf.RoundToInt(minZ * PixelsPerMetre));
-                int x1 = Mathf.Min(Width, Mathf.RoundToInt(maxX * PixelsPerMetre));
-                int y1 = Mathf.Min(Height, Mathf.RoundToInt(maxZ * PixelsPerMetre));
+                int x0 = Mathf.Max(0, Mathf.RoundToInt((minX + OriginX) * PixelsPerMetre));
+                int y0 = Mathf.Max(0, Mathf.RoundToInt((minZ + OriginZ) * PixelsPerMetre));
+                int x1 = Mathf.Min(Width, Mathf.RoundToInt((maxX + OriginX) * PixelsPerMetre));
+                int y1 = Mathf.Min(Height, Mathf.RoundToInt((maxZ + OriginZ) * PixelsPerMetre));
                 for (int y = y0; y < y1; y++)
                 {
                     for (int x = x0; x < x1; x++)
@@ -248,8 +426,8 @@ namespace LabyrinthOfEndless.Editor
 
             public void FillDisc(float centerX, float centerZ, float radius, Color32 color)
             {
-                float cx = centerX * PixelsPerMetre;
-                float cy = centerZ * PixelsPerMetre;
+                float cx = (centerX + OriginX) * PixelsPerMetre;
+                float cy = (centerZ + OriginZ) * PixelsPerMetre;
                 float r = radius * PixelsPerMetre;
                 int x0 = Mathf.Max(0, Mathf.FloorToInt(cx - r));
                 int y0 = Mathf.Max(0, Mathf.FloorToInt(cy - r));
