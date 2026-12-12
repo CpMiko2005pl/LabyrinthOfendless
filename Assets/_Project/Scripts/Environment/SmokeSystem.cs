@@ -19,7 +19,7 @@ namespace LabyrinthOfEndless.Environment
     internal sealed class SmokeSystem : IDisposable
     {
         /// <summary>Columns over fire pits further than this are not drawn, metres.</summary>
-        public const float ColumnRange = 260f;
+        public const float ColumnRange = 700f;
 
         /// <summary>At most this many fire columns at once, nearest first.</summary>
         public const int MaxColumns = 12;
@@ -172,9 +172,10 @@ namespace LabyrinthOfEndless.Environment
                 SortByDistance(_fires, eye);
             }
 
-            // Rain keeps the smoke low and thin; a strong wind lays it over.
-            float height = Mathf.Lerp(28f, 18f, rain);
-            float opacity = Mathf.Lerp(0.5f, 0.38f, rain);
+            // Rain keeps the smoke low and thin; a strong wind lays it over. Tall enough to
+            // stand well clear of the walls (12 m and more) from hundreds of metres away.
+            float height = Mathf.Lerp(42f, 28f, rain);
+            float opacity = Mathf.Lerp(0.55f, 0.42f, rain);
             int count = Mathf.Min(_fires.Count, MaxColumns);
             for (int i = 0; i < count; i++)
             {
@@ -183,7 +184,7 @@ namespace LabyrinthOfEndless.Environment
                 Vector3 absolute = WorldOrigin.ToAbsolute(fire);
                 float seed = Hash01(Mathf.RoundToInt(absolute.x * 10f) * 73856093 ^ Mathf.RoundToInt(absolute.z * 10f) * 19349663);
                 _block.Clear();
-                _block.SetVector(s_smoke, new Vector4(height * Mathf.Lerp(0.85f, 1.15f, seed), 0.9f, 9f, opacity));
+                _block.SetVector(s_smoke, new Vector4(height * Mathf.Lerp(0.85f, 1.15f, seed), 0.9f, 13f, opacity));
                 _block.SetVector(s_motion, new Vector4(Mathf.Lerp(22f, 28f, seed), 0.55f, seed * 17f, 1f));
                 _block.SetVector(s_wind, wind);
                 Submit(camera, _columnMaterial, fire + Vector3.up * 0.35f, height + 10f);
@@ -205,9 +206,9 @@ namespace LabyrinthOfEndless.Environment
                 Vector4 plume = _plumes[i];
                 Vector3 position = new Vector3(plume.x, 0f, plume.z) - offset;
                 float seed = plume.w;
-                float height = Mathf.Lerp(120f, 180f, seed) * Mathf.Lerp(1f, 0.8f, rain);
+                float height = Mathf.Lerp(160f, 230f, seed) * Mathf.Lerp(1f, 0.8f, rain);
                 _block.Clear();
-                _block.SetVector(s_smoke, new Vector4(height, 10f, Mathf.Lerp(55f, 80f, seed), Mathf.Lerp(0.62f, 0.5f, rain)));
+                _block.SetVector(s_smoke, new Vector4(height, 12f, Mathf.Lerp(70f, 100f, seed), Mathf.Lerp(0.7f, 0.56f, rain)));
                 _block.SetVector(s_motion, new Vector4(Mathf.Lerp(60f, 85f, seed), 0.3f, seed * 23f, 1.4f));
                 _block.SetVector(s_wind, wind);
                 // The fire below lights its smoke from under the walls, seen best at night.

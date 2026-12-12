@@ -11,7 +11,10 @@
 // the glow of the fire below, softens it where it meets the ground and walls, and fogs it
 // with LabyrinthApplyFog. The part of the column above the fog layer is fogged like the sky
 // behind it, so a column shows over the walls from further away than the walls themselves.
-// Premultiplied alpha.
+// To keep a far column readable it is densest at its foot, grows wider and a little denser
+// with distance, and is pushed away from the colour of what lies behind it: darker than a
+// bright sky, lighter than a dark one. Its top spreads and melts into the colour of the sky,
+// as smoke does where it reaches the cloud deck. Premultiplied alpha.
 Shader "Labyrinth/Smoke"
 {
     Properties
@@ -95,6 +98,7 @@ Shader "Labyrinth/Smoke"
                 float4 uv         : TEXCOORD0;   // xy: this frame, zw: the next one
                 float3 positionWS : TEXCOORD1;
                 half4 params      : TEXCOORD2;   // x: opacity, y: frame blend, z: height above the base, w: age
+                half far          : TEXCOORD3;   // 0 near, 1 from about 600 m
             };
 
             float SmokeHash(float n)
@@ -119,6 +123,11 @@ Shader "Labyrinth/Smoke"
                 float height = _Smoke.x * pow(age, 0.75);
                 float width = lerp(_Smoke.y, _Smoke.z, pow(age, 0.6)) * lerp(0.75, 1.25, fresh);
 
+                // Further than a hundred metres or so the column swells, so it stays more than a
+                // hairline above the walls.
+                float far = saturate((length(_WorldSpaceCameraPos - baseWS) - 120.0) / 480.0);
+                width *= 1.0 + far * 0.9;
+
                 // The wind bends the column more the higher it climbs; eddies push the puffs
                 // aside, slowly at the bottom and more on top.
                 float3 wind = _SmokeWind.xyz;
@@ -142,7 +151,9 @@ Shader "Labyrinth/Smoke"
                 offset = float2(offset.x * c - offset.y * s, offset.x * s + offset.y * c);
                 float3 positionWS = centreWS + right * offset.x + up * offset.y;
 
-                half opacity = smoothstep(0.0, 0.1, age) * pow(1.0 - age, 1.3) * _Smoke.w * lerp(0.7, 1.0, input.random.x);
+                // Thick at the foot, thinning as it climbs.
+                half opacity = smoothstep(0.0, 0.06, age) * pow(1.0 - age, 1.5) * lerp(1.55, 1.0, sqrt(age))
+                    * _Smoke.w * lerp(0.7, 1.0, input.random.x) * (1.0 + far * 0.5);
                 // A puff right in front of the eye would fill the screen.
                 opacity *= saturate((distanceToCamera - width * 0.5 - 0.3) / max(_NearFade, 0.01));
 
@@ -160,6 +171,7 @@ Shader "Labyrinth/Smoke"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.uv = float4((cellA + cornerUV) * cellSize, (cellB + cornerUV) * cellSize);
                 output.params = half4(opacity, frame - first, height, age);
+                output.far = far;
                 return output;
             }
 
@@ -191,6 +203,16 @@ Shader "Labyrinth/Smoke"
                 color += _SmokeGlow.rgb * (exp(-input.params.z / max(_SmokeGlow.a, 0.01)) * flicker * (0.6 + 0.4 * puff.r));
 
                 color = LabyrinthApplyFog(color, LabyrinthFogLayerPoint(input.positionWS));
+
+                // Contrast with what lies behind: the fog or sky along the same ray.
+                half3 behind = LabyrinthFogColor(viewDir);
+                half brightness = Luminance(behind);
+                half bright = smoothstep(0.04, 0.3, brightness);
+                half3 contrast = behind * lerp(1.7, 0.5, bright) + _SmokeColor.rgb * (0.025 * (1.0 - bright));
+                color = lerp(color, contrast, lerp(0.2, 0.6, input.far));
+
+                // The top melts into the sky.
+                color = lerp(color, behind, smoothstep(0.6, 1.0, input.params.w) * 0.5);
                 return half4(color * alpha, alpha);
             }
             ENDHLSL
