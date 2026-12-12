@@ -54,6 +54,9 @@ namespace LabyrinthOfEndless.Maze.Decoration
         public float IvySprayMin = 0.45f;
         public float IvySprayMax = 0.8f;
 
+        /// <summary>Share of the sprays that stand off the wall instead of lying on it.</summary>
+        public float IvyStandingSprays = 0.5f;
+
         /// <summary>Sprays in the bush where a hanging vine roots on the wall top.</summary>
         public int IvyCrownSprays = 3;
 

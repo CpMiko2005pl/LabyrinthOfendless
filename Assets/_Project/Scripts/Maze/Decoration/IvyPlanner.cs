@@ -301,14 +301,17 @@ namespace LabyrinthOfEndless.Maze.Decoration
             Vector3 inPlane = strandDirection * Mathf.Cos(turn) + lateral * Mathf.Sin(turn);
             inPlane = (inPlane + Vector3.down * (0.3f * random.NextFloat())).normalized;
 
-            float tilt = 0.05f + 0.22f * random.NextFloat() + bulge * 1.2f;
+            // Half of them lie on the wall and cover it; the others stand off it, so the ivy
+            // has depth when seen along the wall.
+            bool standing = random.NextFloat() < _settings.IvyStandingSprays;
+            float tilt = (standing ? 0.3f + 0.5f * random.NextFloat() : 0.05f + 0.2f * random.NextFloat()) + bulge * 1.2f;
             float cosTilt = Mathf.Cos(tilt);
             float sinTilt = Mathf.Sin(tilt);
             Vector3 axis = inPlane * cosTilt + face.Normal * sinTilt;
             Vector3 normal = face.Normal * cosTilt - inPlane * sinTilt;
 
             // The spray starts behind the point of the vine it belongs to and to one side of it.
-            float standOff = 0.018f + 0.03f * random.NextFloat() + bulge * 0.6f * random.NextFloat();
+            float standOff = 0.018f + (standing ? 0.08f : 0.03f) * random.NextFloat() + bulge * 0.6f * random.NextFloat();
             Vector3 position = at - inPlane * (size * 0.35f * random.NextFloat())
                 + lateral * ((random.NextFloat() - 0.5f) * 0.45f) + face.Normal * standOff;
 
@@ -322,7 +325,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             }
 
             _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size, IvyLeaf.SpraySprite,
-                0.03f + 0.1f * Mathf.Clamp01(standOff / 0.25f), openness, random.NextFloat(), 0.7f + 0.3f * random.NextFloat()));
+                0.04f + 0.3f * Mathf.Clamp01(standOff / 0.25f + sinTilt * 0.6f), openness, random.NextFloat(), 0.7f + 0.3f * random.NextFloat()));
         }
 
         // The bush on the edge of the wall top where a hanging vine roots: leaves in all

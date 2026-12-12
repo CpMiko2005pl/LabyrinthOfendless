@@ -71,8 +71,9 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
             byte openness = FoliageVertex.PackUnit8(leaf.Openness);
             byte random = FoliageVertex.PackUnit8(leaf.Random);
-            // A spray is shaded less at its foot: its leaves are attached all along it.
-            var attached = new Color32(openness, random, leaf.IsSpray ? (byte)110 : (byte)0, FoliageVertex.PackUnit8(leaf.Sway * 0.8f));
+            // A spray is shaded less at its foot, where its leaves are attached all along it,
+            // and moves less there: it is rooted on the wall, a leaf rides on its vine.
+            var attached = new Color32(openness, random, leaf.IsSpray ? (byte)110 : (byte)0, FoliageVertex.PackUnit8(leaf.Sway * (leaf.IsSpray ? 0.25f : 0.8f)));
             var tip = new Color32(openness, random, 255, FoliageVertex.PackUnit8(leaf.Sway));
 
             int a = mesh.AddVertex(bottomLeft, leaf.Normal, right, TangentSign, attached, sprite.UMin, sprite.VMin, leaf.WallNormal, leaf.FadeOrder);

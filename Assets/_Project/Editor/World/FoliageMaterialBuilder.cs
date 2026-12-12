@@ -57,7 +57,7 @@ namespace LabyrinthOfEndless.Editor.World
                 OpacityFile = SourceFolder + "/LeafSet017/LeafSet017_2K-JPG_Opacity.jpg",
                 NormalFile = SourceFolder + "/LeafSet017/LeafSet017_2K-JPG_NormalGL.jpg",
                 PaintStem = true,
-                Colors = new[] { ("_Tint", new Color(0.30f, 0.40f, 0.22f)) },
+                Colors = new[] { ("_Tint", new Color(0.38f, 0.50f, 0.27f)) },
                 Floats = new[]
                 {
                     ("_NormalBend", 0.45f), ("_BaseOcclusion", 0.7f), ("_DryAmount", 0.06f), ("_Translucency", 0.6f),
