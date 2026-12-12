@@ -62,6 +62,17 @@ namespace LabyrinthOfEndless.Items
 
         private void LateUpdate()
         {
+            // A script reload in Play keeps the Unity objects but not the plain hint, whose old
+            // canvas stays behind: take that one down and build the hint again.
+            if (_hint == null)
+            {
+                Transform stale = transform.Find("Supply hints");
+                if (stale) Destroy(stale.gameObject);
+                _hint = new SupplyHint(transform);
+            }
+
+            if (!_player) return;
+
             var keys = Keyboard.current;
             if (!_player.ControlEnabled || _player.Health.IsDead || Time.timeScale == 0 || keys == null)
             {
