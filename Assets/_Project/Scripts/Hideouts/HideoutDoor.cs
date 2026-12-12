@@ -290,7 +290,8 @@ namespace LabyrinthOfEndless.Hideouts
         private void ReadUse()
         {
             PlayerCharacter player = PlayerCharacter.Instance;
-            PlayerIsLooking = player != null && player.ControlEnabled && !player.Health.IsDead && LookingAt(player);
+            // Paused, reading a note or the journal (E closes them), or dead: E is not for the door.
+            PlayerIsLooking = HideoutInput.Allowed(player) && LookingAt(player);
             if (!PlayerIsLooking)
             {
                 _pressing = false;

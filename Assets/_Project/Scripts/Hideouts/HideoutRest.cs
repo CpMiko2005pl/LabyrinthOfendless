@@ -41,7 +41,7 @@ namespace LabyrinthOfEndless.Hideouts
             PlayerCharacter player = PlayerCharacter.Instance;
             HideoutDoor door = FindRoomDoor(player);
             bool canRest = door != null && door.State == HideoutDoorState.Barred && !door.PlayerIsLooking
-                && player.ControlEnabled && !player.Health.IsDead;
+                && HideoutInput.Allowed(player);
             if (!_gate.Tick(door != null ? door.HideoutId : 0, canRest, InteractKey.WasPressed, InteractKey.IsPressed, Time.deltaTime))
             {
                 return;

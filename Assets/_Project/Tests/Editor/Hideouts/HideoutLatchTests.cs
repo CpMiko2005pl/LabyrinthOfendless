@@ -39,6 +39,17 @@ namespace LabyrinthOfEndless.Tests.Editor.Hideouts
         }
 
         [Test]
+        public void E_CountsOnlyWhenPlaying()
+        {
+            Assert.That(HideoutInput.Allowed(true, true, false, 1f, false), Is.True);
+            Assert.That(HideoutInput.Allowed(true, true, false, 0f, false), Is.False, "pause menu");
+            Assert.That(HideoutInput.Allowed(true, true, false, 1f, true), Is.False, "note or journal open, or closing this frame");
+            Assert.That(HideoutInput.Allowed(true, true, true, 1f, false), Is.False, "dead");
+            Assert.That(HideoutInput.Allowed(true, false, false, 1f, false), Is.False, "control taken away");
+            Assert.That(HideoutInput.Allowed(false, false, true, 1f, false), Is.False, "no player");
+        }
+
+        [Test]
         public void Rest_IsOnlyInsideTheRoom()
         {
             Vector3 door = Vector3.zero;
