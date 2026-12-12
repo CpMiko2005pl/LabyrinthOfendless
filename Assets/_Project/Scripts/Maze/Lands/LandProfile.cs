@@ -78,6 +78,9 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>Amount of weathering streaks; below 0 the material's own.</summary>
         public float StreakAmount { get; set; } = -1f;
 
+        /// <summary>How much of the moss scan's own colour stays (low: the moss takes <see cref="MossColor"/>); below 0 the material's own.</summary>
+        public float MossSaturation { get; set; } = -1f;
+
         // ---- Ground ----
 
         /// <summary>
@@ -280,6 +283,7 @@ namespace LabyrinthOfEndless.Maze.Lands
             SetColor(material, "_LichenColor", LichenColor);
             Set(material, "_LichenAmount", LichenAmount);
             Set(material, "_StreakAmount", StreakAmount);
+            Set(material, "_MossSaturation", MossSaturation);
         }
 
         /// <summary>Changes a copy of the ground material into this land's ground.</summary>

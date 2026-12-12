@@ -176,6 +176,7 @@ namespace LabyrinthOfEndless.Environment
             WorldEvents.Unsubscribe(OnWorldReady);
             WorldEvents.OriginShifted -= OnOriginShifted;
             WorldEvents.LandChanged -= OnLandChanged;
+            Shader.SetGlobalFloat(EnvironmentShaderIds.Dryness, 0f);
 
             if (_reflection != null)
             {
@@ -223,6 +224,7 @@ namespace LabyrinthOfEndless.Environment
             }
 
             _land.Advance(delta);
+            Shader.SetGlobalFloat(EnvironmentShaderIds.Dryness, _land.Current.Dryness);
             if (_weather != null)
             {
                 _weather.LandWind = _land.Current.WindScale;

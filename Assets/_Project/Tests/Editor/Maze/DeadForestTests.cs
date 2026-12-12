@@ -20,8 +20,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
     {
         private static readonly int[] s_seeds = { 1977, 42 };
 
-        // Half the width of a walker (the player's capsule, a NavMesh agent), metres, and the raster.
-        private const float WalkerRadius = 0.4f;
+        // Half the width of a walker (the NavMesh agent radius, wider than the player), metres, and the raster.
+        private const float WalkerRadius = 0.5f;
         private const float RasterCell = 0.25f;
 
         private readonly Dictionary<int, RegionBundle> _bundles = new Dictionary<int, RegionBundle>();

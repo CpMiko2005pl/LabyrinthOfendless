@@ -222,14 +222,14 @@ void LabyrinthPropFragment(
     half underside = saturate(-detailNormal.y);
     half facingUp = saturate(detailNormal.y);
     half mossPotential = (cavity * 1.6 + shaded * 0.55 + nearGround * 0.65 + underside * 0.4 + (1.0 - openness) * 0.35 + facingUp * 0.1)
-        * _MossAmount * lerp(0.85, 1.2, wetness);
+        * _MossAmount * lerp(0.85, 1.2, wetness) * lerp(1.0, 0.6, saturate(_LabyrinthDryness));
     half patches = noise.g * 0.55 + noise.b * 0.25 + block.a * 0.3;
     half moss = saturate((mossPotential * (0.4 + patches) - 0.5) * 2.5);
     moss = saturate((moss - mask.b * 0.4) * 1.7) * (1.0 - wear * 0.8);
     half3 mossScan = SAMPLE_TEXTURE2D(_MossMap, sampler_BaseMap, patternWS.xz / 1.5 + patternWS.y * 0.37).rgb;
-    half3 mossAlbedo = LabyrinthGradeColored(mossScan, _MossAverage.rgb, _MossColor.rgb, 0.7);
+    half3 mossAlbedo = LabyrinthDryMoss(LabyrinthGradeColored(mossScan, _MossAverage.rgb, _MossColor.rgb, 0.7));
     half stain = saturate(mossPotential * 1.2) * 0.3;
-    albedo = lerp(albedo, albedo * half3(0.78, 0.95, 0.66), stain);
+    albedo = lerp(albedo, albedo * lerp(half3(0.78, 0.95, 0.66), half3(0.9, 0.86, 0.78), saturate(_LabyrinthDryness)), stain);
     albedo = lerp(albedo, mossAlbedo, moss);
     mask.r *= lerp(0.35, 1.0, block.r);
 #else
@@ -255,11 +255,12 @@ void LabyrinthPropFragment(
     half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz / 9.0 + patternWS.y * 0.05);
     half facingUp = saturate((detailNormal.y * 0.6 + geometricNormal.y * 0.4 - 0.2) / 0.55);
     half patches = noise.g * 0.55 + noise.b * 0.25 + user.z * 0.4;
-    half mossPotential = (facingUp * (0.55 + 0.45 * (1.0 - openness)) + nearGround * 0.35) * _MossAmount * lerp(0.85, 1.2, wetness);
+    half mossPotential = (facingUp * (0.55 + 0.45 * (1.0 - openness)) + nearGround * 0.35) * _MossAmount * lerp(0.85, 1.2, wetness)
+        * lerp(1.0, 0.6, saturate(_LabyrinthDryness));
     half moss = saturate((mossPotential * (0.4 + patches) - 0.45) * 3.0);
-    half3 mossAlbedo = _MossColor.rgb * lerp(0.7, 1.25, noise.b);
+    half3 mossAlbedo = LabyrinthDryMoss(_MossColor.rgb * lerp(0.7, 1.25, noise.b));
     half stain = saturate(mossPotential * 1.4) * 0.35;
-    albedo = lerp(albedo, albedo * half3(0.78, 0.95, 0.66), stain);
+    albedo = lerp(albedo, albedo * lerp(half3(0.78, 0.95, 0.66), half3(0.9, 0.86, 0.78), saturate(_LabyrinthDryness)), stain);
     albedo = lerp(albedo, mossAlbedo, moss);
 
     // Worn iron: rust from dark brown to orange in patches, and bare grey metal where the

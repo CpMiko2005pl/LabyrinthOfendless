@@ -50,14 +50,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             height = Mathf.Max(height, 0.6f);
             depth = Mathf.Max(depth, 0.4f);
 
-            int climbing = Mathf.Clamp(Mathf.RoundToInt(width / 0.65f), 2, 7);
+            int climbing = Mathf.Clamp(Mathf.RoundToInt(width / 0.45f), 3, 9);
             for (int i = 0; i < climbing; i++)
             {
                 float x = Mathf.Lerp(-width * 0.5f, width * 0.5f, (i + 0.2f + 0.6f * _rng.NextFloat()) / climbing);
                 Climb(x, width, height, depth);
             }
 
-            int bursting = 1 + (width > 2.2f ? 1 : 0) + (_rng.Chance(0.4f) ? 1 : 0);
+            int bursting = 2 + (width > 2.2f ? 1 : 0) + (_rng.Chance(0.5f) ? 1 : 0);
             for (int i = 0; i < bursting; i++)
             {
                 Burst(RandomRange(-0.4f, 0.4f) * width, height, depth);
@@ -75,7 +75,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // A root from the ground out in front up to the wall foot and up the face.
         private void Climb(float x, float width, float height, float depth)
         {
-            float radius = RandomRange(0.06f, 0.14f) * Mathf.Lerp(0.9f, 1.2f, Mathf.InverseLerp(1.5f, 4f, width));
+            float radius = RandomRange(0.08f, 0.2f) * Mathf.Lerp(0.9f, 1.25f, Mathf.InverseLerp(1.5f, 4f, width));
             float reach = height * RandomRange(0.45f, 1f);
             _path.Clear();
             _radii.Clear();
@@ -107,7 +107,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 var point = new Vector3(px, radius * 0.4f + reach * t, r * FaceShare);
                 _path.Add(point);
                 _radii.Add(r);
-                if (forks < _forks.Length && i > 1 && i < rings - 1 && _rng.Chance(0.3f))
+                if (forks < _forks.Length && i > 1 && i < rings - 1 && _rng.Chance(0.4f))
                 {
                     _forks[forks] = point;
                     _forkRadii[forks] = r;
@@ -164,7 +164,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // A root that bursts out of a joint of the wall and arches down into the ground.
         private void Burst(float x, float height, float depth)
         {
-            float radius = RandomRange(0.08f, 0.15f);
+            float radius = RandomRange(0.12f, 0.24f);
             float exit = RandomRange(0.7f, Mathf.Max(0.8f, height * 0.75f));
             float landZ = depth * RandomRange(0.5f, 0.95f);
             float dx = RandomRange(-0.5f, 0.5f);

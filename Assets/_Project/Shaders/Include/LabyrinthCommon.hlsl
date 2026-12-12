@@ -13,6 +13,17 @@
 // 0 = dry, 1 = soaked. Driven by the weather; WorldWetness.cs (Scripts/Maze/Runtime) sets the default.
 float _LabyrinthWetness;
 
+// 0 = the moss on props is alive, 1 = it is dead and dry (the Dead Forest). AtmosphereSystem
+// fades it with the land the camera is in.
+float _LabyrinthDryness;
+
+// Moss as it looks in a dry land: its own brightness, the brown of dead moss, and less of it.
+half3 LabyrinthDryMoss(half3 moss)
+{
+    half luminance = dot(moss, half3(0.2126, 0.7152, 0.0722));
+    return lerp(moss, luminance * half3(1.25, 1.0, 0.68), saturate(_LabyrinthDryness));
+}
+
 // The mesh builder stores "metres below the wall top" in the vertex alpha of wall faces,
 // divided by this range (FragmentMeshBuilder.TopDepthRange).
 #define LABYRINTH_TOP_DEPTH_RANGE 16.0

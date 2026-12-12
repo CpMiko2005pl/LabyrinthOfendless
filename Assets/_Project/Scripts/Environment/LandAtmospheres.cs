@@ -55,13 +55,14 @@ namespace LabyrinthOfEndless.Environment
             GroundFogShare = 0.6f,
             FogTint = new Color(1.0f, 0.95f, 0.86f, 1f),
             FogGroundShade = 0.12f,
-            LightTint = new Color(1.0f, 0.90f, 0.76f, 1f),
+            LightTint = new Color(1.0f, 0.93f, 0.84f, 1f),
             LightIntensity = 0.82f,
             //                    overcast clearing fog   drizzle rain  storm
             Weather = new WeatherBias(2.0f, 1.7f, 0.55f, 0.45f, 0.3f, 0.35f),
             WindScale = 1.55f,
             WetnessScale = 0.45f,
             FallingLeaves = 1f,
+            Dryness = 1f,
         };
 
         /// <summary>The atmosphere of a land.</summary>

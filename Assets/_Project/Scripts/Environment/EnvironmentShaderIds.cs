@@ -9,6 +9,7 @@ namespace LabyrinthOfEndless.Environment
     internal static class EnvironmentShaderIds
     {
         public static readonly int FogDensity = Shader.PropertyToID("_LabyrinthFogDensity");
+        public static readonly int Dryness = Shader.PropertyToID("_LabyrinthDryness");
         public static readonly int FogShape = Shader.PropertyToID("_LabyrinthFogShape");
         public static readonly int FogOffset = Shader.PropertyToID("_LabyrinthFogOffset");
         public static readonly int FogColor = Shader.PropertyToID("_LabyrinthFogColor");
