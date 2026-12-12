@@ -185,19 +185,19 @@ def build_rusty_iron(g):
 def build_bone(g):
     v = g.vec(1, 1)
     blot = g.noise(v, 6.0, 6.0, 0.62, 0.3)
-    stain = g.ramp(g.noise(g.vec(1, 1, 4, 4), 4.0, 8.0, 0.65, 0.5), [(0.5, 0.0), (0.66, 1.0)])
+    stain = g.ramp(g.noise(g.vec(1, 1, 4, 4), 4.0, 8.0, 0.65, 0.5), [(0.42, 0.0), (0.62, 1.0)])
     dirt = g.ramp(g.noise(g.vec(1, 1, 7, 1), 14.0, 8.0, 0.7), [(0.55, 0.0), (0.72, 1.0)])
     pores = g.noise(v, 300.0, 3.0, 0.6)
     fibre = g.noise(g.vec(3, 30), 30.0, 5.0, 0.55)              # fibres running along V
     cracks = g.voronoi(g.vec(1, 1, 3, 3), 18.0, "DISTANCE_TO_EDGE")
     cracks = g.ramp(cracks, [(0.0, 0.0), (0.012, 1.0)])
-    base = g.mixc(blot, lin((142, 133, 107)), lin((108, 99, 78)))
+    base = g.mixc(blot, lin((124, 115, 92)), lin((94, 86, 68)))
     base = g.mixc(g.math("MULTIPLY", fibre, 0.35), base, lin((138, 126, 98)))
     col = g.mixc(g.math("MULTIPLY", stain, 0.8), base, lin((92, 74, 48)))
     col = g.mixc(g.math("MULTIPLY", dirt, 0.75), col, lin((58, 50, 40)))
-    col = g.mixc(g.math("SUBTRACT", 1.0, cracks, clamp=True), col, lin((50, 42, 32)))
+    col = g.mixc(g.math("MULTIPLY", g.math("SUBTRACT", 1.0, cracks, clamp=True), 0.3), col, lin((70, 60, 45)))
     height = g.math("ADD", g.math("MULTIPLY", pores, 0.25),
-                    g.math("ADD", g.math("MULTIPLY", fibre, 0.35), g.math("MULTIPLY", cracks, 0.4)))
+                    g.math("ADD", g.math("MULTIPLY", fibre, 0.35), g.math("MULTIPLY", cracks, 0.12)))
     rough = g.math("ADD", g.mixf(dirt, 0.62, 0.85), g.math("MULTIPLY", g.math("SUBTRACT", pores, 0.5), 0.15))
     ao = g.math("ADD", 0.7, g.math("MULTIPLY", cracks, 0.3))
     ao = g.math("SUBTRACT", ao, g.math("MULTIPLY", dirt, 0.12))

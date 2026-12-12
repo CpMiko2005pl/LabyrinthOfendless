@@ -286,7 +286,8 @@ class MB:
 
 def select_only(objs):
     objs = objs if isinstance(objs, (list, tuple)) else [objs]
-    for o in bpy.context.view_layer.objects:
+    bpy.context.view_layer.update()
+    for o in bpy.context.scene.objects:
         o.select_set(o in objs)
     bpy.context.view_layer.objects.active = objs[0]
 
@@ -356,11 +357,18 @@ def metaball_mesh(name, elems, res=0.003):
         if "rot" in e:
             el.rotation = e["rot"]
         el.use_negative = e.get("neg", False)
-    select_only(ob)
     bpy.context.view_layer.update()
-    bpy.ops.object.convert(target="MESH")
-    out = bpy.context.active_object
-    out.name = name
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob)
+    bpy.data.metaballs.remove(mb)
+    out = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(out)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=res * 0.05)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
     return out
 
 
