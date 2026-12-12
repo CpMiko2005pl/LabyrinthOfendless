@@ -1,0 +1,25 @@
+{
+    "name": "LabyrinthOfEndless.Sanity",
+    "rootNamespace": "LabyrinthOfEndless.Sanity",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Hideouts",
+        "LabyrinthOfEndless.Entity",
+        "LabyrinthOfEndless.Audio",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
