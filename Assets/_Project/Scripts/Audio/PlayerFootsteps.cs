@@ -49,10 +49,28 @@ namespace LabyrinthOfEndless.Audio
             FirstPersonMotor motor = _player.Motor;
             float gait = motor.IsCrouching ? _config.CrouchVolume : motor.IsSprinting ? _config.SprintVolume : _config.WalkVolume;
             Step(gait);
-            if (LastSurface == GroundSurface.Water)
+            Noise.Emit(transform.position, NoiseRadius(LastSurface, motor.IsCrouching, motor.IsSprinting), gameObject);
+        }
+
+        public static float NoiseRadius(GroundSurface surface, bool isCrouching, bool isSprinting)
+        {
+            if (surface == GroundSurface.Water)
             {
-                float radius = motor.IsCrouching ? 6f : motor.IsSprinting ? 24f : 14f;
-                Noise.Emit(transform.position, radius, gameObject);
+                return isCrouching ? 6f : isSprinting ? 24f : 14f;
+            }
+
+            switch (surface)
+            {
+                case GroundSurface.Gravel:
+                    return isCrouching ? 2f : isSprinting ? 18f : 8f;
+                case GroundSurface.Grass:
+                    return isCrouching ? 1f : isSprinting ? 10f : 4f;
+                case GroundSurface.Leaves:
+                    return isCrouching ? 7f : isSprinting ? 32f : 18f;
+                case GroundSurface.Mud:
+                    return isCrouching ? 2f : isSprinting ? 15f : 7f;
+                default:
+                    return isCrouching ? 1.5f : isSprinting ? 12f : 5f;
             }
         }
 

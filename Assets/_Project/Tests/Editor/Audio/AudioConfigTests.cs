@@ -75,6 +75,24 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         }
 
         [Test]
+        public void PlayerFootstepNoise_IsQuietWhenCrouchedAndLoudestOnLeavesAndWater()
+        {
+            foreach (GroundSurface surface in System.Enum.GetValues(typeof(GroundSurface)))
+            {
+                float walk = PlayerFootsteps.NoiseRadius(surface, false, false);
+                Assert.That(walk, Is.GreaterThan(0f), surface + " steps make noise");
+                Assert.That(PlayerFootsteps.NoiseRadius(surface, true, false), Is.LessThan(walk), surface + " is quieter when crouched");
+                Assert.That(PlayerFootsteps.NoiseRadius(surface, false, true), Is.GreaterThan(walk), surface + " is louder when sprinting");
+            }
+
+            Assert.That(PlayerFootsteps.NoiseRadius(GroundSurface.Water, true, false), Is.EqualTo(6f));
+            Assert.That(PlayerFootsteps.NoiseRadius(GroundSurface.Water, false, false), Is.EqualTo(14f));
+            Assert.That(PlayerFootsteps.NoiseRadius(GroundSurface.Water, false, true), Is.EqualTo(24f));
+            Assert.That(PlayerFootsteps.NoiseRadius(GroundSurface.Leaves, false, false), Is.GreaterThan(PlayerFootsteps.NoiseRadius(GroundSurface.Water, false, false)));
+            Assert.That(PlayerFootsteps.NoiseRadius(GroundSurface.Leaves, false, true), Is.GreaterThan(PlayerFootsteps.NoiseRadius(GroundSurface.Water, false, true)));
+        }
+
+        [Test]
         public void BuiltAsset_HasStepsForEverySurface_AndEveryOtherSound()
         {
             var config = AssetDatabase.LoadAssetAtPath<AudioConfig>(ConfigPath);
