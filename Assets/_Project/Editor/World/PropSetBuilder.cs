@@ -181,6 +181,17 @@ namespace LabyrinthOfEndless.Editor.World
 
             // Standing dead trees: image to model (gpt3), three levels of detail each, pivot at
             // the trunk foot, materials from Tools/Labyrinth/Build Dead Tree Models.
+            new Source { Kind = PropKind.HunterScaffold, Folder = PropFolder + "/HunterQuarter", File = "Scaffold.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterLowScaffold, Folder = PropFolder + "/HunterQuarter", File = "LowScaffold.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterWalk, Folder = PropFolder + "/HunterQuarter", File = "Walk.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterBend, Folder = PropFolder + "/HunterQuarter", File = "Bend.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterBreak, Folder = PropFolder + "/HunterQuarter", File = "Break.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterStandard, Folder = PropFolder + "/HunterQuarter", File = "Standard.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterDrape, Folder = PropFolder + "/HunterQuarter", File = "Drape.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterStakes, Folder = PropFolder + "/HunterQuarter", File = "Stakes.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterTrophies, Folder = PropFolder + "/HunterQuarter", File = "Trophies.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterWatch, Folder = PropFolder + "/HunterQuarter", File = "Watch.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.HunterStores, Folder = PropFolder + "/HunterQuarter", File = "Stores.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.DeadOak, Folder = PropFolder + "/Generated/dead_trees", File = "dead_oak.fbx", KeepOrigin = true, OwnMaterials = true },
             new Source { Kind = PropKind.DeadOakSmall, Folder = PropFolder + "/Generated/dead_trees", File = "dead_oak_b.fbx", KeepOrigin = true, OwnMaterials = true },
             new Source { Kind = PropKind.DeadAsh, Folder = PropFolder + "/Generated/dead_trees", File = "dead_ash.fbx", KeepOrigin = true, OwnMaterials = true },

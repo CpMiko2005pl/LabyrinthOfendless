@@ -167,6 +167,19 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A tall dead ash, 8.5 m high, crown 4.6 x 3.8 m (dead_ash_b).</summary>
         DeadAshTall = 46,
 
+        // Hunter Quarter: three levels of detail per model.
+        HunterScaffold = 47,
+        HunterLowScaffold = 48,
+        HunterWalk = 49,
+        HunterBend = 50,
+        HunterBreak = 51,
+        HunterStandard = 52,
+        HunterDrape = 53,
+        HunterStakes = 54,
+        HunterTrophies = 55,
+        HunterWatch = 56,
+        HunterStores = 57,
+
         // ---- Generated from code ----
 
         /// <summary>

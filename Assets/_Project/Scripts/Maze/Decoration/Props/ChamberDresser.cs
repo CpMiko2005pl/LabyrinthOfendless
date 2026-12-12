@@ -86,6 +86,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 dresser.DressForestCorridors();
             }
 
+            if (dresser.InHunterQuarter) dresser.DressHunterCorridors();
             return new RegionDressing(region, dresser._props, dresser._pools);
         }
 
@@ -95,6 +96,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             _rng = new MazeRandom(MazeHash.Combine(_region.Seed, Salt), chamber.Index);
             _taken.Clear();
             _pool = null;
+
+            if (InHunterQuarter && (chamber.Kind == ChamberKind.Camp || chamber.Kind == ChamberKind.Courtyard ||
+                chamber.Kind == ChamberKind.Garden || chamber.Kind == ChamberKind.Rubble))
+            {
+                DressHunterRoom();
+                if (chamber.Kind == ChamberKind.Garden || (chamber.Kind == ChamberKind.Rubble && _rng.Chance(.65f)))
+                {
+                    DressCamp();
+                    return;
+                }
+            }
 
             switch (chamber.Kind)
             {
@@ -369,7 +381,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // small things left about: a rolled bedroll, an unlit lamp by a bed.
         private void DressCamp()
         {
-            Vector2 fire = AddFirePit(_layout.Center, 6f, _rng.Chance(0.8f));
+            Vector2 fire = AddFirePit(_layout.Center, 6f, InHunterQuarter || _rng.Chance(0.8f));
             if (!float.IsNaN(fire.x))
             {
                 int seats = _rng.Range(2, 4);
@@ -543,6 +555,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     var wallSide = (MazeDirection)((side + turn) & 3);
                     Vector3 across3 = MazeDirections.ToVector3(wallSide);
                     var across = new Vector2(across3.x, across3.z);
+                    if (InHunterQuarter)
+                    {
+                        Vector3 pier = centre3 + outward3 * (HalfCell - GatePierDepth - .08f) + across3 * PierMiddle;
+                        QuarterProp(PropKind.HunterDrape, pier + Vector3.up * 4.85f, Quaternion.LookRotation(-outward3), Vector3.one * .78f);
+                    }
                     float height = TorchHeight + RandomRange(-0.05f, 0.08f);
                     bool lit = _litLights < MaxLitLights;
                     if (!_region.IsOpen(node, wallSide))

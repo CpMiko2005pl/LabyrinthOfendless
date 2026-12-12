@@ -101,6 +101,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
                 // Standing dead trees: the size is the model's bounds (crown and all) from its
                 // pivot at the trunk foot; the collider is a capsule round the trunk (TrunkRadius).
+                case PropKind.HunterScaffold: return new Entry(new Vector3(4.02f, 9.35f, 1.98f), 0f, true, true, s_fullBox, 0.005f);
+                case PropKind.HunterLowScaffold: return new Entry(new Vector3(4.02f, 5.35f, 1.97f), 0f, true, true, s_fullBox, 0.005f);
+                case PropKind.HunterWalk: return new Entry(new Vector3(4.02f, 1.65f, 1.68f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.HunterBend: return new Entry(new Vector3(4.02f, 1.65f, 2.85f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.HunterBreak: return new Entry(new Vector3(4.07f, 2.49f, 1.71f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.HunterStandard: return new Entry(new Vector3(1.7f, 3.98f, 0.43f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.HunterDrape: return new Entry(new Vector3(1.7f, 2.45f, 0.4f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.HunterStakes: return new Entry(new Vector3(3.31f, 1.68f, 1.05f), 0f, true, true, s_fullBox, 0.005f);
+                case PropKind.HunterTrophies: return new Entry(new Vector3(2.44f, 2.21f, 0.9f), 0f, true, true, s_fullBox, 0.005f);
+                case PropKind.HunterWatch: return new Entry(new Vector3(2.01f, 2.11f, 1.79f), 0f, true, true, s_fullBox, 0.005f);
+                case PropKind.HunterStores: return new Entry(new Vector3(2.64f, 2.34f, 1.83f), 0f, true, true, s_fullBox, 0.005f);
                 case PropKind.DeadOak: return new Entry(new Vector3(7.43f, 8.10f, 5.81f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadOakSmall: return new Entry(new Vector3(5.54f, 6.68f, 4.79f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadAsh: return new Entry(new Vector3(3.77f, 7.10f, 4.14f), 0f, true, true, s_fullBox, 0.003f);
@@ -119,6 +130,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             switch (kind)
             {
                 case PropKind.FirePit: socket = new Vector3(0f, 0.02f, 0f); return true;
+                case PropKind.HunterWatch: socket = new Vector3(0f, 1.94f, 0f); return true;
                 case PropKind.Brazier: socket = new Vector3(0f, 0.6f, 0f); return true;
                 case PropKind.WallTorch: socket = new Vector3(0f, 0.49f, 0.11f); return true;
                 case PropKind.OilLamp: socket = new Vector3(0f, 0.34f, 0f); return true;

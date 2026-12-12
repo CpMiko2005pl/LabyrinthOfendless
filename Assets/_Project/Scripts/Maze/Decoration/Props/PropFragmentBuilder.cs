@@ -795,6 +795,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             switch (kind)
             {
+                case PropKind.HunterWatch:
                 case PropKind.Brazier: return FireStyle.Brazier;
                 case PropKind.WallTorch: return FireStyle.Torch;
                 case PropKind.OilLamp:

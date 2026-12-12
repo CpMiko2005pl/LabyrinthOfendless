@@ -725,6 +725,189 @@ MonoBehaviour:
       m_Center: {x: 0.017673492, y: 1.0606462, z: 1.6941178}
       m_Extent: {x: 3.5337176, y: 1.7763511, z: 2.1431386}
     _triangles: 15998
+  - _kind: 47
+    _parts:
+    - _lods:
+      - {fileID: -5170479024961617390, guid: c72a6929ad13a414b8e16e0b01520e54, type: 3}
+      - {fileID: 6585640299757459286, guid: c72a6929ad13a414b8e16e0b01520e54, type: 3}
+      - {fileID: 5148127088818911145, guid: c72a6929ad13a414b8e16e0b01520e54, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: -0.0075854063, y: 0.08081627, z: -0.1367662}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 4.6709385, z: 0}
+      m_Extent: {x: 2.0056782, y: 4.6709385, z: 0.9839283}
+    _triangles: 17976
+  - _kind: 48
+    _parts:
+    - _lods:
+      - {fileID: 2101490763179231545, guid: a4533e3b2e915c44b9ade05574087eb4, type: 3}
+      - {fileID: -4067852277126986010, guid: a4533e3b2e915c44b9ade05574087eb4, type: 3}
+      - {fileID: 3467089222402009022, guid: a4533e3b2e915c44b9ade05574087eb4, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: -0.0075854063, y: 0.08161688, z: -0.13243139}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 2.6713383, z: 0}
+      m_Extent: {x: 2.0056782, y: 2.6713383, z: 0.9795935}
+    _triangles: 11224
+  - _kind: 49
+    _parts:
+    - _lods:
+      - {fileID: -9024015835068932258, guid: 473d5bfefd317d94c86e9131faee9385, type: 3}
+      - {fileID: 6481618715271350747, guid: 473d5bfefd317d94c86e9131faee9385, type: 3}
+      - {fileID: -8350983057655740580, guid: 473d5bfefd317d94c86e9131faee9385, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0.0075854063, y: 0.659069, z: -0.008509874}
+      m_Extent: {x: 2.0056782, y: 0.8219909, z: 0.83865213}
+    _triangles: 4792
+  - _kind: 50
+    _parts:
+    - _lods:
+      - {fileID: 6647358510228750538, guid: b406b192fd4d63947a3c7f7123d49dcd, type: 3}
+      - {fileID: 326973446390563353, guid: b406b192fd4d63947a3c7f7123d49dcd, type: 3}
+      - {fileID: 3360411483609966335, guid: b406b192fd4d63947a3c7f7123d49dcd, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0.0075854063, y: 0.6594181, z: -0.5914731}
+      m_Extent: {x: 2.0056782, y: 0.82234, z: 1.4216154}
+    _triangles: 6372
+  - _kind: 51
+    _parts:
+    - _lods:
+      - {fileID: 205756988348131392, guid: 3caba064b6f0a3d4b9011dcf8d890d41, type: 3}
+      - {fileID: -6302267506920131116, guid: 3caba064b6f0a3d4b9011dcf8d890d41, type: 3}
+      - {fileID: -2301597297747006142, guid: 3caba064b6f0a3d4b9011dcf8d890d41, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: -0.020811081, y: 0.28783333, z: 0.0028623343}
+      m_Extent: {x: 2.0340748, y: 1.2436284, z: 0.85103595}
+    _triangles: 4422
+  - _kind: 52
+    _parts:
+    - _lods:
+      - {fileID: 5327953875243236142, guid: 84f569f85512c524eb21808c2b29bab3, type: 3}
+      - {fileID: -8160141166643731050, guid: 84f569f85512c524eb21808c2b29bab3, type: 3}
+      - {fileID: -5886486766786656549, guid: 84f569f85512c524eb21808c2b29bab3, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      - {fileID: 2100000, guid: ec5fdaa9258f5924598164289866511c, type: 2}
+      _position: {x: -0.014995217, y: 0.060649157, z: -0.10436596}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 1.9856572, z: 0}
+      m_Extent: {x: 0.8459158, y: 1.9856572, z: 0.21237423}
+    _triangles: 4472
+  - _kind: 53
+    _parts:
+    - _lods:
+      - {fileID: -2963036501830911931, guid: faf683feb97138b4cb822555b5af2c4e, type: 3}
+      - {fileID: -1185977612677523258, guid: faf683feb97138b4cb822555b5af2c4e, type: 3}
+      - {fileID: -7810674806831279940, guid: faf683feb97138b4cb822555b5af2c4e, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      - {fileID: 2100000, guid: ec5fdaa9258f5924598164289866511c, type: 2}
+      _position: {x: 0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0.014985204, y: -1.1376038, z: 0.11705208}
+      m_Extent: {x: 0.8459258, y: 1.2225606, z: 0.1996881}
+    _triangles: 4032
+  - _kind: 54
+    _parts:
+    - _lods:
+      - {fileID: -5104955850279872961, guid: 1250edee7aacb584aa6c8de8a5ec5ac0, type: 3}
+      - {fileID: 1175456678013346565, guid: 1250edee7aacb584aa6c8de8a5ec5ac0, type: 3}
+      - {fileID: -1830913670069447693, guid: 1250edee7aacb584aa6c8de8a5ec5ac0, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: 0.010014296, y: 0.10787833, z: 0.039167345}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 0.83576936, z: 0}
+      m_Extent: {x: 1.6528091, y: 0.83576936, z: 0.5230957}
+    _triangles: 5300
+  - _kind: 55
+    _parts:
+    - _lods:
+      - {fileID: 2311407926249758617, guid: d70b001b64373094988350ac43425e20, type: 3}
+      - {fileID: -8410248555123314092, guid: d70b001b64373094988350ac43425e20, type: 3}
+      - {fileID: 513940453683613481, guid: d70b001b64373094988350ac43425e20, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      - {fileID: 2100000, guid: 79c471e8faec3ef4092d5c71c8adce33, type: 2}
+      - {fileID: 2100000, guid: 399c48628a95ea24487b81954bfcfaab, type: 2}
+      _position: {x: -0.014970064, y: 0.009818077, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 1.1049777, z: 0}
+      m_Extent: {x: 1.2168565, y: 1.1049777, z: 0.44513258}
+    _triangles: 8582
+  - _kind: 56
+    _parts:
+    - _lods:
+      - {fileID: -7363986167810842981, guid: 6cc428a7bcadc854e8dc22feb35fc133, type: 3}
+      - {fileID: -1659055589478902140, guid: 6cc428a7bcadc854e8dc22feb35fc133, type: 3}
+      - {fileID: -5687343561078297657, guid: 6cc428a7bcadc854e8dc22feb35fc133, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      - {fileID: 2100000, guid: 399c48628a95ea24487b81954bfcfaab, type: 2}
+      _position: {x: 0.024154186, y: 0, z: -0.0059046745}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 1.0545877, z: 0}
+      m_Extent: {x: 1.0041542, y: 1.0545877, z: 0.89039445}
+    _triangles: 3246
+  - _kind: 57
+    _parts:
+    - _lods:
+      - {fileID: -7583744539319516152, guid: 083551ee61ba82149a538956d49e1759, type: 3}
+      - {fileID: -3070249833390083648, guid: 083551ee61ba82149a538956d49e1759, type: 3}
+      - {fileID: -3426731105491703017, guid: 083551ee61ba82149a538956d49e1759, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
+      - {fileID: 2100000, guid: 399c48628a95ea24487b81954bfcfaab, type: 2}
+      - {fileID: 2100000, guid: 72d37e03d5131a94688213e005082d79, type: 2}
+      - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
+      _position: {x: 0.1910448, y: 0.067312956, z: -0.11684787}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 1.1682689, z: 0}
+      m_Extent: {x: 1.3194232, y: 1.1682689, z: 0.913545}
+    _triangles: 4610
   - _kind: 43
     _parts:
     - _lods:
