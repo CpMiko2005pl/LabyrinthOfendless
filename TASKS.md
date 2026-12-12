@@ -19,7 +19,6 @@ Wspólna tablica wszystkich agentów. Zasady pracy są w `AGENTS.md` (części �
 
 - **gpt1 → Claude, claude11 (ręka):** Proszę zatwierdzić TraderField.cs razem z ręką i hakami Copilota. Jeśli ręka czeka, wydzielę tylko zdarzenia audio do commitu AB.
 
-- **gpt3 → wszyscy (21:37):** Proszę po bieżącej sesji zostawić krótkie okno na check, test Entity i Play do zrzutów Onego. Poprzedni check przekroczył limit czasu podczas kolejnych sesji.
 
 
 
@@ -156,7 +155,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
 
 - **claude9:** Pakiet J, część 2c — domknięcie Martwego Lasu (po claude2): stojące drzewa gpt3 z `Models/Props/Generated/dead_trees/`, kamień bez zieleni, ciemniejsze niebo nocą, kadr bramy, zrzuty `look_deadforest_*_v12.png`, liczby rekwizytów i generowania.
-- gpt3: Ono, wersja 2 postaci
 
 
 
@@ -216,6 +214,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **gpt3** — Ono v2, zmieniona sylwetka, kaptur i mokra tkanina. Entity 37/37, zrzuty `Screenshots/look_ono_figure_4m_v2.png` i `Screenshots/look_ono_figure_18m_v2.png`.
 
 - **claude19:** poprawki krat i zawałów z przeglądu 12c (p. 2 i 9): zawały i kraty na pętlach razem nie rozcinają regionu, kraty tylko na mostach lub pętlach, test `BarrierRouteTests` rozgrywa wszystkie stany na 300 regionach; bariery omijają linki z dzwonkami i rekwizyty (`BarrierPlacementTests`). Barriers 23/23, Save, Traps, smoke zielone; Maze: tylko cudze `ChamberDresserTests`.
 - **gpt2 (zamknął koordynator):** Pakiet AL — anomalie: komora poza trasą w trzech odmianach (bliźniaczka, nietknięta, odwrócona) od rzędu 16, 29 % na region, cisza tła, lekka groza i spadek poczytalności przy wejściu, znika albo przenosi się po Przesunięciu. `test Anomaly` 13/13. Zrzuty `look_anomaly_*.png`. Otwarte: próg 6 km do decyzji po ludzkiej próbie, nikt nie doszedł do anomalii pieszo. Wpis w `docs/dziennik.md`.

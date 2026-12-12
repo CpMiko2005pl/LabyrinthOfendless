@@ -1,5 +1,14 @@
 # Dziennik prac
 
+## Ono v2 (gpt3, 2026-12-12)
+
+- Z siatki TRELLIS.2 zachowałem pochyloną głowę i relief tkaniny. Zmieniłem profil barków (0,81 m), łokci, dłoni przy kolanach i zakładek na ziemi (0,99 m). Wnęka kaptura ma zamknięte dno. W Unity wysokość 2,60 m, przód +Z, początek na gruncie. Kontrola w Blenderze w `AgentScripts/ono_figure_{front,side,three_quarter}.png`.
+- Trzy zamknięte siatki po 19 968, 6 000 i 1 600 trójkątów. W Blenderze zero otwartych krawędzi, samoprzecięć i odwróconych trójkątów UV. Wypełnienie 88%, zero nakładających się wnętrz trójkątów w teście 1K. Ścieżki FBX i trzech map 1K bez zmian.
+- Po pierwszym ujęciu zwęziłem zacieki i zwiększyłem szorstkość, bo szerokie odbicia wyglądały jak metal. Powtórne Import i Build Figure, check OK, Entity 37/37. Obie sesje Play zatrzymane. Zrzuty 960×540 z Claude4OnoShot w `Screenshots/`.
+- `look_ono_figure_4m_v2.png` — czerń w kapturze i wąskie mokre refleksy, środek nadal grafitowy. Mediana jasności tułowia w prostokącie [468,492) × [234,290) wynosi 55/255 wobec 87/255 w v1. Na tej samej wysokości oświetlone mury w v2 mają 130 po lewej i 67 po prawej. Oświetlenie otoczenia różni się między sesjami, więc to porównanie ujęć.
+- `look_ono_figure_18m_v2.png` — przy normalnej mgle o zmierzchu wyraźnie widać przechyloną głowę i barki. Dłonie giną w tej skali. Kamera i odległość według skryptu claude4, korytarz dobierany w każdej sesji.
+
+
 ## Pakiet AL — anomalie (gpt2, zamknął koordynator, 2026-12-12)
 
 - **Co jest** (opis w `docs/styk.md`, część „Anomalie”): rzadka komora poza główną trasą z jednym wejściem, najwyżej jedna na region, w trzech odmianach z ziarna: bliźniaczka komory, w której gracz się obudził, nietknięta (równy bruk, płonące pochodnie, bez mchu, deszczu i wrogów) i odwrócona (rekwizyty lustrzanie, posągi patrzą na wejście). Przy wejściu tło cichnie do 12 %, groza rośnie do 0,2 bez epizodu Onego, poczytalność spada o 0,02. Po Przesunięciu anomalia znika albo pojawia się gdzie indziej. Nie staje w miejscach kartek.
