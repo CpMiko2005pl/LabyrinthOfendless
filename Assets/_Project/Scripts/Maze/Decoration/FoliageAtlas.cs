@@ -10,11 +10,18 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private const int SourceSize = 2048;
 
         /// <summary>
-        /// Columns of the ivy atlas that FoliageMaterialBuilder paints as bark, between the
-        /// two columns of leaves. Vine stems are cut from the middle of the strip.
+        /// Columns of the ivy atlas that FoliageMaterialBuilder paints as a straight strip of
+        /// bark, in the empty margin right of the leaves and outside <see cref="IvySpray"/>.
+        /// Vine stems are cut from the middle of the strip.
         /// </summary>
-        public const int StemStripLeft = 990;
-        public const int StemStripRight = 1100;
+        public const int StemStripLeft = 1910;
+        public const int StemStripRight = 2010;
+
+        /// <summary>
+        /// Column of the ivy atlas the thin winding vine of a spray follows, between the two
+        /// columns of leaves; FoliageMaterialBuilder paints it with a petiole to every leaf.
+        /// </summary>
+        public const int SprayVineColumn = 1045;
 
         /// <summary>LeafSet017: six ivy leaves, tips up, attached by the petiole at the bottom.</summary>
         public static readonly FoliageSprite[] IvyLeaves =
@@ -28,14 +35,14 @@ namespace LabyrinthOfEndless.Maze.Decoration
         };
 
         /// <summary>
-        /// The whole ivy atlas as one card: a spray of six leaves on both sides of the bark
-        /// strip, which reads as a piece of vine. Sprays give the ivy its mass; single leaves
-        /// stand on top of them.
+        /// The whole ivy atlas as one card: a spray of six leaves on both sides of a thin winding
+        /// vine, each leaf on its petiole. Sprays give the ivy its mass; single leaves stand on
+        /// top of them.
         /// </summary>
-        public static readonly FoliageSprite IvySpray = new FoliageSprite(SourceSize, 80, 21, 1875, 2033, 1045);
+        public static readonly FoliageSprite IvySpray = new FoliageSprite(SourceSize, 80, 21, 1875, 2033, SprayVineColumn);
 
         /// <summary>A piece of bark for the vine stems; v runs along the stem.</summary>
-        public static readonly FoliageSprite IvyStem = new FoliageSprite(SourceSize, 1020, 64, 1070, 1984, 1045);
+        public static readonly FoliageSprite IvyStem = new FoliageSprite(SourceSize, 1935, 64, 1985, 1984, 1960);
 
         /// <summary>Foliage001: nine grass blades, feet on the bottom edge.</summary>
         public static readonly FoliageSprite[] GrassBlades =

@@ -252,15 +252,20 @@ namespace LabyrinthOfEndless.Editor.World
             }
         }
 
-        // A strip of bark between the two columns of leaves, for the vine stems. Its colour is
-        // set so that the shader's grading (which maps the leaf average to the tint) leaves a
-        // dull brown; fibres run along the strip.
+        // Two kinds of bark on the ivy atlas. A straight strip in the empty margin right of the
+        // leaves, for the vine stems (FoliageAtlas.IvyStem); and on the spray card a thin vine
+        // winding up between the two columns of leaves with a petiole out to every leaf, so a
+        // spray seen close up is a piece of vine and not leaves around a ruler-straight stick.
+        // The colour is set so that the shader's grading (which maps the leaf average to the
+        // tint) leaves a dull brown; fibres run along the bark. The leaves stay in front.
         private static void PaintStemStrip(Color32[] pixels, Color leafAverageLinear)
         {
             int left = FoliageAtlas.StemStripLeft * PackedSize / 2048;
             int right = FoliageAtlas.StemStripRight * PackedSize / 2048;
             float luminance = 0.2126f * leafAverageLinear.r + 0.7152f * leafAverageLinear.g + 0.0722f * leafAverageLinear.b;
             var bark = new Color(luminance * 0.95f, luminance * 0.62f, luminance * 0.42f);
+
+            PaintSprayVine(pixels, bark);
 
             for (int x = left; x < right; x++)
             {
@@ -276,6 +281,91 @@ namespace LabyrinthOfEndless.Editor.World
                         255);
                 }
             }
+        }
+
+        // The vine of the spray card (rows of `pixels` run bottom-up, as in Texture2D): it
+        // wanders a little either side of FoliageAtlas.SprayVineColumn and thins toward the
+        // top, and each leaf hangs on a petiole that leaves the vine a little below the leaf
+        // and bows upward on its way out.
+        private static void PaintSprayVine(Color32[] pixels, Color bark)
+        {
+            for (int y = 0; y < PackedSize; y++)
+            {
+                float centre = SprayVineCentre(y);
+                float half = Mathf.Lerp(5f, 3f, y / (float)(PackedSize - 1));
+                int x0 = Mathf.FloorToInt(centre - half - 1f);
+                int x1 = Mathf.CeilToInt(centre + half + 1f);
+                for (int x = x0; x <= x1; x++)
+                {
+                    float distance = Mathf.Abs(x + 0.5f - centre);
+                    float cover = Mathf.Clamp01(half - distance + 0.5f);
+                    float across = Mathf.Clamp01(distance / half);
+                    float round = Mathf.Sqrt(1f - across * across);
+                    float knots = 0.75f + 0.5f * Mathf.PerlinNoise(x * 0.35f + 11.3f, y * 0.045f);
+                    PaintBark(pixels, x, y, cover, (0.55f + 0.45f * round) * knots, bark);
+                }
+            }
+
+            foreach (FoliageSprite leaf in FoliageAtlas.IvyLeaves)
+            {
+                var attach = new Vector2((leaf.UMin + leaf.Pivot * (leaf.UMax - leaf.UMin)) * PackedSize, leaf.VMin * PackedSize + 2f);
+                float rootY = Mathf.Max(attach.y - 24f, 2f);
+                var root = new Vector2(SprayVineCentre(Mathf.RoundToInt(rootY)), rootY);
+                PaintPetiole(pixels, root, attach, 2.6f, 1.5f, bark);
+            }
+        }
+
+        private static float SprayVineCentre(int y)
+        {
+            float column = FoliageAtlas.SprayVineColumn * PackedSize / 2048f;
+            return column + 22f * Mathf.Sin(y * 0.009f) + 8f * Mathf.Sin(y * 0.031f + 1.3f);
+        }
+
+        private static void PaintPetiole(Color32[] pixels, Vector2 from, Vector2 to, float halfFrom, float halfTo, Color bark)
+        {
+            Vector2 control = (from + to) * 0.5f + new Vector2(0f, Mathf.Abs(to.x - from.x) * 0.12f);
+            int steps = Mathf.CeilToInt((Vector2.Distance(from, to) + 1f) * 2f);
+            for (int s = 0; s <= steps; s++)
+            {
+                float t = s / (float)steps;
+                Vector2 point = Vector2.Lerp(Vector2.Lerp(from, control, t), Vector2.Lerp(control, to, t), t);
+                float half = Mathf.Lerp(halfFrom, halfTo, t);
+                int x0 = Mathf.FloorToInt(point.x - half - 1f);
+                int x1 = Mathf.CeilToInt(point.x + half + 1f);
+                int y0 = Mathf.FloorToInt(point.y - half - 1f);
+                int y1 = Mathf.CeilToInt(point.y + half + 1f);
+                for (int y = y0; y <= y1; y++)
+                {
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), point);
+                        float knots = 0.75f + 0.5f * Mathf.PerlinNoise(x * 0.35f + 11.3f, y * 0.35f);
+                        PaintBark(pixels, x, y, Mathf.Clamp01(half - distance + 0.5f), 0.85f * knots, bark);
+                    }
+                }
+            }
+        }
+
+        // One texel of bark with the given coverage, behind any leaf already there.
+        private static void PaintBark(Color32[] pixels, int x, int y, float cover, float shade, Color bark)
+        {
+            if (cover <= 0f || x < 0 || x >= PackedSize || y < 0 || y >= PackedSize)
+            {
+                return;
+            }
+
+            int index = y * PackedSize + x;
+            Color32 old = pixels[index];
+            if (old.a >= 128)
+            {
+                return;
+            }
+
+            pixels[index] = new Color32(
+                ToByte(Mathf.LinearToGammaSpace(bark.r * shade)),
+                ToByte(Mathf.LinearToGammaSpace(bark.g * shade)),
+                ToByte(Mathf.LinearToGammaSpace(bark.b * shade)),
+                ToByte(Mathf.Max(old.a / 255f, cover)));
         }
 
         private static bool ApplyPackedImport(string assetPath)
