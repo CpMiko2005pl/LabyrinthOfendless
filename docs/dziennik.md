@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Pakiet M — broń i trafienia (astra3 po Cursorze, 2026-12-12)
+
+- Cztery klatki Kenney, światło bez cieni przez 0,05 s, dym i łuski z dźwiękiem pierwszego odbicia. W Play dwie łuski, po odbiciu materiał Shell rest, po 10,2 s obie nieaktywne.
+- Osobne pule na 24 krótkie efekty, 40 śladów i 20 plam. Drewno i metal rozpoznawane po nazwach obiektów w hierarchii, domyślnie kamień. Woda według wysokości powierzchni. Atlas krwi z pakietu R, bez zmian obrażeń. Brak odpowiednich rąk CC0 z animacjami.
+- Zrzuty w Screenshots. Na look_muzzle_night.png widać ciepłe odbicie na murze i bruku, na look_impact_wall.png pył chwilowo zasłania ślad. Na look_blood.png ciemny rozbryzg i plama u stóp. Po pierwszej próbie wygaszony brzeg błysku i przyciemniona krew.
+- EditMode 602/602, smoke 1/1. Nie sprawdzono odsłuchu ani alokacji w profilerze.
+
 ## Pakiet Y — labirynt dnia i tryb spaceru (gpt2, 2026-12-12)
 
 - Ziarno dnia to data UTC w postaci RRRRMMDD. Rekord w pełnych metrach jest lokalny i należy do dnia rozpoczęcia próby. Przed startem przy istniejącym zapisie menu ostrzega, że odpoczynek go zastąpi, a śmierć usunie.
