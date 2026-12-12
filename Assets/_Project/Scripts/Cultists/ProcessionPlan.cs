@@ -94,6 +94,22 @@ namespace LabyrinthOfEndless.Cultists
             return new ProcessionPlan(id, c, region.Version, size, byDay, start, route, stops);
         }
 
+        /// <summary>
+        /// A procession of <paramref name="size"/> for any region, whatever its depth and luck: for
+        /// tests and look checks only (the game uses <see cref="For"/>). Null if the route is too short.
+        /// </summary>
+        public static ProcessionPlan Forced(RegionData region, int size)
+        {
+            if (region == null || !TryRoute(region, out Vector2Int[] route, out int[] stops))
+            {
+                return null;
+            }
+
+            size = Mathf.Clamp(size, CultistRules.MinGroup, CultistRules.MaxGroup);
+            return new ProcessionPlan(IdOf(region.WorldSeed, region.Coordinates) ^ 0x7F000000L, region.Coordinates,
+                region.Version, size, true, 0.5f, route, stops);
+        }
+
         // The main route from the first chamber it passes to the last, with a stop in the middle
         // of each chamber; with fewer than two chambers, a stretch of it with stops at both ends.
         private static bool TryRoute(RegionData region, out Vector2Int[] route, out int[] stops)

@@ -11,6 +11,14 @@ Pliki w `Assets/_Project/Models/Characters/Resources/People/`
 | `Lost*.jpg`, `Hunter*.jpg` (wersja 2) | Własna korekta barw i kontrastu atlasów 1K powyżej. Zabrudzenia według UV modeli z użyciem skanów CC0 [Brown Mud 03](https://polyhaven.com/a/brown_mud_03) i `dirty_cloth_diff_1k.png` z posłania. |
 | `Cowl.fbx`, `Wool.mat` | Własny kaptur z Blendera 5.1 i materiał URP Lit. Skan tkaniny CC0 z istniejącego posłania, `Models/Props/bedroll/textures/dirty_cloth_{diff,nor_gl}_1k.png`. |
 
+# Wyznawcy
+
+| Pliki | Źródło i prawa |
+| --- | --- |
+| `Textures/Cultists/Cultist0.jpg` … `Cultist3.jpg` | Własne: ciemnoczerwone szaty 1K przemalowane skryptem `Tools/cultists/make_robes.py` z `Hunter0.jpg` … `Hunter3.jpg` (wyżej; splot, fałdy i brud zostają jako jasność, kolor to cztery odcienie czerwieni z plamami barwnika i sadzy). |
+| `Resources/Cultists/M_Cultist0.mat` … `M_Cultist3.mat`, `CultistTorch.prefab` | Własne, z menu `Tools/Labyrinth/Cultists/Build Cultist Assets`: kopie `M_Hunter*.mat` z czerwonymi mapami; pochodnia z materiałami `M_Prop_wet_wood` i `M_Prop_torch_head`. |
+| `Models/Props/hand_torch/hand_torch.fbx` | Własny model z Blendera 5.1 (`Tools/blender/props/hand_torch.py`): drzewce i owinięta głowica pochodni ściennej (`torch.py`) bez żelaznego uchwytu, na tej samej teksturze skanu `wet_wood` (CC0). |
+
 # Zapasy w labiryncie
 
 Pliki w `Assets/_Project/Resources/Supplies/`
