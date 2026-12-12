@@ -33,8 +33,8 @@ namespace LabyrinthOfEndless.Player
         /// <summary>How long the view takes to drop to the ground after death.</summary>
         public float DeathCameraDropTime => _deathCameraDropTime;
 
-        /// <summary>Seconds from death until the labyrinth starts again.</summary>
-        public float RestartDelay => _restartDelay;
+        /// <summary>Seconds from death until the run summary appears.</summary>
+        public float SummaryDelay => _restartDelay;
 
         /// <summary>Damage for landing at <paramref name="fallSpeed"/>: none up to the safe speed, rising evenly to all health at the lethal speed.</summary>
         public float FallDamageFor(float fallSpeed)

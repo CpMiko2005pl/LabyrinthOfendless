@@ -21,6 +21,11 @@ namespace LabyrinthOfEndless.Combat
         /// <summary>Raised once, by the hit that took the last health point.</summary>
         public event Action<DamageInfo> Died;
 
+        public static event Action<Health, DamageInfo> AnyDied;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetListeners() => AnyDied = null;
+
         /// <summary>Raised whenever <see cref="Current"/> changes.</summary>
         public event Action<Health> Changed;
 
@@ -65,6 +70,7 @@ namespace LabyrinthOfEndless.Combat
             {
                 IsDead = true;
                 Died?.Invoke(damage);
+                AnyDied?.Invoke(this, damage);
             }
         }
 

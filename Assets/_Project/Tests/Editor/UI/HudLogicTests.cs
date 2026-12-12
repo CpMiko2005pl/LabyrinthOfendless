@@ -6,6 +6,15 @@ namespace LabyrinthOfEndless.Tests.Editor.UI
     /// <summary>The depth score and the wound vignette, without any UI objects.</summary>
     public sealed class HudLogicTests
     {
+        [TestCase(0, "00:00:00")]
+        [TestCase(59.99, "00:00:59")]
+        [TestCase(3661, "01:01:01")]
+        [TestCase(90000, "25:00:00")]
+        public void Summary_ShowsElapsedTimeWithoutWrappingDays(double seconds, string expected)
+        {
+            Assert.That(RunMenu.FormatDuration(seconds), Is.EqualTo(expected));
+        }
+
         [Test]
         public void Depth_KeepsTheBestValue_AndIgnoresGoingBack()
         {

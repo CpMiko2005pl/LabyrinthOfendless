@@ -63,6 +63,8 @@ namespace LabyrinthOfEndless.UI
 
         public float FadeAlpha => _fade.color.a;
 
+        public float BestDepth => _depth.Best;
+
         public string DepthText => _depthText.text;
 
         public int LoadedShown { get; private set; }
@@ -180,14 +182,14 @@ namespace LabyrinthOfEndless.UI
             _depthText.enabled = world != null;
             if (world != null)
             {
-                SetDepth(_depth.Record(world.GetDepth(_player.transform.position)));
+                if (!dead) SetDepth(_depth.Record(world.GetDepth(_player.transform.position)));
             }
 
             float fade = Mathf.Clamp01(1f - _sinceSpawn / WakeDuration);
             if (dead)
             {
-                float restartAt = _player.HealthSettings.RestartDelay;
-                fade = Mathf.Max(fade, Mathf.InverseLerp(restartAt - DeathFadeDuration, restartAt, _player.Death.SecondsSinceDeath));
+                float summaryAt = _player.HealthSettings.SummaryDelay;
+                fade = Mathf.Max(fade, Mathf.InverseLerp(summaryAt - DeathFadeDuration, summaryAt, _player.Death.SecondsSinceDeath));
             }
 
             SetFade(fade);

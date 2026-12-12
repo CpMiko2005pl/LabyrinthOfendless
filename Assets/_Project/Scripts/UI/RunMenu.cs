@@ -1,3 +1,6 @@
+using LabyrinthOfEndless.Combat;
+using LabyrinthOfEndless.Core;
+using UnityEngine.SceneManagement;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.Weapons;
 using UnityEngine;
@@ -19,6 +22,10 @@ namespace LabyrinthOfEndless.UI
         private RectTransform _panel;
         private float _speed;
         private bool _audioPaused;
+        private int _kills;
+        private double _started;
+        private double _elapsed;
+        private float _depth;
         private int _mouse;
         private int _volume;
         private int _fov;
@@ -26,6 +33,8 @@ namespace LabyrinthOfEndless.UI
         public void Bind(PlayerCharacter player)
         {
             _player = player;
+            _started = Time.timeAsDouble;
+            _kills = 0;
             _mouse = Mathf.Clamp(PlayerPrefs.GetInt(MouseKey, 100), 10, 300);
             _volume = Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, 100), 0, 100);
             _fov = Mathf.Clamp(PlayerPrefs.GetInt(FovKey, Mathf.RoundToInt(player.MovementSettings.FieldOfView)), 55, 100);
@@ -43,10 +52,60 @@ namespace LabyrinthOfEndless.UI
         // Resolve Escape after the player has processed cursor input for this frame.
         private void LateUpdate()
         {
-            if (_player == null || _player.Death.IsDead) return;
+            if (_player == null) return;
+            if (_player.Death.IsDead)
+            {
+                if (_panel == null && _player.Death.SecondsSinceDeath >= _player.HealthSettings.SummaryDelay)
+                    ShowSummary();
+                return;
+            }
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             if (_panel == null) Pause();
             else Resume();
+        }
+
+        private void OnEnable() => Health.AnyDied += OnDeath;
+
+        private void OnDeath(Health victim, DamageInfo hit)
+        {
+            if (_player == null) return;
+            if (victim == _player.Health)
+            {
+                _elapsed = Time.timeAsDouble - _started;
+                _depth = Mathf.Max(GetComponent<Hud>().BestDepth,
+                    WorldEvents.Current?.GetDepth(_player.transform.position) ?? 0f);
+                if (_panel != null) Close();
+            }
+            else if (!_player.Death.IsDead && hit.Source == _player.gameObject)
+            {
+                _kills++;
+            }
+        }
+
+        public static string FormatDuration(double seconds)
+        {
+            int total = Mathf.Max(0, (int)seconds);
+            return $"{total / 3600:00}:{total / 60 % 60:00}:{total % 60:00}";
+        }
+
+        private void ShowSummary()
+        {
+            Open("Koniec próby");
+            Result("Głębokość", DepthRecord.Format(_depth), 115);
+            Result("Czas", FormatDuration(_elapsed), 40);
+            Result("Zabici", _kills.ToString(), -35);
+            Result("Ziarno świata", WorldEvents.Current?.Seed.ToString() ?? "—", -110);
+            ActionButton("Nowa próba", () =>
+            {
+                Close();
+                SceneManager.LoadScene(GameScenes.Labyrinth);
+            });
+        }
+
+        private void Result(string title, string value, int y)
+        {
+            Label(_panel, title, y, 34, TextAnchor.MiddleLeft);
+            Label(_panel, value, y, 34, TextAnchor.MiddleRight).color = Gold;
         }
 
         private void Pause()
@@ -153,6 +212,10 @@ namespace LabyrinthOfEndless.UI
             _panel = null;
         }
 
-        private void OnDisable() => Close();
+        private void OnDisable()
+        {
+            Health.AnyDied -= OnDeath;
+            Close();
+        }
     }
 }
