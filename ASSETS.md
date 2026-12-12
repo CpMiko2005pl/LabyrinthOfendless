@@ -287,6 +287,7 @@ Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trelli
 
 - `Assets/_Project/Models/Props/Generated/remains/remains_skeleton.fbx` i `remains_seated.fbx` — lokalny TRELLIS.2 z własnych obrazów ImageGen `Tools/trellis/inputs/skeleton.png` i `seated.png`. Oczyszczenie, wygładzenie, LOD, UV i wypalenie map w Blenderze 5.1 (`Tools/blender/props/remains.py`, claude13 i gpt2).
 - W tym samym katalogu `textures/remains_{skeleton,seated}_{diff,nor_gl,arm}_1k.png` oraz materiały `Assets/_Project/Materials/Props/M_Prop_remains_{skeleton,seated}.mat`. Własne mapy 1024² z wypalonymi normalnymi oraz skanami Poly Haven CC0 [Brown Mud 03](https://polyhaven.com/a/brown_mud_03) i [Hessian 230](https://polyhaven.com/a/hessian_230) w materiale zabrudzeń i tkaniny. ARM zawiera okluzję, szorstkość i metaliczność.
+- `Assets/_Project/Models/Props/Generated/trader_hand/trader_hand.fbx`, `textures/trader_hand_{diff,nor_gl,arm}_1k.png`, `Assets/_Project/Materials/Props/M_Prop_trader_hand.mat` i `Assets/_Project/Resources/Trade/trader_hand.prefab` — ręka handlarza: lokalny TRELLIS.2 z własnego obrazu ImageGen `Tools/trellis/inputs/trader_hand.png`; oczyszczenie, LOD, UV i wypalenie map 1024² w Blenderze 5.1 tym samym skryptem `Tools/blender/props/remains.py` (claude13 i sesja „Claude” z pakietu X). Rękaw z tego samego skanu Poly Haven CC0 [Hessian 230](https://polyhaven.com/a/hessian_230), brud z [Brown Mud 03](https://polyhaven.com/a/brown_mud_03).
 
 ## Martwe drzewa — dąb i jesion
 

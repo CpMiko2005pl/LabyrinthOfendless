@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Pakiet AL — anomalie (gpt2, zamknął koordynator, 2026-12-12)
+
+- **Co jest** (opis w `docs/styk.md`, część „Anomalie”): rzadka komora poza główną trasą z jednym wejściem, najwyżej jedna na region, w trzech odmianach z ziarna: bliźniaczka komory, w której gracz się obudził, nietknięta (równy bruk, płonące pochodnie, bez mchu, deszczu i wrogów) i odwrócona (rekwizyty lustrzanie, posągi patrzą na wejście). Przy wejściu tło cichnie do 12 %, groza rośnie do 0,2 bez epizodu Onego, poczytalność spada o 0,02. Po Przesunięciu anomalia znika albo pojawia się gdzie indziej. Nie staje w miejscach kartek.
+- **Liczby**: od rzędu 16 w stronę Latarni (6144 m), 29 % szans na region. Testy `Anomaly` 13/13 (koordynator, 22:03).
+- **Zrzuty** (ocena koordynatora): `look_anomaly_untouched.png` dobry, czysta komora z pięcioma pochodniami od razu czyta się jako miejsce nie stąd; `look_anomaly_mirrored.png` poprawny, ale subtelny (posągi patrzące na wejście w zwykłej zarośniętej komorze); `look_anomaly_twin.png` nieoglądany.
+- **Otwarte**: gpt2 odciął limit przed własnym podsumowaniem, więc nikt nie przeszedł do anomalii pieszo w zwykłej próbie. Próg 6 km jest prawdopodobnie za głęboki, żeby gracz z jednym życiem kiedykolwiek ją zobaczył: do decyzji po pierwszej ludzkiej próbie. Dźwięku ciszy nikt nie odsłuchał.
+
 ## Pakiet AF — Wyznawcy (claude14, 2026-12-12)
 
 - **Co jest** (`Scripts/Cultists/`, asmdef `LabyrinthOfEndless.Cultists`, opis w `docs/styk.md` „Wyznawcy”): procesje gęsiego po głównej trasie regionu, między komorami, z rytuałem w kręgu w każdej komorze. Stawiane z ziarna przez `CultistDirector`, jak pary Łowców: jedna postać na klatkę, nigdy w kadrze, nie bliżej niż 60 m, zabierane dalej niż 230 m, zabici pamiętani przez `EnemyBootstrap.RememberKilled` (id z wersją regionu). W trybie spaceru ich nie ma.

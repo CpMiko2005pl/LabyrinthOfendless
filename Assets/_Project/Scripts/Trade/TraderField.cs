@@ -38,6 +38,8 @@ namespace LabyrinthOfEndless.Trade
 
         internal float HandOut { get; set; }
 
+        internal bool WasNear { get; set; }
+
         /// <summary>How many gates toward the Beacon the trader's region lies: the prices follow it.</summary>
         public int Depth => Mathf.Max(1, Site.Region.y);
 
@@ -56,6 +58,7 @@ namespace LabyrinthOfEndless.Trade
             if (result == TradeResult.Done)
             {
                 TradeLedger.Record(Site.Id);
+                TraderField.RaiseDealCompleted(Root.transform.position);
             }
 
             return result;
@@ -79,7 +82,10 @@ namespace LabyrinthOfEndless.Trade
         private const string HandPath = "Trade/trader_hand";
 
         // The hand rests on the sill, palm up, out of the middle of the opening.
-        private static readonly Vector3 HandRoot = new Vector3(0f, 1.07f, 0f);
+        // Out, the elbow stays inside the opening and the open palm lies past the sill, in the
+        // corridor's light; turned a little, so it is not seen end-on from the front.
+        private static readonly Vector3 HandRoot = new Vector3(0.03f, 1.045f, 0.13f);
+        private static readonly Quaternion HandTurn = Quaternion.Euler(-3f, -11f, 4f);
 
         private static TraderField s_active;
         private static Func<string> s_prompt;
@@ -102,6 +108,11 @@ namespace LabyrinthOfEndless.Trade
 
         /// <summary>The player pressed E at a trader; the UI opens the window for it.</summary>
         public static event Action<TraderPost> OpenRequested;
+        public static event Action<Vector3> NearSlot;
+        public static event Action<Vector3, bool> HandChanged;
+        public static event Action<Vector3> DealCompleted;
+
+        internal static void RaiseDealCompleted(Vector3 position) => DealCompleted?.Invoke(position);
 
         /// <summary>Traders standing in the loaded part of the world.</summary>
         public int PostCount => _posts.Count;
@@ -117,6 +128,9 @@ namespace LabyrinthOfEndless.Trade
         private static void ResetStatics()
         {
             OpenRequested = null;
+            NearSlot = null;
+            HandChanged = null;
+            DealCompleted = null;
             s_active = null;
             s_prompt = null;
             s_previousPrompt = null;
@@ -421,7 +435,18 @@ namespace LabyrinthOfEndless.Trade
                 }
 
                 Vector3 slot = post.Root.transform.position;
-                bool near = (player - slot).sqrMagnitude < HandNear * HandNear;
+                bool near = post.DealsLeft > 0 && (player - slot).sqrMagnitude < HandNear * HandNear;
+                if (near != post.WasNear)
+                {
+                    post.WasNear = near;
+                    if (near)
+                    {
+                        NearSlot?.Invoke(slot);
+                    }
+
+                    HandChanged?.Invoke(slot, near);
+                }
+
                 float target = near && post.DealsLeft > 0 ? 1f : 0f;
                 float now = Mathf.MoveTowards(post.HandOut, target, step / HandTravel);
                 if (!Mathf.Approximately(now, post.HandOut))
@@ -429,6 +454,7 @@ namespace LabyrinthOfEndless.Trade
                     post.HandOut = now;
                     PoseHand(post);
                 }
+
             }
         }
 
@@ -437,8 +463,8 @@ namespace LabyrinthOfEndless.Trade
         private static void PoseHand(TraderPost post)
         {
             float t = Mathf.SmoothStep(0f, 1f, post.HandOut);
-            post.Hand.localPosition = HandRoot + new Vector3(0f, 0f, Mathf.Lerp(-HandTravel, 0f, t));
-            post.Hand.localRotation = Quaternion.identity;
+            post.Hand.localPosition = HandRoot + HandTurn * new Vector3(0f, 0f, Mathf.Lerp(-HandTravel, 0f, t));
+            post.Hand.localRotation = HandTurn;
             post.Hand.gameObject.SetActive(post.HandOut > 0.01f);
         }
     }

@@ -467,6 +467,12 @@ def source_material(key):
     mask = N.ramp(mask_attr.outputs["Fac"], 0.0, 1.0, 0.35, 0.65) if key != "skeleton" else 0.0
 
     if key == "hand":
+        # The sleeve by place along the arm (elbow at the origin, fingers toward -Y, 0.55 m),
+        # not by the picture mask: that mask, blurred over the voxel surface, left patches of
+        # wool all over the hand. The cuff ends at 39 % of the arm, as in the picture, with a
+        # frayed edge from noise. (Claude, package X.)
+        cuff = N.math("ADD", sep.outputs["Y"], N.math("MULTIPLY", N.math("SUBTRACT", N.noise(55.0, 3.0), 0.5), 0.05))
+        mask = N.ramp(cuff, 0.0, 1.0, -0.222, -0.206)
         # Pale grey skin: faint blotches, dirt in the creases and at the fingertips.
         blot = N.noise(18.0, 4.0, 0.6)
         skin = N.mix(N.ramp(blot, 0.0, 1.0, 0.35, 0.7), lin(170, 160, 152), lin(150, 140, 136))
@@ -796,8 +802,11 @@ def textures(key, spec, high, lod0, out_dir):
     show(o["rough"])
     rough = bake(high, lod0, "EMIT", new_image("rough", True), 4, spec)
     if key == "hand":
-        show(None)
-        ao = bake(high, lod0, "AO", new_image("ao", True), 48, spec)
+        # The hand's game mesh lies within millimetres of the dense one, and the AO bake took it
+        # for an occluder: half the skin came out black in sharp patches. The source's own AO
+        # node sees the dense mesh only (only_local). (Claude, package X.)
+        show(o["ao"])
+        ao = bake(high, lod0, "EMIT", new_image("ao", True), 48, spec)
     else:
         # Only the dense surface should occlude itself, never the overlapping LODs.
         show(o["ao"])
