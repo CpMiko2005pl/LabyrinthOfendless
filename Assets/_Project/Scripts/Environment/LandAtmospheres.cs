@@ -63,6 +63,11 @@ namespace LabyrinthOfEndless.Environment
             WetnessScale = 0.45f,
             FallingLeaves = 1f,
             Dryness = 1f,
+
+            // Night: a pale, cold overcast glow over the bare crowns, so trunks stand black
+            // against the sky and shapes read a few metres off without a light.
+            NightLift = 1.4f,
+            NightTint = new Color(0.86f, 0.92f, 1.06f, 1f),
         };
 
         /// <summary>The atmosphere of a land.</summary>

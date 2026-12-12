@@ -62,6 +62,18 @@ namespace LabyrinthOfEndless.Environment
         public float Dryness;
 
         /// <summary>
+        /// How much the land lifts its sky, ambient light and fog in deep night, 0 none: 1
+        /// doubles them at full darkness. A dry, open forest under a pale overcast keeps the
+        /// shapes of the trees against the sky where the walls would go black.
+        /// </summary>
+        public float NightLift;
+
+        /// <summary>Colour of that lift (alpha 0: neutral).</summary>
+        public Color NightTint;
+
+        private Color NightTintOrWhite => NightTint.a > 0f ? NightTint : Color.white;
+
+        /// <summary>
         /// The blend of two lands, <paramref name="t"/> 0..1. Fog scale and light intensity are
         /// blended in the logarithm, so a fade takes as long to thin as to thicken. The weather
         /// bias is the one of whichever land weighs more.
@@ -83,6 +95,8 @@ namespace LabyrinthOfEndless.Environment
                 WetnessScale = Mathf.Lerp(a.WetnessScale, b.WetnessScale, t),
                 FallingLeaves = Mathf.Lerp(a.FallingLeaves, b.FallingLeaves, t),
                 Dryness = Mathf.Lerp(a.Dryness, b.Dryness, t),
+                NightLift = Mathf.Lerp(a.NightLift, b.NightLift, t),
+                NightTint = Color.Lerp(a.NightTintOrWhite, b.NightTintOrWhite, t),
             };
         }
 
@@ -124,6 +138,20 @@ namespace LabyrinthOfEndless.Environment
             state.SkyGround *= FogTint;
             state.LightColor *= LightTint;
             state.LightIntensity *= LightIntensity;
+
+            float night = Mathf.Clamp01(state.Darkness) * Mathf.Max(NightLift, 0f);
+            if (night > 0f)
+            {
+                Color lift = Color.Lerp(Color.white, NightTintOrWhite, Mathf.Clamp01(state.Darkness)) * (1f + night);
+                lift.a = 1f;
+                state.SkyZenith *= lift;
+                state.SkyHorizon *= lift;
+                state.SkyUpper *= lift;
+                state.SkyGround *= lift;
+                state.FogColor *= lift;
+                state.FogLightColor *= lift;
+                state.LightIntensity *= 1f + night * 0.6f;
+            }
         }
     }
 }
