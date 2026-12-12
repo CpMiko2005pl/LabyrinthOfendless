@@ -168,11 +168,15 @@ namespace LabyrinthOfEndless.Traps
                 && !region.IsHideoutDoorTile(tile.x, tile.y);
         }
 
-        /// <summary>A site for the passage, stored from its lower node.</summary>
+        /// <summary>
+        /// A site for the passage, stored from its lower node. Its id carries the region's version,
+        /// so a region the Shift rebuilt never shares a line (taken down or set) with its old layout.
+        /// </summary>
         public static TrapSite Make(RegionData region, Vector2Int node, MazeDirection side, int steps)
         {
             Canonical(ref node, ref side);
-            return new TrapSite(MakeId(region.Coordinates, node, side, region.NodesX), region.Coordinates, node, side, steps);
+            long id = WorldLayout.VersionedId(MakeId(region.Coordinates, node, side, region.NodesX), region.Version);
+            return new TrapSite(id, region.Coordinates, node, side, steps);
         }
 
         public static long MakeId(Vector2Int region, Vector2Int node, MazeDirection side, int nodesX)

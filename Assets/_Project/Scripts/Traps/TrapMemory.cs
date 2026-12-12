@@ -79,6 +79,39 @@ namespace LabyrinthOfEndless.Traps
             return true;
         }
 
+        /// <summary>
+        /// The Shift rebuilt these regions: lines the player set there stood in the old layout and
+        /// are gone with it. Returns how many were lost.
+        /// </summary>
+        public static int ForgetRegions(IReadOnlyList<Vector2Int> regions)
+        {
+            if (regions == null || regions.Count == 0)
+            {
+                return 0;
+            }
+
+            int lost = 0;
+            for (int i = s_placed.Count - 1; i >= 0; i--)
+            {
+                for (int r = 0; r < regions.Count; r++)
+                {
+                    if (s_placed[i].Region == regions[r])
+                    {
+                        s_placed.RemoveAt(i);
+                        lost++;
+                        break;
+                    }
+                }
+            }
+
+            if (lost > 0)
+            {
+                Changed?.Invoke();
+            }
+
+            return lost;
+        }
+
         /// <summary>Forgets everything (a new run).</summary>
         public static void Reset()
         {

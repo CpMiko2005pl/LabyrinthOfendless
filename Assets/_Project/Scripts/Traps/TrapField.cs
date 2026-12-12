@@ -214,6 +214,7 @@ namespace LabyrinthOfEndless.Traps
         {
             s_active = this;
             WorldEvents.AreaChanged += MarkDirty;
+            WorldEvents.Shifted += OnRegionsShifted;
             WorldProps.Changed += MarkDirty;
             WorldEvents.OriginShifted += Shift;
             TrapMemory.Changed += MarkDirty;
@@ -228,6 +229,7 @@ namespace LabyrinthOfEndless.Traps
             }
 
             WorldEvents.AreaChanged -= MarkDirty;
+            WorldEvents.Shifted -= OnRegionsShifted;
             WorldProps.Changed -= MarkDirty;
             WorldEvents.OriginShifted -= Shift;
             TrapMemory.Changed -= MarkDirty;
@@ -271,6 +273,13 @@ namespace LabyrinthOfEndless.Traps
         }
 
         // ---- Streaming ----
+
+        // Rebuilt regions are out of the streamer already; lines the player set there are lost.
+        private void OnRegionsShifted(IReadOnlyList<Vector2Int> regions)
+        {
+            TrapMemory.ForgetRegions(regions);
+            _dirty = true;
+        }
 
         private const int MaxPlansPerFrame = 1;
         private const int MaxLinesPerFrame = 2;
