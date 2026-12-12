@@ -49,6 +49,7 @@ namespace LabyrinthOfEndless.Weapons
         private Vector3 _magazineDownAxis;
         private Vector3 _sightLocal;
         private Light _flash;
+        private MuzzleFlashPool _flashes;
         private float _flashTimer;
         private float _sinceShot = 10f;
         private bool _slideLocked;
@@ -135,6 +136,7 @@ namespace LabyrinthOfEndless.Weapons
             _flash.intensity = 0f;
             _flash.shadows = LightShadows.None;
             _flash.enabled = false;
+            _flashes = MuzzleFlashPool.Create(Muzzle);
 
             AudioSource = gameObject.AddComponent<AudioSource>();
             AudioSource.playOnAwake = false;
@@ -212,6 +214,10 @@ namespace LabyrinthOfEndless.Weapons
             UpdateSlide(deltaTime);
             UpdateMagazine();
             UpdateFlash(deltaTime);
+            if (_flashes != null)
+            {
+                _flashes.Tick(deltaTime, Muzzle, _view);
+            }
         }
 
         private void UpdateWallPush(float deltaTime)
@@ -311,6 +317,10 @@ namespace LabyrinthOfEndless.Weapons
             _slideLocked = _pistol.Ammo.Loaded == 0;
             _flashTimer = FlashDuration;
             _flash.enabled = true;
+            if (_flashes != null)
+            {
+                _flashes.Play(Muzzle, _view);
+            }
         }
 
         private void OnReloadFinished()

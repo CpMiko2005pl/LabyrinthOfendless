@@ -173,5 +173,6 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Audio/Weather/thunder_far_01.ogg` | ten sam plik Dark_Rainy_Night, 51–64,5 s, filtr dolnoprzepustowy 1,8 kHz | https://opengameart.org/content/rain-and-thunders | CC0 | grzmot daleki |
 | `Assets/_Project/Audio/Weather/thunder_far_02.ogg` | Freesound: Rain distant thunder.wav (`Ambience/thunder_distant_01`), 31–51 s, odszumiony, filtr 1,2 kHz | https://freesound.org/s/478073/ | CC0 (Creative Commons 0) | grzmot daleki |
 | `Assets/_Project/Audio/Weather/thunder_far_03.ogg` | `thunder_close_02` zwolniony 1,2 x i stłumiony do 900 Hz | https://opengameart.org/content/rain-long-thunder | CC0 | grzmot daleki |
+| `Assets/_Project/VFX/Resources/muzzle_01.png` … `muzzle_04.png` | Kenney Particle Pack: cztery klatki błysku wylotowego (512 px, czarne tło, dodawanie) | https://kenney.nl/assets/particle-pack | CC0 | błysk strzału |
 
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
