@@ -70,6 +70,9 @@ namespace LabyrinthOfEndless.Audio
             DuskBellAudio duskBell = gameObject.AddComponent<DuskBellAudio>();
             duskBell.Initialize(config, beaconDirection);
 
+            HunterSignalAudio hunterSignals = gameObject.AddComponent<HunterSignalAudio>();
+            hunterSignals.Initialize(config);
+
             _wind = CreateLoop("WindLoop");
             _wind.Volume = config.WindCorridorVolume;
             if (config.WindLoop != null)

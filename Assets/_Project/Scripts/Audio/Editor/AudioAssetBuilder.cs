@@ -18,6 +18,9 @@ namespace LabyrinthOfEndless.Audio.Editor
         private const string AudioFolder = "Assets/_Project/Audio";
         private const string WeaponsFolder = AudioFolder + "/Weapons/";
         private const string AmbienceFolder = AudioFolder + "/Ambience/";
+        private const string WeatherFolder = AudioFolder + "/Weather/";
+        private const string ItemsFolder = AudioFolder + "/Items/";
+        private const string TrapsFolder = AudioFolder + "/Traps/";
         private const string ResourcesFolder = "Assets/_Project/Resources/Audio";
         private const string ConfigPath = ResourcesFolder + "/AudioConfig.asset";
         private const float LongSeconds = 10f;
@@ -72,6 +75,9 @@ namespace LabyrinthOfEndless.Audio.Editor
                 Find("drone_dark_01", log),
                 Find("heartbeat_dread_loop_01", log));
             config.SetWorldEventContent(Find("dusk_bell_01", log));
+            config.SetHunterSignalContent(
+                Find("hunter_whistle_01", log),
+                Find("hunter_horn_01", log));
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 
@@ -85,7 +91,8 @@ namespace LabyrinthOfEndless.Audio.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { AudioFolder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (path.StartsWith(WeaponsFolder))
+                if (path.StartsWith(WeaponsFolder) || path.StartsWith(WeatherFolder)
+                    || path.StartsWith(ItemsFolder) || path.StartsWith(TrapsFolder))
                 {
                     continue;
                 }

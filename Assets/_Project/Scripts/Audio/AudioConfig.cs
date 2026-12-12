@@ -92,6 +92,14 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField] private AudioClip _duskBell;
         [SerializeField, Range(0f, 1f)] private float _duskBellVolume = 0.46f;
 
+        [Header("Hunters")]
+        [SerializeField] private AudioClip _hunterWhistle;
+        [SerializeField] private AudioClip _hunterHorn;
+        [SerializeField, Range(0f, 1f)] private float _hunterWhistleVolume = 0.5f;
+        [SerializeField, Min(1f)] private float _hunterWhistleDistance = 110f;
+        [SerializeField, Range(0f, 1f)] private float _hunterHornVolume = 0.55f;
+        [SerializeField, Min(1f)] private float _hunterHornDistance = 220f;
+
         [Header("Crows (s, m)")]
         [SerializeField] private AudioClip[] _crowCalls = new AudioClip[0];
         [SerializeField, Min(1f)] private float _minCrowInterval = 9f;
@@ -213,6 +221,12 @@ namespace LabyrinthOfEndless.Audio
         public float HeartbeatVolume => _heartbeatVolume;
         public AudioClip DuskBell => _duskBell;
         public float DuskBellVolume => _duskBellVolume;
+        public AudioClip HunterWhistle => _hunterWhistle;
+        public AudioClip HunterHorn => _hunterHorn;
+        public float HunterWhistleVolume => _hunterWhistleVolume;
+        public float HunterWhistleDistance => _hunterWhistleDistance;
+        public float HunterHornVolume => _hunterHornVolume;
+        public float HunterHornDistance => _hunterHornDistance;
 
         public AudioClip[] CrowCalls => _crowCalls;
         public float MinCrowInterval => _minCrowInterval;
@@ -304,6 +318,12 @@ namespace LabyrinthOfEndless.Audio
         public void SetWorldEventContent(AudioClip duskBell)
         {
             _duskBell = duskBell;
+        }
+
+        public void SetHunterSignalContent(AudioClip whistle, AudioClip horn)
+        {
+            _hunterWhistle = whistle;
+            _hunterHorn = horn;
         }
 #endif
     }

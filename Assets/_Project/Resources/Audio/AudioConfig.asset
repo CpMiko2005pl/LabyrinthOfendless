@@ -114,6 +114,12 @@ MonoBehaviour:
   _heartbeatVolume: 0.42
   _duskBell: {fileID: 8300000, guid: 9b83b1cbc1d282e4d8cc41786bd325a9, type: 3}
   _duskBellVolume: 0.46
+  _hunterWhistle: {fileID: 8300000, guid: 52a81d8054e0bad4d8d2e07176c8c69a, type: 3}
+  _hunterHorn: {fileID: 8300000, guid: 50b17907d14eab34d9fa4fef5ca832b0, type: 3}
+  _hunterWhistleVolume: 0.5
+  _hunterWhistleDistance: 110
+  _hunterHornVolume: 0.55
+  _hunterHornDistance: 220
   _crowCalls:
   - {fileID: 8300000, guid: dc4979dac47fca34d95ad13d4bb65cf3, type: 3}
   - {fileID: 8300000, guid: 4add66766c0cd594789452352f58eaf4, type: 3}

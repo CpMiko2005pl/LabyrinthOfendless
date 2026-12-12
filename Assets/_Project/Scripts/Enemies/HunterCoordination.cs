@@ -72,6 +72,10 @@ namespace LabyrinthOfEndless.Enemies
             }
 
             partner.Brain.AlertTo(callPoint);
+            if (current == EnemyState.Chase && partner.Brain.State != EnemyState.Attack)
+            {
+                EnemyEvents.ReportHunterCalled(PairId, _self.transform.position);
+            }
         }
 
         private void Unbind()

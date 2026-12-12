@@ -43,6 +43,7 @@ namespace LabyrinthOfEndless.Enemies
 
         private float _senseTimer;
         private bool _targetVisible;
+        private bool _playerWasVisible;
         private Vector3 _seenTargetPosition;
         private Transform _focusTransform;
         private Health _focusHealth;
@@ -199,12 +200,20 @@ namespace LabyrinthOfEndless.Enemies
                 }
             }
 
+            bool justSpottedPlayer = playerVisible && !_playerWasVisible;
+            _playerWasVisible = playerVisible;
+
             // A visible player always wins, even mid-fight with another faction.
             if (playerVisible)
             {
                 SetFocusPlayer(player);
                 _targetVisible = true;
                 _seenTargetPosition = player.transform.position;
+                if (justSpottedPlayer && _config.Faction == EnemyFaction.Hunter)
+                {
+                    EnemyEvents.ReportHunterSpotted(_enemy.GetInstanceID(), transform.position);
+                }
+
                 return;
             }
 
