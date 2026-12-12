@@ -1,0 +1,21 @@
+{
+    "name": "LabyrinthOfEndless.Environment.Editor",
+    "rootNamespace": "LabyrinthOfEndless.Environment.Editor",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Environment",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

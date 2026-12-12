@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bebbed0d4197428646355849672f4, type: 3}
+  m_Name: EnvironmentResources
+  m_EditorClassIdentifier: LabyrinthOfEndless.Environment::LabyrinthOfEndless.Environment.EnvironmentResources
+  _skyShader: {fileID: 4800000, guid: 7f8b8d7ef52c7a847bcda19b7ece2600, type: 3}
+  _skyCubeShader: {fileID: 4800000, guid: 465f34578ade4ea4eb4da84b64b01f0f, type: 3}
+  _fogShader: {fileID: 4800000, guid: ad056901e8d945743a015cd0704fd909, type: 3}
+  _noise: {fileID: 2800000, guid: 91563bf14f7a26740b44d6c28c33ef41, type: 3}
