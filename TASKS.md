@@ -167,6 +167,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse6:** Kraina Głębia (glebia, od 6 km) — maska i emisja żył czarnego kamienia z propozycją zmiany shadera ścian, odłamki obsydianu w 3 rozmiarach, monolit z żyłami, unoszący się klaster fragmentów, pęknięty łuk donikąd, czarne kałuże (materiał), obce niebo z drugim księżycem, arkusz `docs/krainy/glebia.md` i dokument `docs/krainy/glebia-geometria.md`; bez zmian w `Maze/**`, `Editor/World/**`, `Environment/**`, `LandKind.cs` i `PropSet.asset`
 - **muse3:** Kraina Popielisko (od 2,5 km) — modele Blendera, arkusz krainy, podgląd w Play
 - **muse5:** Kraina Blade Mury (od 4 km, teren Onego) — modele Blender `Tools/blender/props/blade_mury.py` do `Models/Props/BladeMury/`, arkusz `docs/krainy/blade_mury.md`, podgląd w Play bez zmian w kodzie generatora.
 - **muse2:** Pakiet AK — domknięcie klatek Łowców po claude21: sprawdzenie w Play (kłódka 4 s, hałas, Łowcy 20 m, trzy losy), grubsze pręty i ciemniejsza rdza (`cage.py`, zrzuty v2), stan klatek w zapisie v9. Tylko `Scripts/Captives/`, `Scripts/Save/` (wersja 9 + haki), `Tests/Editor/Captives|Save`, `Tools/blender/props/cage.py`, model klatki.
