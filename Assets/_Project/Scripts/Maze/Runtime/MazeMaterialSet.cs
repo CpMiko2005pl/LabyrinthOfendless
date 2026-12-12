@@ -26,7 +26,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         public static MazeMaterialSet Resolve()
         {
             var set = new MazeMaterialSet();
-            MazeVisualSettings settings = Resources.Load<MazeVisualSettings>(MazeVisualSettings.ResourceName);
+            MazeVisualSettings settings = Resources.Load<MazeVisualSettings>(MazeVisualSettings.ResourcePath);
             if (settings != null)
             {
                 set.Wall = settings.WallMaterial;

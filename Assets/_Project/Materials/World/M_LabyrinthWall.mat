@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_LabyrinthWall
+  m_Shader: {fileID: 4800000, guid: 285a00aaa4707bb459e2fad8ef86d10c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MossAlbedo:
+        m_Texture: {fileID: 2800000, guid: 1c0e35fceabbc6a4a9293977575cc3a7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossMask:
+        m_Texture: {fileID: 2800000, guid: 52adfec531eea584cbe62c26b448d1b7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossNormal:
+        m_Texture: {fileID: 2800000, guid: 0d997e5b2985940488b477a045f2db36, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseMap:
+        m_Texture: {fileID: 2800000, guid: 91563bf14f7a26740b44d6c28c33ef41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneAAlbedo:
+        m_Texture: {fileID: 2800000, guid: 002f8241bdabaa347adf0ac1bb46a62c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneAMask:
+        m_Texture: {fileID: 2800000, guid: 49f6104dc8661434f9e7225a43527149, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneANormal:
+        m_Texture: {fileID: 2800000, guid: 3e3ca065c61aa1349a45a7edac7f5e8a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneBAlbedo:
+        m_Texture: {fileID: 2800000, guid: d5cdeb25c55cd034ea4ade5a2cfe3fcf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneBMask:
+        m_Texture: {fileID: 2800000, guid: f054fbfbf0c5ea84aa3ae7d88e85deff, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneBNormal:
+        m_Texture: {fileID: 2800000, guid: 391749c8e8e42a047a4ceda82b1826c1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _FarVariation: 0.5
+    - _LichenAmount: 0.35
+    - _MacroVariation: 0.18
+    - _MossAmount: 1
+    - _MossBaseHeight: 1.2
+    - _MossNormalStrength: 2
+    - _MossSaturation: 0.7
+    - _MossShadeBoost: 0.6
+    - _MossSoftness: 0.2
+    - _MossTile: 1.5
+    - _MossTopReach: 0.6
+    - _OcclusionStrength: 1
+    - _SecondStoneAmount: 0.4
+    - _SkyOcclusionFloor: 0.3
+    - _StoneANormalStrength: 1
+    - _StoneASaturation: 0.3
+    - _StoneATile: 3
+    - _StoneBNormalStrength: 1
+    - _StoneBSaturation: 0.3
+    - _StoneBTile: 3
+    - _StreakAmount: 0.5
+    - _StreakLength: 6
+    - _WetBaseHeight: 1.3
+    - _WetDarkening: 0.55
+    - _WetSmoothness: 0.7
+    m_Colors:
+    - _LichenColor: {r: 0.62, g: 0.65, b: 0.56, a: 1}
+    - _MossCalibration: {r: 0.0068838987, g: -0.007029867, b: 0.06963709, a: 0}
+    - _MossColor: {r: 0.36, g: 0.38, b: 0.3, a: 1}
+    - _StoneACalibration: {r: 0.05518659, g: 0.023017833, b: 0.25135547, a: 0}
+    - _StoneAColor: {r: 0.47, g: 0.49, b: 0.51, a: 1}
+    - _StoneBCalibration: {r: -0.00091693504, g: -0.034297075, b: 0.16436747, a: 0}
+    - _StoneBColor: {r: 0.43, g: 0.44, b: 0.44, a: 1}
+    - _StreakColor: {r: 0.62, g: 0.63, b: 0.58, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

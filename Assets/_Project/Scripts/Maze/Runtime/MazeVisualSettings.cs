@@ -3,15 +3,19 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Maze.Runtime
 {
     /// <summary>
-    /// Materials for the generated maze. The world loads the asset named
-    /// <see cref="ResourceName"/> from a Resources folder; while it is missing, or a slot is
-    /// empty, a neutral grey material is used instead.
+    /// Materials for the generated maze. The world loads the asset at
+    /// <see cref="ResourcePath"/> inside a Resources folder; while it is missing, or a slot is
+    /// empty, a neutral grey material is used instead. The asset and its materials are made by
+    /// the menu item Tools/Labyrinth/Build World Materials.
     /// </summary>
     [CreateAssetMenu(fileName = ResourceName, menuName = "Labyrinth/Maze Visual Settings")]
     public sealed class MazeVisualSettings : ScriptableObject
     {
-        /// <summary>Name to give the asset, and the name the world passes to Resources.Load.</summary>
+        /// <summary>File name of the asset, without extension.</summary>
         public const string ResourceName = "MazeVisualSettings";
+
+        /// <summary>What the world passes to Resources.Load: the asset lies in Resources/World.</summary>
+        public const string ResourcePath = "World/" + ResourceName;
 
         [SerializeField] private Material _wallMaterial;
         [SerializeField] private Material _groundMaterial;

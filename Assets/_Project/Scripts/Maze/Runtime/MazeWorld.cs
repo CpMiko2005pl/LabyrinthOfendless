@@ -161,7 +161,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _materials = MazeMaterialSet.Resolve();
             if (_materials.UsesFallback)
             {
-                Debug.Log($"[MazeWorld] No complete '{MazeVisualSettings.ResourceName}' asset in Resources: using plain grey materials.");
+                Debug.Log($"[MazeWorld] No complete '{MazeVisualSettings.ResourcePath}' asset in Resources: using plain grey materials. Run Tools/Labyrinth/Build World Materials.");
             }
 
             int fragmentsX = Region.FragmentsX;
