@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LabyrinthOfEndless.Captives;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
@@ -98,6 +99,7 @@ namespace LabyrinthOfEndless.Save
             save.Sanity = Core.Sanity.Value;
             save.GateAttempt = VignetteField.CurrentAttempt;
             VignetteField.CopyTaken(save.VignetteAmmo);
+            CaptiveMemory.CopyTo(save.OpenedCages);
             return save;
         }
 

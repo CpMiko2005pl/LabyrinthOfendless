@@ -45,7 +45,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             GameSaveFile.Write(_path, new GameSave { Seed = 4, Bandages = 3, Sanity = 0.25f, GateAttempt = 5 });
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 7";
-            lines.RemoveAt(lines.Count - 2); // version 7 ends with the sanity line
+            lines.RemoveRange(lines.Count - 3, 2); // version 7 ends with the sanity line (the vignette and cage lines are newer)
             File.WriteAllLines(_path, lines);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave old), Is.True);
@@ -60,10 +60,10 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
         {
             GameSaveFile.Write(_path, new GameSave { Seed = 4, GateAttempt = 9 });
             var lines = new List<string>(File.ReadAllLines(_path));
-            Assert.That(lines[lines.Count - 2], Is.EqualTo("9 0"));
+            Assert.That(lines[lines.Count - 3], Is.EqualTo("9 0"));
             foreach (string broken in new[] { "9", "9 2 1", "-1 0", "x 0", "9 -1", "" })
             {
-                lines[lines.Count - 2] = broken;
+                lines[lines.Count - 3] = broken;
                 File.WriteAllLines(_path, lines);
                 Assert.That(GameSaveFile.TryRead(_path, out _), Is.False, "vignette line '" + broken + "'");
             }

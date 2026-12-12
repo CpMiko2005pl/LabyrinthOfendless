@@ -9,6 +9,7 @@
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Vignettes",
+        "LabyrinthOfEndless.Captives",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

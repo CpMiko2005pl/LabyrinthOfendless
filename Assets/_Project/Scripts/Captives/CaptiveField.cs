@@ -93,7 +93,8 @@ namespace LabyrinthOfEndless.Captives
                 return;
             }
 
-            CaptiveMemory.Reset();
+            // A continued run brings its broken cages from the save; a new run starts clean.
+            CaptiveMemory.BeginRun();
             HookPrompt();
             var field = new GameObject("Captives").AddComponent<CaptiveField>();
             field._player = player;

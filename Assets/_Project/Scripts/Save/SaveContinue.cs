@@ -1,4 +1,5 @@
 using System;
+using LabyrinthOfEndless.Captives;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
@@ -62,6 +63,8 @@ namespace LabyrinthOfEndless.Save
             EnemyBootstrap.RememberKilled(save.Killed);
             // The vignettes keep the rounds taken and the attempt at the gates (version 8).
             VignetteContinue.Prepare(save.VignetteAmmo, save.GateAttempt);
+            // The cages broken open stay broken (version 9); CaptiveField applies them at spawn.
+            CaptiveMemory.PrepareContinue(save.OpenedCages);
             s_pending = save;
             s_continuing = true;
             return true;

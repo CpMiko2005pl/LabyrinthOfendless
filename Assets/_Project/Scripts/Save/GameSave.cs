@@ -28,11 +28,13 @@ namespace LabyrinthOfEndless.Save
     /// player's sanity (<see cref="Core.Sanity"/>); older files read with a clear head. Version 8
     /// adds the attempt at the gates (<c>Vignettes.GateLedger</c>) and the vignette ammunition
     /// taken, so "Kontynuuj" neither starts a new attempt nor lays the rounds out again; older files
-    /// read with no attempt (a new one begins) and nothing taken.
+    /// read with no attempt (a new one begins) and nothing taken. Version 9 adds the hunters' cages
+    /// broken open in the run (<c>Captives.CaptiveMemory</c>), so "Kontynuuj" finds them still open
+    /// and empty; older files read with no cage broken.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
 
         /// <summary>More regions than this in one file is damage, not a save.</summary>
         public const int MaxRegionVersions = 100000;
@@ -94,6 +96,12 @@ namespace LabyrinthOfEndless.Save
         /// <summary>More vignettes than this in one file is damage, not a save.</summary>
         public const int MaxVignetteAmmo = 100000;
 
+        /// <summary>Hunters' cages broken open in this run (<c>CaptiveSite.Id</c>); empty in files older than version 9.</summary>
+        public readonly List<long> OpenedCages = new List<long>();
+
+        /// <summary>More cages than this in one file is damage, not a save.</summary>
+        public const int MaxOpenedCages = 100000;
+
         public void Write(TextWriter writer)
         {
             CultureInfo culture = CultureInfo.InvariantCulture;
@@ -150,6 +158,13 @@ namespace LabyrinthOfEndless.Save
             }
 
             writer.WriteLine(vignettes.ToString());
+            var cages = new System.Text.StringBuilder(OpenedCages.Count.ToString(culture));
+            for (int i = 0; i < OpenedCages.Count; i++)
+            {
+                cages.Append(' ').Append(OpenedCages[i].ToString(culture));
+            }
+
+            writer.WriteLine(cages.ToString());
             writer.WriteLine(Footer);
         }
 
@@ -257,6 +272,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 9 && !ReadOpenedCages(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -354,6 +374,28 @@ namespace LabyrinthOfEndless.Save
                 }
 
                 loaded.VignetteAmmo.Add(id);
+            }
+
+            return true;
+        }
+
+        private static bool ReadOpenedCages(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] parts) || parts.Length < 1
+                || !int.TryParse(parts[0], NumberStyles.Integer, culture, out int count)
+                || count < 0 || count > MaxOpenedCages || parts.Length != 1 + count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!long.TryParse(parts[1 + i], NumberStyles.Integer, culture, out long id))
+                {
+                    return false;
+                }
+
+                loaded.OpenedCages.Add(id);
             }
 
             return true;
