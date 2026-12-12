@@ -129,6 +129,80 @@ namespace LabyrinthOfEndless.Trade.Editor
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Trade] Saved {Folder}/TraderSlot.prefab (surround {bounds.size.x:0.00} × {bounds.size.y:0.00} m, {bounds.size.z:0.00} m deep)");
+            BuildHand();
+        }
+
+        private const string HandModelPath = "Assets/_Project/Models/Props/Generated/trader_hand/trader_hand.fbx";
+
+        // How the generated hand is turned to lie along +Z (elbow at the back, fingers toward the
+        // corridor), palm up. Tuned against the model by eye; see the preview shot in the journal.
+        public static Vector3 HandEuler = Vector3.zero;
+
+        // The hand's length from the elbow to the finger tips; the model is scaled to it.
+        private const float HandLength = 0.55f;
+
+        /// <summary>
+        /// The trader's hand from claude13's TRELLIS.2 model, as TraderField loads it
+        /// (Resources/Trade/trader_hand): turned by <see cref="HandEuler"/>, scaled to
+        /// <see cref="HandLength"/>, elbow at the origin, lowest point of the forearm on y = 0.
+        /// Skipped, with a note, while the model is not there yet.
+        /// </summary>
+        [MenuItem("Tools/Labyrinth/Trade/Build Trader Hand")]
+        public static void BuildHandFromMenu()
+        {
+            Debug.Log(BuildHand());
+        }
+
+        public static string BuildHand()
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(HandModelPath);
+            if (model == null)
+            {
+                return "[Trade] No hand model yet at " + HandModelPath + "; traders work without one.";
+            }
+
+            var root = new GameObject("trader_hand");
+            var pivot = new GameObject("Pose");
+            pivot.transform.SetParent(root.transform, false);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            instance.name = "Model";
+            instance.transform.SetParent(pivot.transform, false);
+            pivot.transform.localRotation = Quaternion.Euler(HandEuler);
+
+            Bounds bounds = default;
+            bool first = true;
+            foreach (MeshRenderer renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                renderer.gameObject.layer = GameLayers.Prop;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (!renderer.name.EndsWith("_LOD0") && instance.GetComponentsInChildren<MeshRenderer>(true).Length > 1)
+                {
+                    continue;
+                }
+
+                if (first)
+                {
+                    bounds = renderer.bounds;
+                    first = false;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            float scale = bounds.size.z > 0.001f ? HandLength / bounds.size.z : 1f;
+            pivot.transform.localScale = Vector3.one * scale;
+            pivot.transform.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.min.z) * scale;
+
+            string path = Folder + "/trader_hand.prefab";
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            string report = $"[Trade] Saved {path}: model {bounds.size.x:0.000} × {bounds.size.y:0.000} × {bounds.size.z:0.000} after the turn, scale {scale:0.000}";
+            Debug.Log(report);
+            return report;
         }
     }
 }
