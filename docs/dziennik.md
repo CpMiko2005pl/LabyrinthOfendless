@@ -63,6 +63,12 @@
 - **Testy**: `Cultists` 10/10; pełny `test` 811/824 (13 cudzych: 4 `AudioConfigTests`, `ChamberDresserTests` w Martwym Lesie), `smoke` 1/1.
 - **Nie sprawdzone w Play**: zawracanie przy prawdziwej bramie, przesunięcie z procesją w regionie, bitwa Łowców z Wyznawcami, zmiana prowadzącego po śmierci, świt.
 
+## Kruki czytelne z dołu (claude23, 2026-12-12, część)
+
+- **Zrobione** (`Scripts/Wildlife/`): nowy rodzaj miejsca `Prop` (wierzch posągu, głazów, stojących pni, leżącego pnia), niskie konary drzew (siedziska od 45 % wysokości, min. 2,5 m), `MinHeight` 1,4 m; niskie miejsca ważone ×3,5, średnie ×1,8; wysokie (>6 m) co najmniej 40 m od siebie w planie i przy lądowaniu (`RavenRules.HighCrowded`); siedzenie bokiem do korytarza (`SeatYaw`, 90 % wysokich ptaków w profilu); częstsze rozglądanie, dziobanie, kiwanie ogonem, otrząsanie skrzydeł i kroki co 3–10 s (0,3–0,6 m); siedzące ptaki do 1,3× większe z odległością. Zasady płoszenia i `GatherOver` bez zmian; koszt na klatkę nie zmieniony w kodzie (nie mierzony).
+- **Testy**: `Wildlife` 32/32 (nowe: niskie stada, rzadkie wysokie, wierzch rekwizytu, profil, `HighCrowded`, wagi, powiększenie).
+- **Otwarte**: w wygenerowanych regionach nie ma niskich murów, a niskich rekwizytów jest kilka na region, więc tylko 1–5 z 34 stad siada do 4,2 m; wymagałoby to nowych rekwizytów/niskich murów (poza `Wildlife`). Nie zrobiono `look_ravens_perched_v2.png` ani pomiaru Play (tryb oszczędny).
+
 ## Pakiet AG — kruki (claude15, 2026-12-12)
 
 - **Ptak**: własny model z kodu Blendera (`Tools/blender/creatures/raven.py`). Siedzący kruk ma 581 trójkątów (LOD 184), lecący 600 (LOD 208), rozpiętość skrzydeł 1,06 m, tekstura 512 px z połyskiem w kanale A. Nie ma szkieletu: maski w kolorach wierzchołków (skrzydło, głowa, ogon) porusza shader `Labyrinth/Raven`. Skrzydło zgina się w barku i nadgarstku, głowa się rozgląda, ogon kiwa. Rysowany jest w kolejce Transparent−60, po mgle labiryntu, i sam dodaje sobie mgłę, więc dalekie stada widać nad murami. Na ekranie ma skalę 1,15–1,3 (rozmiar dorosłego kruka).

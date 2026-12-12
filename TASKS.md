@@ -179,7 +179,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - gpt3: Pakiet AO — Dzielnica Łowców
 
 - **muse1:** szaty Wyznawców po claude22 — ciemniejsza tkanina, głębszy kaptur, lepsze wagi, podpięcie modeli i pochodni
-- **claude23:** kruki czytelne z dołu (po claude15): niskie siedziska (drzewa, głazy, posągi, niskie mury do 4 m), sylwetki bokiem do korytarza, widoczny ruch głowy i kroki, najwyżej jedno stado na murze >6 m w zasięgu wzroku. Tylko `Scripts/Wildlife/` i `Tests/Editor/Wildlife/`.
+- **claude23 (przekazanie):** kruki z dołu: zatwierdzone niskie siedziska (głazy, posąg, pnie, niskie konary), sylwetki bokiem, żywszy ruch, rzadkie wysokie stada, `Wildlife` 32/32. Dalej: za mało niskich miejsc w danych (zero niskich murów, 1–5 niskich stad na 34); brak zrzutu `look_ravens_perched_v2.png` i pomiaru Play (oszczędny tryb). Pliki: `Scripts/Wildlife/*`, `Tests/Editor/Wildlife/*`.
 - **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
 
 
