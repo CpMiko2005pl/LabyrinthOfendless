@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: LabyrinthOfEndless.Captives::LabyrinthOfEndless.Captives.CaptiveResources
   _cage: {fileID: 375267679067385633, guid: 59cc142e0f3d8af4ea0094662454bb20, type: 3}
   _cageMaterials:
-  - {fileID: 2100000, guid: b766bcc98a75ce54a8ccabf813249ffc, type: 2}
+  - {fileID: 2100000, guid: 27fdc4b8fc426e242958d7d393b6caf2, type: 2}
   - {fileID: 2100000, guid: ed75bf40021334f4fa6705bc1c928e1b, type: 2}
   _door: {fileID: -4652451266140310947, guid: 59cc142e0f3d8af4ea0094662454bb20, type: 3}
   _padlock: {fileID: 8371552912888695795, guid: 59cc142e0f3d8af4ea0094662454bb20, type: 3}
-  _iron: {fileID: 2100000, guid: b766bcc98a75ce54a8ccabf813249ffc, type: 2}
+  _iron: {fileID: 2100000, guid: 27fdc4b8fc426e242958d7d393b6caf2, type: 2}
   _prisonerController: {fileID: 9100000, guid: 3d2dbbd547a3c1c4fb420c82f7b7e4f4, type: 2}

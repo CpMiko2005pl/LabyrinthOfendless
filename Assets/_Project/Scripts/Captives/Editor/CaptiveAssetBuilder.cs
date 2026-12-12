@@ -17,6 +17,12 @@ namespace LabyrinthOfEndless.Captives.Editor
     {
         private const string ModelPath = "Assets/_Project/Models/Props/captive_cage/captive_cage.fbx";
         private const string IronPath = "Assets/_Project/Materials/Props/M_Prop_rusty_iron.mat";
+        private const string DarkIronPath = "Assets/_Project/Materials/Props/M_Prop_rusty_iron_dark.mat";
+
+        // The shared rusty iron reads too red and bright on the cage bars; the cage gets its own
+        // darker brown-orange variant (same textures, darker tint, less saturation).
+        private static readonly Color DarkIronTint = new Color(0.20f, 0.115f, 0.07f, 1f);
+        private const float DarkIronSaturation = 0.5f;
         private const string WoodPath = "Assets/_Project/Materials/Props/M_Prop_wet_wood.mat";
         private const string AnimationFolder = "Assets/_Project/Animations/Captives";
         private const string ControllerPath = AnimationFolder + "/Captive.controller";
@@ -39,7 +45,7 @@ namespace LabyrinthOfEndless.Captives.Editor
             Mesh cage = meshes.FirstOrDefault(m => m.name == "captive_cage");
             Mesh door = meshes.FirstOrDefault(m => m.name == "captive_door");
             Mesh padlock = meshes.FirstOrDefault(m => m.name == "captive_lock");
-            var iron = AssetDatabase.LoadAssetAtPath<Material>(IronPath);
+            var iron = DarkIron(log);
             var wood = AssetDatabase.LoadAssetAtPath<Material>(WoodPath);
             if (cage == null || door == null || padlock == null || iron == null || wood == null)
             {
@@ -68,6 +74,37 @@ namespace LabyrinthOfEndless.Captives.Editor
             AssetDatabase.SaveAssets();
             log.AppendLine("Wrote " + ResourcesPath + (resources.IsComplete ? " (complete)" : " (INCOMPLETE)"));
             return log.ToString();
+        }
+
+        /// <summary>The cage's own rusty iron: the shared prop material with a darker brown-orange tint.</summary>
+        private static Material DarkIron(StringBuilder log)
+        {
+            Material source = AssetDatabase.LoadAssetAtPath<Material>(IronPath);
+            if (source == null)
+            {
+                return null;
+            }
+
+            Material dark = AssetDatabase.LoadAssetAtPath<Material>(DarkIronPath);
+            if (dark == null)
+            {
+                dark = new Material(source) { name = "M_Prop_rusty_iron_dark" };
+                AssetDatabase.CreateAsset(dark, DarkIronPath);
+                log.AppendLine("Created " + DarkIronPath);
+            }
+
+            if (dark.HasProperty("_Tint"))
+            {
+                dark.SetColor("_Tint", DarkIronTint);
+            }
+
+            if (dark.HasProperty("_Saturation"))
+            {
+                dark.SetFloat("_Saturation", DarkIronSaturation);
+            }
+
+            EditorUtility.SetDirty(dark);
+            return dark;
         }
 
         private static void ConfigureModel(StringBuilder log)
