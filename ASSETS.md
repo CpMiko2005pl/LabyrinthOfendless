@@ -319,3 +319,11 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 - `Assets/_Project/Models/Props/Glebia/textures/black_stone_{diff,arm,nor_gl,veinmask,emissive}_1k.png` oraz kopie w `Assets/_Project/Textures/Stone/glebia_black/T_Glebia_black_stone_*_1k.png` — czarny mokry kamień i świecące żyły wyprowadzone w tym samym skrypcie ze skanu CC0 Rock064 (ambientCG, oryginał w `Textures/Stone/Rock064/`). Własne przetworzenie skanu CC0.
 - `Assets/_Project/Textures/World/T_GlebiaSky_2k.png` — obce niebo (złe gwiazdy, drugi przygaszony księżyc) malowane w `glebia.py`. Własne.
 - Materiały `M_Glebia_BlackStone`, `M_Glebia_VeinStone` (`Materials/Props/`), `M_Glebia_BlackWater` i `M_Glebia_Sky` (`Materials/World/`) tworzy skrypt edytora `AgentScripts/muse6/import_glebia.cs`.
+
+## Popielisko (muse3)
+
+- `Assets/_Project/Models/Props/Popielisko/{BeamLean,BeamFallen,AshDriftSmall,AshDriftMedium,AshDriftLarge,EmberStrip,BurntCart,BurntFurniture,ScorchedStump,FallenTrunkScorched,CultBrazier,GateFrameBurnt}.fbx` — własne modele z Blendera 5.1 (`Tools/blender/props/popielisko.py`), trzy LOD w każdym FBX.
+- `Assets/_Project/Models/Props/Popielisko/textures/burned_ground_01_{diff,nor_gl,arm}_1k.jpg` — skan CC0 [Burned Ground 01](https://polyhaven.com/a/burned_ground_01) z Poly Haven (popiół i grunt).
+- `Assets/_Project/Models/Props/Popielisko/textures/dark_wooden_planks_{diff,nor_gl,arm}_1k.jpg` — skan CC0 [Dark Wooden Planks](https://polyhaven.com/a/dark_wooden_planks) z Poly Haven (zwęglone drewno, przyciemnione materiałem). Żelazo kosza używa skanu CC0 [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) z `Models/Props/HunterQuarter/textures/`.
+- `ember_cracks_1k.png`, `falling_ash_2x2.png` (atlas 2x2) i `soot_decal_1k.png` w tym samym folderze — własne, wypieczone w Blenderze 5.1 tym samym skryptem (żar, opadający popiół, sadza na mur).
+- Materiały `M_Prop_Popielisko_{charred_wood,ash,soot_iron,ember}.mat` i `M_Popielisko_AshGround.mat` tworzy menu `Tools/Labyrinth/Build Popielisko Models` (`Editor/Props/PopieliskoBuilder.cs`).
