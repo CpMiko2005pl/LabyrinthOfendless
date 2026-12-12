@@ -63,6 +63,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude12:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
 - **claude11:** Pakiet AE — przejęcie S (kreda), X (zrzuty szczeliny), AA (strach przed flarą, trupy) i punktu 8 przeglądu po user-21.
 - **claude10:** Pakiet AD — Przesunięcie (`Scripts/Maze/Runtime/`, ziarna generatora, `WorldEvents.Shifted`, zapis wersji regionów).
 - **claude9:** Pakiet W — poczytalność (`Scripts/Sanity/`, wartość w `Core`, testy w `Tests/Editor/Sanity/`).
