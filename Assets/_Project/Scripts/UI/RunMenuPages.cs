@@ -16,8 +16,8 @@ namespace LabyrinthOfEndless.UI
         private void AddSettingsExtras(Action reopenSettings)
         {
             bool on = PlayerPrefsStore.Instance.GetInt(HintScheduler.EnabledKey, 1) != 0;
-            var state = Label(_panel, "", -104, 34, TextAnchor.MiddleRight);
-            Label(_panel, "Podpowiedzi", -104, 34, TextAnchor.MiddleLeft);
+            Label(_panel, "Podpowiedzi", HintRowY, 34, TextAnchor.MiddleLeft);
+            var state = Label(_panel, "", HintRowY, 34, TextAnchor.MiddleRight);
             state.color = _accent;
             state.text = on ? "Włączone" : "Wyłączone";
             MakeButton(state, _ =>
@@ -26,9 +26,11 @@ namespace LabyrinthOfEndless.UI
                 PlayerPrefsStore.Instance.SetInt(HintScheduler.EnabledKey, on ? 1 : 0);
                 PlayerPrefsStore.Instance.Save();
                 state.text = on ? "Włączone" : "Wyłączone";
-            }, 340);
+            }, 300);
+            // The switch covers the right half of the row, clear of the "Podpowiedzi" name.
+            state.rectTransform.anchoredPosition = new Vector2(130, HintRowY);
 
-            var again = Label(_panel, "Pokaż podpowiedzi ponownie", -150, 28, TextAnchor.MiddleLeft);
+            var again = Label(_panel, "Pokaż podpowiedzi ponownie", HintAgainY, 28, TextAnchor.MiddleLeft);
             MakeButton(again, _ =>
             {
                 HintScheduler.ClearSeen(PlayerPrefsStore.Instance, HintCatalog.All);
@@ -37,14 +39,23 @@ namespace LabyrinthOfEndless.UI
                 again.color = _accent;
             }, 560);
 
-            var display = Link("Obraz", -204, TextAnchor.MiddleLeft);
-            display.rectTransform.sizeDelta = new Vector2(280, 48);
-            display.rectTransform.anchoredPosition += Vector2.left * 140;
-            MakeButton(display, _ => ShowDisplayPage(reopenSettings), 280);
-            var controls = Link("Sterowanie", -204, TextAnchor.MiddleRight);
-            controls.rectTransform.sizeDelta = new Vector2(280, 48);
-            controls.rectTransform.anchoredPosition += Vector2.right * 140;
-            MakeButton(controls, _ => ShowControlsPage(reopenSettings), 280);
+            PairLink("Obraz", PageLinkRowY, true, _ => ShowDisplayPage(reopenSettings));
+            PairLink("Sterowanie", PageLinkRowY, false, _ => ShowControlsPage(reopenSettings));
+        }
+
+        // One of two links sharing a row: the left one is wider (it may carry a counter), and a
+        // 20-unit gap keeps their click areas apart.
+        private Text PairLink(string caption, int y, bool left, Action<Text> click)
+        {
+            var link = Link(caption, y, left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, 36);
+            MakeButton(link, click, left ? 300 : 240);
+            link.rectTransform.anchoredPosition = new Vector2(left ? -130 : 160, y);
+            return link;
+        }
+
+        private void MenuLink(string caption, int y, Action<Text> click)
+        {
+            MakeButton(Link(caption, y, TextAnchor.MiddleCenter, 36), click, 560);
         }
 
         private Text Link(string caption, int y, TextAnchor alignment, int size = 38)
@@ -57,10 +68,7 @@ namespace LabyrinthOfEndless.UI
         // Makes a label clickable, in the colours of the pause screen's links.
         private void MakeButton(Text label, Action<Text> click, float width)
         {
-            // A label's box is 80 high by default; rows on these pages are 46 to 74 apart, so a
-            // full-height box would take clicks meant for the row above or below it.
-            Vector2 box = label.rectTransform.sizeDelta;
-            label.rectTransform.sizeDelta = new Vector2(box.x, Mathf.Min(box.y, ClickHeight));
+            label.rectTransform.sizeDelta = new Vector2(width, ClickHeight);
             label.verticalOverflow = VerticalWrapMode.Overflow;
             label.raycastTarget = true;
             label.color = label.color == Ivory || label.color == Color.white ? Color.white : label.color;
@@ -155,24 +163,46 @@ namespace LabyrinthOfEndless.UI
             }
         }
 
+        // The controls page: the same serif face and gold values as the rest of the menu, in two
+        // columns that start at the heading's left edge, each row with a faint rule like the
+        // death screen's results.
+        private const int ControlsTopY = 164;
+        private const int ControlsStep = 50;
+        private const int ControlsColumnWidth = 700;
+        private const int ControlsColumnGap = 60;
+        private const int ControlsRuleDrop = 32;
+
         private void ShowControlsPage(Action reopenSettings)
         {
             Close();
             Open("Sterowanie", false);
             _back = reopenSettings;
+            // The right column runs over the illustration; dim it so the keys stay readable.
+            _curtain.GetComponent<RawImage>().color = new Color(0.34f, 0.34f, 0.34f);
             var all = ControlsTable.All;
-            const int top = 172;
-            const int step = 26;
+            int perColumn = (all.Count + 1) / 2;
+            var ruleColor = _accent;
+            ruleColor.a = 0.22f;
             for (int i = 0; i < all.Count; i++)
             {
-                int y = top - i * step;
-                Label(_panel, all[i].Action, y, 22, TextAnchor.MiddleLeft);
-                Label(_panel, all[i].Keys, y, 22, TextAnchor.MiddleRight).color = _accent;
+                int column = i / perColumn;
+                float x = -280 + column * (ControlsColumnWidth + ControlsColumnGap) + ControlsColumnWidth * 0.5f;
+                int y = ControlsTopY - i % perColumn * ControlsStep;
+                var action = Link(all[i].Action, y, TextAnchor.MiddleLeft, 30);
+                action.color = Ivory;
+                var keys = Link(all[i].Keys, y, TextAnchor.MiddleRight, 28);
+                keys.color = _accent;
+                foreach (var text in new[] { action, keys })
+                {
+                    text.rectTransform.sizeDelta = new Vector2(ControlsColumnWidth, ControlsStep - 4);
+                    text.rectTransform.anchoredPosition = new Vector2(x, y);
+                }
+                // A line of text sits low in its box (glyphs reach about 23 below the row's centre and
+                // 9 above it), so the rule goes halfway between this row's glyphs and the next.
+                BeaconMark.Stroke(_panel, x, y - ControlsRuleDrop, ControlsColumnWidth, 2, 0, ruleColor);
             }
 
-            var back = Link("Wróć", -386, TextAnchor.MiddleCenter, 40);
-            back.rectTransform.sizeDelta = new Vector2(280, 60);
-            MakeButton(back, _ => reopenSettings(), 280);
+            ActionButton("Wróć", new UnityEngine.Events.UnityAction(reopenSettings), PauseButtonY);
         }
     }
 }
