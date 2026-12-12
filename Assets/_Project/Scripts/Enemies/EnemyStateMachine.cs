@@ -14,6 +14,12 @@ namespace LabyrinthOfEndless.Enemies
         private const float ReturnTimeout = 60f;
         private const float SearchPause = 1.2f;
 
+        // A blood trail is followed this long at most, then searched around where the tracker stands.
+        private const float TrackTimeout = 150f;
+
+        // A stretch of trail not reached in this long (blocked, cut off) is given up.
+        private const float TrackLegTimeout = 20f;
+
         // A player who cannot be reached is given up on after this long out of sight.
         private const float ChaseTimeoutOutOfSight = 8f;
 
@@ -27,6 +33,7 @@ namespace LabyrinthOfEndless.Enemies
         private float _idleDuration;
         private float _attackCooldown;
         private float _nextSearchMoveAt = -1f;
+        private float _legStartedAt;
 
         /// <param name="pickPointNear">Returns a reachable point within a radius of a centre.</param>
         public EnemyStateMachine(EnemyConfig config, Vector3 home, int seed, Func<Vector3, float, Vector3> pickPointNear)
@@ -75,7 +82,7 @@ namespace LabyrinthOfEndless.Enemies
 
         /// <summary>True in states that walk or run somewhere.</summary>
         public bool IsMoving => State == EnemyState.Wander || State == EnemyState.Investigate || State == EnemyState.Chase
-            || State == EnemyState.Search || State == EnemyState.Return;
+            || State == EnemyState.Search || State == EnemyState.Return || State == EnemyState.Track;
 
         public void Tick(in EnemySenses senses, float deltaTime)
         {
@@ -237,7 +244,18 @@ namespace LabyrinthOfEndless.Enemies
 
                     break;
                 case EnemyState.Search:
-                    UpdateSearch(senses);
+                    if (senses.ScentAvailable)
+                    {
+                        BeginTrack(senses.ScentPosition);
+                    }
+                    else
+                    {
+                        UpdateSearch(senses);
+                    }
+
+                    break;
+                case EnemyState.Track:
+                    UpdateTrack(senses);
                     break;
                 case EnemyState.Return:
                     if (senses.ReachedDestination || TimeInState >= ReturnTimeout)
@@ -273,6 +291,39 @@ namespace LabyrinthOfEndless.Enemies
                 _nextSearchMoveAt = -1f;
                 SetDestination(_pickPointNear(PointOfInterest, _config.SearchRadius));
             }
+        }
+
+        // Walks the trail stretch by stretch; where it ends, the search starts again.
+        private void UpdateTrack(in EnemySenses senses)
+        {
+            if (TimeInState >= TrackTimeout || TimeInState - _legStartedAt >= TrackLegTimeout)
+            {
+                BeginSearch(_position);
+                return;
+            }
+
+            if (!senses.ReachedDestination)
+            {
+                return;
+            }
+
+            if (senses.ScentAvailable)
+            {
+                _legStartedAt = TimeInState;
+                SetDestination(senses.ScentPosition);
+            }
+            else
+            {
+                BeginSearch(_position);
+            }
+        }
+
+        private void BeginTrack(Vector3 point)
+        {
+            PointOfInterest = point;
+            SetDestination(point);
+            Enter(EnemyState.Track);
+            _legStartedAt = 0f;
         }
 
         private void BeginInvestigation(Vector3 point)

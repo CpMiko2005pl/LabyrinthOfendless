@@ -28,5 +28,7 @@ namespace LabyrinthOfEndless.Enemies
         Return,
 
         Dead,
+        /// <summary>Following a trail of blood towards the wounded player it lost (DESIGN.md 4.3).</summary>
+        Track,
     }
 }

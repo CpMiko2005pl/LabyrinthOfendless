@@ -59,6 +59,8 @@ namespace LabyrinthOfEndless.Enemies
         private Vector3 _lastChaseTarget;
         private bool _forceRepath;
         private NavMeshPath _hearingPath;
+        private BloodTrailScent _scent;
+        private Vector3 _scentPosition;
 
         private EnemyAttackMove _attack;
         private int _lastAttackIndex = -1;
@@ -96,6 +98,9 @@ namespace LabyrinthOfEndless.Enemies
             _hearingPath = new NavMeshPath();
 
             Machine = new EnemyStateMachine(_config, transform.position, _random.Next(), PickPointNear);
+
+            // Hunters read blood trails; the Lost do not.
+            _scent = _config.Faction == EnemyFaction.Hunter ? new BloodTrailScent() : null;
             Machine.Changed += OnStateChanged;
             _health.Damaged += OnDamaged;
             _health.Died += OnDied;
@@ -137,6 +142,10 @@ namespace LabyrinthOfEndless.Enemies
                 ? Vector3.Distance(transform.position, _focusTransform.position)
                 : float.PositiveInfinity;
 
+            bool reached = HasReachedDestination();
+            bool scent = _scent != null
+                && _scent.Sniff(BloodTrailSystem.Trail, Machine.State, transform.position, reached, out _scentPosition);
+
             var senses = new EnemySenses
             {
                 TargetVisible = targetAlive && _targetVisible,
@@ -147,7 +156,9 @@ namespace LabyrinthOfEndless.Enemies
                 NoisePosition = _noisePosition,
                 Damaged = _damaged,
                 DamageOrigin = _damageOrigin,
-                ReachedDestination = HasReachedDestination(),
+                ReachedDestination = reached,
+                ScentAvailable = scent,
+                ScentPosition = _scentPosition,
                 Position = transform.position,
             };
             _heardNoise = false;
@@ -312,7 +323,7 @@ namespace LabyrinthOfEndless.Enemies
 
             _agent.isStopped = false;
             _agent.speed = state == EnemyState.Chase ? _config.ChaseSpeed
-                : state == EnemyState.Investigate ? _config.InvestigateSpeed
+                : state == EnemyState.Investigate || state == EnemyState.Track ? _config.InvestigateSpeed
                 : _config.WalkSpeed;
             _agent.stoppingDistance = state == EnemyState.Chase ? _config.AttackRange * ChaseStoppingFraction : WaypointStoppingDistance;
 

@@ -3,6 +3,7 @@
     "rootNamespace": "LabyrinthOfEndless.Tests.Editor.Enemies",
     "references": [
         "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Enemies",
