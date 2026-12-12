@@ -7,6 +7,10 @@ Run from anywhere:  python Tools/unity.py <command>
   smoke              run the PlayMode tests (the game smoke test), print a summary
   play | stop        enter / leave Play Mode (play refuses if it is already on)
   shot <name> [w h]  save the Game view to Screenshots/<name>.png (960x540)
+  run <file.cs>      run an editor script (unity command script eval --file), but
+                     only when the Editor is free or the Play session is yours;
+                     use this instead of calling the Unity CLI directly, so a
+                     script never lands in another agent's Play or test run
   march [regions] [speed]
                      march test through the regions (default 2) at the speed
                      (default 6 m/s): enters Play if needed, starts
@@ -19,8 +23,9 @@ Run from anywhere:  python Tools/unity.py <command>
 Several agents share one Editor. Add  --as <name>  to every call (for example
 --as gpt1). Play Mode and test runs belong to the agent that started them:
 others get BUSY from check, test, smoke, play and stop until it is over, and
-should keep editing and try again in a minute. `stop --force` is only for a
-session that is clearly abandoned.
+should keep editing and try again in a minute. A Play session is meant to
+last 3 minutes; one that another agent has held for more than 8 is treated as
+abandoned and stopped by the next agent that needs the Editor.
 
 Exit code 0 means success; 1 means errors, failed tests or a busy editor.
 """
@@ -38,6 +43,7 @@ LOCK_FILE = os.path.join(PROJECT, "Logs", "agent-editor-lock.json")
 LOCK_LIFE = {"play": 45 * 60, "test": 15 * 60, "smoke": 10 * 60, "march": 30 * 60}
 MARCH_REPORT = os.path.join(PROJECT, "Logs", "world-march-last.txt")
 MARCH_WAIT = 20 * 60
+PLAY_LIMIT_MINUTES = 8.0
 MARCH_SUMMARY = ("[WorldMarch]", "ERROR", "frames ", "world work", "props:", "fragments:",
                  "regions generated", "walker:", "managed memory")
 AGENT = os.environ.get("UNITY_AGENT", "anon")
@@ -76,6 +82,18 @@ def busy_with_other(play_mode):
     if lock and lock.get("what") == "play" and play_mode == "stopped" and lock["minutes"] > 1.0:
         clear_lock()  # Play Mode ended some other way; the lock is a leftover.
         lock = None
+    if (lock and lock.get("what") == "play" and lock.get("owner") != AGENT
+            and lock["minutes"] > PLAY_LIMIT_MINUTES):
+        # Its agent died or forgot it: free the Editor instead of making everyone wait.
+        print("NOTE: stopping the Play session '%s' left running for %.0f min" % (
+            lock.get("owner"), lock["minutes"]))
+        run("editor.playmode", "stop")
+        for _ in range(40):
+            time.sleep(1.0)
+            if status().get("playMode") == "stopped":
+                break
+        clear_lock()
+        return ""
     if lock and lock.get("owner") != AGENT:
         return "'%s' has been running %s for %.0f min" % (
             lock.get("owner"), lock.get("what"), lock["minutes"])
@@ -440,6 +458,26 @@ def cmd_shot(name, width, height):
     return 1
 
 
+def cmd_run(path):
+    """Run an editor script only when it cannot land in another agent's session."""
+    full = path if os.path.isabs(path) else os.path.join(PROJECT, path)
+    if not os.path.isfile(full):
+        print("FAILED: no such script: " + path)
+        return 1
+    state = status()
+    other = busy_with_other(state.get("playMode"))
+    if other:
+        print("BUSY: %s; the script was not run, try again in a minute" % other)
+        return 1
+    relative = os.path.relpath(full, PROJECT).replace("\\", "/")
+    data = run("script", "eval", "--file", relative, timeout=120)
+    text = data.get("_raw") if isinstance(data, dict) and "_raw" in data else json.dumps(
+        data, ensure_ascii=False)
+    print((text or "")[:4000])
+    failed = isinstance(data, dict) and (data.get("success") is False or "error" in data)
+    return 1 if failed else 0
+
+
 def cmd_open():
     state = status()
     if state.get("status") != "ready":
@@ -472,7 +510,7 @@ def main(argv):
         del argv[at:at + 2]
     force = "--force" in argv
     argv = [a for a in argv if a != "--force"]
-    if not argv or argv[0] in ("-h", "--help", "help"):
+    if not argv or any(a in ("-h", "--help", "help") for a in argv):
         print(__doc__)
         return 0
     command, rest = argv[0], argv[1:]
@@ -494,6 +532,8 @@ def main(argv):
         regions = int(rest[0]) if rest else 2
         speed = float(rest[1]) if len(rest) > 1 else 6.0
         return cmd_march(regions, speed)
+    if command == "run" and rest:
+        return cmd_run(rest[0])
     if command == "status":
         return cmd_status()
     if command == "open":

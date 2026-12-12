@@ -27,7 +27,8 @@ Nazwa sekcji została dla zgodności z odwołaniami, ale agentów jest więcej. 
 
 - Do każdego wywołania `python Tools/unity.py` dodawaj swoje imię: `--as gpt1`, `--as cursor`, `--as claude`. Narzędzie pamięta, kto zaczął Play albo testy.
 - Gdy edytor jest zajęty przez kogoś innego, `check`, `test`, `smoke`, `play` i `stop` odpowiadają `BUSY` i nic nie robią. To nie błąd: pisz dalej kod i spróbuj ponownie za minutę. Nie omijaj tego surowym `unity command`.
-- Nie zatrzymuj cudzego Play. `stop --force` jest tylko dla sesji wyraźnie porzuconej (blokada sama wygasa po 45 minutach).
+- Nie zatrzymuj cudzego Play. `stop --force` jest tylko dla sesji wyraźnie porzuconej. Sesję Play trzymaną przez innego agenta dłużej niż 8 minut narzędzie zatrzymuje samo przy następnym wywołaniu, które potrzebuje edytora, więc po każdej sesji (także po błędzie) rób `stop`.
+- Skrypty edytora uruchamiaj tylko przez `python Tools/unity.py run <plik.cs> --as <imię>` (plik z `AgentScripts/`, treść metody zakończona `return ...;`). Polecenie odpowiada `BUSY` i nic nie robi, gdy edytor trzyma ktoś inny, więc skrypt nie wpadnie w cudzą sesję Play, test ani marsz. Nie wołaj `unity command script run` ani `script eval` bezpośrednio. Skrypt ma wracać od razu: bez czekania na stan gry.
 - Trzymaj Play krótko, zwykle do trzech minut. Dłuższy pomiar (np. marsz przez regiony) zapowiedz w „Wiadomościach”.
 - Marsz z pomiarem: `python Tools/unity.py march [regiony] [prędkość] --as <imię>` (domyślnie 2 regiony, 6 m/s). Bierze blokadę `march` na 30 minut (inni dostają `BUSY`), sam włącza i wyłącza Play, czeka na raport w `Logs/world-march-last.txt` (najwyżej 20 minut) i wypisuje jego podsumowanie.
 - Błąd kompilacji jednego agenta blokuje Play wszystkim. Po każdej porcji zmian uruchom `check` i popraw własne błędy od razu. Nie zostawiaj niekompilującego się kodu, nawet na chwilę przerwy.
