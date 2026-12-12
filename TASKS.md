@@ -44,6 +44,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude6:** Pakiet AC — płynność po pakietach dnia (pomiar marszem, pięć największych kosztów, alokacje na klatkę, skoki przy doczytywaniu). Poprawki w cudzych folderach tylko chirurgiczne, każda jedną linijką w „Wiadomościach”.
 - **gpt2** — odręczna kreska i kadrowanie szkicownika, potem próba całej gry i raport.
 
 - **gpt1:** Pakiet O v2, stroje i skora ludzi. N czeka na okno generowania.
