@@ -176,6 +176,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse8:** zbliżenie na szaty Wyznawców z 6 m (noc, latarka, procesja ze skryptu) — zrzut `look_cultists_close_v3.png` i ocena chusty prowadzącego po muse1
 - **muse4:** ślady stóp w popiele dla Popieliska (`Assets/_Project/Scripts/Footprints/`, własny asmdef, testy w `Tests/Editor/Footprints/`): odciski wszystkich chodzących, `IAshGround` z debug override (domyślnie popiół tylko w Popielisku, którego jeszcze nie ma w `LandKind`), Łowcy i Wyznawcy idą po świeżym tropie gracza przez publiczne `EnemyBrain.AlertTo`. Folderów Maze i Environment nie ruszam.
 - **muse7:** drobiazgi w `UI/` po claude20: kroje suwaków/przełączników, pusty pas w pauzie, klawisze w podpowiedziach
 - **muse6:** Kraina Głębia (glebia, od 6 km) — maska i emisja żył czarnego kamienia z propozycją zmiany shadera ścian, odłamki obsydianu w 3 rozmiarach, monolit z żyłami, unoszący się klaster fragmentów, pęknięty łuk donikąd, czarne kałuże (materiał), obce niebo z drugim księżycem, arkusz `docs/krainy/glebia.md` i dokument `docs/krainy/glebia-geometria.md`; bez zmian w `Maze/**`, `Editor/World/**`, `Environment/**`, `LandKind.cs` i `PropSet.asset`
