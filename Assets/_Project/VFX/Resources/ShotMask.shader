@@ -4,6 +4,7 @@ Shader "Hidden/ShotMask"
     {
         _BaseMap ("Particle", 2D) = "black" {}
         _BaseColor ("Tint", Color) = (1,1,1,1)
+        _Blood ("Blood atlas", Float) = 0
         _DstBlend ("Destination", Float) = 10
     }
     SubShader
@@ -23,6 +24,7 @@ Shader "Hidden/ShotMask"
             SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                half _Blood;
             CBUFFER_END
             struct Varyings
             {
@@ -40,6 +42,11 @@ Shader "Hidden/ShotMask"
             }
             half4 Frag(Varyings i) : SV_Target
             {
+                if (_Blood > 0)
+                {
+                    half4 stain = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv * .49 + .005);
+                    return half4(MixFog(stain.rgb * _BaseColor.rgb, i.fog), stain.a * _BaseColor.a);
+                }
                 half mask = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r;
                 return half4(MixFog(_BaseColor.rgb, i.fog), saturate(_BaseColor.a * sqrt(mask)));
             }

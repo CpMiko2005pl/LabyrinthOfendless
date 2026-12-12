@@ -8,6 +8,10 @@ namespace LabyrinthOfEndless.Weapons
     /// <summary>Short bursts and persistent marks have separate budgets. Marks follow moving doors.</summary>
     public sealed class ShotImpacts : MonoBehaviour
     {
+        public const int BloodLimit = 20;
+        private readonly Card[] _blood = new Card[BloodLimit];
+        private int _stain;
+        private Material _bloodMask;
         public const int MarkLimit = 40;
         public const int BurstLimit = 24;
         private readonly Card[] _marks = new Card[MarkLimit];
@@ -25,6 +29,9 @@ namespace LabyrinthOfEndless.Weapons
             pool._chips = Mask(shader, "dirt_02");
             pool._spark = Mask(shader, "dirt_01");
             pool._scar = Mask(shader, "scorch_01");
+            pool._bloodMask = Mask(shader, "Blood/blood_drops");
+            pool._bloodMask.SetFloat("_Blood", 1f);
+            pool.Build(pool._blood, "Blood stain");
             pool.Build(pool._marks, "Scar");
             pool.Build(pool._bursts, "Debris");
             return pool;
@@ -63,6 +70,7 @@ namespace LabyrinthOfEndless.Weapons
             Release(_chips);
             Release(_spark);
             Release(_scar);
+            Release(_bloodMask);
         }
 
         private static void Release(Material material)
@@ -73,7 +81,13 @@ namespace LabyrinthOfEndless.Weapons
 
         public void Play(ShotResult shot)
         {
-            if (!shot.HitSomething || shot.HitDamageable || !shot.Collider) return;
+            if (!shot.HitSomething) return;
+            if (shot.HitDamageable)
+            {
+                Blood(shot.Point, shot.Normal);
+                return;
+            }
+            if (!shot.Collider) return;
             Vector3 point = shot.Point;
             Vector3 normal = shot.Normal;
             if (WorldWater.IsInWater(point))
@@ -97,6 +111,17 @@ namespace LabyrinthOfEndless.Weapons
             Burst(point, normal, _dust, tint, .47f, .52f, .47f);
             Burst(point, normal, metal ? _spark : _chips,
                 metal ? new Color(5f, 2.2f, .55f) : tint, .32f, metal ? .14f : .26f, 1.5f);
+        }
+
+        private void Blood(Vector3 point, Vector3 normal)
+        {
+            Burst(point, normal, _bloodMask, new Color(2f, .8f, .8f), .46f, .27f, .85f);
+            Burst(point, normal, _chips, new Color(.52f, .012f, .018f), .62f, .35f, 1.45f);
+            if (!Physics.Raycast(point + Vector3.up * .1f, Vector3.down, out RaycastHit floor,
+                3f, GameLayers.GroundMask, QueryTriggerInteraction.Ignore) || WorldWater.IsInWater(floor.point))
+                return;
+            Mark(_blood, ref _stain, floor.transform, floor.point, floor.normal,
+                _bloodMask, Color.white, .55f);
         }
 
         private enum Surface { Stone, Wood, Metal }
@@ -148,6 +173,7 @@ namespace LabyrinthOfEndless.Weapons
         {
             if (!_view) { Destroy(gameObject); return; }
             Follow(_marks);
+            Follow(_blood);
             float dt = Time.deltaTime;
             foreach (Card card in _bursts)
             {
