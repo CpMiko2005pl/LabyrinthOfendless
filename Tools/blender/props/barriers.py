@@ -172,7 +172,7 @@ def place(ob, location, rotation):
 
 
 def hang(pieces, rnd):
-    """The broken lintel the post holds up: two split slabs sagging to the middle and three blocks on them."""
+    """The broken lintel the post holds up: two split slabs sagging to the middle and four blocks on them."""
     out = []
     slab = pieces["rubble_split_LOD0"]
     for k, side in enumerate((-1, 1)):
@@ -183,8 +183,8 @@ def hang(pieces, rnd):
         out.append(ob)
     for k, (x, z, src, size) in enumerate(((-1.25, 4.62, "rubble_ashlar_LOD0", (1.05, 0.7, 0.6)),
                                             (0.25, 4.38, "rubble_cube_LOD0", (0.72, 0.68, 0.62)),
-                                            (1.3, 4.7, "rubble_broken_LOD0", (0.95, 0.72, 0.58)),
-                                            (-0.35, 4.62, "rubble_chip_a_LOD0", (0.42, 0.32, 0.28)))):
+                                            (1.3, 4.64, "rubble_broken_LOD0", (0.95, 0.72, 0.58)),
+                                            (-0.35, 4.25, "rubble_chip_a_LOD0", (0.42, 0.32, 0.28)))):
         ob = copy_piece(pieces[src], f"Hang_{k + 2}", size, rnd)
         place(ob, V(x, rnd.uniform(-0.12, 0.12), z), (rnd.uniform(-0.1, 0.1), rnd.uniform(-0.2, 0.2), rnd.uniform(-0.3, 0.3)))
         out.append(ob)
@@ -305,5 +305,6 @@ def collapse_model():
         prop.preview([wood] + hanging + [heap], "barrier_collapse", view=(2.2, -2.0, 0.8), lens=22)
 
 
-gate_model()
+if "collapse-only" not in prop.args():
+    gate_model()
 collapse_model()
