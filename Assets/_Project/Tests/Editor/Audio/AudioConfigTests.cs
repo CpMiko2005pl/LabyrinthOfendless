@@ -93,6 +93,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             Assert.That(splashes, Is.SameAs(config.Steps(GroundSurface.Water)));
             Assert.That(splashes[0], Is.Not.SameAs(config.Steps(GroundSurface.Mud)[0]));
             Assert.That(splashes[0].length, Is.EqualTo(0.48f).Within(0.001f));
+            Object.DestroyImmediate(splashes[0]);
+            Assert.That(config.Steps(GroundSurface.Water)[0] != null, Is.True, "Rebuild unloaded splashes");
             Assert.That(config.LandingClips, Is.Not.Empty);
             Assert.That(config.GroundImpacts, Is.Not.Empty);
             Assert.That(config.StoneImpacts, Is.Not.Empty);

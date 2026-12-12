@@ -90,7 +90,9 @@ namespace LabyrinthOfEndless.Audio
         // Keep the soft impact of a wet step, then add a short spray and individual drops.
         public static AudioClip[] WadingSteps(AudioClip[] sources)
         {
-            if (s_wetSources == sources && s_wading != null) return s_wading;
+            // Unity can unload transient clips between EditMode runs without clearing statics.
+            if (s_wetSources == sources && s_wading != null && s_wading.Length > 0
+                && !System.Array.Exists(s_wading, clip => clip == null)) return s_wading;
             var clips = new List<AudioClip>();
             var random = new System.Random(1977);
             foreach (AudioClip source in sources)
