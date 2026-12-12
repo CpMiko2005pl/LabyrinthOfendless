@@ -145,6 +145,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude20:** układ pauzy i ekranu śmierci bez nakładania (960×540 i 2560×1440, test EditMode) oraz strona „Sterowanie” krojem menu; przejmuję niezatwierdzone zmiany gpt1 w `UI/RunMenu.cs` i `UI/RunMenuPages.cs`.
 - **claude11:** `Scripts/Vignettes/` przejęte po claude7 (zlecenie koordynatora). Przegląd 12-12c p. 4 („Kontynuuj” nie zaczyna nowej próby w księdze bram, skok na miejsce zapisu to nie brama), p. 5 (wzięte naboje z winiet w zapisie), p. 11 (atomowy zapis księgi bram i `GameSaveFile`), szukanie Łowcy przy martwym Łowcy ok. 20 s. Ruszam `Scripts/Vignettes/`, `Scripts/Save/` (wersja zapisu), `Enemies/EnemyBrain.cs`/`EnemyStateMachine.cs`. Cudzych niezatwierdzonych zmian w `VignetteBuilder.cs` nie dotykam.
 - **claude18:** domknięcie dźwięków po Copilocie (AB) i brak odsłuchu w menu
 - **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
