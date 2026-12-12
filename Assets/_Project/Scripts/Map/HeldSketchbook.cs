@@ -14,6 +14,7 @@ namespace LabyrinthOfEndless.Map
         private PistolController _weapon;
         private IPistolInputSource _input;
         private bool _showPistol;
+        private float _sway;
         private int _revision;
         private int _index;
         private SketchPage _shown;
@@ -53,9 +54,6 @@ namespace LabyrinthOfEndless.Map
             {
                 var sheet = new GameObject("Held field sketchbook");
                 sheet.transform.SetParent(_player.Camera.transform, false);
-                sheet.transform.localPosition = new Vector3(-.022f, -.055f, .325f);
-                sheet.transform.localRotation = Quaternion.Euler(12f, -5f, -4f);
-                sheet.transform.localScale = Vector3.one * .60f;
                 _drawing = sheet.AddComponent<SketchDrawing>();
             }
             _drawing.gameObject.SetActive(true);
@@ -67,6 +65,22 @@ namespace LabyrinthOfEndless.Map
             _weapon.InputSource = null;
             _showPistol = _weapon.ViewModel != null && _weapon.ViewModel.gameObject.activeSelf;
             if (_showPistol) _weapon.ViewModel.gameObject.SetActive(false);
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsOpen) return;
+            var motor = _player.Motor;
+            float walk = motor.IsGrounded ? Mathf.Clamp01(motor.PlanarSpeed / 3f) : 0f;
+            _sway = Mathf.MoveTowards(_sway, walk, Time.deltaTime * 5f);
+            float phase = (motor.StepCount % 2 + motor.StepProgress) * Mathf.PI;
+            float roll = _sway * Mathf.Sin(phase);
+            Transform sheet = _drawing.transform;
+            float distance = .325f / Mathf.Tan(_player.Camera.fieldOfView * .5f * Mathf.Deg2Rad);
+            sheet.localPosition = new Vector3(-.012f + .004f * roll,
+                -.094f + .002f * _sway * Mathf.Cos(phase * 2f), distance);
+            sheet.localRotation = Quaternion.Euler(10f, -3f, -3f + .8f * roll);
+            sheet.localScale = Vector3.one * .88f;
         }
 
         private void Refresh()

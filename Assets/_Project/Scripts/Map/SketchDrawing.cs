@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -20,6 +21,8 @@ namespace LabyrinthOfEndless.Map
         private static readonly int Lamp = Shader.PropertyToID("_Lamp");
         private Vector2 _center;
         private float _scale;
+        private uint _seed;
+        private SketchPage _framed;
 
         private void Awake()
         {
@@ -59,8 +62,23 @@ namespace LabyrinthOfEndless.Map
                 min = Vector2.Min(min, room.min - Vector2.one * .5f);
                 max = Vector2.Max(max, room.max - Vector2.one * .5f);
             }
-            _center = (min + max) * .5f;
-            _scale = Mathf.Min(.035f, .84f / (max.x - min.x + 2), .48f / (max.y - min.y + 2));
+            // Keep the frame still until a new discovery reaches the inner margin.
+            Vector2 half = new(.395f, .215f);
+            Vector2 extent = (max - min) * .5f;
+            float fit = Mathf.Min(half.x / Mathf.Max(1, extent.x), half.y / Mathf.Max(1, extent.y));
+            float step = Mathf.Floor(Mathf.Log(fit / .15f, 1.16f));
+            float scale = .15f * Mathf.Pow(1.16f, step);
+            Vector2 middle = (min + max) * .5f;
+            Vector2 drift = middle - _center;
+            if (_framed != page || scale != _scale ||
+                (Mathf.Abs(drift.x) + extent.x) * scale > .414f ||
+                (Mathf.Abs(drift.y) + extent.y) * scale > .228f)
+            {
+                _framed = page;
+                _center = middle;
+                _scale = scale;
+            }
+            _seed = (uint)(MazeWorld.Instance.Seed ^ page.region.x * 71993 ^ page.region.y * 193939);
             foreach (var link in page.links)
             {
                 var a = new Vector2(link.x % page.columns, link.x / page.columns);
@@ -92,21 +110,51 @@ namespace LabyrinthOfEndless.Map
             _mesh.RecalculateNormals();
         }
 
-        private Vector2 Project(Vector2 p) => (p - _center) * _scale;
+        private Vector2 Project(Vector2 p) => (p - _center) * _scale + Vector2.up * .016f;
 
-        private Vector2 PencilPoint(Vector2 p)
-        {
-            float wobble = Mathf.Min(.0016f, _scale * .085f);
-            return Project(p) + wobble * new Vector2(Mathf.Sin(p.x * 17 + p.y), Mathf.Cos(p.y * 13 + p.x));
-        }
-
+        // Local random stream, independent of visit order and of gameplay RNG.
         private void Stroke(Vector2 a, Vector2 b, float width)
         {
-            a = PencilPoint(a);
-            b = PencilPoint(b);
-            Vector2 axis = b - a;
-            Quad((a + b) * .5f, axis, Vector2.Perpendicular(axis).normalized * width,
-                180, 924, 246, 937, -.0007f);
+            uint state = _seed ^ (uint)(a.x * 2 + 1) * 73856093u ^ (uint)(a.y * 2 + 1) * 19349663u
+                ^ (uint)(b.x * 2 + 1) * 83492791u ^ (uint)(b.y * 2 + 1) * 2654435761u;
+            float Next()
+            {
+                state = unchecked(state * 1664525u + 1013904223u);
+                return (state >> 8) / 16777216f;
+            }
+
+            Vector2 start = Project(a);
+            Vector2 axis = Project(b) - start;
+            Vector2 normal = Vector2.Perpendicular(axis).normalized;
+            float shake = Mathf.Min(.0045f, _scale * .145f);
+            int passes = Next() < .32f ? 2 : 1;
+            int count = Mathf.Clamp(Mathf.CeilToInt(axis.magnitude / .009f), 3, 80);
+            for (int pass = 0; pass < passes; pass++)
+            {
+                float offset = pass == 0 ? 0f : (Next() < .5f ? -1 : 1) * shake;
+                float from = (.7f - 2f * Next()) * shake;
+                float to = axis.magnitude + (1.3f - 2f * Next()) * shake;
+                float bend = (Next() * 2 - 1) * shake;
+                float pressure = .6f + Next() * .6f;
+                float jitter = 0;
+                for (int j = 0; j <= count; j++)
+                {
+                    float t = (float)j / count;
+                    jitter = .55f * jitter + (Next() - .5f) * shake;
+                    pressure = .55f * pressure + .45f * (.5f + Next());
+                    Vector2 point = start + axis.normalized * Mathf.Lerp(from, to, t)
+                        + normal * (offset + bend * Mathf.Sin(Mathf.PI * t) + jitter);
+                    float radius = width * pressure * (pass == 0 ? .93f : .52f);
+                    if (j == 0 || j == count) radius *= .65f;
+                    int i = _vertices.Count;
+                    int x = 181 + Mathf.RoundToInt(t * 63);
+                    Vertex(point - normal * radius, -.0007f, x, 937);
+                    Vertex(point + normal * radius, -.0007f, x, 924);
+                    if (j == 0) continue;
+                    _indices.Add(i-2); _indices.Add(i-1); _indices.Add(i+1);
+                    _indices.Add(i-2); _indices.Add(i+1); _indices.Add(i);
+                }
+            }
         }
 
         private void Quad(Vector2 center, Vector2 x, Vector2 y, int left, int top, int right, int bottom, float z)

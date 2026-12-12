@@ -75,7 +75,10 @@ Shader "Labyrinth/Sketchbook"
                 // In deep shadow only the outline of the page remains distinguishable.
                 half contrast = smoothstep(.003h, .085h, Luminance(light));
                 if (i.page.z < 0)
-                    paper.rgb = lerp(paper.rgb, mark.rgb * .16h, saturate(mark.a * 1.65h) * contrast);
+                {
+                    half graphite = saturate(mark.a * 1.25h) * contrast;
+                    paper.rgb = lerp(paper.rgb, mark.rgb * .42h + paper.rgb * .075h, graphite);
+                }
                 return half4(paper.rgb * (light + .006h), 1);
             }
             ENDHLSL
