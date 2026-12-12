@@ -1,4 +1,5 @@
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Lands;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Maze.Decoration
@@ -9,6 +10,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
     /// get tufts in a narrow strip at the wall foot, more in corners and dead ends, so the
     /// paved middle stays clear. Ferns keep to the wall foot where it is shaded, mossy and
     /// damp, and spread over cisterns.
+    /// <para>
+    /// In a land with standing water (<see cref="RegionWater"/>) nothing of that grows in the
+    /// water, every plant stands at the height of the ground under it, there is less grass
+    /// (<see cref="LandProfile.GrassAmount"/>), and reeds grow in clumps along the banks, out
+    /// in the shallows and on the wet ground beside them.
+    /// </para>
     /// </summary>
     internal sealed class GroundCoverPlanner
     {
@@ -19,12 +26,16 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private readonly VegetationField _field;
         private readonly RegionData _region;
         private readonly VegetationSettings _settings;
+        private readonly RegionWater _water;
+        private readonly LandProfile _land;
 
         public GroundCoverPlanner(VegetationField field, VegetationSettings settings)
         {
             _field = field;
             _region = field.Region;
             _settings = settings;
+            _water = _region.Water;
+            _land = LandProfiles.Of(_region.Land);
         }
 
         public void Plan(RectInt tiles, FragmentVegetationPlan plan)
@@ -38,6 +49,10 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     {
                         PlanGrass(tx, ty, plan);
                         PlanFerns(tx, ty, plan);
+                        if (_water != null && _land.ReedRate > 0f)
+                        {
+                            PlanReeds(tx, ty, plan);
+                        }
                     }
                 }
             }
@@ -86,6 +101,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                     // The paved middle of a corridor is never planted, whatever the noise says.
                     if (corridor && wallDistance > _settings.GrassWallBand)
+                    {
+                        continue;
+                    }
+
+                    // No grass in standing water.
+                    if (InWater(x, z))
                     {
                         continue;
                     }
@@ -156,13 +177,14 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         }
                     }
 
+                    chance *= _land.GrassAmount;
                     if (roll >= chance || plan.GrassCards + cards > _settings.MaxGrassCardsPerFragment)
                     {
                         continue;
                     }
 
                     height *= 0.8f + 0.25f * vary;
-                    plan.GrassTufts.Add(new GroundPlant(new Vector3(x, 0f, z), height, cards, spread, pick,
+                    plan.GrassTufts.Add(new GroundPlant(new Vector3(x, Ground(x, z), z), height, cards, spread, pick,
                         _field.GroundOpenness(x, z), away, wallDistance, chamberIndex));
                     plan.GrassCards += cards;
                 }
@@ -207,7 +229,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     }
 
                     // Ferns keep a little further back, so their fronds only reach over the coping.
-                    if (_field.IsInBasin(x, z, chamberIndex, 0.3f))
+                    if (_field.IsInBasin(x, z, chamberIndex, 0.3f) || InWater(x, z))
                     {
                         continue;
                     }
@@ -246,11 +268,99 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                     float vary = (pick & 0xFF) * (1f / 255f);
                     int fronds = 7 + (int)(pick % 4u);
-                    plan.Ferns.Add(new GroundPlant(new Vector3(x, 0f, z), _settings.FernSize * (0.55f + 0.45f * vary), fronds, 0.03f, pick,
+                    plan.Ferns.Add(new GroundPlant(new Vector3(x, Ground(x, z), z), _settings.FernSize * (0.55f + 0.45f * vary), fronds, 0.03f, pick,
                         openness, away, wallDistance, chamberIndex));
                     plan.FernFronds += fronds;
                 }
             }
+        }
+
+        // Clumps of reeds: thickest where the ground slopes into the water, thinner out in it
+        // and on the wet ground within a couple of metres of it, gathered in patches by a slow
+        // noise so the banks are not lined evenly.
+        private void PlanReeds(int tx, int ty, FragmentVegetationPlan plan)
+        {
+            if (_region.IsHideoutRoomTile(tx, ty) || _region.IsHideoutDoorTile(tx, ty) || _region.IsGateTile(tx, ty))
+            {
+                return;
+            }
+
+            int chamberIndex = _region.GetChamberIndexAtTile(tx, ty);
+            float x0 = MazeMetrics.TileMin(tx);
+            float z0 = MazeMetrics.TileMin(ty);
+            int columns = Mathf.Max(1, Mathf.RoundToInt(MazeMetrics.TileSize(tx) / _settings.ReedCell));
+            int rows = Mathf.Max(1, Mathf.RoundToInt(MazeMetrics.TileSize(ty) / _settings.ReedCell));
+            float cellX = MazeMetrics.TileSize(tx) / columns;
+            float cellZ = MazeMetrics.TileSize(ty) / rows;
+            float deepest = -_land.FloodDepth + 0.03f;
+
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    uint hash = MazeHash.Hash(_field.FernSeed ^ ReedSalt, tx * CellsPerTileKey + column, ty * CellsPerTileKey + row);
+                    float x = x0 + (column + 0.15f + 0.7f * (hash & 0xFFFF) * ToUnit16) * cellX;
+                    float z = z0 + (row + 0.15f + 0.7f * (hash >> 16) * ToUnit16) * cellZ;
+
+                    float wallDistance = _field.WallDistance(x, z, out Vector2 away);
+                    if (wallDistance < 0.3f || _field.IsInBasin(x, z, chamberIndex, 0.4f))
+                    {
+                        continue;
+                    }
+
+                    float ground = _water.GroundHeight(x, z);
+                    float place;
+                    if (ground < 0f && ground > deepest)
+                    {
+                        place = 1f; // the slope of a bank
+                    }
+                    else if (ground < 0f)
+                    {
+                        place = 0.3f; // out in the water
+                    }
+                    else if (NearWater(x, z, 1.6f))
+                    {
+                        place = 0.45f; // wet ground beside it
+                    }
+                    else
+                    {
+                        continue;
+                    }
+
+                    float patch = VegetationField.Smooth01((_field.GrassPatch(x + 311f, z - 173f, 5f) - 0.35f) / 0.3f);
+                    uint pick = MazeHash.Hash(_field.FernSeed, unchecked((int)hash), 0x52454544);
+                    float roll = (pick >> 8) * ToUnit24;
+                    float vary = (pick & 0xFF) * (1f / 255f);
+                    int blades = 12 + (int)(pick % 10u);
+                    if (roll >= _land.ReedRate * place * patch || plan.ReedBlades + blades > _settings.MaxReedBladesPerFragment)
+                    {
+                        continue;
+                    }
+
+                    float height = _settings.ReedHeight * (0.6f + 0.4f * vary) * (place < 0.5f ? 0.85f : 1f);
+                    plan.Reeds.Add(new GroundPlant(new Vector3(x, ground, z), height, blades, _settings.ReedSpread * (0.6f + 0.6f * vary), pick,
+                        _field.GroundOpenness(x, z), away, wallDistance, chamberIndex));
+                    plan.ReedBlades += blades;
+                }
+            }
+        }
+
+        private const int ReedSalt = 0x5245454;
+
+        private float Ground(float x, float z)
+        {
+            return _water != null ? _water.GroundHeight(x, z) : 0f;
+        }
+
+        private bool InWater(float x, float z)
+        {
+            return _water != null && _water.WaterDepth(x, z) > 0f;
+        }
+
+        private bool NearWater(float x, float z, float reach)
+        {
+            return _water.GroundHeight(x + reach, z) < 0f || _water.GroundHeight(x - reach, z) < 0f
+                || _water.GroundHeight(x, z + reach) < 0f || _water.GroundHeight(x, z - reach) < 0f;
         }
     }
 }

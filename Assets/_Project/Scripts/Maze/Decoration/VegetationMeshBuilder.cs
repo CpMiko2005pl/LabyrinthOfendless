@@ -4,8 +4,9 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Maze.Decoration
 {
     /// <summary>
-    /// Turns a vegetation plan into the vertices of three meshes: ivy (leaf cards and vine
-    /// ribbons), grass (tufts of bent blade strips) and ferns (rosettes of arching fronds).
+    /// Turns a vegetation plan into the vertices of four meshes: ivy (leaf cards and vine
+    /// ribbons), grass (tufts of bent blade strips), ferns (rosettes of arching fronds) and
+    /// reeds (clumps of tall, nearly upright blades).
     /// Touches no Unity object, so it may run on a worker thread.
     /// <para>
     /// Vertex data is what Labyrinth/Foliage expects (Shaders/Include/LabyrinthFoliageInput.hlsl):
@@ -20,6 +21,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private const float StemTextureLength = 2f;
         private const float GroundSink = 0.03f;
         private const int FernSegments = 3;
+        private const int ReedSegments = 3;
 
         private readonly VegetationSettings _settings;
 
@@ -29,14 +31,24 @@ namespace LabyrinthOfEndless.Maze.Decoration
         }
 
         /// <summary>
-        /// Fills the three meshes from a plan. Positions are written relative to
-        /// <paramref name="origin"/>, the fragment's minimum corner in region space.
+        /// Fills the meshes from a plan. Positions are written relative to
+        /// <paramref name="origin"/>, the fragment's minimum corner in region space. Without
+        /// <paramref name="reeds"/> the reeds of the plan are left out.
         /// </summary>
-        public void Build(FragmentVegetationPlan plan, Vector3 origin, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns)
+        public void Build(FragmentVegetationPlan plan, Vector3 origin, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns,
+            FoliageMeshData reeds = null)
         {
             ivy.Clear();
             grass.Clear();
             ferns.Clear();
+            if (reeds != null)
+            {
+                reeds.Clear();
+                for (int i = 0; i < plan.Reeds.Count; i++)
+                {
+                    AddReed(reeds, plan.Reeds[i], origin);
+                }
+            }
 
             for (int i = 0; i < plan.IvyStems.Count; i++)
             {
@@ -209,6 +221,78 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     int index = mesh.AddVertex(spine - half, normal, widthAxis, TangentSign, color, uMin, v, volumeNormal, fadeOrder);
                     mesh.AddVertex(spine + half, normal, widthAxis, TangentSign, color, uMax, v, volumeNormal, fadeOrder);
 
+                    if (previous >= 0)
+                    {
+                        mesh.AddQuad(previous, previous + 1, index, index + 1);
+                    }
+
+                    previous = index;
+                }
+            }
+        }
+
+        // A clump of reeds: blades standing nearly upright from a small patch of ground (or of
+        // the bottom under the water), each leaning a little outward and some bowing over at
+        // the tip. Every blade is its own strip, so the clump has no crossed-card look.
+        private void AddReed(FoliageMeshData mesh, in GroundPlant clump, Vector3 origin)
+        {
+            var random = new MazeRandom(unchecked((int)clump.Seed), 3);
+            byte openness = FoliageVertex.PackUnit8(clump.Openness);
+            Vector3 centre = clump.Position - origin;
+            FoliageSprite[] blades = FoliageAtlas.ReedBlades;
+            float clumpRandom = random.NextFloat();
+
+            for (int blade = 0; blade < clump.Cards; blade++)
+            {
+                float angle = random.NextFloat() * Mathf.PI * 2f;
+                float radius = clump.Spread * Mathf.Sqrt(random.NextFloat());
+                var outward = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                Vector3 root = centre + outward * radius;
+
+                // The middle of the clump stands tallest.
+                float inner = 1f - 0.35f * (radius / Mathf.Max(0.01f, clump.Spread));
+                float height = clump.Height * inner * (0.7f + 0.3f * random.NextFloat());
+                FoliageSprite sprite = blades[random.Range(0, blades.Length)];
+                float width = Mathf.Clamp(height * (sprite.UMax - sprite.UMin) / (sprite.VMax - sprite.VMin) * _settings.ReedBladeWiden, 0.025f, 0.09f);
+
+                Vector3 lean = (outward + new Vector3(random.NextFloat() - 0.5f, 0f, random.NextFloat() - 0.5f) * 0.6f).normalized;
+                if (clump.WallDistance < 0.8f)
+                {
+                    lean = (lean + new Vector3(clump.AwayFromWall.x, 0f, clump.AwayFromWall.y) * 1.2f).normalized;
+                }
+
+                float bendFoot = 0.03f + 0.12f * random.NextFloat();
+                float droop = random.NextFloat();
+                float bendTip = bendFoot + 0.08f + (droop > 0.7f ? 0.9f * (droop - 0.7f) / 0.3f : 0.2f * droop);
+
+                // A blade twists a little about its own axis, so the flat side does not face one way.
+                float twist = random.NextFloat() * Mathf.PI;
+                Vector3 widthAxis = Vector3.Cross(Vector3.up, lean) * Mathf.Cos(twist) + lean * Mathf.Sin(twist);
+                widthAxis.y = 0f;
+                widthAxis.Normalize();
+                Vector3 half = widthAxis * (width * 0.5f);
+                Vector3 volumeNormal = (Vector3.up + outward * 0.35f).normalized;
+                byte cardRandom = FoliageVertex.PackUnit8(Mathf.Repeat(clumpRandom + (random.NextFloat() - 0.5f) * 0.12f, 1f));
+                float fadeOrder = random.NextFloat();
+
+                Vector3 spine = root + Vector3.down * GroundSink;
+                Vector3 direction = Vector3.up * Mathf.Cos(bendFoot) + lean * Mathf.Sin(bendFoot);
+                int previous = -1;
+                for (int row = 0; row <= ReedSegments; row++)
+                {
+                    float t = row / (float)ReedSegments;
+                    if (row > 0)
+                    {
+                        float bend = Mathf.Lerp(bendFoot, bendTip, (row - 0.5f) / ReedSegments);
+                        direction = Vector3.up * Mathf.Cos(bend) + lean * Mathf.Sin(bend);
+                        spine += direction * (height / ReedSegments);
+                    }
+
+                    Vector3 normal = Vector3.Cross(direction, widthAxis);
+                    var color = new Color32(openness, cardRandom, FoliageVertex.PackUnit8(t), FoliageVertex.PackUnit8(Mathf.Pow(t, 1.6f)));
+                    float v = Mathf.Lerp(sprite.VMin, sprite.VMax, t);
+                    int index = mesh.AddVertex(spine - half, normal, widthAxis, TangentSign, color, sprite.UMin, v, volumeNormal, fadeOrder);
+                    mesh.AddVertex(spine + half, normal, widthAxis, TangentSign, color, sprite.UMax, v, volumeNormal, fadeOrder);
                     if (previous >= 0)
                     {
                         mesh.AddQuad(previous, previous + 1, index, index + 1);

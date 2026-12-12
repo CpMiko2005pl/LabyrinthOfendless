@@ -58,6 +58,21 @@ namespace LabyrinthOfEndless.Maze.Decoration
             new FoliageSprite(SourceSize, 1663, 244, 1963, 1866, 1712),
         };
 
+        /// <summary>
+        /// Foliage006: seven long straight blades, tips up, cut foot at the bottom (the two
+        /// branching stems right of them are left out). Drawn tall and dark they are reeds.
+        /// </summary>
+        public static readonly FoliageSprite[] ReedBlades =
+        {
+            new FoliageSprite(SourceSize, 160, 110, 226, 1962, 175),
+            new FoliageSprite(SourceSize, 431, 14, 494, 884, 473),
+            new FoliageSprite(SourceSize, 455, 995, 529, 2032, 504),
+            new FoliageSprite(SourceSize, 782, 42, 842, 916, 812),
+            new FoliageSprite(SourceSize, 787, 1036, 848, 1995, 816),
+            new FoliageSprite(SourceSize, 1030, 1063, 1139, 2008, 1109),
+            new FoliageSprite(SourceSize, 1085, 31, 1130, 942, 1123),
+        };
+
         /// <summary>fern_02: five fronds, tips up, stalk at the bottom.</summary>
         public static readonly FoliageSprite[] FernFronds =
         {

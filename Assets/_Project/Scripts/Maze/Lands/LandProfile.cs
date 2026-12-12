@@ -80,6 +80,15 @@ namespace LabyrinthOfEndless.Maze.Lands
 
         public float WaterRipples { get; set; } = 0.35f;
 
+        /// <summary>Strength of the sky in the water (Labyrinth/Water _ReflectionStrength).</summary>
+        public float WaterReflection { get; set; } = 0.6f;
+
+        /// <summary>Strength of the sun's glint on the water.</summary>
+        public float WaterGlint { get; set; } = 3f;
+
+        /// <summary>Share of the sky reflection left where the walls hide the sky.</summary>
+        public float WaterSkyOcclusion { get; set; } = 0.25f;
+
         // ---- Vegetation ----
 
         /// <summary>Multiplies the chance of every tuft of ordinary grass.</summary>
@@ -147,6 +156,9 @@ namespace LabyrinthOfEndless.Maze.Lands
             Set(material, "_Absorption", WaterAbsorption);
             Set(material, "_Opacity", WaterOpacity);
             Set(material, "_RippleStrength", WaterRipples);
+            Set(material, "_ReflectionStrength", WaterReflection);
+            Set(material, "_SpecularStrength", WaterGlint);
+            Set(material, "_SkyOcclusionFloor", WaterSkyOcclusion);
         }
 
         private static void Multiply(Material material, string name, Color tint)

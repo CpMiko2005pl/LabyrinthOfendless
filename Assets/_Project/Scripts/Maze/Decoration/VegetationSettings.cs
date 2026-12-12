@@ -134,6 +134,23 @@ namespace LabyrinthOfEndless.Maze.Decoration
         /// <summary>No fern is planted once a fragment holds this many.</summary>
         public int MaxFernsPerFragment = 600;
 
+        // ---- Reeds (lands with standing water) ----
+
+        /// <summary>Side of the cell that can hold one clump of reeds, in metres.</summary>
+        public float ReedCell = 1f;
+
+        /// <summary>Tallest clump of reeds, in metres.</summary>
+        public float ReedHeight = 1.7f;
+
+        /// <summary>Radius of the patch a clump of reeds grows from, in metres.</summary>
+        public float ReedSpread = 0.3f;
+
+        /// <summary>How much wider a reed blade is drawn than in the atlas.</summary>
+        public float ReedBladeWiden = 0.8f;
+
+        /// <summary>No clump is planted once the reeds of a fragment hold this many blades.</summary>
+        public int MaxReedBladesPerFragment = 9000;
+
         /// <summary>The values the game uses.</summary>
         public static VegetationSettings Default { get; } = new VegetationSettings();
     }

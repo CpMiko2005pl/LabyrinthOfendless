@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Building;
+using LabyrinthOfEndless.Maze.Decoration;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Lands;
 using LabyrinthOfEndless.Maze.Runtime;
@@ -269,6 +270,52 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             }
 
             Assert.That(wetFragments, Is.GreaterThan(region.FragmentsX * region.FragmentsY / 3));
+        }
+
+        [Test]
+        public void ReedsGrowByTheWater_AndNoGrassGrowsInIt()
+        {
+            RegionData region = s_marshes[0].Region;
+            RegionWater water = region.Water;
+            var planner = new VegetationPlanner(region, VegetationSettings.Default);
+            int reeds = 0;
+            int reedsInWater = 0;
+            int grass = 0;
+            for (int fy = 0; fy < region.FragmentsY; fy++)
+            {
+                for (int fx = 0; fx < region.FragmentsX; fx++)
+                {
+                    FragmentVegetationPlan plan = planner.Plan(fx, fy);
+                    foreach (GroundPlant tuft in plan.GrassTufts)
+                    {
+                        grass++;
+                        Assert.That(water.WaterDepth(tuft.Position.x, tuft.Position.z), Is.Zero, "grass in the water");
+                        Assert.That(tuft.Position.y, Is.EqualTo(water.GroundHeight(tuft.Position.x, tuft.Position.z)).Within(1e-4f));
+                    }
+
+                    foreach (GroundPlant fern in plan.Ferns)
+                    {
+                        Assert.That(water.WaterDepth(fern.Position.x, fern.Position.z), Is.Zero, "a fern in the water");
+                    }
+
+                    foreach (GroundPlant clump in plan.Reeds)
+                    {
+                        reeds++;
+                        reedsInWater += water.WaterDepth(clump.Position.x, clump.Position.z) > 0f ? 1 : 0;
+                        Assert.That(clump.Position.y, Is.EqualTo(water.GroundHeight(clump.Position.x, clump.Position.z)).Within(1e-4f), "reeds stand on the bottom");
+                        Assert.That(region.IsHideoutRoomTile(MazeMetrics.WorldToTile(clump.Position.x), MazeMetrics.WorldToTile(clump.Position.z)), Is.False);
+                    }
+                }
+            }
+
+            Assert.That(reeds, Is.GreaterThan(500), "a marsh region is full of reeds");
+            Assert.That(reedsInWater, Is.GreaterThan(reeds / 3), "most reeds stand in the water");
+            Assert.That(grass, Is.GreaterThan(0));
+
+            // The same region in the Overgrown Walls grows no reeds at all.
+            RegionData overgrown = RegionGenerator.Generate(Seed);
+            FragmentVegetationPlan home = new VegetationPlanner(overgrown, VegetationSettings.Default).Plan(3, 3);
+            Assert.That(home.Reeds, Is.Empty);
         }
 
         private static void AssertTileDry(RegionData region, int tx, int ty)

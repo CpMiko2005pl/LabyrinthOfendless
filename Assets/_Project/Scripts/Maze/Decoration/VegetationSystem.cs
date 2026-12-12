@@ -59,6 +59,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private float _ivyRange;
         private float _grassRange;
         private float _fernRange;
+        private float _reedRange;
 
         private sealed class Job
         {
@@ -70,6 +71,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             public FoliageMeshData Ivy;
             public FoliageMeshData Grass;
             public FoliageMeshData Ferns;
+            public FoliageMeshData Reeds;
             public double Milliseconds;
             public Exception Error;
             public volatile bool Cancelled;
@@ -114,7 +116,9 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         public int FernTriangles { get; private set; }
 
-        public int TriangleCount => IvyTriangles + GrassTriangles + FernTriangles;
+        public int ReedTriangles { get; private set; }
+
+        public int TriangleCount => IvyTriangles + GrassTriangles + FernTriangles + ReedTriangles;
 
         public int VertexCount { get; private set; }
 
@@ -172,6 +176,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             system._ivyRange = materials.IvyMaterial.GetFloat(s_fadeEndId);
             system._grassRange = materials.GrassMaterial.GetFloat(s_fadeEndId);
             system._fernRange = materials.FernMaterial.GetFloat(s_fadeEndId);
+            system._reedRange = materials.ReedMaterial != null ? materials.ReedMaterial.GetFloat(s_fadeEndId) : 0f;
             system._focus = world.transform.position;
 
             var pool = new GameObject(PoolObjectName);
@@ -245,11 +250,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 job.Ivy = Rent();
                 job.Grass = Rent();
                 job.Ferns = Rent();
+                job.Reeds = Rent();
             }
 
             var planner = new VegetationPlanner(region, _settings);
             var builder = new VegetationMeshBuilder(_settings);
-            builder.Build(planner.Plan(coordinates.x, coordinates.y), job.Origin, job.Ivy, job.Grass, job.Ferns);
+            builder.Build(planner.Plan(coordinates.x, coordinates.y), job.Origin, job.Ivy, job.Grass, job.Ferns, job.Reeds);
             _jobs.Add(root, job);
             Finish(job);
             _byRoot.TryGetValue(root, out FragmentVegetation vegetation);
@@ -284,6 +290,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 IvyTriangles -= vegetation.IvyTriangles;
                 GrassTriangles -= vegetation.GrassTriangles;
                 FernTriangles -= vegetation.FernTriangles;
+                ReedTriangles -= vegetation.ReedTriangles;
                 VertexCount -= vegetation.VertexCount;
                 vegetation.Unbind();
                 vegetation.transform.SetParent(_poolRoot, false);
@@ -357,6 +364,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     job.Ivy = Rent();
                     job.Grass = Rent();
                     job.Ferns = Rent();
+                    job.Reeds = Rent();
                 }
 
                 var watch = Stopwatch.StartNew();
@@ -377,7 +385,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         }
 
                         planner.Plan(job.Coordinates.x, job.Coordinates.y, plan);
-                        builder.Build(plan, job.Origin, job.Ivy, job.Grass, job.Ferns);
+                        builder.Build(plan, job.Origin, job.Ivy, job.Grass, job.Ferns, job.Reeds);
                     }
                 }
                 catch (Exception exception)
@@ -484,7 +492,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 {
                     Debug.LogException(job.Error);
                 }
-                else if (wanted && !(job.Ivy.IsEmpty && job.Grass.IsEmpty && job.Ferns.IsEmpty))
+                else if (wanted && !(job.Ivy.IsEmpty && job.Grass.IsEmpty && job.Ferns.IsEmpty && job.Reeds.IsEmpty))
                 {
                     FragmentVegetation vegetation;
                     if (_free.Count > 0)
@@ -498,13 +506,14 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     }
 
                     vegetation.transform.SetParent(job.Root, false);
-                    vegetation.Bind(job.Coordinates, job.Ivy, job.Grass, job.Ferns, _materials, IvyCastsShadows);
+                    vegetation.Bind(job.Coordinates, job.Ivy, job.Grass, job.Ferns, job.Reeds, _materials, IvyCastsShadows);
 
                     _byRoot.Add(job.Root, vegetation);
                     _built.Add(vegetation);
                     IvyTriangles += vegetation.IvyTriangles;
                     GrassTriangles += vegetation.GrassTriangles;
                     FernTriangles += vegetation.FernTriangles;
+                    ReedTriangles += vegetation.ReedTriangles;
                     VertexCount += vegetation.VertexCount;
                 }
             }
@@ -519,6 +528,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 _buffers.Push(job.Ivy);
                 _buffers.Push(job.Grass);
                 _buffers.Push(job.Ferns);
+                _buffers.Push(job.Reeds);
             }
         }
 
@@ -533,6 +543,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 SetVisible(vegetation.IvyRenderer, distance < _ivyRange);
                 SetVisible(vegetation.GrassRenderer, distance < _grassRange);
                 SetVisible(vegetation.FernRenderer, distance < _fernRange);
+                SetVisible(vegetation.ReedRenderer, distance < _reedRange);
             }
         }
 

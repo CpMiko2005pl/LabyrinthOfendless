@@ -19,6 +19,9 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         public List<GroundPlant> Ferns { get; } = new List<GroundPlant>(256);
 
+        /// <summary>Clumps of reeds in and beside standing water; <see cref="GroundPlant.Cards"/> is the number of blades.</summary>
+        public List<GroundPlant> Reeds { get; } = new List<GroundPlant>(256);
+
         /// <summary>Number of vines started (hanging, climbing and free).</summary>
         public int IvyStrands { get; internal set; }
 
@@ -28,15 +31,20 @@ namespace LabyrinthOfEndless.Maze.Decoration
         /// <summary>Sum of <see cref="GroundPlant.Cards"/> over the ferns.</summary>
         public int FernFronds { get; internal set; }
 
+        /// <summary>Sum of <see cref="GroundPlant.Cards"/> over the reed clumps.</summary>
+        public int ReedBlades { get; internal set; }
+
         public void Clear()
         {
             IvyLeaves.Clear();
             IvyStems.Clear();
             GrassTufts.Clear();
             Ferns.Clear();
+            Reeds.Clear();
             IvyStrands = 0;
             GrassCards = 0;
             FernFronds = 0;
+            ReedBlades = 0;
         }
 
         /// <summary>Hash of everything planted; equal plans have equal hashes.</summary>
@@ -61,6 +69,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
             hash = Mix(hash, GrassTufts);
             hash = Mix(hash, Ferns);
+            hash = Mix(hash, Reeds);
             return hash;
         }
 

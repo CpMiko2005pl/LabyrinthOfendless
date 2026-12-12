@@ -14,6 +14,7 @@ namespace LabyrinthOfEndless.Environment
         {
             FogScale = 1f,
             FogResponse = 1f,
+            GroundFogShare = 1f,
             FogTint = Color.white,
             LightTint = Color.white,
             LightIntensity = 1f,
@@ -27,8 +28,9 @@ namespace LabyrinthOfEndless.Environment
         /// </summary>
         public static readonly LandAtmosphere Marsh = new LandAtmosphere
         {
-            FogScale = 5.6f,
+            FogScale = 8.4f,
             FogResponse = 0.45f,
+            GroundFogShare = 0.35f,
             FogTint = new Color(0.86f, 0.95f, 0.88f, 1f),
             LightTint = new Color(0.92f, 1.0f, 0.94f, 1f),
             LightIntensity = 0.8f,

@@ -341,7 +341,7 @@ namespace LabyrinthOfEndless.Environment
             WeatherSky.Apply(ref _state, look);
             LandAtmosphere land = _land.Current;
             land.ApplyTo(ref _state);
-            _fog = FogModel.Evaluate(land.FogMultiplier(_state.FogScale * FogModel.Drift(_elapsed) * look.Fog, _fogPreset));
+            _fog = land.Fog(_state.FogScale * FogModel.Drift(_elapsed) * look.Fog, _fogPreset);
 
             float flash = _weather != null ? _weather.Flash : 0f;
             Vector3 flashDirection = _weather != null ? _weather.FlashDirection : Vector3.up;

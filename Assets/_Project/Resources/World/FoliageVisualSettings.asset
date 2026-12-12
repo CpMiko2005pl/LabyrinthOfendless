@@ -15,3 +15,4 @@ MonoBehaviour:
   _ivyMaterial: {fileID: 2100000, guid: c15e0cb8c154c8f488f93c7cfad0d0f2, type: 2}
   _grassMaterial: {fileID: 2100000, guid: 7e64cd573d7cd85489ac1b57df4ebb5d, type: 2}
   _fernMaterial: {fileID: 2100000, guid: a0ffa608dccc84247aad606d6e1f9e10, type: 2}
+  _reedMaterial: {fileID: 2100000, guid: ffbc6fd1241d86d4e827b7b3c4f1b3b3, type: 2}

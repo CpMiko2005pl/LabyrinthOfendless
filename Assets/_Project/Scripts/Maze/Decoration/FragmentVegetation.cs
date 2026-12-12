@@ -4,11 +4,11 @@ using UnityEngine.Rendering;
 namespace LabyrinthOfEndless.Maze.Decoration
 {
     /// <summary>
-    /// The vegetation of one built fragment: up to three meshes (ivy, grass, ferns) on child
+    /// The vegetation of one built fragment: up to four meshes (ivy, grass, ferns, reeds) on child
     /// objects of the fragment's Vegetation object. It has no colliders, so neither physics
     /// nor the NavMesh know about it.
     /// <para>
-    /// The object and its three parts are made once and reused: when its fragment is released
+    /// The object and its parts are made once and reused: when its fragment is released
     /// it goes back to the pool of the <see cref="VegetationSystem"/> and is filled again for
     /// another fragment. Only the meshes are new each time, because they are uploaded without
     /// a copy in main memory and such a mesh cannot be written again.
@@ -17,9 +17,9 @@ namespace LabyrinthOfEndless.Maze.Decoration
     [DisallowMultipleComponent]
     public sealed class FragmentVegetation : MonoBehaviour
     {
-        private const int PartCount = 3;
+        private const int PartCount = 4;
 
-        private static readonly string[] s_partNames = { "Ivy", "Grass", "Ferns" };
+        private static readonly string[] s_partNames = { "Ivy", "Grass", "Ferns", "Reeds" };
 
         private readonly Mesh[] _meshes = new Mesh[PartCount];
         private readonly MeshRenderer[] _renderers = new MeshRenderer[PartCount];
@@ -37,13 +37,18 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         public MeshRenderer FernRenderer => _used[2] ? _renderers[2] : null;
 
+        /// <summary>The reeds of a land with standing water, or null where none grow.</summary>
+        public MeshRenderer ReedRenderer => _used[3] ? _renderers[3] : null;
+
         public int IvyTriangles { get; private set; }
 
         public int GrassTriangles { get; private set; }
 
         public int FernTriangles { get; private set; }
 
-        public int TriangleCount => IvyTriangles + GrassTriangles + FernTriangles;
+        public int ReedTriangles { get; private set; }
+
+        public int TriangleCount => IvyTriangles + GrassTriangles + FernTriangles + ReedTriangles;
 
         public int VertexCount { get; private set; }
 
@@ -52,7 +57,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         /// <summary>Fills the object for a fragment. It must already be parented to the fragment's root.</summary>
         internal void Bind(Vector2Int coordinates, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns,
-            FoliageVisualSettings materials, bool ivyCastsShadows)
+            FoliageMeshData reeds, FoliageVisualSettings materials, bool ivyCastsShadows)
         {
             Coordinates = coordinates;
             _localBounds = new Bounds(Vector3.zero, Vector3.zero);
@@ -61,11 +66,13 @@ namespace LabyrinthOfEndless.Maze.Decoration
             SetPart(0, ivy, materials.IvyMaterial, ivyCastsShadows, ref any);
             SetPart(1, grass, materials.GrassMaterial, false, ref any);
             SetPart(2, ferns, materials.FernMaterial, false, ref any);
+            SetPart(3, materials.ReedMaterial != null ? reeds : null, materials.ReedMaterial, false, ref any);
 
             IvyTriangles = ivy.TriangleCount;
             GrassTriangles = grass.TriangleCount;
             FernTriangles = ferns.TriangleCount;
-            VertexCount = ivy.VertexCount + grass.VertexCount + ferns.VertexCount;
+            ReedTriangles = _used[3] ? reeds.TriangleCount : 0;
+            VertexCount = ivy.VertexCount + grass.VertexCount + ferns.VertexCount + (_used[3] ? reeds.VertexCount : 0);
         }
 
         /// <summary>Empties the object before it goes back to the pool and frees its meshes.</summary>
@@ -86,12 +93,13 @@ namespace LabyrinthOfEndless.Maze.Decoration
             IvyTriangles = 0;
             GrassTriangles = 0;
             FernTriangles = 0;
+            ReedTriangles = 0;
             VertexCount = 0;
         }
 
         private void SetPart(int index, FoliageMeshData data, Material material, bool castShadows, ref bool any)
         {
-            if (data.IsEmpty)
+            if (data == null || data.IsEmpty)
             {
                 _used[index] = false;
                 if (_renderers[index] != null)

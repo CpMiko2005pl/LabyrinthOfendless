@@ -61,12 +61,23 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>The fog for a density multiplier (time of day x preset x drift).</summary>
         public static FogState Evaluate(float scale)
         {
+            return Evaluate(scale, scale);
+        }
+
+        /// <summary>
+        /// The fog for a density multiplier of the air and another of the ground fog; a land
+        /// whose fog fills the whole air rather than lying on the ground thickens the first
+        /// more than the second.
+        /// </summary>
+        public static FogState Evaluate(float scale, float groundScale)
+        {
             scale = Mathf.Max(scale, 0.01f);
+            groundScale = Mathf.Max(groundScale, 0.01f);
             var fog = new FogState
             {
                 DistanceDensity = BaseDistanceDensity * scale,
                 // The ground fog answers more strongly than the air above it.
-                HeightDensity = BaseHeightDensity * Mathf.Pow(scale, 1.6f),
+                HeightDensity = BaseHeightDensity * Mathf.Pow(groundScale, 1.6f),
                 HeightFalloff = 1f / HeightScale,
                 SkyLayer = SkyLayer,
             };

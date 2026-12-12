@@ -96,6 +96,23 @@ namespace LabyrinthOfEndless.Editor.World
                     ("_FadeStart", 35f), ("_FadeEnd", 85f),
                 },
             },
+            new Plant
+            {
+                // Reeds of the Misty Marshes: long grass blades drawn tall, darker and more
+                // olive, yellowing at the tips, swaying slowly.
+                Name = "Reed",
+                ColorFile = SourceFolder + "/Foliage006/Foliage006_2K-JPG_Color.jpg",
+                OpacityFile = SourceFolder + "/Foliage006/Foliage006_2K-JPG_Opacity.jpg",
+                NormalFile = SourceFolder + "/Foliage006/Foliage006_2K-JPG_NormalGL.jpg",
+                Colors = new[] { ("_Tint", new Color(0.36f, 0.42f, 0.22f)), ("_DryColor", new Color(0.58f, 0.52f, 0.32f)) },
+                Floats = new[]
+                {
+                    ("_Cutoff", 0.4f), ("_NormalBend", 0.55f), ("_BaseOcclusion", 0.6f), ("_DryAmount", 0.4f),
+                    ("_Variation", 0.35f), ("_Translucency", 0.45f), ("_Smoothness", 0.15f), ("_WetSmoothness", 0.45f), ("_Saturation", 0.6f),
+                    ("_SwayAmplitude", 0.16f), ("_SwayFrequency", 1.1f), ("_FlutterAmplitude", 0.004f), ("_WindSurfaceLock", 0f),
+                    ("_FadeStart", 40f), ("_FadeEnd", 90f),
+                },
+            },
         };
 
         [MenuItem(MenuPath, priority = 21)]
@@ -169,6 +186,7 @@ namespace LabyrinthOfEndless.Editor.World
             settings.IvyMaterial = materials[0];
             settings.GrassMaterial = materials[1];
             settings.FernMaterial = materials[2];
+            settings.ReedMaterial = materials[3];
             EditorUtility.SetDirty(settings);
 
             AssetDatabase.SaveAssets();

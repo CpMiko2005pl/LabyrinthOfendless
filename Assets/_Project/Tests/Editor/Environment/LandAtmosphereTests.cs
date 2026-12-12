@@ -17,7 +17,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
         {
             AtmosphereState state = DayCycle.Evaluate(time);
             float ambient = state.FogScale * drift * WeatherModel.LookOf(weather).Fog;
-            return FogModel.Evaluate(land.FogMultiplier(ambient, FogModel.PresetScale(preset))).Visibility;
+            return land.Fog(ambient, FogModel.PresetScale(preset)).Visibility;
         }
 
         [Test]

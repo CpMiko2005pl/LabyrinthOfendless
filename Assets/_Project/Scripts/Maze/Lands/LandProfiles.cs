@@ -36,15 +36,20 @@ namespace LabyrinthOfEndless.Maze.Lands
             LeavesAtWalls = 0.35f,
             SunkTint = new Color(0.62f, 0.70f, 0.46f, 1f),
 
-            WaterDeep = new Color(0.030f, 0.036f, 0.024f, 1f),
-            WaterShallow = new Color(0.085f, 0.095f, 0.055f, 1f),
-            WaterAbsorption = 7f,
-            WaterOpacity = 0.95f,
+            // Murky, nearly opaque even a hand deep, and dull: in the fog a bright sky
+            // reflection would turn the water the colour of the air.
+            WaterDeep = new Color(0.020f, 0.024f, 0.016f, 1f),
+            WaterShallow = new Color(0.050f, 0.055f, 0.035f, 1f),
+            WaterAbsorption = 18f,
+            WaterOpacity = 0.97f,
             WaterRipples = 0.25f,
+            WaterReflection = 0.3f,
+            WaterGlint = 1.5f,
+            WaterSkyOcclusion = 0.15f,
 
             GrassAmount = 0.25f,
             IvyThresholdShift = 0.05f,
-            ReedRate = 0.55f,
+            ReedRate = 0.85f,
         };
 
         /// <summary>The profile of a land.</summary>

@@ -20,6 +20,13 @@ namespace LabyrinthOfEndless.Environment
         /// </summary>
         public float FogResponse;
 
+        /// <summary>
+        /// How much of the land's extra fog goes into the ground fog as well as the air: 1 all
+        /// of it (as time of day and weather do), 0 none. Fog that hangs in the whole air keeps
+        /// the wall beside the player clear while the corridor ahead fades out within metres.
+        /// </summary>
+        public float GroundFogShare;
+
         /// <summary>Multiplies the colour of the fog, the horizon and the ground below it.</summary>
         public Color FogTint;
 
@@ -44,6 +51,7 @@ namespace LabyrinthOfEndless.Environment
             {
                 FogScale = Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(a.FogScale, 0.01f)), Mathf.Log(Mathf.Max(b.FogScale, 0.01f)), t)),
                 FogResponse = Mathf.Lerp(a.FogResponse, b.FogResponse, t),
+                GroundFogShare = Mathf.Lerp(a.GroundFogShare, b.GroundFogShare, t),
                 FogTint = Color.Lerp(a.FogTint, b.FogTint, t),
                 LightTint = Color.Lerp(a.LightTint, b.LightTint, t),
                 LightIntensity = Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(a.LightIntensity, 0.01f)), Mathf.Log(Mathf.Max(b.LightIntensity, 0.01f)), t)),
@@ -65,6 +73,19 @@ namespace LabyrinthOfEndless.Environment
             float weight = Mathf.Clamp01(Mathf.Log(preset / thin) / Mathf.Log(1f / thin));
             float land = Mathf.Max(FogScale, 0.01f) * Mathf.Pow(ambient, FogResponse);
             return preset * Mathf.Exp(Mathf.Lerp(Mathf.Log(ambient), Mathf.Log(land), weight));
+        }
+
+        /// <summary>
+        /// The fog for the product <paramref name="ambient"/> of time of day, weather and drift
+        /// and the preset gameplay asked for: <see cref="FogMultiplier"/> in the air, and in the
+        /// ground fog only <see cref="GroundFogShare"/> of what the land adds (in the logarithm).
+        /// </summary>
+        public FogState Fog(float ambient, float preset)
+        {
+            float total = FogMultiplier(ambient, preset);
+            float extra = Mathf.Max(total / Mathf.Max(ambient * preset, 1e-4f), 1e-3f);
+            float ground = total / Mathf.Pow(extra, 1f - Mathf.Clamp01(GroundFogShare));
+            return FogModel.Evaluate(total, ground);
         }
 
         /// <summary>Applies the tints and the light of the land to the state of a time of day.</summary>

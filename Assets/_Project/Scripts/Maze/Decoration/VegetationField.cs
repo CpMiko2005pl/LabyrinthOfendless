@@ -33,6 +33,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private readonly int _grassSeed;
         private readonly int _fernSeed;
         private readonly int _dampSeed;
+        private readonly float _ivyShift;
 
         public VegetationField(RegionData region, VegetationSettings settings)
         {
@@ -44,6 +45,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             _grassSeed = MazeHash.Combine(region.Seed, GrassSalt);
             _fernSeed = MazeHash.Combine(region.Seed, FernSalt);
             _dampSeed = MazeHash.Combine(region.Seed, DampSalt);
+            _ivyShift = Lands.LandProfiles.Of(region.Land).IvyThresholdShift;
 
             _pools = new Props.WaterPool[region.Chambers.Count];
             for (int i = 0; i < _pools.Length; i++)
@@ -359,7 +361,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 bonus += StartIvyBonus * (1f - steps / (float)StartIvySteps);
             }
 
-            return Smooth01((patch + bonus - _settings.IvyThreshold) / _settings.IvyRamp);
+            return Smooth01((patch + bonus - _settings.IvyThreshold - _ivyShift) / _settings.IvyRamp);
         }
 
         /// <summary>Slow noise that breaks the grass into patches, 0..1.</summary>

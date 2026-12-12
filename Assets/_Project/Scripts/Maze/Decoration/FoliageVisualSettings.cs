@@ -20,12 +20,19 @@ namespace LabyrinthOfEndless.Maze.Decoration
         [SerializeField] private Material _ivyMaterial;
         [SerializeField] private Material _grassMaterial;
         [SerializeField] private Material _fernMaterial;
+        [SerializeField] private Material _reedMaterial;
 
         public Material IvyMaterial { get => _ivyMaterial; set => _ivyMaterial = value; }
 
         public Material GrassMaterial { get => _grassMaterial; set => _grassMaterial = value; }
 
         public Material FernMaterial { get => _fernMaterial; set => _fernMaterial = value; }
+
+        /// <summary>
+        /// Reeds in and beside the standing water of the lands that have it. Optional: while it
+        /// is missing no reeds grow, and the rest of the vegetation does not wait for it.
+        /// </summary>
+        public Material ReedMaterial { get => _reedMaterial; set => _reedMaterial = value; }
 
         /// <summary>True when every material is assigned.</summary>
         public bool IsComplete => _ivyMaterial != null && _grassMaterial != null && _fernMaterial != null;
