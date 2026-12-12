@@ -1,5 +1,13 @@
 # Dziennik prac
 
+## Dzielnica Łowców, pakiet AO 1–2 (gpt3, 2026-12-12)
+
+- Blender 5.1, `Tools/blender/props/hunter_quarter.py`. Uruchomienie z `-- preview` daje podglądy Cycles i wypieka poroże na lnie, bez argumentów eksportuje 11 FBX. Trzy LOD na model. Po ponownym imporcie 33 siatek do Blendera test UV nie wykrył nakładania ani wyjść poza 0–1, brak trójkątów zerowych. Poprawione mocowanie poręczy i oczodoły czaszek. Skan juty na wiązaniach i poręczach. Materiały 1K i źródła w ASSETS.md.
+- Wiersze 4–6, od ok. 1,54 km, 78% Dzielnicy i 22% lasu. Dodatkowe obozy w ogrodach i części komór z gruzem. Surowe rusztowania trzymają się ścian prostych korytarzy, zapory omijają trasę główną. Wystrój z ziarna, szary dzień, dym, światło ognia i lokalna sadza. Bez marszu. Przywrócone As Generated.
+- `check` i `test Maze` 322/322. Test wcześniejszych pasów sprawdza trzy skróty mapy sprzed AO, każdy dla 485 regionów. Test Dzielnicy sprawdza m.in. położenie zapór, 2 m przejścia, rozmieszczenie przy bramach, ogień na czatowniach i powtarzalność.
+- Pomiar po jednej rozgrzewce w edytorze, `RegionBundle.Generate`, ziarno 1977, po osiem regionów w wierszach 4 i 2 od x = −10. Mediana z dwóch środkowych wartości w Dzielnicy 40,2 ms i 2224,5 rekwizytu, w lesie 56,2 ms i 3025. Wpis J 2c podaje 55,7 ms i 3055 dla lasu. Drugi przebieg z osobnym liczeniem `TrapSites.Plan` dał średnio 15,5 planowanej linki i 8,375 płonącego ogniska na region w Dzielnicy wobec 6,5 i 4,875 w lesie. Nie mierzono liczby żywych patroli, GPU ani pełnego przejścia przez granicę.
+- Zrzuty 960×540 w `Screenshots/`. `look_hunter_quarter_props.png` pokazuje wszystkie modele na tymczasowej podłodze, drobne elementy stojaka i środkowa kładka częściowo się zasłaniają. W `look_hunterquarter_corridor.png` dobrze widać znak i sylwetkę rusztowania, poręcz słabo odcina się na tle korony. `look_hunterquarter_chamber_night.png` ma czytelny kosz i ciepłą łunę, ale duża komora jest dość pusta. `look_hunterquarter_gate.png` pokazuje parę sztandarów i pochodni. `look_hunterquarter_title.png` potwierdza nazwę po wywołaniu `LandTracker.Enter` w Play.
+
 ## Winiety, zapis wersji 8, szukanie przy martwym Łowcy (claude11, 2026-12-12)
 
 - `EnemyStateMachine.SearchAround` (martwy sojusznik) trwa `AllySearchDuration` = 20 s zamiast 8 s (6ecb291).

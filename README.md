@@ -92,6 +92,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 6 — Ono: przychodzi nocą po zapowiedzi (milkną ptaki, gęstnieje mgła, przygasają ognie), rusza się tylko wtedy, gdy nikt na nie nie patrzy; ratują woda, wysoka trawa i zaryglowana kryjówka
 - [x] Etap 6 — Wyznawcy: nocne procesje w czerwonych kapturach z pochodniami, rytuały w komorach; kto wejdzie w ich światło, budzi się dalej bez światła latarki i bez połowy naboi
 - [x] Etap 5 — modele Martwego Lasu. Dąb i jesion mają po dwa warianty i trzy poziomy szczegółowości.
+- [x] Etap 5 — Dzielnica Łowców od 1,5 km. Rusztowania, kładki, sztandary, czatownie i obozy z dzwonkami.
 - [ ] Etap 5: krainy
 - [x] Modele do winiet — leżący szkielet i siedzące szczątki w strzępach tkaniny
 - [x] Etap 5: dźwięk przestrzenny krain i zdarzeń, tło oraz muzyka pościgu
