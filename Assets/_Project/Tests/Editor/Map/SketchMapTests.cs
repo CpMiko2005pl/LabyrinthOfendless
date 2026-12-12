@@ -120,5 +120,45 @@ namespace LabyrinthOfEndless.Tests.Editor.Map
                 File.Delete(path + ".tmp");
             }
         }
+
+        [Test]
+        public void RestoredSketchDrawsEverySavedLinkInsideThePage()
+        {
+            string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            var sheet = new GameObject("Sketch sheet test");
+            try
+            {
+                for (int i = 0; i < 12; i++) Step(_home, _home.MainRoute[i]);
+                // A hideout far from the route widens the frame, as a rest does in the game.
+                Step(_home, _home.MainRoute[_home.MainRoute.Count - 1]);
+                int saved = _book.Pages[0].links.Count;
+                Assert.Greater(saved, 5);
+                new SketchArchive { seed = _home.WorldSeed, pages = _book.Pages }.Write(path);
+
+                _book.Restore(SketchArchive.Read(path, _home.WorldSeed).pages);
+                var restored = _book.Pages[_book.Pages.Count - 1];
+                var drawing = sheet.AddComponent<SketchDrawing>();
+                drawing.Draw(restored);
+
+                Assert.AreEqual(saved, restored.links.Count);
+                CollectionAssert.AreEquivalent(restored.links, drawing.DrawnLinks);
+                int columns = restored.columns;
+                foreach (var link in restored.links)
+                {
+                    foreach (int index in new[] { link.x, link.y })
+                    {
+                        Vector2 at = drawing.ToSheet(new Vector2(index % columns, index / columns));
+                        Assert.That(at.x, Is.InRange(-0.5f, 0.5f), "link end is outside the page width");
+                        Assert.That(at.y, Is.InRange(-0.315f, 0.315f), "link end is outside the page height");
+                    }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(sheet);
+                File.Delete(path);
+                File.Delete(path + ".tmp");
+            }
+        }
     }
 }

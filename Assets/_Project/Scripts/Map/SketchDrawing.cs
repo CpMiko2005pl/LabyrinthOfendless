@@ -23,20 +23,31 @@ namespace LabyrinthOfEndless.Map
         private float _scale;
         private uint _seed;
         private SketchPage _framed;
+        private readonly List<Vector2Int> _drawnLinks = new();
 
-        private void Awake()
+        private void Awake() => EnsureBuilt();
+
+        // Idempotent, so the drawing also works where Awake has not run (EditMode tests).
+        private void EnsureBuilt()
         {
+            if (_mesh != null) return;
             _mesh = new Mesh { name = "Field notes", indexFormat = IndexFormat.UInt32 };
             _mesh.MarkDynamic();
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
             _material = new Material(Resources.Load<Shader>("Sketchbook/SketchPaper"));
             _material.SetTexture("_BaseMap", Resources.Load<Texture2D>("Sketchbook/FieldBook"));
-            var beam = transform.parent.Find("Flashlight");
+            var beam = transform.parent != null ? transform.parent.Find("Flashlight") : null;
             if (beam != null) _lamp = beam.GetComponent<Light>();
             var renderer = gameObject.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = _material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
+
+        /// <summary>Links of the page that were stroked by the last <see cref="Draw"/>.</summary>
+        public IReadOnlyList<Vector2Int> DrawnLinks => _drawnLinks;
+
+        /// <summary>Where a page node (column, row) lands on the sheet, in sheet units.</summary>
+        public Vector2 ToSheet(Vector2 node) => Project(node);
 
         private void LateUpdate()
         {
@@ -46,6 +57,8 @@ namespace LabyrinthOfEndless.Map
 
         public void Draw(SketchPage page)
         {
+            EnsureBuilt();
+            _drawnLinks.Clear();
             _vertices.Clear();
             _indices.Clear();
             _uv.Clear();
@@ -78,12 +91,13 @@ namespace LabyrinthOfEndless.Map
                 _center = middle;
                 _scale = scale;
             }
-            _seed = (uint)(MazeWorld.Instance.Seed ^ page.region.x * 71993 ^ page.region.y * 193939);
+            _seed = (uint)((MazeWorld.Instance != null ? MazeWorld.Instance.Seed : 0) ^ page.region.x * 71993 ^ page.region.y * 193939);
             foreach (var link in page.links)
             {
                 var a = new Vector2(link.x % page.columns, link.x / page.columns);
                 var b = new Vector2(link.y % page.columns, link.y / page.columns);
                 Stroke(a, b, link == page.lastLink ? .008f : .005f);
+                _drawnLinks.Add(link);
             }
             foreach (var room in page.chambers)
             {
