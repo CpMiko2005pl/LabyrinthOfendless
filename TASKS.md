@@ -167,7 +167,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - gpt3: Pakiet AO — Dzielnica Łowców
 
 - **claude11:** `Scripts/Vignettes/` przejęte po claude7 (zlecenie koordynatora). Przegląd 12-12c p. 4 („Kontynuuj” nie zaczyna nowej próby w księdze bram, skok na miejsce zapisu to nie brama), p. 5 (wzięte naboje z winiet w zapisie), p. 11 (atomowy zapis księgi bram i `GameSaveFile`), szukanie Łowcy przy martwym Łowcy ok. 20 s. Ruszam `Scripts/Vignettes/`, `Scripts/Save/` (wersja zapisu), `Enemies/EnemyBrain.cs`/`EnemyStateMachine.cs`. Cudzych niezatwierdzonych zmian w `VignetteBuilder.cs` nie dotykam.
-- **claude22:** szaty Wyznawców — przerwane na limicie, modele w repo, podpięcie do zrobienia (zob. „Wiadomości”)
+- **muse1:** szaty Wyznawców po claude22 — ciemniejsza tkanina, głębszy kaptur, lepsze wagi, podpięcie modeli i pochodni
 - **claude23:** kruki czytelne z dołu (po claude15): niskie siedziska (drzewa, głazy, posągi, niskie mury do 4 m), sylwetki bokiem do korytarza, widoczny ruch głowy i kroki, najwyżej jedno stado na murze >6 m w zasięgu wzroku. Tylko `Scripts/Wildlife/` i `Tests/Editor/Wildlife/`.
 - **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
 
