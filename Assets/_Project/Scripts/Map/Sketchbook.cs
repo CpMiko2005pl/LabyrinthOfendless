@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Runtime;
+using LabyrinthOfEndless.Player;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Map
+{
+    public sealed class Sketchbook : MonoBehaviour
+    {
+        public const int PageLimit = 8;
+        public List<SketchPage> Pages { get; } = new(PageLimit);
+        public int Revision { get; private set; }
+        private SketchPage _page;
+        private Vector2Int _previous;
+        private Vector3 _sample;
+        private bool _sampled;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            PlayerCharacter.Spawned -= Attach;
+            PlayerCharacter.Spawned += Attach;
+        }
+
+        private static void Attach(PlayerCharacter player) => player.gameObject.AddComponent<Sketchbook>();
+
+        private void OnEnable()
+        {
+            WorldEvents.RegionChanged += OnRegionChanged;
+            WorldEvents.OriginShifted += Shift;
+        }
+
+        private void OnDisable()
+        {
+            WorldEvents.RegionChanged -= OnRegionChanged;
+            WorldEvents.OriginShifted -= Shift;
+        }
+
+        private void OnRegionChanged(RegionChange change) => _sampled = false;
+
+        public void Shift(Vector3 offset) => _sample += offset;
+
+        private void LateUpdate()
+        {
+            var world = MazeWorld.Instance;
+            if (world != null && world.IsReady && world.Region != null)
+                Observe(world.Region, transform.position);
+        }
+
+        public void Observe(RegionData region, Vector3 position)
+        {
+            if (_page == null || _page.region != region.Coordinates)
+            {
+                if (Pages.Count == PageLimit) Pages.RemoveAt(0);
+                _page = new SketchPage { region = region.Coordinates, columns = region.NodesX };
+                Pages.Add(_page);
+                _sampled = false;
+                Revision++;
+            }
+
+            if (_sampled && (position - _sample).sqrMagnitude < 0.01f) return;
+            Vector2Int node = region.WorldToNode(position);
+            if (!region.ContainsNode(node.x, node.y)) return;
+            _sample = position;
+            if (_sampled && node == _previous) return;
+            _page.Visit(region, node, _sampled ? _previous : node, WorldWater.IsInWater(position));
+            _previous = node;
+            _sampled = true;
+            Revision++;
+        }
+    }
+}

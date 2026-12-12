@@ -1,0 +1,12 @@
+{
+    "name": "LabyrinthOfEndless.Map",
+    "rootNamespace": "LabyrinthOfEndless.Map",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Weapons",
+        "Unity.InputSystem"
+    ]
+}
