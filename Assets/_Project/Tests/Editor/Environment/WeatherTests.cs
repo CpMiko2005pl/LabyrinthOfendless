@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Environment;
 using NUnit.Framework;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Tests.Editor.Environment
@@ -374,16 +376,15 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
                     Frame(i);
                 }
 
-                long before = System.GC.GetAllocatedBytesForCurrentThread();
-                for (int i = 0; i < 300; i++)
+                Assert.That(() =>
                 {
-                    Frame(i);
-                }
-
-                long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+                    for (int i = 0; i < 300; i++)
+                    {
+                        Frame(i);
+                    }
+                }, Is.Not.AllocatingGCMemory(), "300 steady frames");
                 Assert.That(rain.VisibleDrops, Is.GreaterThan(0), "it rains");
                 Assert.That(smoke.PlumesDrawn, Is.GreaterThan(0), "far fires smoke");
-                Assert.That(allocated, Is.EqualTo(0), "bytes allocated in 300 steady frames");
             }
             finally
             {
