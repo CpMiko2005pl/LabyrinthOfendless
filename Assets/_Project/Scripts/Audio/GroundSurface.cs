@@ -9,5 +9,6 @@ namespace LabyrinthOfEndless.Audio
         Leaves,
         Mud,
         Water,
+        Ash,
     }
 }

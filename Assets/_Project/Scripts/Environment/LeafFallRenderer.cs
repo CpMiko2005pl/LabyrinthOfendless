@@ -28,6 +28,9 @@ namespace LabyrinthOfEndless.Environment
         public const float WindDrift = 2.6f;
 
         private static readonly int s_mainTex = Shader.PropertyToID("_MainTex");
+        private static readonly int s_size = Shader.PropertyToID("_LeafSize");
+        private static readonly int s_cells = Shader.PropertyToID("_AtlasCells");
+        private static readonly int s_cutoff = Shader.PropertyToID("_Cutoff");
         private static readonly int s_box = Shader.PropertyToID("_LeafBox");
         private static readonly int s_centre = Shader.PropertyToID("_LeafCenter");
         private static readonly int s_offset = Shader.PropertyToID("_LeafOffset");
@@ -42,6 +45,16 @@ namespace LabyrinthOfEndless.Environment
         private double _offsetZ;
 
         public LeafFallRenderer(Transform parent, WeatherResources resources, RainOcclusion occlusion)
+            : this(parent, resources, occlusion, resources.FallingLeaves, 4f, new Vector2(0.16f, 0.28f), 0.45f, "Falling Leaves")
+        {
+        }
+
+        /// <summary>
+        /// The same falling-things path with another atlas: the ash of Popielisko (a 2 x 2
+        /// atlas of small, soft flakes) rides on it beside the leaves.
+        /// </summary>
+        public LeafFallRenderer(Transform parent, WeatherResources resources, RainOcclusion occlusion,
+            Texture2D atlas, float atlasCells, Vector2 sizeRange, float cutoff, string name)
         {
             if (resources.LeafShader == null)
             {
@@ -51,23 +64,26 @@ namespace LabyrinthOfEndless.Environment
 
             _material = new Material(resources.LeafShader)
             {
-                name = "LabyrinthFallingLeaves",
+                name = "Labyrinth" + name.Replace(" ", string.Empty),
                 hideFlags = HideFlags.HideAndDontSave,
             };
-            if (resources.FallingLeaves != null)
+            if (atlas != null)
             {
-                _material.SetTexture(s_mainTex, resources.FallingLeaves);
+                _material.SetTexture(s_mainTex, atlas);
             }
             else
             {
-                Debug.LogWarning("[Weather] No falling leaf texture: run Tools/Labyrinth/Environment/Build Weather Assets.");
+                Debug.LogWarning("[Weather] No texture for " + name + ": run Tools/Labyrinth/Environment/Build Weather Assets.");
             }
 
+            _material.SetVector(s_size, new Vector4(sizeRange.x, sizeRange.y, 0f, 0f));
+            _material.SetFloat(s_cells, atlasCells);
+            _material.SetFloat(s_cutoff, cutoff);
             _material.SetVector(s_box, new Vector4(BoxSize, BoxHeight, AboveCamera, 0f));
             occlusion?.Bind(_material);
             _mesh = BuildMesh(LeafCount, 2026u);
 
-            _host = new GameObject("Falling Leaves");
+            _host = new GameObject(name);
             _host.transform.SetParent(parent, false);
             _host.AddComponent<MeshFilter>().sharedMesh = _mesh;
             _renderer = _host.AddComponent<MeshRenderer>();

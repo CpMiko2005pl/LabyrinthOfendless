@@ -31,6 +31,12 @@ namespace LabyrinthOfEndless.Core
             return CoverAt(worldPosition) == GroundCover.LeafLitter;
         }
 
+        /// <summary>True where the floor is a carpet of ash (steps are muffled, prints stay).</summary>
+        public static bool IsAsh(Vector3 worldPosition)
+        {
+            return CoverAt(worldPosition) == GroundCover.Ash;
+        }
+
         /// <summary>Called by the world: where the answer comes from. Pass the same delegate to <see cref="ClearSource"/>.</summary>
         public static void SetSource(Func<Vector3, GroundCover> coverAt)
         {

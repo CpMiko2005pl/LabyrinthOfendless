@@ -23,6 +23,7 @@ namespace LabyrinthOfEndless.Environment.Editor
         public const string SmokeFlipbookPath = TextureFolder + "T_SmokeWisp_8x8.png";
         public const string SmokePuffsPath = TextureFolder + "T_SmokePuffs_2x2.png";
         public const string FallingLeavesPath = TextureFolder + "T_FallingLeaves_4x4.png";
+        public const string FallingAshPath = "Assets/_Project/Models/Props/Popielisko/textures/falling_ash_2x2.png";
         public const string RainLightPath = AudioFolder + "rain_light_loop_01.ogg";
         public const string RainHeavyPath = AudioFolder + "rain_heavy_loop_01.ogg";
 
@@ -55,6 +56,7 @@ namespace LabyrinthOfEndless.Environment.Editor
             Texture2D flipbook = ImportTexture(SmokeFlipbookPath, 1024, report);
             Texture2D puffs = ImportTexture(SmokePuffsPath, 1024, report);
             Texture2D leaves = ImportTexture(FallingLeavesPath, 512, report);
+            Texture2D ash = ImportTexture(FallingAshPath, 256, report);
 
             AudioClip rainLight = ImportAudio(RainLightPath, true, report);
             AudioClip rainHeavy = ImportAudio(RainHeavyPath, true, report);
@@ -81,6 +83,7 @@ namespace LabyrinthOfEndless.Environment.Editor
             resources.SmokePuffs = puffs;
             resources.LeafShader = Shader.Find(WeatherResources.LeafShaderName);
             resources.FallingLeaves = leaves;
+            resources.FallingAsh = ash;
             resources.RainLight = rainLight;
             resources.RainHeavy = rainHeavy;
             resources.ThunderClose = close;

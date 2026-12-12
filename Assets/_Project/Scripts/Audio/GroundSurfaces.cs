@@ -48,6 +48,12 @@ namespace LabyrinthOfEndless.Audio
                 return GroundSurface.Stone;
             }
 
+            // In Popielisko the ash carpet covers every floor, chambers included.
+            if (region.Land == LandKind.Popielisko)
+            {
+                return GroundSurface.Ash;
+            }
+
             Vector2Int tile = region.WorldToTile(feet);
             int chamber = region.GetChamberIndexAtTile(tile.x, tile.y);
             if (chamber >= 0)

@@ -19,6 +19,7 @@ MonoBehaviour:
   _smokePuffs: {fileID: 2800000, guid: fd49222f0e6cd564495ee588b4604fb8, type: 3}
   _leafShader: {fileID: 4800000, guid: 2dcc7d584f68f224cb11eebc040bc72d, type: 3}
   _fallingLeaves: {fileID: 2800000, guid: ee23074e78655cd4586e388f94268507, type: 3}
+  _fallingAsh: {fileID: 2800000, guid: 77f55b5df62d1cc44984a771680182cc, type: 3}
   _rainLight: {fileID: 8300000, guid: 8e04aea1561ce884b99c88cbefed800f, type: 3}
   _rainHeavy: {fileID: 8300000, guid: 4052e2ac09f1f9b4da42ade7311ffd0b, type: 3}
   _thunderClose:

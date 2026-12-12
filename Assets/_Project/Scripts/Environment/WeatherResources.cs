@@ -27,6 +27,7 @@ namespace LabyrinthOfEndless.Environment
         [SerializeField] private Texture2D _smokePuffs;
         [SerializeField] private Shader _leafShader;
         [SerializeField] private Texture2D _fallingLeaves;
+        [SerializeField] private Texture2D _fallingAsh;
         [SerializeField] private AudioClip _rainLight;
         [SerializeField] private AudioClip _rainHeavy;
         [SerializeField] private AudioClip[] _thunderClose = new AudioClip[0];
@@ -48,6 +49,9 @@ namespace LabyrinthOfEndless.Environment
 
         /// <summary>Sixteen dry oak leaves, 4 x 4, colour and opacity (T_FallingLeaves_4x4, ambientCG Leaf Set 030).</summary>
         public Texture2D FallingLeaves { get => _fallingLeaves; set => _fallingLeaves = value; }
+
+        /// <summary>Four ash flakes, 2 x 2, baked in Blender for Popielisko (falling_ash_2x2); drawn with the falling-leaves shader.</summary>
+        public Texture2D FallingAsh { get => _fallingAsh; set => _fallingAsh = value; }
 
         /// <summary>Loop of light rain.</summary>
         public AudioClip RainLight { get => _rainLight; set => _rainLight = value; }

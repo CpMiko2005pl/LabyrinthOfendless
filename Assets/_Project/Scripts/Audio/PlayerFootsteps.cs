@@ -69,6 +69,8 @@ namespace LabyrinthOfEndless.Audio
                     return isCrouching ? 7f : isSprinting ? 32f : 18f;
                 case GroundSurface.Mud:
                     return isCrouching ? 2f : isSprinting ? 15f : 7f;
+                case GroundSurface.Ash:
+                    return isCrouching ? 1f : isSprinting ? 6f : 3f;
                 default:
                     return isCrouching ? 1.5f : isSprinting ? 12f : 5f;
             }

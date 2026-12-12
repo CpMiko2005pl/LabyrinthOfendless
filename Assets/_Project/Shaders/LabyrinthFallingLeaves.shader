@@ -18,6 +18,7 @@ Shader "Labyrinth/FallingLeaves"
         _Brightness("Brightness", Range(0, 4)) = 1
         _Cutoff("Alpha cut-off", Range(0, 1)) = 0.45
         _LeafSize("Leaf size range, m (x min, y max)", Vector) = (0.16, 0.28, 0, 0)
+        _AtlasCells("Atlas cells per side (4 leaves, 2 ash flakes)", Float) = 4
         _LeafBox("Box: x across, y high, z above the camera", Vector) = (20, 11, 2.5, 0)
         _LeafCenter("Centre of the box, world", Vector) = (0, 0, 0, 0)
         _LeafOffset("Carried at speed 1, m (wrapped)", Vector) = (0, 0, 0, 0)
@@ -79,6 +80,7 @@ Shader "Labyrinth/FallingLeaves"
                 half _Brightness;
                 half _Cutoff;
                 half _LeafAmount;
+                float _AtlasCells;
             CBUFFER_END
 
             struct Attributes
@@ -148,9 +150,10 @@ Shader "Labyrinth/FallingLeaves"
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = (half3)normalize(cross(forward, right));
-                float tile = floor(input.corner.z * 15.999);
-                float2 cell = float2(fmod(tile, 4.0), floor(tile / 4.0));
-                output.uv = (cell + input.corner.xy) * 0.25;
+                float cells = max(_AtlasCells, 1.0);
+                float tile = floor(input.corner.z * (cells * cells - 0.001));
+                float2 cell = float2(fmod(tile, cells), floor(tile / cells));
+                output.uv = (cell + input.corner.xy) / cells;
                 output.alpha = alpha;
                 return output;
             }

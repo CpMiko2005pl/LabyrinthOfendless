@@ -230,6 +230,7 @@ namespace LabyrinthOfEndless.Environment
                 _weather.LandWind = _land.Current.WindScale;
                 _weather.LandWetness = _land.Current.WetnessScale;
                 _weather.LandLeaves = _land.Current.FallingLeaves;
+                _weather.LandAsh = _land.Current.FallingAsh;
             }
 
             Apply(jumped);

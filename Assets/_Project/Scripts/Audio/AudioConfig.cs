@@ -203,6 +203,10 @@ namespace LabyrinthOfEndless.Audio
                     return 1f;
                 case GroundSurface.Mud:
                     return _mudVolume;
+                case GroundSurface.Ash:
+                    // Ash muffles a step to about half of stone (Popielisko sheet §5);
+                    // the clips stay the stone ones until the audio owner records ash.
+                    return _stoneVolume * 0.5f;
                 default:
                     return _stoneVolume;
             }
