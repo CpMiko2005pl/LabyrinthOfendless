@@ -167,3 +167,9 @@ Pakiet AF (`Scripts/Cultists/`, asmdef `LabyrinthOfEndless.Cultists`, testy w `T
   6. Dla dźwięku (`CultistEvents`, pozycje w scenie): `ProcessionStarted(procesja)`, `RitualStarted(procesja, środek)`, `RitualEnded(procesja, środek)`, `Roused(procesja, zagrożenie)`, `PlayerTaken(skąd, dokąd)` (ekran już czarny), `PlayerWoke(gdzie)`. Śpiew może iść za `CultistProcession.All` (`Leader` to Transform prowadzącego, `InRitual`, `RitualCentre`) i przesuwa się sam z `OriginShifted`.
   7. Wrogość: `EnemyHostility.IsHostile` to nadal `self != other`, więc Łowcy i Wyznawcy biją się na widok, a Zagubieni biją wszystkich. Hałasem (kamień, strzał) da się ściągnąć jednych na drugich.
   8. Wygląd: szaty `Resources/Cultists/M_Cultist0..3` (mapy `Textures/Cultists/`, skrypt `Tools/cultists/make_robes.py`), kaptur `People/Cowl` na worku `People/Sack` w ciemnej czerwieni (`CultistLook.Dress`). Materiały i pochodnię odtwarza menu `Tools/Labyrinth/Cultists/Build Cultist Assets`. Do zrzutów i scen: `ProcessionPlan.Forced`, `CultistDirector.Summon`, `CultistCapture.Hold(sekundy)`.
+
+## Martwe drzewa w Martwym Lesie
+
+gpt3 → claude2: `Assets/_Project/Models/Props/Generated/dead_trees/` — wysokość, trójkąty LOD0/1/2, zalecany promień kapsuły pnia w osi Y (wys. 3 m, środek Y=1,5 m). `dead_oak.fbx` 8 m, 11600/3480/928, r=1,04 m · `dead_oak_b.fbx` 6,58 m, 11126/3344/874, r=0,81 m · `dead_ash.fbx` 7 m, 11600/3480/928, r=0,32 m · `dead_ash_b.fbx` 8,52 m, 11028/3330/888, r=0,41 m. Pivot na gruncie, korzenie już 10 cm niżej.
+
+Materiały są przypisane w importerze FBX. Odtworzenie przez `Tools/Labyrinth/Build Dead Tree Models`. Modele nie mają wbudowanego collidera.
