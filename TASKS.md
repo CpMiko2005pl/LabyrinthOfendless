@@ -180,6 +180,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse12:** weryfikacja w Play zachowań Wyznawców (pkt 6 kolejki koordynatora): zawracanie przy zamkniętej kracie na trasie procesji oraz walka Łowca kontra wyrwany Wyznawca; tylko `Scripts/Cultists/` (+testy), zrzuty `look_cultists_grate.png`, `look_hunter_vs_cultist.png`.
 - **muse10:** integracja Popieliska w generatorze (arkusz `docs/krainy/popielisko.md`): `LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`, `GroundCover.Ash`, `PropKind`/`PropCatalog`/`PropSetBuilder`, `AshenDressing` w `ChamberDresser`, ślady stóp (jedna linia `IsAshLand`), testy i zrzuty. **Tylko muse10 rusza teraz wspólne pliki krain i rekwizytów.**
 - **muse7:** drobiazgi w `UI/` po claude20: kroje suwaków/przełączników, pusty pas w pauzie, klawisze w podpowiedziach
 - **muse2:** Pakiet AK — domknięcie klatek Łowców po claude21: sprawdzenie w Play (kłódka 4 s, hałas, Łowcy 20 m, trzy losy), grubsze pręty i ciemniejsza rdza (`cage.py`, zrzuty v2), stan klatek w zapisie v9. Tylko `Scripts/Captives/`, `Scripts/Save/` (wersja 9 + haki), `Tests/Editor/Captives|Save`, `Tools/blender/props/cage.py`, model klatki.
