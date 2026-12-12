@@ -84,6 +84,34 @@ namespace LabyrinthOfEndless.Cultists
             return depth == MinDepth ? 0.5f : depth == MinDepth + 1 ? 0.6f : 0.7f;
         }
 
+        /// <summary>How far behind its place the leader may lag before the way counts as blocked, metres.</summary>
+        public const float BlockedOffset = 2.5f;
+
+        /// <summary>Slower than this the leader counts as standing still, metres per second.</summary>
+        public const float BlockedSpeed = 0.2f;
+
+        /// <summary>
+        /// True when the leader cannot walk its place on the route: no complete path, standing
+        /// still off its place, or a complete path that loops far around to reach a place a few
+        /// metres away (a shut gate on a loop edge: the way round exists, so the path is complete
+        /// and moving, but it is not the route). Seen in Play 2026-12-12: with only the first two
+        /// cases the file detoured round a closed gate instead of turning back.
+        /// </summary>
+        public static bool RouteBlocked(float offSlotMetres, bool pathComplete, float speedMetresPerSecond, float pathRemainingMetres)
+        {
+            if (offSlotMetres <= BlockedOffset)
+            {
+                return false;
+            }
+
+            if (!pathComplete || speedMetresPerSecond < BlockedSpeed)
+            {
+                return true;
+            }
+
+            return pathRemainingMetres > offSlotMetres * 1.8f + 4f;
+        }
+
         /// <summary>Size of a procession from a roll in [0, 1): 3 or 4 near the edge of their land, up to 5 deeper.</summary>
         public static int GroupSize(int depth, float roll)
         {

@@ -29,9 +29,7 @@ namespace LabyrinthOfEndless.Cultists
         private const float WaitForSlot = 4f;
         private const float StragglerDistance = 15f;
         private const float RouseGrace = 3f;
-        private const float BlockedOffset = 2.5f;
         private const float BlockedSeconds = 3f;
-        private const float BlockedSpeed = 0.2f;
         private const float MaxCatchUpSpeed = 2.6f;
         private const float FaceTurnSpeed = 160f;
         private const float EyeHeight = 1.6f;
@@ -370,8 +368,11 @@ namespace LabyrinthOfEndless.Cultists
             ProcessionMember head = _formation[0];
             NavMeshAgent agent = head.Enemy.Agent;
             bool stuck = agent != null && agent.enabled && agent.isOnNavMesh && !agent.pathPending
-                && Flat(head.Enemy.transform.position - SlotPoint(0)) > BlockedOffset
-                && (agent.pathStatus != NavMeshPathStatus.PathComplete || agent.velocity.sqrMagnitude < BlockedSpeed * BlockedSpeed);
+                && CultistRules.RouteBlocked(
+                    Flat(head.Enemy.transform.position - SlotPoint(0)),
+                    agent.pathStatus == NavMeshPathStatus.PathComplete,
+                    agent.velocity.magnitude,
+                    agent.pathStatus == NavMeshPathStatus.PathComplete ? agent.remainingDistance : 0f);
             _blocked = stuck ? _blocked + deltaTime : 0f;
             return _blocked > BlockedSeconds;
         }

@@ -268,6 +268,23 @@ namespace LabyrinthOfEndless.Tests.Editor.Cultists
             Assert.That(checkedPlans, Is.GreaterThan(0));
         }
 
+        // Play 2026-12-12 (muse12): a closed gate on a loop edge carved the NavMesh, yet the
+        // leader had a complete path round the loop and kept moving, so the file detoured
+        // instead of turning back. The long way round must count as blocked.
+        [Test]
+        public void RouteBlocked_DetectsDetourAndStallButNotNormalWalking()
+        {
+            Assert.That(CultistRules.RouteBlocked(6f, true, 2.6f, 40f), Is.True, "complete path looping far round a shut gate");
+            Assert.That(CultistRules.RouteBlocked(4f, true, 2.6f, float.PositiveInfinity), Is.True, "no finite way to the place");
+            Assert.That(CultistRules.RouteBlocked(3f, false, 0f, 0f), Is.True, "partial path (bridge gate), standing");
+            Assert.That(CultistRules.RouteBlocked(3f, true, 0f, 3f), Is.True, "stopped off its place");
+            Assert.That(CultistRules.RouteBlocked(CultistRules.BlockedOffset, false, 0f, 0f), Is.False, "at its place: never blocked");
+            Assert.That(CultistRules.RouteBlocked(2f, true, 0f, 100f), Is.False, "close to its place even after a ritual");
+            Assert.That(CultistRules.RouteBlocked(3f, true, 1f, 5f), Is.False, "short path round a bend");
+            Assert.That(CultistRules.RouteBlocked(4f, true, 2f, 4f), Is.False, "catching up on a short path");
+            Assert.That(CultistRules.RouteBlocked(20f, true, 2.6f, 25f), Is.False, "returning from far along the corridors");
+        }
+
         private static void AssertAmmo(int loaded, int reserve, int keptLoaded, int keptReserve)
         {
             CultistRules.AmmoAfterCapture(loaded, reserve, out int l, out int r);
