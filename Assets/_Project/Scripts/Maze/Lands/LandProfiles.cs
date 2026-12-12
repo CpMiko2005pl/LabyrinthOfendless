@@ -73,12 +73,16 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// </summary>
         public static readonly LandProfile DeadForest = new LandProfile(LandKind.DeadForest)
         {
-            StoneTint = new Color(1.22f, 1.2f, 1.2f, 1f),
-            MossAmount = 0.3f,
-            MossTopReach = 0.55f,
+            // Dry, pale grey-brown: warmer and greyer than the Overgrown Walls, the green film
+            // of damp stone turned a dull brown and the moss mostly gone.
+            StoneTint = new Color(1.3f, 1.25f, 1.19f, 1f),
+            StoneSaturation = 0.4f,
+            StainColor = new Color(0.9f, 0.84f, 0.74f, 1f),
+            MossAmount = 0.2f,
+            MossTopReach = 0.45f,
             WetBase = 0.45f,
-            MossColor = new Color(0.42f, 0.40f, 0.37f, 1f),
-            LichenColor = new Color(0.73f, 0.72f, 0.68f, 1f),
+            MossColor = new Color(0.40f, 0.33f, 0.25f, 1f),
+            LichenColor = new Color(0.70f, 0.64f, 0.54f, 1f),
             LichenAmount = 0.9f,
             MossSaturation = 0.1f,
             StreakAmount = 0.65f,
@@ -96,14 +100,14 @@ namespace LabyrinthOfEndless.Maze.Lands
             JointMoss = 0.12f,
             SoilMoss = 0.1f,
             SoilEdge = 0.9f,
-            LitterDrift = 0.11f,
+            LitterDrift = 0.2f,
             Underfoot = GroundCover.LeafLitter,
 
             GrassAmount = 0.45f,
             FernAmount = 0.6f,
-            IvyThresholdShift = -0.04f,
+            IvyThresholdShift = -0.12f,
             IvyLeafShare = 0.1f,
-            IvyStemScale = 1.9f,
+            IvyStemScale = 2.3f,
             FoliageDryness = 0.92f,
             FoliageDryColor = new Color(0.56f, 0.43f, 0.26f, 1f),
 

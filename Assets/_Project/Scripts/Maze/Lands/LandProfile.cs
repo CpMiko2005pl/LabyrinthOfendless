@@ -81,6 +81,12 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>How much of the moss scan's own colour stays (low: the moss takes <see cref="MossColor"/>); below 0 the material's own.</summary>
         public float MossSaturation { get; set; } = -1f;
 
+        /// <summary>The film the stone takes where moss is about to grow, multiplied (alpha 0: the material's own green).</summary>
+        public Color StainColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
+        /// <summary>Multiplies how much of the stone scans' own colour stays: below 1 the stone turns greyer.</summary>
+        public float StoneSaturation { get; set; } = 1f;
+
         // ---- Ground ----
 
         /// <summary>
@@ -270,6 +276,9 @@ namespace LabyrinthOfEndless.Maze.Lands
 
             Multiply(material, "_StoneAColor", StoneTint);
             Multiply(material, "_StoneBColor", StoneTint);
+            Scale(material, "_StoneASaturation", StoneSaturation);
+            Scale(material, "_StoneBSaturation", StoneSaturation);
+            SetColor(material, "_StainColor", StainColor);
             Scale(material, "_MossAmount", MossAmount);
             Scale(material, "_MossTopReach", MossTopReach);
             Scale(material, "_WetBaseHeight", WetBase);

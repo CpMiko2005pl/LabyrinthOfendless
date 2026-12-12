@@ -15,6 +15,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _LichenColor;
     half4 _StreakColor;
     half4 _TideColor;
+    half4 _StainColor;          // rgb: multiplies the stone where moss is about to grow (green in a damp land)
     half _StoneATile;
     half _StoneASaturation;
     half _StoneANormalStrength;

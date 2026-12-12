@@ -105,8 +105,9 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     mossPotential *= (0.35 + 1.3 * patches) * (0.55 + 0.9 * clumps) * _MossAmount * lerp(0.85, 1.2, wetness);
     mossPotential = saturate(mossPotential);
 
-    // A green film stains the stone well before the moss itself closes over it.
-    half3 stained = stoneAlbedo * half3(0.72, 0.95, 0.58);
+    // A film stains the stone well before the moss itself closes over it: green where it is
+    // damp, a dull brown in a dry land (_StainColor).
+    half3 stained = stoneAlbedo * _StainColor.rgb;
     stoneAlbedo = lerp(stoneAlbedo, stained, saturate(mossPotential * 1.5) * 0.45);
 
     // ---------------------------------------------------------------------------------

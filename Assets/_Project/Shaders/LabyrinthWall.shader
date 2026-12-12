@@ -50,6 +50,7 @@ Shader "Labyrinth/Stone Wall"
         _MossTopReach("Depth it hangs below the top (m)", Range(0.05, 3)) = 1.2
         _MossShadeBoost("Extra in closed corridors", Range(0, 2)) = 0.6
         _MossSoftness("Edge softness", Range(0.02, 1)) = 0.2
+        _StainColor("Film before the moss (multiplied)", Color) = (0.72, 0.95, 0.58, 1)
 
         [Header(Lichen)]
         _LichenColor("Colour", Color) = (0.68, 0.71, 0.67, 1)
