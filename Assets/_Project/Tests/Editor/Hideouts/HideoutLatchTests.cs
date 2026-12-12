@@ -1,0 +1,32 @@
+using LabyrinthOfEndless.Hideouts;
+using NUnit.Framework;
+
+namespace LabyrinthOfEndless.Tests.Editor.Hideouts
+{
+    public sealed class HideoutLatchTests
+    {
+        [Test]
+        public void Tap_OpensAndCloses_AndDoesNotLiftTheBar()
+        {
+            Assert.That(HideoutLatch.Tap(HideoutDoorState.Closed), Is.EqualTo(HideoutDoorState.Open));
+            Assert.That(HideoutLatch.Tap(HideoutDoorState.Open), Is.EqualTo(HideoutDoorState.Closed));
+            Assert.That(HideoutLatch.Tap(HideoutDoorState.Barred), Is.EqualTo(HideoutDoorState.Barred));
+        }
+
+        [Test]
+        public void Hold_BarsAClosedOrOpenDoor_AndLiftsTheBar()
+        {
+            Assert.That(HideoutLatch.Hold(HideoutDoorState.Closed), Is.EqualTo(HideoutDoorState.Barred));
+            Assert.That(HideoutLatch.Hold(HideoutDoorState.Open), Is.EqualTo(HideoutDoorState.Barred));
+            Assert.That(HideoutLatch.Hold(HideoutDoorState.Barred), Is.EqualTo(HideoutDoorState.Closed));
+        }
+
+        [Test]
+        public void OnlyAnOpenDoor_LetsAnyoneThrough()
+        {
+            Assert.That(HideoutLatch.BlocksPassage(HideoutDoorState.Closed), Is.True);
+            Assert.That(HideoutLatch.BlocksPassage(HideoutDoorState.Barred), Is.True);
+            Assert.That(HideoutLatch.BlocksPassage(HideoutDoorState.Open), Is.False);
+        }
+    }
+}

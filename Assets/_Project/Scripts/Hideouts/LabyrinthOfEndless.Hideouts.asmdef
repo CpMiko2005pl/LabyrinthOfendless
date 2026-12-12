@@ -1,0 +1,20 @@
+{
+    "name": "LabyrinthOfEndless.Hideouts",
+    "rootNamespace": "LabyrinthOfEndless.Hideouts",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Enemies",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -125,4 +125,10 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Textures/Ground/stone_tiles_02/` | Stone Tiles 02 (nieregularne, szare płyty kamienne, ok. 2 x 2 m) | https://polyhaven.com/a/stone_tiles_02 | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
 | `Assets/_Project/Textures/Ground/large_grey_tiles/` | Large Grey Tiles (duże, zwietrzałe szare płyty, ok. 3 x 3 m) | https://polyhaven.com/a/large_grey_tiles | CC0 | `diff`, `nor_gl`, `arm`, `disp` |
 
+| `Assets/_Project/Models/Props/hideout_door/hideout_door.fbx` | Drzwi kryjówki z desek i rygiel (Blender 5.1, `Tools/blender/props/hideout_door.py`) | własny model | — | tekstura skanu `wooden_crate_01` (Poly Haven, CC0) |
+| `Assets/_Project/Resources/Hideouts/door_open.ogg` | OpenGameArt: Door open, door close, plik door-06 (OGG mono 44,1 kHz) | https://opengameart.org/content/door-open-door-close | CC0 | Iwan Gabovitch / qubodup |
+| `Assets/_Project/Resources/Hideouts/door_close.ogg` | ten sam zestaw, door-01 | https://opengameart.org/content/door-open-door-close | CC0 | Iwan Gabovitch / qubodup |
+| `Assets/_Project/Resources/Hideouts/door_bar.ogg` | ten sam zestaw, door-05 | https://opengameart.org/content/door-open-door-close | CC0 | Iwan Gabovitch / qubodup |
+| `Assets/_Project/Resources/Hideouts/door_bang.ogg` | ten sam zestaw, door-03 | https://opengameart.org/content/door-open-door-close | CC0 | Iwan Gabovitch / qubodup |
+
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
