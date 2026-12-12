@@ -86,7 +86,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                         Assert.That(region.IsFloorTile(tile.x, tile.y), Is.False, "a tower stands on wall, not on floor");
                         Assert.That(landmark.BaseHeight, Is.EqualTo(region.GetWallHeight(tile.x, tile.y)));
                         Assert.That(landmark.Height - landmark.BaseHeight, Is.InRange(LandmarkPlanner.MinTowerRise, LandmarkPlanner.MaxTowerRise));
-                        Assert.That(landmark.Height, Is.GreaterThan(19f), "a tower shows above the boundary walls");
+                        Assert.That(landmark.Height, Is.GreaterThan(22f), "a tower shows above the boundary walls");
                     }
                     else
                     {
@@ -187,6 +187,52 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 system.BuildNow();
                 Assert.That(system.CreatedCount, Is.EqualTo(created));
                 Assert.That(system.PooledCount, Is.Zero);
+            }
+            finally
+            {
+                system.Dispose();
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void FarWalls_StandInOnlyForFragmentsThatAreNotLoaded()
+        {
+            var parent = new GameObject("Far Wall Test");
+            var system = new FarWallSystem(parent.transform, null);
+            try
+            {
+                RegionData home = Region(0, 0);
+                var coordinates = Vector2Int.zero;
+                system.Add(home, Vector3.zero);
+                Assert.That(system.VisibleCount, Is.EqualTo(home.FragmentsX + home.FragmentsY));
+
+                MeshFilter south = parent.transform.Find("Far Walls/Far Walls 0,0/Far Wall South").GetComponent<MeshFilter>();
+                Assert.That(south.sharedMesh.triangles.Length / 3, Is.EqualTo(10), "ten triangles a stretch");
+                Assert.That(south.sharedMesh.bounds.size, Is.EqualTo(new Vector3(48f, home.GetWallHeight(1, 0), 2f)));
+
+                // The corner fragment holds a stretch of both walls; one in the middle holds neither.
+                system.SetLoaded(coordinates, new Vector2Int(0, 0), true);
+                Assert.That(system.IsShown(coordinates, true, 0), Is.False);
+                Assert.That(system.IsShown(coordinates, false, 0), Is.False);
+                system.SetLoaded(coordinates, new Vector2Int(3, 0), true);
+                Assert.That(system.IsShown(coordinates, true, 3), Is.False);
+                Assert.That(system.IsShown(coordinates, false, 3), Is.True);
+                system.SetLoaded(coordinates, new Vector2Int(3, 3), true);
+                Assert.That(system.VisibleCount, Is.EqualTo(home.FragmentsX + home.FragmentsY - 3));
+
+                system.SetLoaded(coordinates, new Vector2Int(3, 0), false);
+                Assert.That(system.IsShown(coordinates, true, 3), Is.True, "the stand-in is back when the fragment goes");
+
+                int created = system.CreatedCount;
+                system.Remove(coordinates);
+                Assert.That(system.VisibleCount, Is.Zero);
+                Assert.That(system.PooledCount, Is.EqualTo(created));
+                Assert.That(parent.GetComponentsInChildren<Renderer>(false), Is.Empty);
+
+                system.Add(Region(0, 1), new Vector3(0f, 0f, 384f));
+                Assert.That(system.CreatedCount, Is.EqualTo(created), "served from the pool");
+                Assert.That(system.VisibleCount, Is.EqualTo(created));
             }
             finally
             {

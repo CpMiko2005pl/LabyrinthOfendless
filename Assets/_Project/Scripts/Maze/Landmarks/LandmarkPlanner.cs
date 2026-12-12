@@ -22,8 +22,8 @@ namespace LabyrinthOfEndless.Maze.Landmarks
         public const float Spacing = 70f;
 
         /// <summary>Towers rise this far above the wall they stand on, metres.</summary>
-        public const float MinTowerRise = 13f;
-        public const float MaxTowerRise = 21f;
+        public const float MinTowerRise = 16f;
+        public const float MaxTowerRise = 28f;
 
         public const float MinTreeHeight = 20f;
         public const float MaxTreeHeight = 28f;
@@ -85,7 +85,7 @@ namespace LabyrinthOfEndless.Maze.Landmarks
                 float baseHeight = region.GetWallHeight(tx, ty);
                 LandmarkKind kind = rng.Chance(0.4f) ? LandmarkKind.BrokenTower : LandmarkKind.Tower;
                 float rise = Mathf.Lerp(MinTowerRise, MaxTowerRise, rng.NextFloat());
-                float width = Mathf.Lerp(2.8f, 3.4f, rng.NextFloat());
+                float width = Mathf.Lerp(3.0f, 3.6f, rng.NextFloat());
                 landmarks.Add(new Landmark(kind, position, baseHeight, baseHeight + rise, width, rng.NextUInt()));
                 placed++;
             }

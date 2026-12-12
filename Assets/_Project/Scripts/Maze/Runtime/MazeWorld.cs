@@ -58,6 +58,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private WorldStreamer _streamer;
         private WorldNavMesh _navMesh;
         private LandmarkSystem _landmarks;
+        private FarWallSystem _farWalls;
         private int _landmarkWait;
         private RegionSettings _settings;
         private Vector3 _spawnLocal;
@@ -115,6 +116,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         /// <summary>The towers and great trees of every region the world knows.</summary>
         public LandmarkSystem Landmarks => _landmarks;
+
+        /// <summary>The stand-ins for boundary walls whose fragments are not loaded.</summary>
+        public FarWallSystem FarWalls => _farWalls;
 
         /// <summary>True once the surroundings of the spawn point and their NavMesh exist and <see cref="WorldEvents"/> has announced the world.</summary>
         public bool IsReady { get; private set; }
@@ -211,8 +215,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _streamer.Loaded += OnFragmentLoaded;
             _streamer.Unloading += OnFragmentUnloading;
             _landmarks = new LandmarkSystem(transform, _materials.Wall, () => PropSystem.Instance != null ? PropSystem.Instance.BarkMaterial : null);
-            _streamer.RegionAdded += bundle => _landmarks.Add(bundle.Region, bundle.Landmarks, _streamer.RegionPosition(bundle.Coordinates));
-            _streamer.RegionRemoved += bundle => _landmarks.Remove(bundle.Coordinates);
+            _farWalls = new FarWallSystem(transform, _materials.Wall);
+            _streamer.RegionAdded += OnRegionAdded;
+            _streamer.RegionRemoved += OnRegionRemoved;
             _navMesh = new WorldNavMesh();
 
             var watch = Stopwatch.StartNew();
@@ -446,6 +451,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             VegetationSystem.Instance?.Shift(offset);
             PropSystem.Instance?.Shift(offset);
             _landmarks.Shift(offset);
+            _farWalls.Shift(offset);
             WorldOrigin.Publish(_streamer.OriginRegion, _streamer.Grid.PitchX, _streamer.Grid.PitchZ);
             Physics.SyncTransforms();
             OriginShiftCount++;
@@ -467,11 +473,27 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private void OnFragmentLoaded(MazeFragment fragment)
         {
             _navMesh.MarkDirty();
+            _farWalls.SetLoaded(fragment.Key.Region, fragment.Key.Fragment, true);
         }
 
         private void OnFragmentUnloading(MazeFragment fragment)
         {
             _navMesh.MarkDirty();
+            _farWalls.SetLoaded(fragment.Key.Region, fragment.Key.Fragment, false);
+        }
+
+        // A region is known long before any of it is built: what rises above the walls shows already.
+        private void OnRegionAdded(RegionBundle bundle)
+        {
+            Vector3 position = _streamer.RegionPosition(bundle.Coordinates);
+            _landmarks.Add(bundle.Region, bundle.Landmarks, position);
+            _farWalls.Add(bundle.Region, position);
+        }
+
+        private void OnRegionRemoved(RegionBundle bundle)
+        {
+            _landmarks.Remove(bundle.Coordinates);
+            _farWalls.Remove(bundle.Coordinates);
         }
 
         // Lists the places of the loaded area: enemy spots that stand on the NavMesh and are
@@ -600,6 +622,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _streamer?.Dispose();
             _landmarks?.Dispose();
             _landmarks = null;
+            _farWalls?.Dispose();
+            _farWalls = null;
             _navMesh?.Dispose();
             _navMesh = null;
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
