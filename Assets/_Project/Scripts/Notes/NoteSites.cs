@@ -48,6 +48,16 @@ namespace LabyrinthOfEndless.Notes
                 | (uint)(index & 0xFFFF);
         }
 
+        /// <summary>
+        /// The id of a place in one version of its region (the Shift rebuilds regions far behind
+        /// the player): a rebuilt region has new places, which never count as emptied because a
+        /// place of the old layout was. Version 0 gives <see cref="MakeId(Vector2Int, NoteSiteKind, int)"/>.
+        /// </summary>
+        public static long MakeId(Vector2Int region, NoteSiteKind kind, int index, int version)
+        {
+            return WorldLayout.VersionedId(MakeId(region, kind, index), version);
+        }
+
         private static NoteSite? DeadEnd(RegionBundle bundle, uint seed)
         {
             RegionData region = bundle.Region;
@@ -72,7 +82,7 @@ namespace LabyrinthOfEndless.Notes
                 candidates[i].y = 0f;
             }
 
-            return new NoteSite(MakeId(region.Coordinates, NoteSiteKind.DeadEnd, node.y * region.NodesX + node.x),
+            return new NoteSite(MakeId(region.Coordinates, NoteSiteKind.DeadEnd, node.y * region.NodesX + node.x, region.Version),
                 NoteSiteKind.DeadEnd, region.Coordinates, bundle.Dressing.FragmentOf(centre.x, centre.z),
                 candidates, angle * Mathf.Rad2Deg * 1.7f);
         }
@@ -117,7 +127,7 @@ namespace LabyrinthOfEndless.Notes
             for (int i = 0; i < candidates.Length; i++) candidates[i].y = 0f;
 
             float yaw = prop.Rotation.eulerAngles.y + (Mix(prop.Seed) % 50u) - 25f;
-            return new NoteSite(MakeId(bundle.Coordinates, kind, chosen), kind, bundle.Coordinates,
+            return new NoteSite(MakeId(bundle.Coordinates, kind, chosen, bundle.Version), kind, bundle.Coordinates,
                 bundle.Dressing.FragmentOf(prop.Position.x, prop.Position.z), candidates, yaw);
         }
 
