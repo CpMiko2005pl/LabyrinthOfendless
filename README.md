@@ -80,6 +80,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
 - [x] Modele na dziedziniec — posąg i kamienna cembrowina studni (pakiet H)
 - [x] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
+- [x] Pakiet Z — E zatrzaskuje kratę, przytrzymanie od swojej strony ją podnosi. Łowcy potrzebują 20 s. Wybitą podporę zastępuje trwały zawał.
 - [x] Pakiet O — po cztery znoszone stroje Zagubionych i Łowców, zabrudzone twarze, opaska, worek i szal. Łowcy w parze mają różne stroje i wełniane kaptury. Po powrocie do miejsca spotkania przeciwnik zachowuje wygląd.
 - [x] Etap 4 — łup i zasoby. E podnosi przedmiot, przytrzymanie H przez 2 s zużywa bandaż, F przełącza latarkę. Woda w cysternie spowalnia ruch.
 - [x] Etap 4 — szkicownik pod M, do ośmiu kartek odwiedzonych korytarzy i komór, przeglądanie strzałkami, zapis w kryjówce
