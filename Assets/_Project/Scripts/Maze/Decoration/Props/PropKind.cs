@@ -1,7 +1,7 @@
 namespace LabyrinthOfEndless.Maze.Decoration.Props
 {
     /// <summary>
-    /// Everything the chamber dressing can put down. The first group are scanned models from
+    /// Everything the chamber dressing can put down. The first groups are models from
     /// <c>Models/Props</c> (their meshes and materials come from <see cref="PropSet"/>), the
     /// rest is generated from code.
     /// </summary>
@@ -97,11 +97,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A human skull without the jaw, facing +Z.</summary>
         Skull = 30,
 
+        // ---- Generated from images (Models/Props/Generated, package H) ----
+
         /// <summary>
-        /// The stone curb of a well, about 1.6 m across. Until the model of package H is there,
-        /// the stone ring of the fire pit stands in for it.
+        /// The open stone curb of a well, 1.6 m across and 0.8 m high; still, dark water stands
+        /// in its bore.
         /// </summary>
         Well = 31,
+
+        /// <summary>A veiled figure on a round plinth, 3 m high, the plinth 2.4 m across; it faces +Z.</summary>
+        Statue = 32,
 
         // ---- Generated from code ----
 

@@ -124,12 +124,146 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         }
 
         [Test]
+        public void GateTorches_HangOnTheCorridorWallsOrOnThePiers([ValueSource(nameof(s_seeds))] int seed)
+        {
+            (RegionData region, RegionDressing plan) = Get(seed);
+            int onPiers = 0;
+            foreach (PropPlacement prop in plan.Props)
+            {
+                if (prop.Kind != PropKind.WallTorch || !NearGate(region, prop.Position, out Vector3 gate, out Vector3 outward))
+                {
+                    continue;
+                }
+
+                Vector3 back = prop.Position + prop.Rotation * new Vector3(0f, 0f, -prop.Size.z * 0.5f - 0.15f);
+                Vector2Int tile = region.WorldToTile(back);
+                if (region.IsWallTile(tile.x, tile.y))
+                {
+                    continue;
+                }
+
+                // Otherwise its plate is on the front of a pier: 0.6 m proud of the boundary wall,
+                // 2-3 m to the side of the middle of the opening.
+                Vector3 plate = prop.Position + prop.Rotation * new Vector3(0f, 0f, -prop.Size.z * 0.5f);
+                Vector3 offset = plate - gate;
+                float forward = Vector3.Dot(offset, outward);
+                float side = Mathf.Abs(Vector3.Dot(offset, Vector3.Cross(Vector3.up, outward)));
+                Assert.That(forward, Is.InRange(1.3f, 1.45f), $"torch at {prop.Position} should hang on the front of a pier");
+                Assert.That(side, Is.InRange(2.1f, 2.9f), $"torch at {prop.Position} should hang on a pier, not beside it");
+                Assert.That(Vector3.Dot(prop.Rotation * Vector3.forward, outward), Is.LessThan(-0.99f), "a pier torch leans into the region");
+                onPiers++;
+            }
+
+            Assert.That(onPiers, Is.GreaterThan(0), "some gate opens to a floor that runs along the boundary");
+        }
+
+        [Test]
+        public void HangingCages_HangOnAChainFixedInTheWall([ValueSource(nameof(s_seeds))] int seed)
+        {
+            (RegionData region, RegionDressing plan) = Get(seed);
+            int cages = 0;
+            foreach (PropPlacement cage in plan.Props)
+            {
+                if (cage.Kind != PropKind.Cage)
+                {
+                    continue;
+                }
+
+                cages++;
+                var ring = new Vector3(cage.Position.x, cage.Position.y + cage.Size.y, cage.Position.z);
+                Assert.That(cage.Position.y, Is.InRange(0.3f, 1.1f), "the cage hangs a little above the ground");
+
+                // Follow the chain from the ring: each link's bottom where the last one ended.
+                Vector3 end = ring;
+                int links = 0;
+                bool found = true;
+                while (found)
+                {
+                    found = false;
+                    foreach (PropPlacement link in plan.Props)
+                    {
+                        if (link.Kind == PropKind.Chain && Vector3.Distance(link.Position, end) < (links == 0 ? 0.06f : 0.06f + 0.03f))
+                        {
+                            Vector3 top = link.Position + link.Rotation * new Vector3(0f, link.Size.y, 0f);
+                            if (top.y <= end.y)
+                            {
+                                continue;
+                            }
+
+                            Assert.That(Vector3.Angle(link.Rotation * Vector3.up, Vector3.up), Is.LessThan(15f), "the chain hangs nearly plumb");
+                            end = top - (link.Rotation * Vector3.up) * 0.03f;
+                            links++;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                Assert.That(links, Is.InRange(2, 3), $"chain links above the cage at {cage.Position}");
+
+                // The top of the chain is at the wall face.
+                Vector2Int tile = Vector2Int.zero;
+                bool wall = false;
+                for (int d = 0; d < 4 && !wall; d++)
+                {
+                    Vector3 probe = end + MazeDirections.ToVector3((MazeDirection)d) * 0.15f;
+                    tile = region.WorldToTile(probe);
+                    wall = region.IsWallTile(tile.x, tile.y) && region.GetWallHeight(tile.x, tile.y) > end.y;
+                }
+
+                Assert.That(wall, Is.True, $"the chain of the cage at {cage.Position} ends in the air at {end}");
+            }
+
+            Assert.That(cages, Is.GreaterThan(0), "hanging cages in the region");
+        }
+
+        [Test]
+        public void GreatCourtyards_HaveAStatueAndAWell()
+        {
+            int great = 0;
+            foreach (int seed in new[] { 1977, 42, 7, 3, 11, 2024 })
+            {
+                (RegionData region, RegionDressing plan) = Get(seed);
+                foreach (Chamber chamber in region.Chambers)
+                {
+                    if (chamber.Kind != ChamberKind.Courtyard || new ChamberLayout(region, chamber).Area <= 1600f)
+                    {
+                        continue;
+                    }
+
+                    great++;
+                    int statues = 0;
+                    int wells = 0;
+                    foreach (PropPlacement prop in plan.Props)
+                    {
+                        if (prop.Chamber == chamber.Index)
+                        {
+                            statues += prop.Kind == PropKind.Statue ? 1 : 0;
+                            wells += prop.Kind == PropKind.Well ? 1 : 0;
+                        }
+                    }
+
+                    Assert.That(statues, Is.EqualTo(1), $"statues in the great courtyard {chamber.Index} of seed {seed}");
+                    Assert.That(wells, Is.EqualTo(1), $"wells in the great courtyard {chamber.Index} of seed {seed}");
+                }
+            }
+
+            Assert.That(great, Is.GreaterThan(0), "great courtyards in six regions");
+        }
+
+        [Test]
         public void WallMountedProps_HangInFrontOfAWall([ValueSource(nameof(s_seeds))] int seed)
         {
             (RegionData region, RegionDressing plan) = Get(seed);
             foreach (PropPlacement prop in plan.Props)
             {
                 if (prop.Kind != PropKind.WallTorch && prop.Kind != PropKind.ChainManacle)
+                {
+                    continue;
+                }
+
+                // Gate torches may hang on the piers of the gatehouse instead (checked above).
+                if (prop.Kind == PropKind.WallTorch && NearGate(region, prop.Position, out Vector3 _, out Vector3 _))
                 {
                     continue;
                 }
@@ -401,6 +535,24 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             points.Add((new Vector2(centre.x, centre.z), what));
         }
 
+        // Within 4.5 m of the middle of a gate node; `outward` points through the gate.
+        private static bool NearGate(RegionData region, Vector3 position, out Vector3 gate, out Vector3 outward)
+        {
+            for (int side = 0; side < 4; side++)
+            {
+                gate = region.GetNodeCenter(region.GetGateNode((MazeDirection)side));
+                outward = MazeDirections.ToVector3((MazeDirection)side);
+                if (Vector2.Distance(new Vector2(position.x, position.z), new Vector2(gate.x, gate.z)) < 4.5f)
+                {
+                    return true;
+                }
+            }
+
+            gate = default;
+            outward = default;
+            return false;
+        }
+
         private static bool InsideBy(PropFootprint footprint, Vector2 point, float depth)
         {
             Vector2 d = point - footprint.Center;
@@ -443,7 +595,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 case PropKind.Rib: return 252;
                 case PropKind.BonesPile: return 1330;
                 case PropKind.Skull: return 3800;
-                case PropKind.Well: return 3887;
+                case PropKind.Well: return 19700;
+                case PropKind.Statue: return 19280;
                 default: return 0;
             }
         }

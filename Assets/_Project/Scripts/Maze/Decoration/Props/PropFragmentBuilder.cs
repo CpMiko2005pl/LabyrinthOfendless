@@ -39,6 +39,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private const float BrazierLogScale = 0.5f;
         private const int RubbleBlocksPerStep = 8;
 
+        // The water in a well, in the well's own frame: the bore is 0.45-0.48 m wide at every
+        // height, so a disc a little wider runs into the stone all round.
+        private const float WellWaterHeight = 0.4f;
+        private const float WellWaterRadius = 0.52f;
+        private const int WellWaterSegments = 24;
+
         // Screen heights at which a scanned model drops to its next level of detail.
         private static readonly float[] s_lodHeights = { 0.2f, 0.07f, 0.03f };
         private static readonly string[] s_kindNames = new string[KeyCount];
@@ -56,6 +62,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private readonly Material[] _oneMaterial = new Material[1];
         private readonly Mesh[] _flameMeshes = new Mesh[4];
         private Mesh _logMesh;
+        private Mesh _wellWaterMesh;
 
         // The fragment being built.
         private RegionDressing _plan;
@@ -593,6 +600,57 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             {
                 AddSolid(root, kind, model.Bounds, entry.ColliderShrink);
             }
+
+            if (kind == PropKind.Well && _set.WellWaterMaterial != null)
+            {
+                GameObject water = NewChild("Well Water", root.transform, new Vector3(0f, WellWaterHeight, 0f), Quaternion.identity);
+                AddRenderer(root, water, WellWaterMesh(), _set.WellWaterMaterial, ShadowCastingMode.Off);
+                root.Triangles += WellWaterSegments;
+            }
+        }
+
+        // A flat disc; the water shader reads sky openness from the red of its vertex colour.
+        private Mesh WellWaterMesh()
+        {
+            if (_wellWaterMesh != null)
+            {
+                return _wellWaterMesh;
+            }
+
+            var vertices = new Vector3[WellWaterSegments + 1];
+            var normals = new Vector3[vertices.Length];
+            var colours = new Color32[vertices.Length];
+            var indices = new int[WellWaterSegments * 3];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                if (i > 0)
+                {
+                    float angle = (i - 1) * Mathf.PI * 2f / WellWaterSegments;
+                    vertices[i] = new Vector3(Mathf.Cos(angle) * WellWaterRadius, 0f, Mathf.Sin(angle) * WellWaterRadius);
+                }
+
+                normals[i] = Vector3.up;
+
+                // Down in the bore the curb hides most of the sky.
+                colours[i] = new Color32(70, 0, 0, 255);
+            }
+
+            for (int i = 0; i < WellWaterSegments; i++)
+            {
+                // Clockwise seen from above, so the face looks up.
+                indices[i * 3] = 0;
+                indices[i * 3 + 1] = 1 + (i + 1) % WellWaterSegments;
+                indices[i * 3 + 2] = 1 + i;
+            }
+
+            _wellWaterMesh = new Mesh { name = "Well Water" };
+            _wellWaterMesh.SetVertices(vertices);
+            _wellWaterMesh.SetNormals(normals);
+            _wellWaterMesh.SetColors(colours);
+            _wellWaterMesh.SetTriangles(indices, 0);
+            _wellWaterMesh.RecalculateBounds();
+            _ownedMeshes.Add(_wellWaterMesh);
+            return _wellWaterMesh;
         }
 
         private static void AddSolid(PropInstance root, PropKind kind, Bounds bounds, Vector2 shrink)

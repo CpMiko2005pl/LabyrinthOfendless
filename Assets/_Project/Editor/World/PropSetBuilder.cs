@@ -125,8 +125,9 @@ namespace LabyrinthOfEndless.Editor.World
             new Source { Kind = PropKind.BonesPile, Folder = PropFolder + "/bones", File = "bones_pile.fbx", TextureSets = true },
             new Source { Kind = PropKind.Skull, Folder = PropFolder + "/skull", TextureSets = true },
 
-            // Until package H brings the well, its curb is the stone ring of the fire pit.
-            new Source { Kind = PropKind.Well, Folder = PropFolder + "/stone_fire_pit", Family = Family.Stone },
+            // Package H: image to model (TRELLIS.2), cleaned in Blender, one mesh each.
+            new Source { Kind = PropKind.Well, Folder = PropFolder + "/Generated/stone_well", Family = Family.Stone },
+            new Source { Kind = PropKind.Statue, Folder = PropFolder + "/Generated/veiled_statue", Family = Family.Stone },
         };
 
         // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.
@@ -181,11 +182,12 @@ namespace LabyrinthOfEndless.Editor.World
                 ("_Smoothness", 0.6f), ("_WetDarkening", 0.7f), ("_WetSmoothness", 0.45f), ("_Variation", 0.15f),
             },
 
-            // Dirty wool and leather: dark, matt, soaks up the rain.
+            // Dirty undyed wool and leather: grey-brown, a little darker than the paving, matt,
+            // soaks up the rain without turning black.
             [Family.Cloth] = new (string, object)[]
             {
-                ("_Tint", new Color(0.21f, 0.195f, 0.175f)), ("_Saturation", 0.4f), ("_MossAmount", 0.1f), ("_Porosity", 1f),
-                ("_Smoothness", 0.45f), ("_WetDarkening", 0.5f), ("_WetSmoothness", 0.3f), ("_Variation", 0.18f),
+                ("_Tint", new Color(0.38f, 0.355f, 0.315f)), ("_Saturation", 0.4f), ("_MossAmount", 0.1f), ("_Porosity", 1f),
+                ("_Smoothness", 0.45f), ("_WetDarkening", 0.68f), ("_WetSmoothness", 0.3f), ("_Variation", 0.15f),
             },
         };
 
@@ -257,6 +259,10 @@ namespace LabyrinthOfEndless.Editor.World
             Material ember = BuildEffectMaterial(fireShader, "M_Fire_Ember", ("_Mode", 1f), ("_Intensity", 1.6f));
             Material water = BuildEffectMaterial(waterShader, "M_Water");
 
+            // Down a well the water is dark and the bottom never shows.
+            Material wellWater = BuildEffectMaterial(waterShader, "M_Water_Well", ("_Absorption", 20f), ("_ReflectionStrength", 0.45f),
+                ("_SkyOcclusionFloor", 0.15f), ("_SpecularStrength", 1.5f));
+
             var fireLoops = new List<AudioClip>(3);
             foreach (string name in new[] { "fire_crackle_loop_01", "fire_crackle_loop_02", "fire_crackle_loop_03" })
             {
@@ -282,6 +288,7 @@ namespace LabyrinthOfEndless.Editor.World
             set.FlameMaterial = flame;
             set.EmberMaterial = ember;
             set.WaterMaterial = water;
+            set.WellWaterMaterial = wellWater;
             set.FireLoops = fireLoops.ToArray();
             set.WaterLoop = waterLoop;
             EditorUtility.SetDirty(set);

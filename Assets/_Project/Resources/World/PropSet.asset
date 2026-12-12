@@ -529,21 +529,35 @@ MonoBehaviour:
   - _kind: 31
     _parts:
     - _lods:
-      - {fileID: 6399299633782083936, guid: d2a5b154097552d4ebb89d896f2e4786, type: 3}
+      - {fileID: 8440584320393295270, guid: 037e14b30280b714d9b646c92d7eb74a, type: 3}
       _materials:
       - {fileID: 2100000, guid: 58f3ff37e097b9546be11c70bfdcb18c, type: 2}
-      _position: {x: -0.012068391, y: 0.19342305, z: -0.0017082095}
-      _rotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071067}
-      _scale: {x: 100, y: 100.000015, z: 100.000015}
+      _position: {x: -0, y: -0.000000059604645, z: 0.000000059604645}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
     _bounds:
-      m_Center: {x: 0, y: 0.19416316, z: 0}
-      m_Extent: {x: 0.7242482, y: 0.19416316, z: 0.71661735}
-    _triangles: 3887
+      m_Center: {x: 0, y: 0.39999995, z: 0}
+      m_Extent: {x: 0.8, y: 0.39999995, z: 0.79981536}
+    _triangles: 19700
+  - _kind: 32
+    _parts:
+    - _lods:
+      - {fileID: -5352623006510786899, guid: 37b35bc0d293b9b4b8d79998cca7810c, type: 3}
+      _materials:
+      - {fileID: 2100000, guid: 0e30cd988b3c15448b8583b86cfe8713, type: 2}
+      _position: {x: -0, y: 0, z: 0}
+      _rotation: {x: 0, y: 0, z: 0, w: 1}
+      _scale: {x: 1, y: 1, z: 1}
+    _bounds:
+      m_Center: {x: 0, y: 1.5, z: 0}
+      m_Extent: {x: 1.2170665, y: 1.5, z: 1.2170665}
+    _triangles: 19280
   _barkMaterial: {fileID: 2100000, guid: 9e65740787af6ae40b54ef530be75e20, type: 2}
   _charredMaterial: {fileID: 2100000, guid: 34117f90c1b1960439eb9373a8f78620, type: 2}
   _flameMaterial: {fileID: 2100000, guid: 8131965403ae5a0409db203bb0254528, type: 2}
   _emberMaterial: {fileID: 2100000, guid: 0f54d74a9f2340249bbbd0324b8b7adb, type: 2}
   _waterMaterial: {fileID: 2100000, guid: 4d993de2eea4b99429f71803cd377d76, type: 2}
+  _wellWaterMaterial: {fileID: 2100000, guid: b631912d133a2ea4cbed9273bfcc8865, type: 2}
   _fireLoops:
   - {fileID: 8300000, guid: f533d95400709f74394b3f2c67699090, type: 3}
   - {fileID: 8300000, guid: 8b09ee1e48b75d149ba2b51af999a0b1, type: 3}

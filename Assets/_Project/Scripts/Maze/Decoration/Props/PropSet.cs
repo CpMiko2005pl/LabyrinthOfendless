@@ -29,6 +29,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         [SerializeField] private Material _flameMaterial;
         [SerializeField] private Material _emberMaterial;
         [SerializeField] private Material _waterMaterial;
+        [SerializeField] private Material _wellWaterMaterial;
 
         [Header("Sound")]
         [SerializeField] private AudioClip[] _fireLoops;
@@ -50,6 +51,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         public Material WaterMaterial { get => _waterMaterial; set => _waterMaterial = value; }
 
+        /// <summary>The water in the bore of a well: the cistern water, opaque within a few centimetres.</summary>
+        public Material WellWaterMaterial { get => _wellWaterMaterial; set => _wellWaterMaterial = value; }
+
         public AudioClip[] FireLoops { get => _fireLoops; set => _fireLoops = value; }
 
         public AudioClip WaterLoop { get => _waterLoop; set => _waterLoop = value; }
@@ -60,7 +64,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             get
             {
                 if (_models == null || _models.Length == 0 || _barkMaterial == null || _charredMaterial == null
-                    || _flameMaterial == null || _emberMaterial == null || _waterMaterial == null)
+                    || _flameMaterial == null || _emberMaterial == null || _waterMaterial == null || _wellWaterMaterial == null)
                 {
                     return false;
                 }

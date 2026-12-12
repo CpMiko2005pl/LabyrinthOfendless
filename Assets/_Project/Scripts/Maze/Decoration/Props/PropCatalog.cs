@@ -71,13 +71,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.WallTorch: return new Entry(new Vector3(0.12f, 0.54f, 0.31f), 0f, false, false, s_fullBox, 0.008f);
                 case PropKind.Chain: return new Entry(new Vector3(0.05f, 1.03f, 0.05f), 0f, false, false, s_fullBox, 0.01f);
                 case PropKind.ChainManacle: return new Entry(new Vector3(0.13f, 0.52f, 0.05f), 0f, false, false, s_fullBox, 0.01f);
-                case PropKind.Bedroll: return new Entry(new Vector3(1.92f, 0.11f, 0.75f), 0f, false, true, s_fullBox, 0.012f);
-                case PropKind.BedrollRolled: return new Entry(new Vector3(0.73f, 0.19f, 0.21f), 0f, false, true, s_fullBox, 0.015f);
+                // Too flat to cast a shadow worth its cost; a fire's grazing shadow would darken the whole blanket.
+                case PropKind.Bedroll: return new Entry(new Vector3(1.92f, 0.11f, 0.75f), 0f, false, false, s_fullBox, 0.012f);
+                case PropKind.BedrollRolled: return new Entry(new Vector3(0.73f, 0.19f, 0.21f), 0f, false, false, s_fullBox, 0.015f);
                 case PropKind.Femur: return new Entry(new Vector3(0.45f, 0.07f, 0.11f), 0.1f, false, false, s_fullBox, 0.02f);
                 case PropKind.Rib: return new Entry(new Vector3(0.17f, 0.05f, 0.15f), 0.1f, false, false, s_fullBox, 0.03f);
                 case PropKind.BonesPile: return new Entry(new Vector3(0.39f, 0.12f, 0.46f), 0.05f, false, false, s_fullBox, 0.02f);
                 case PropKind.Skull: return new Entry(new Vector3(0.15f, 0.17f, 0.21f), 0.08f, false, false, s_fullBox, 0.025f);
-                case PropKind.Well: return new Entry(new Vector3(1.45f, 0.39f, 1.43f), 0.05f, true, true, new Vector2(0.9f, 1f), 0.008f);
+                case PropKind.Well: return new Entry(new Vector3(1.60f, 0.80f, 1.60f), 0.02f, true, true, new Vector2(0.88f, 1f), 0.006f);
+
+                // The box collider keeps inside the round plinth's corners.
+                case PropKind.Statue: return new Entry(new Vector3(2.43f, 3.00f, 2.43f), 0.01f, true, true, new Vector2(0.78f, 1f), 0.004f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
             }
         }
