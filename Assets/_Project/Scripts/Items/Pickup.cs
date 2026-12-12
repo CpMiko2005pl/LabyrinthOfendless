@@ -6,7 +6,12 @@ namespace LabyrinthOfEndless.Items
     public sealed class Pickup : MonoBehaviour
     {
         public SupplyKind Kind { get; private set; }
-        public string Prompt => Kind == SupplyKind.Ammo ? "E   Amunicja +2" : "E   Bandaż";
+        public string Prompt => Kind switch
+        {
+            SupplyKind.Ammo => "E   Amunicja +2",
+            SupplyKind.Battery => "E   Bateria",
+            _ => "E   Bandaż"
+        };
 
         public (bool, long) Key { get; private set; }
 
@@ -29,6 +34,12 @@ namespace LabyrinthOfEndless.Items
         {
             Key = key;
             Kind = kind;
+            if (kind == SupplyKind.Battery)
+            {
+                Tint(0, new Color(.14f, .17f, .2f));
+                Tint(1, new Color(.42f, .8f, .96f));
+                return;
+            }
             bool medical = kind == SupplyKind.Bandage;
             Tint(0,
                 medical ? new Color(.86f, .8f, .68f) : new Color(.25f, .31f, .21f));

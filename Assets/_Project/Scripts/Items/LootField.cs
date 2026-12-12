@@ -94,7 +94,7 @@ namespace LabyrinthOfEndless.Items
             {
                 uint hash = (uint)(key.Item2 ^ (key.Item2 >> 32) ^ seed);
                 hash = unchecked((hash ^ (hash >> 16)) * 0x9E3779B9u);
-                var kind = (SupplyKind)(hash >> 31);
+                var kind = (SupplyKind)((hash >> 16) % 3);
                 item = _pool.Count > 0 ? _pool.Pop() : Pickup.Create(transform);
                 item.Configure(key, kind);
                 _active.Add(key, item);

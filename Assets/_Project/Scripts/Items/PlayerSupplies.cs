@@ -12,6 +12,7 @@ namespace LabyrinthOfEndless.Items
         private readonly Supplies _bag = new Supplies();
         private PlayerCharacter _player;
         private LootField _field;
+        private Light _beam;
         private Text _hint;
         private float _until;
         private string _message;
@@ -31,6 +32,7 @@ namespace LabyrinthOfEndless.Items
 
         private void Start()
         {
+            _beam = Flashlight.Mount(_player.Camera.transform);
             _field = new GameObject("Loot").AddComponent<LootField>();
             var canvas = new GameObject("Supply hints", typeof(Canvas)).GetComponent<Canvas>();
             canvas.transform.SetParent(transform, false);
@@ -61,6 +63,17 @@ namespace LabyrinthOfEndless.Items
                 return;
             }
 
+            var lamp = _bag.Lamp;
+            if (keys.fKey.wasPressedThisFrame)
+            {
+                lamp.Toggle();
+                Notify(lamp.Remaining <= 0 ? "Brak baterii" : $"Latarka   {System.TimeSpan.FromSeconds(lamp.Remaining):mm\\:ss}");
+            }
+            float power = lamp.Tick(Time.deltaTime);
+            if (_beam.enabled && !lamp.IsOn && lamp.Remaining <= 0) Notify("Brak baterii");
+            _beam.enabled = lamp.IsOn;
+            if (lamp.IsOn) _beam.intensity = 72f * power;
+
             if (_bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime))
                 Notify($"Opatrzono ranę   •   Bandaże {_bag.Bandages}");
 
@@ -74,7 +87,12 @@ namespace LabyrinthOfEndless.Items
             {
                 if (_bag.Take(item.Kind, PistolController.Instance?.Ammo))
                 {
-                    Notify(item.Kind == SupplyKind.Ammo ? "+2 naboje" : $"+1 bandaż   •   H przytrzymaj   ({_bag.Bandages})");
+                    Notify(item.Kind switch
+                    {
+                        SupplyKind.Ammo => "+2 naboje",
+                        SupplyKind.Battery => "Bateria +5 min   •   F latarka",
+                        _ => $"+1 bandaż   •   H przytrzymaj   ({_bag.Bandages})"
+                    });
                     _field.Collect(item);
                 }
                 else Notify("Brak miejsca");

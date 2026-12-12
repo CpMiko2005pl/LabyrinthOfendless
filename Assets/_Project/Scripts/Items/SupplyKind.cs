@@ -1,4 +1,4 @@
 namespace LabyrinthOfEndless.Items
 {
-    public enum SupplyKind { Ammo, Bandage }
+    public enum SupplyKind { Ammo, Bandage, Battery }
 }

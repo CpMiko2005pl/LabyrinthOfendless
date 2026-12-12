@@ -5,6 +5,7 @@ namespace LabyrinthOfEndless.Items
 {
     public sealed class Supplies
     {
+        public Flashlight Lamp { get; } = new Flashlight();
         public int Bandages { get; private set; }
         public float HoldSeconds { get; private set; }
         private bool _used;
@@ -19,6 +20,8 @@ namespace LabyrinthOfEndless.Items
                 case SupplyKind.Bandage when Bandages < 3:
                     Bandages++;
                     return true;
+                case SupplyKind.Battery:
+                    return Lamp.AddCell();
                 default:
                     return false;
             }
