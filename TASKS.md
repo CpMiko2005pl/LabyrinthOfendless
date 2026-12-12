@@ -22,7 +22,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 - **Claude:** Etap 2: doczytywanie świata w ruchu, bramy i mury graniczne między regionami, Latarnia jako kompas, punkty orientacyjne nad murami (`Scripts/Maze/`, `Scripts/Environment/`, `Editor/`). (Fable 5.2, high)
-- **Claude:** Brakujące rekwizyty (kości, klatka, kosz ogniowy, pochodnia, łańcuch, posłanie, próba czaszki) modelowane kodem w Blenderze do `Models/Props/`. Bez kodu gry i bez ComfyUI, bo brakuje wolnej pamięci. (Opus 5.5, medium)
 
 ## Do zrobienia
 
@@ -66,3 +65,4 @@ Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 - **Claude:** Poprawki wyglądu: korytarze wyłożone płytami `large_grey_tiles`, komory brukiem z poszarpanym przejściem w drzwiach (zielony kanał wierzchołków podłoża = udział komory), mech już nie świeci nocą, dithering zamiast prążków na ciemnych murach, Latarnia jako miękka kolumna, równe szare zachmurzenie bez błękitu.
 - **Claude:** Roślinność (`Scripts/Maze/Decoration/`, `Shaders/LabyrinthFoliage.shader`, `Tests/Editor/Maze/`): bluszcz na murach, kępy trawy (gęsto w ogrodach, przy murach w korytarzach) i paprocie w cieniu i cysternach, sadzone po starcie świata w wątku roboczym, od najbliższych fragmentów; materiały odtwarza menu `Tools/Labyrinth/Build Foliage Materials`, a wiatr to `WorldWind` (globalne `_LabyrinthWind` = kierunek xyz i siła w, `_LabyrinthWindPhase` = przesuw podmuchów, zegary kołysania i drżenia, porywistość; dla dźwięku `WorldWind.SampleStrength(pozycja)`).
 - **Claude:** Wystrój komór (`Scripts/Maze/Decoration/Props/`, `Shaders/LabyrinthProp|Fire|Water.shader`, menu `Tools/Labyrinth/Build Prop Set`): głazy, gruz z bloków muru, pnie, martwe drzewa, skrzynie, ogniska (6 płonących ze światłem, iskrami i trzaskiem) i woda w cysternach, deterministycznie z ziarna, z wolnym przejściem przez drzwi, węzły i główną trasę; ok. 800 rekwizytów, +0,1–0,4 ms GPU, styk `WorldProps`.
+- **Claude:** Rekwizyty modelowane skryptami Blendera (`Tools/blender/props/`, lista w `ASSETS.md`): klatka szubieniczna wisząca i przewrócona, kosz ogniowy, pochodnia w uchwycie, łańcuch 1 m i z kajdanami, posłanie zwinięte i rozłożone, kość udowa, żebro, kupka kości, czaszka; 4 zestawy tekstur 1K (żelazo, kość, drewno, sukno)
