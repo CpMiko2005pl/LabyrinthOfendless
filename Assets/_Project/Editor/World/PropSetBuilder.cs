@@ -136,6 +136,11 @@ namespace LabyrinthOfEndless.Editor.World
             // Package H: image to model (TRELLIS.2), cleaned in Blender, one mesh each.
             new Source { Kind = PropKind.Well, Folder = PropFolder + "/Generated/stone_well", Family = Family.Stone },
             new Source { Kind = PropKind.Statue, Folder = PropFolder + "/Generated/veiled_statue", Family = Family.Stone },
+
+            // Camp goods, one level of detail each.
+            new Source { Kind = PropKind.Barrel, Folder = PropFolder + "/wine_barrel_01", Family = Family.Wood },
+            new Source { Kind = PropKind.CookingPot, Folder = PropFolder + "/brass_pot_02", Family = Family.Metal },
+            new Source { Kind = PropKind.Axe, Folder = PropFolder + "/wooden_axe_02", Family = Family.Wood },
         };
 
         // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.
@@ -176,17 +181,18 @@ namespace LabyrinthOfEndless.Editor.World
                 ("_GlowColor", new Color(2.4f, 0.62f, 0.12f)), ("_GlowPattern", 1f),
             },
 
-            // Rust over forged iron: the mask's metal channel keeps the bare spots metallic.
+            // Rust over forged iron, varied in patches; bare metal on rounded bars and edges (_Wear).
             [Family.Iron] = new (string, object)[]
             {
-                ("_Tint", new Color(0.20f, 0.175f, 0.155f)), ("_Saturation", 0.5f), ("_MossAmount", 0.12f), ("_Porosity", 0.45f),
-                ("_Smoothness", 0.75f), ("_Metallic", 1f), ("_WetDarkening", 0.7f), ("_WetSmoothness", 0.6f), ("_Variation", 0.15f),
+                ("_Tint", new Color(0.29f, 0.205f, 0.15f)), ("_Saturation", 0.62f), ("_MossAmount", 0.08f), ("_Porosity", 0.45f),
+                ("_Smoothness", 0.7f), ("_Metallic", 1f), ("_WetDarkening", 0.7f), ("_WetSmoothness", 0.6f), ("_Variation", 0.15f),
+                ("_Wear", 1f),
             },
 
             // Old bone: pale, dull, a little yellow, stained where it lay.
             [Family.Bone] = new (string, object)[]
             {
-                ("_Tint", new Color(0.47f, 0.45f, 0.40f)), ("_Saturation", 0.4f), ("_MossAmount", 0.3f), ("_Porosity", 0.8f),
+                ("_Tint", new Color(0.62f, 0.595f, 0.53f)), ("_Saturation", 0.38f), ("_MossAmount", 0.12f), ("_Porosity", 0.8f),
                 ("_Smoothness", 0.6f), ("_WetDarkening", 0.7f), ("_WetSmoothness", 0.45f), ("_Variation", 0.15f),
             },
 

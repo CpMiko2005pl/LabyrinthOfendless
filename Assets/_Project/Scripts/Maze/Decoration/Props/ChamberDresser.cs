@@ -345,8 +345,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             ScatterStones(Mathf.RoundToInt(_layout.Perimeter / 10f), 0.5f);
         }
 
-        // A fire with seats around it, crates against a wall, a bucket, a ladder, firewood and
-        // now and then a lamp left by the fire.
+        // A fire with seats around it and two or three bedrolls, a cooking pot by the fire,
+        // firewood with an axe, crates and a barrel against the walls, a bucket, a ladder, and
+        // small things left about: a rolled bedroll, an unlit lamp by a bed.
         private void DressCamp()
         {
             Vector2 fire = AddFirePit(_layout.Center, 6f, _rng.Chance(0.8f));
@@ -366,15 +367,36 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     AddNear(seat, spot, 0.6f, scale, tangent + RandomRange(-10f, 10f));
                 }
 
+                // Firewood between two seats.
                 AddNear(PropKind.Branches, fire + Direction(start + 180f / seats) * 1.8f, 1f, RandomRange(0.8f, 1f), RandomYaw());
 
-                // Bedrolls between the seats, the head end toward the fire.
-                int beds = _rng.Range(1, seats + 1);
+                // The cooking pot on the ground at the edge of the fire.
+                AddNear(PropKind.CookingPot, fire + Direction(start + 180f / seats + RandomRange(60f, 120f)) * RandomRange(1.0f, 1.15f), 0.25f,
+                    RandomRange(0.95f, 1.05f), RandomYaw());
+
+                // Two or three bedrolls between the seats, the head end toward the fire; a
+                // rolled one or a lamp at the head of some.
+                int beds = _rng.Range(2, 4);
                 for (int i = 0; i < beds; i++)
                 {
-                    float angle = start + (i + 0.5f) * 360f / seats + RandomRange(-12f, 12f);
+                    float angle = start + (i + 0.5f) * 360f / Mathf.Max(seats, beds) + RandomRange(-12f, 12f);
                     Vector2 direction = Direction(angle);
-                    AddNear(PropKind.Bedroll, fire + direction * RandomRange(3.1f, 3.7f), 0.8f, RandomRange(0.95f, 1.05f), angle + RandomRange(-15f, 15f));
+                    Vector2 bed = fire + direction * RandomRange(3.1f, 3.7f);
+                    if (!AddNear(PropKind.Bedroll, bed, 0.8f, RandomRange(0.95f, 1.05f), angle + RandomRange(-15f, 15f)))
+                    {
+                        continue;
+                    }
+
+                    Vector2 head = bed + direction * 1.25f + new Vector2(-direction.y, direction.x) * RandomRange(-0.4f, 0.4f);
+                    float roll = _rng.NextFloat();
+                    if (roll < 0.35f)
+                    {
+                        AddNear(PropKind.BedrollRolled, head, 0.4f, 1f, angle + 90f + RandomRange(-20f, 20f));
+                    }
+                    else if (roll < 0.55f)
+                    {
+                        AddNear(PropKind.OilLamp, head, 0.4f, 1f, RandomYaw());
+                    }
                 }
             }
 
@@ -392,11 +414,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 CrateStack();
             }
 
+            AtWalls(PropKind.Barrel, _rng.Range(1, 3), 0.95f, 1.05f);
             AtWalls(PropKind.Bucket, _rng.Range(1, 3), 1f, 1f);
             if (_rng.Chance(0.6f))
             {
                 AtWalls(PropKind.Ladder, 1, 1f, 1f);
             }
+
+            // More firewood stacked at a wall, the axe leaning beside it.
+            if (_rng.Chance(0.6f))
+            {
+                AtWalls(PropKind.Branches, 1, 0.85f, 1.05f);
+            }
+
+            LeanOnWall(PropKind.Axe, RandomRange(12f, 20f));
 
             AtWalls(RandomBoulder(), _rng.Range(1, 3), 0.8f, 1.2f);
             if (_rng.Chance(0.3f))
@@ -451,7 +482,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     spot = RandomInterior(1.5f);
                 }
 
-                ScatterBones(spot, 0.9f, _rng.Range(2, 6));
+                BoneCluster(spot, RandomRange(1.3f, 2.2f));
+                if (_rng.Chance(0.4f))
+                {
+                    BoneCluster(spot + Direction(RandomYaw()) * RandomRange(0.7f, 1.1f), RandomRange(0.6f, 1.1f));
+                }
             }
 
             AtWalls(RandomBoulder(), _rng.Range(1, 3), 0.9f, 1.3f);
@@ -585,20 +620,27 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
         }
 
-        // A gibbet cage hanging close to a wall on two or three metres of chain fixed in the
-        // masonry above it: the cage's back almost touches the wall and the chain runs from the
-        // ring on its top up to the wall face, a little out of plumb. Bones under it, if asked.
+        // A gibbet cage hanging out from a wall on two or three metres of chain fixed in the
+        // masonry above it: the chain runs from the ring on its top up to the wall face, a
+        // little out of plumb, and the cage swings a hand or two clear of the stone. It hangs
+        // by preference on a wall that faces the noon sun (DayCycle: the sun stands at azimuth
+        // 155 degrees at noon), so the sky lights it rather than the wall's shadow hiding it.
+        // Bones under it and some inside it, if asked.
         private void HangingCage(bool bones)
         {
             Vector3 cage = PropCatalog.Get(PropKind.Cage).Size;
             Vector3 link = PropCatalog.Get(PropKind.Chain).Size;
-            for (int attempt = 0; attempt < 10; attempt++)
+            for (int attempt = 0; attempt < 14; attempt++)
             {
                 Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 along);
+                if (attempt < 8 && Vector2.Dot(inward, NoonSun) < 0.3f)
+                {
+                    continue;
+                }
 
                 // Turned at most 8 degrees, the cage's footprint reaches 0.36 m from its middle.
                 float yaw = WallYaw(along) + RandomRange(-8f, 8f);
-                float out_ = cage.z * 0.5f * 1.13f + WallGap + 0.005f + _rng.NextFloat() * 0.03f;
+                float out_ = cage.z * 0.5f * 1.13f + WallGap + RandomRange(0.08f, 0.22f);
                 Vector2 spot = edge + inward * out_;
                 float floor = RandomRange(0.35f, 1.0f);
                 int lengths = _rng.Range(2, 4);
@@ -631,11 +673,60 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
                 if (bones)
                 {
-                    ScatterBones(spot + inward * 0.6f, 0.7f, _rng.Range(2, 5));
+                    // What is left of the one who died in it: on the cage floor and fallen
+                    // through the bars below.
+                    if (_rng.Chance(0.75f))
+                    {
+                        float inside = floor + CageFloorHeight;
+                        PropKind first = _rng.Chance(0.6f) ? PropKind.Skull : PropKind.BonesPile;
+                        Vector2 at = spot + Direction(RandomYaw()) * RandomRange(0f, 0.08f);
+                        TryAdd(first, new Vector3(at.x, inside, at.y), RandomYaw(), RandomRange(0.85f, 0.95f), allowOverlap: true, stacked: true);
+                        int more = _rng.Range(0, 3);
+                        for (int i = 0; i < more; i++)
+                        {
+                            at = spot + Direction(RandomYaw()) * RandomRange(0.05f, 0.14f);
+                            TryAdd(PropKind.Rib, new Vector3(at.x, inside, at.y), RandomYaw(), RandomRange(0.85f, 1f), allowOverlap: true, stacked: true);
+                        }
+                    }
+
+                    BoneCluster(spot + inward * RandomRange(0.5f, 0.8f), 1f);
                 }
 
                 return;
             }
+        }
+
+        // A tall thin thing standing on its foot near a wall with its top leaning on the stone,
+        // `tilt` degrees out of plumb.
+        private bool LeanOnWall(PropKind kind, float tilt)
+        {
+            Vector3 size = PropCatalog.Get(kind).Size;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 _);
+                if (!WallBehind(edge, inward, 0.4f, size.y))
+                {
+                    continue;
+                }
+
+                // The top touches the wall: the foot stands out by the lean over the height.
+                float lean = Mathf.Sin(tilt * Mathf.Deg2Rad) * size.y;
+                Vector2 foot = edge + inward * (WallGap + lean + size.z * 0.5f);
+                Quaternion rotation = Quaternion.LookRotation(new Vector3(inward.x, 0f, inward.y)) * Quaternion.Euler(0f, RandomRange(-25f, 25f), 0f)
+                    * Quaternion.Euler(-tilt, 0f, 0f);
+                var basePosition = new Vector3(foot.x, 0f, foot.y);
+                Vector3 centre = basePosition + rotation * new Vector3(0f, size.y * 0.5f, 0f);
+                PropFootprint footprint = PropFootprint.FromBox(centre, rotation, size);
+                if (!Fits(footprint, false, centre.y + size.y * 0.5f, false))
+                {
+                    continue;
+                }
+
+                Commit(kind, basePosition, rotation, Vector3.one, size, footprint, false, false, false);
+                return true;
+            }
+
+            return false;
         }
 
         // Plain lengths of chain from a point on the wall, the last one ending in `end`.
@@ -663,15 +754,59 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 allowOverlap: lengths > 0, stacked: true);
         }
 
-        // A few bones and a skull or two strewn around a point.
+        // Bones strewn around a point, `count` of them, in clusters: what is left of one body
+        // lies together.
         private void ScatterBones(Vector2 near, float radius, int count)
         {
-            for (int i = 0; i < count; i++)
+            int clusters = Mathf.Max(1, Mathf.RoundToInt(count / 3f));
+            for (int i = 0; i < clusters; i++)
             {
-                float roll = _rng.NextFloat();
-                PropKind kind = roll < 0.25f ? PropKind.BonesPile : roll < 0.5f ? PropKind.Femur : roll < 0.75f ? PropKind.Rib : PropKind.Skull;
                 Vector2 spot = near + Direction(RandomYaw()) * (radius * Mathf.Sqrt(_rng.NextFloat()));
-                TryAdd(kind, new Vector3(spot.x, 0f, spot.y), RandomYaw(), RandomRange(0.9f, 1.1f));
+                BoneCluster(spot, Mathf.Clamp(count / (float)clusters / 3f, 0.6f, 1.4f));
+            }
+        }
+
+        // One body's bones: a skull, the long bones beside it pointing roughly one way, ribs
+        // and a heap of small bones between them, within half a metre or so. `size` from 0.6
+        // (a skull and a bone or two) to about 2 (a heap where several were thrown together).
+        private void BoneCluster(Vector2 centre, float size)
+        {
+            float lie = RandomYaw();
+            Vector2 axis = Direction(lie);
+            Vector2 side = new Vector2(-axis.y, axis.x);
+            float spread = 0.32f * Mathf.Sqrt(size);
+            if (_rng.Chance(Mathf.Clamp01(0.55f + size * 0.25f)))
+            {
+                Vector2 head = centre + axis * spread * RandomRange(0.6f, 1f);
+                TryAdd(PropKind.Skull, new Vector3(head.x, 0f, head.y), lie + RandomRange(-60f, 60f), RandomRange(0.92f, 1.05f));
+            }
+
+            int longBones = _rng.Range(1, 2 + Mathf.RoundToInt(size * 0.7f));
+            for (int i = 0; i < longBones; i++)
+            {
+                Vector2 at = centre + side * RandomRange(-spread, spread) + axis * RandomRange(-spread, spread * 0.5f);
+                TryAdd(PropKind.Femur, new Vector3(at.x, 0f, at.y), lie + 90f + RandomRange(-35f, 35f), RandomRange(0.9f, 1.08f), allowOverlap: true);
+            }
+
+            int ribs = _rng.Range(1, 2 + Mathf.RoundToInt(size));
+            for (int i = 0; i < ribs; i++)
+            {
+                Vector2 at = centre + Direction(RandomYaw()) * (spread * Mathf.Sqrt(_rng.NextFloat()));
+                TryAdd(PropKind.Rib, new Vector3(at.x, 0f, at.y), lie + RandomRange(-40f, 40f), RandomRange(0.85f, 1.1f), allowOverlap: true);
+            }
+
+            int heaps = size > 1.2f ? _rng.Range(1, 3) : _rng.Chance(0.5f) ? 1 : 0;
+            for (int i = 0; i < heaps; i++)
+            {
+                Vector2 at = centre + Direction(RandomYaw()) * (spread * 0.6f * _rng.NextFloat());
+                TryAdd(PropKind.BonesPile, new Vector3(at.x, 0f, at.y), RandomYaw(), RandomRange(0.9f, 1.25f), allowOverlap: true);
+            }
+
+            // In a heap of several, a second skull.
+            if (size > 1.4f && _rng.Chance(0.7f))
+            {
+                Vector2 at = centre - axis * spread * RandomRange(0.3f, 0.9f) + side * RandomRange(-spread, spread);
+                TryAdd(PropKind.Skull, new Vector3(at.x, 0f, at.y), RandomYaw(), RandomRange(0.9f, 1.05f));
             }
         }
 
@@ -1134,6 +1269,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         }
 
         // `stacked`: the prop stands (or hangs) at the height given, not on the ground below it.
+        // The horizontal direction of the sun at noon (DayCycle: azimuth 65 + 90 degrees from
+        // north toward east), and the height of the cage's floor above its base.
+        private static readonly Vector2 NoonSun = new Vector2(0.423f, -0.906f);
+        private const float CageFloorHeight = 0.04f;
+
         private bool TryAdd(PropKind kind, Vector3 basePosition, float yaw, float scale, bool lit = false, bool allowOverlap = false, bool stacked = false)
         {
             PropCatalog.Entry entry = PropCatalog.Get(kind);

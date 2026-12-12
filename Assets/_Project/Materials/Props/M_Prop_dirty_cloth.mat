@@ -53,6 +53,7 @@ Material:
     - _Smoothness: 0.45
     - _TriplanarTile: 3
     - _Variation: 0.15
+    - _Wear: 0
     - _WetDarkening: 0.68
     - _WetSmoothness: 0.3
     m_Colors:

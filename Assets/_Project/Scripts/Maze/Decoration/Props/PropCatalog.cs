@@ -82,6 +82,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
                 // The box collider keeps inside the round plinth's corners.
                 case PropKind.Statue: return new Entry(new Vector3(2.43f, 3.00f, 2.43f), 0.01f, true, true, new Vector2(0.78f, 1f), 0.004f);
+                case PropKind.Barrel: return new Entry(new Vector3(0.74f, 0.87f, 0.76f), 0.01f, true, true, new Vector2(0.9f, 1f), 0.01f);
+                case PropKind.CookingPot: return new Entry(new Vector3(0.37f, 0.11f, 0.30f), 0.01f, false, true, s_fullBox, 0.025f);
+                case PropKind.Axe: return new Entry(new Vector3(0.05f, 0.70f, 0.23f), 0f, false, false, s_fullBox, 0.03f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
             }
         }

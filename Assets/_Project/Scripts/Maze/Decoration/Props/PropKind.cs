@@ -108,6 +108,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A veiled figure on a round plinth, 3 m high, the plinth 2.4 m across; it faces +Z.</summary>
         Statue = 32,
 
+        // ---- Camp goods (Poly Haven, CC0) ----
+
+        /// <summary>An oak barrel with iron hoops, standing on its end.</summary>
+        Barrel = 33,
+
+        /// <summary>A small hammered metal pot with a handle: the camp's cooking pot.</summary>
+        CookingPot = 34,
+
+        /// <summary>A wood axe standing on its head, the handle up; it is leaned against a wall.</summary>
+        Axe = 35,
+
         // ---- Generated from code ----
 
         /// <summary>

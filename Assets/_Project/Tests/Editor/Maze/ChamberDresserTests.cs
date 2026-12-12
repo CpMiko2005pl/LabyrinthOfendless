@@ -597,6 +597,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 case PropKind.Skull: return 3800;
                 case PropKind.Well: return 19700;
                 case PropKind.Statue: return 19280;
+                case PropKind.Barrel: return 10820;
+                case PropKind.CookingPot: return 3344;
+                case PropKind.Axe: return 2218;
                 default: return 0;
             }
         }

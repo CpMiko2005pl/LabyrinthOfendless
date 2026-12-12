@@ -38,6 +38,9 @@ Shader "Labyrinth/Prop"
         _WetDarkening("Albedo when soaked", Range(0.2, 1)) = 0.55
         _WetSmoothness("Smoothness when soaked", Range(0, 1)) = 0.65
 
+        [Header(Worn iron)]
+        _Wear("Rust variation and bare metal on rounded edges", Range(0, 1)) = 0
+
         [Header(Fallen masonry)]
         [Toggle(_RUBBLE)] _Rubble("Merged rubble: world-projected textures, data in vertex colours", Float) = 0
         _TriplanarTile("Metres per texture tile", Float) = 3.0

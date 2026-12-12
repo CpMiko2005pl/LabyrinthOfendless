@@ -217,7 +217,8 @@ void LabyrinthPropFragment(
     half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz / 9.0 + patternWS.y * 0.05);
     half cavity = 1.0 - block.r;
     half sideways = 1.0 - abs(detailNormal.y);
-    half shaded = saturate(dot(detailNormal.xz, half2(0.28, -0.96))) * sideways;
+    // Turned from the noon sun (DayCycle: azimuth 155 degrees).
+    half shaded = saturate(dot(detailNormal.xz, half2(-0.42, 0.91))) * sideways;
     half underside = saturate(-detailNormal.y);
     half facingUp = saturate(detailNormal.y);
     half mossPotential = (cavity * 1.6 + shaded * 0.55 + nearGround * 0.65 + underside * 0.4 + (1.0 - openness) * 0.35 + facingUp * 0.1)
@@ -260,11 +261,33 @@ void LabyrinthPropFragment(
     half stain = saturate(mossPotential * 1.4) * 0.35;
     albedo = lerp(albedo, albedo * half3(0.78, 0.95, 0.66), stain);
     albedo = lerp(albedo, mossAlbedo, moss);
+
+    // Worn iron: rust from dark brown to orange in patches, and bare grey metal where the
+    // surface is rounded (bars, rivets, the arrises of the straps), measured as the change of
+    // the normal per metre between neighbouring pixels.
+    half bare = 0.0;
+    UNITY_BRANCH
+    if (_Wear > 0.0)
+    {
+        half4 rustNoise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz * 0.9 + patternWS.yx * 0.7);
+        half rustTone = saturate(rustNoise.r * 1.4 - 0.2);
+        albedo *= lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.72, 0.74, 0.78), half3(1.35, 1.0, 0.72), rustTone), _Wear);
+        float curvature = length(fwidth(geometricNormal)) / max(length(fwidth(input.positionWS)), 1e-4);
+        bare = saturate((curvature - 18.0) / 50.0) * saturate(rustNoise.g * 1.8 - 0.25) * _Wear * (1.0 - moss);
+        bare = max(bare, mask.b * _Wear * 0.6);
+        albedo = lerp(albedo, half3(0.46, 0.45, 0.43), bare);
+    }
 #endif
 
     half smoothness = (1.0 - mask.g) * _Smoothness;
     smoothness = lerp(smoothness, 0.08, moss);
-    half metallic = mask.b * _Metallic * (1.0 - moss);
+#if defined(_RUBBLE)
+    half metallic = 0.0;
+#else
+    // Rust is no metal: with wear set only the bare spots are.
+    half metallic = lerp(mask.b, bare, step(0.001, _Wear)) * _Metallic * (1.0 - moss);
+    smoothness = lerp(smoothness, 0.62, bare);
+#endif
 
     // Water: a film everywhere in proportion to the world wetness, more at the foot where the
     // ground keeps it damp and in the shade. Porosity says how readily the material takes it.

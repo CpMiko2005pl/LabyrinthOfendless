@@ -23,6 +23,7 @@ CBUFFER_START(UnityPerMaterial)
     half _GlowPattern;         // 0: even (lamp glass), 1: embers creeping in the noise (torch head)
     half4 _MossAverage;        // average linear colour of the moss albedo (rubble)
     float _TriplanarTile;      // metres per texture tile of the world projection (rubble)
+    half _Wear;                // 0..1: rust varied in the world noise and bare metal rubbed on rounded bars and edges
 CBUFFER_END
 
 TEXTURE2D(_BaseMap);
