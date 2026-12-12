@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Pakiet Y — labirynt dnia i tryb spaceru (gpt2, 2026-12-12)
+
+- Ziarno dnia to data UTC w postaci RRRRMMDD. Rekord w pełnych metrach jest lokalny i należy do dnia rozpoczęcia próby. Przed startem przy istniejącym zapisie menu ostrzega, że odpoczynek go zastąpi, a śmierć usunie.
+- `Core.RunMode` steruje wyborem trybu. W spacerze obie populacje i `NoteField` pomijają start. `UI/Modes/WalkSession` usuwa kontroler Onego przed rozgrywką, przywraca zdrowie po obrażeniach i wyłącza odpoczynek z zapisem do wyjścia. Esc pozwala wrócić do menu w obu trybach.
+- Play w jednej sesji — spacer bez wrogów, Onego, kartek i odpoczynku, po symulowanych 12 pkt obrażeń od upadku 100/100 zdrowia. Powrót przez pauzę i start dnia 20261212 — 10 wrogów, aktywny kontroler Onego, kartki i odpoczynek. Nie sprawdzałem fizycznej kopii zapisu ani przejścia przez północ w Play.
+- `Screenshots/look_daily_walk.png` i `look_walk_pause.png` — przy 960 × 540 złoty rekord mieści się obok tytułu, a odsyłacze w pauzie są rozdzielone i czytelne. Użyłem istniejącej ilustracji i fontów. Testy UI 28/28, pełny EditMode 602/602, smoke 1/1.
+
 ## Pakiet K: Ono (claude3, 2026-12-12)
 
 - **Styk**: `Core.Dread` (wartość grozy 0–1, epizod i jego zdarzenia, pozycja postaci, `IsFigure` dla przyczyny śmierci). Opis i zasady w `docs/styk.md`, część „Ono”. Kod w `Scripts/Entity/`: `OnoDirector` (kolejność: uśpione → zapowiedź → podchodzenie → odejście), czyste reguły `OnoSight`, `OnoRules`, `OnoSchedule`, `OnoTrail`, `OnoPlacement` (BFS po węzłach regionu), `OnoGround` (wysoka trawa z `GroundCoverEstimate`), wszystkie liczby w `OnoTuning`. Haki: `PropFire` (przygasa i dławi się, płomień niższy), `Ambience` (owady i ptaki milkną, wiatr cichnie do 0,4), `TensionDirector` (jedna linia: bez fal Zagubionych w trakcie epizodu).
