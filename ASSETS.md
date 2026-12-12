@@ -1,3 +1,14 @@
+# Zapasy w labiryncie
+
+Pliki w `Assets/_Project/Resources/Supplies/`
+
+| Plik | Zastosowanie | Źródło i prawa |
+| --- | --- | --- |
+| `FieldSupplies.png` | Atlas koloru gazy, etykiety, blachy i mosiądzu | Własna grafika wygenerowana w OpenAI ImageGen |
+| `rough_linen_nor_gl_1k.jpg` | Splot bandaża | [Poly Haven, Rough Linen](https://polyhaven.com/a/rough_linen), CC0 |
+| `rusty_metal_02_nor_gl_1k.jpg` | Wżery puszki i ogniwa | [Poly Haven, Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), CC0 |
+| `AmmoSurface.mat`, `BandageSurface.mat`, `BatterySurface.mat` | Materiały URP Lit z powyższych tekstur | Własne, utworzone w Unity |
+
 # Ilustracje menu
 
 | Ścieżka | Motyw | Źródło i prawa |
