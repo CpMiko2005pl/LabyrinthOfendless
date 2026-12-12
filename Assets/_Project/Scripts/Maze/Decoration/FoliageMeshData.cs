@@ -18,7 +18,10 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         private FoliageVertex[] _vertices = new FoliageVertex[16384];
         private int[] _indices = new int[32768];
-        private ushort[] _shortIndices = Array.Empty<ushort>();
+
+        // Indices narrowed for the upload. One buffer for all, used on the main thread only:
+        // a buffer per instance would have every pooled instance grow its own while the world streams.
+        private static ushort[] s_shortIndices = new ushort[65536];
         private Vector3 _min;
         private Vector3 _max;
 
@@ -144,18 +147,19 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
             if (VertexCount <= ushort.MaxValue)
             {
-                if (_shortIndices.Length < IndexCount)
+                if (s_shortIndices.Length < IndexCount)
                 {
-                    _shortIndices = new ushort[Mathf.NextPowerOfTwo(IndexCount)];
+                    s_shortIndices = new ushort[Mathf.NextPowerOfTwo(IndexCount)];
                 }
 
+                ushort[] shortIndices = s_shortIndices;
                 for (int i = 0; i < IndexCount; i++)
                 {
-                    _shortIndices[i] = (ushort)_indices[i];
+                    shortIndices[i] = (ushort)_indices[i];
                 }
 
                 mesh.SetIndexBufferParams(IndexCount, IndexFormat.UInt16);
-                mesh.SetIndexBufferData(_shortIndices, 0, 0, IndexCount, Quiet);
+                mesh.SetIndexBufferData(shortIndices, 0, 0, IndexCount, Quiet);
             }
             else
             {
