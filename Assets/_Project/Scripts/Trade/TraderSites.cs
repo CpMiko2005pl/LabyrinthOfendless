@@ -151,12 +151,18 @@ namespace LabyrinthOfEndless.Trade
             return true;
         }
 
+        /// <summary>
+        /// The trader's identity, under which <see cref="TradeLedger"/> counts its deals. A region
+        /// rebuilt by the Shift (<see cref="RegionData.Version"/>) has a new trader, never the
+        /// old one's ledger; version 0 keeps the ids of older saves.
+        /// </summary>
         public static long IdOf(RegionData region, Vector2Int node)
         {
             unchecked
             {
                 long regionPart = MazeHash.Hash(region.WorldSeed, region.Coordinates.x, region.Coordinates.y, Salt);
-                return (regionPart << 32) | (uint)((node.x & 0xFFFF) << 16 | (node.y & 0xFFFF));
+                long id = (regionPart << 32) | (uint)((node.x & 0xFFFF) << 16 | (node.y & 0xFFFF));
+                return WorldLayout.VersionedId(id, region.Version);
             }
         }
 
