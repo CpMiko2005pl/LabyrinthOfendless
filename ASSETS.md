@@ -1,3 +1,10 @@
+# Ilustracje menu
+
+| Ścieżka | Motyw | Źródło i prawa |
+| --- | --- | --- |
+| `Assets/_Project/Resources/UI/Beacon.png` | Pauza, wędrowiec i Latarnia | Własna ilustracja wygenerowana dla gry w OpenAI ImageGen, bez zewnętrznych materiałów |
+| `Assets/_Project/Resources/UI/Embers.png` | Koniec próby, gasnąca lampa | Własna ilustracja wygenerowana w OpenAI ImageGen na podstawie Beacon.png, bez zewnętrznych materiałów |
+
 # Zasoby zewnętrzne
 
 Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), mają rozdzielczość 2K i zachowane oryginalne nazwy plików. Każdy nowy zasób dopisz do tabeli.
