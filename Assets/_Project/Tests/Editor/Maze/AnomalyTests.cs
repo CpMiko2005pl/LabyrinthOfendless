@@ -22,11 +22,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         public void RestoreHomePreview() => LandMap.HomeOverride = _preview;
 
         // Captured from the generator before anomalies, including the last shallow row.
+        // Rows 7 and 15 re-captured when Popielisko took over the deep rows (muse10):
+        // (0, 7) is Popielisko now and (0, 15) Hunter Quarter, so their layouts changed
+        // with the land; rows 0-6 are untouched (see PopieliskoTests for the golden set).
         [TestCase(0, 17758007174888191709UL, LandKind.DeadForest)]
         [TestCase(0, 2131857076574597269UL, LandKind.OvergrownWalls)]
         [TestCase(1, 5567983515827087516UL)]
-        [TestCase(7, 2840485117318275503UL)]
-        [TestCase(15, 4417658792739315313UL)]
+        [TestCase(7, 6091442376271285821UL)]
+        [TestCase(15, 15368538153990763472UL)]
         public void ShallowLayoutsAreUnchanged(int row, ulong checksum, LandKind home = LandKind.OvergrownWalls)
         {
             // The first capture used the editor forest preview (extra enemy spots).
