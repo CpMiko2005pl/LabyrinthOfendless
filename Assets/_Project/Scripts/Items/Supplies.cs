@@ -5,6 +5,7 @@ namespace LabyrinthOfEndless.Items
 {
     public sealed class Supplies
     {
+        public const float HoldDuration = 2f;
         public Flashlight Lamp { get; } = new Flashlight();
         public int Bandages { get; private set; }
         public float HoldSeconds { get; private set; }
@@ -37,7 +38,7 @@ namespace LabyrinthOfEndless.Items
             }
 
             HoldSeconds += seconds;
-            if (HoldSeconds < 2f) return false;
+            if (HoldSeconds < HoldDuration) return false;
             HoldSeconds = 0;
             if (health.Heal(40f) <= 0f) return false;
             _used = true;

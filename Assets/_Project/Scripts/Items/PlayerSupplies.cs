@@ -3,7 +3,6 @@ using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace LabyrinthOfEndless.Items
 {
@@ -13,7 +12,8 @@ namespace LabyrinthOfEndless.Items
         private PlayerCharacter _player;
         private LootField _field;
         private Light _beam;
-        private Text _hint;
+        private SupplyHint _hint;
+        private float _intensity;
         private float _until;
         private string _message;
 
@@ -34,18 +34,7 @@ namespace LabyrinthOfEndless.Items
         {
             _beam = Flashlight.Mount(_player.Camera.transform);
             _field = new GameObject("Loot").AddComponent<LootField>();
-            var canvas = new GameObject("Supply hints", typeof(Canvas)).GetComponent<Canvas>();
-            canvas.transform.SetParent(transform, false);
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 20;
-            _hint = new GameObject("Hint", typeof(Text), typeof(Shadow)).GetComponent<Text>();
-            _hint.transform.SetParent(canvas.transform, false);
-            _hint.rectTransform.sizeDelta = new Vector2(460, 50);
-            _hint.rectTransform.anchoredPosition = new Vector2(0, -68);
-            _hint.alignment = TextAnchor.MiddleCenter;
-            _hint.raycastTarget = false;
-            _hint.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _hint.fontSize = 18;
+            _hint = new SupplyHint(transform);
         }
 
         private void OnDestroy()
@@ -59,7 +48,7 @@ namespace LabyrinthOfEndless.Items
             if (!_player.ControlEnabled || _player.Health.IsDead || Time.timeScale == 0 || keys == null)
             {
                 _bag.DressWound(_player.Health, false, 0);
-                _hint.text = "";
+                _hint.Show("");
                 return;
             }
 
@@ -71,11 +60,21 @@ namespace LabyrinthOfEndless.Items
             }
             float power = lamp.Tick(Time.deltaTime);
             if (_beam.enabled && !lamp.IsOn && lamp.Remaining <= 0) Notify("Brak baterii");
+            if (lamp.IsOn)
+            {
+                var origin = _beam.transform;
+                float distance = Physics.Raycast(origin.position, origin.forward, out var surface, _beam.range,
+                    GameLayers.WorldMask, QueryTriggerInteraction.Ignore) ? surface.distance : _beam.range;
+                float target = Flashlight.IntensityAt(distance);
+                // Dim immediately, then brighten smoothly as the player looks away.
+                _intensity = !_beam.enabled || target < _intensity ? target :
+                    Mathf.Lerp(_intensity, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                _beam.intensity = _intensity * power;
+            }
             _beam.enabled = lamp.IsOn;
-            if (lamp.IsOn) _beam.intensity = 72f * power;
 
             if (_bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime))
-                Notify($"Opatrzono ranę   •   Bandaże {_bag.Bandages}");
+                Notify($"Opatrzono ranę   •   Zostało {_bag.Bandages}");
 
             var eye = _player.Camera.transform;
             Pickup item = null;
@@ -90,17 +89,22 @@ namespace LabyrinthOfEndless.Items
                     Notify(item.Kind switch
                     {
                         SupplyKind.Ammo => "+2 naboje",
-                        SupplyKind.Battery => "Bateria +5 min   •   F latarka",
-                        _ => $"+1 bandaż   •   H przytrzymaj   ({_bag.Bandages})"
+                        SupplyKind.Battery => "Bateria +5 min   •   [F] Latarka",
+                        _ => $"+1 bandaż   •   Przytrzymaj [H]"
                     });
                     _field.Collect(item);
                 }
                 else Notify("Brak miejsca");
             }
 
-            _hint.text = _bag.HoldSeconds > 0 ? (_bag.HoldSeconds < 1 ? "Bandażowanie  •" : "Bandażowanie  • •")
-                : Time.time < _until ? _message : item ? item.Prompt
-                : _bag.Bandages > 0 && _player.Health.Normalized < 1f ? "H   Przytrzymaj, aby opatrzyć ranę" : "";
+            if (_bag.HoldSeconds > 0)
+                _hint.Show("Bandażowanie", _bag.HoldSeconds / Supplies.HoldDuration);
+            else if (Time.time < _until)
+                _hint.Show(_message);
+            else if (item)
+                _hint.Show(item.Prompt);
+            else
+                _hint.Show(_bag.Bandages > 0 && _player.Health.Normalized < 1f ? "Przytrzymaj [H], aby opatrzyć ranę" : "");
         }
 
         private void Notify(string message)

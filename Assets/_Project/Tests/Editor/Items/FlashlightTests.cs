@@ -26,6 +26,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
         }
 
         [Test]
+        public void CloseSurfacesDimTheBeamWithoutChangingItsReach()
+        {
+            Assert.Greater(Flashlight.IntensityAt(.1f), 0);
+            Assert.AreEqual(4 * Flashlight.IntensityAt(2), Flashlight.IntensityAt(4), .001f);
+            Assert.AreEqual(72, Flashlight.IntensityAt(26));
+        }
+
+        [Test]
         public void BeamFollowsEyeAndCastsShadows()
         {
             var eye = new GameObject();

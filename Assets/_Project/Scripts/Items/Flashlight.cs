@@ -32,6 +32,9 @@ namespace LabyrinthOfEndless.Items
             return Mathf.Lerp(flicker < -1.45f ? .08f : .65f, 1, t / 45);
         }
 
+        // Keep the illumination on nearby surfaces bounded as the beam moves closer.
+        public static float IntensityAt(float distance) => Mathf.Clamp(1.05f * distance * distance, 1.2f, 72f);
+
         public static Light Mount(Transform eye)
         {
             var beam = new GameObject("Flashlight").AddComponent<Light>();
