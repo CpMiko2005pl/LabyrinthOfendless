@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Pakiet O — wygląd ludzi (gpt1, 2026-12-12)
+
+- `EnemyAppearance` korzysta z ziarna przekazanego przez populacje na podstawie `WorldSpot.Id`. Pierwszy wynik wybiera strój i odcień tkaniny. Oba modele korzystają z tych samych czterech strojów w obrębie frakcji. Twarze mają osobne mapy dla każdej frakcji i modelu. Łowcy noszą kaptur przypięty do kości głowy.
+- `Models/Characters/Resources/People/` zawiera osiem map ubrań i cztery skóry 1K z ImageGen na bazie Quaterniusa, kaptur z Blendera i współdzielone materiały URP Lit. Odcienie ustawia `MaterialPropertyBlock`. Dwaj Łowcy mogą wylosować tę samą bazową teksturę. Prośba o rozdzielenie indeksów w `HunterBootstrap` jest na tablicy.
+- W dzień nad cysterną ustawiłem czterech Zagubionych z lewej i czterech Łowców z prawej. Na `Screenshots/look_people_lineup.png` widać różne koszule i kaptury, na `look_people_close.png` splot tkaniny i zabrudzenia twarzy. Z 20 m na `look_people_far.png` frakcje odróżniają się kapturem i jasnością ubrań. Pasy w cieniu słabo widać. Nie sprawdzałem nocy ani całego zestawu animacji.
+- `check` bez błędów, `test Enemies` 42/42, pełny `test` 602/602, `smoke` 1/1. Powtórzenie ziarna, referencje materiałów, rozmiar tekstur i odcienie sprawdza `EnemyAppearanceTests`.
+
 ## Pakiet M — broń i trafienia (astra3 po Cursorze, 2026-12-12)
 
 - Cztery klatki Kenney, światło bez cieni przez 0,05 s, dym i łuski z dźwiękiem pierwszego odbicia. W Play dwie łuski, po odbiciu materiał Shell rest, po 10,2 s obie nieaktywne.
