@@ -238,15 +238,15 @@ def build_wet_wood(g):
 
 def build_dirty_cloth(g):
     right = g.math("GREATER_THAN", g.sep_u(), 0.85)
-    weave = g.math("ADD", g.wave(g.vec(1, 1), 260.0, "X", 1.5), g.wave(g.vec(1, 1), 260.0, "Y", 1.5))
+    weave = g.math("ADD", g.wave(g.vec(1, 1), 420.0, "X", 2.5), g.wave(g.vec(1, 1), 420.0, "Y", 2.5))
     fuzz = g.noise(g.vec(1, 1), 220.0, 6.0, 0.7)
     blot = g.noise(g.vec(1, 1), 5.0, 6.0, 0.6, 0.4)
     stain = g.ramp(g.noise(g.vec(1, 1, 6, 2), 3.5, 8.0, 0.65, 0.4), [(0.52, 0.0), (0.68, 1.0)])
-    mud = g.ramp(g.noise(g.vec(1, 1, 1, 8), 11.0, 8.0, 0.7), [(0.58, 0.0), (0.74, 1.0)])
-    cloth = g.mixc(blot, lin((128, 116, 94)), lin((100, 90, 72)))
-    cloth = g.mixc(g.math("MULTIPLY", fuzz, 0.3), cloth, lin((84, 76, 62)))
-    cloth = g.mixc(g.math("MULTIPLY", stain, 0.7), cloth, lin((80, 66, 46)))
-    cloth = g.mixc(g.math("MULTIPLY", mud, 0.85), cloth, lin((52, 46, 37)))
+    mud = g.ramp(g.noise(g.vec(1, 1, 1, 8), 11.0, 8.0, 0.7), [(0.5, 0.0), (0.7, 1.0)])
+    cloth = g.mixc(blot, lin((92, 83, 68)), lin((70, 63, 51)))
+    cloth = g.mixc(g.math("MULTIPLY", fuzz, 0.3), cloth, lin((60, 54, 44)))
+    cloth = g.mixc(g.math("MULTIPLY", stain, 0.8), cloth, lin((62, 50, 35)))
+    cloth = g.mixc(g.math("MULTIPLY", mud, 0.9), cloth, lin((40, 36, 30)))
     ch = g.math("ADD", g.math("MULTIPLY", weave, 0.35), g.math("MULTIPLY", fuzz, 0.25))
     leather = g.mixc(g.noise(g.vec(1, 1), 30.0, 6.0, 0.6), lin((48, 33, 24)), lin((70, 48, 32)))
     scuff = g.ramp(g.noise(g.vec(1, 1, 2, 2), 80.0, 6.0, 0.7), [(0.6, 0.0), (0.75, 1.0)])
@@ -256,7 +256,7 @@ def build_dirty_cloth(g):
     height = g.mixf(right, ch, lh)
     rough = g.mixf(right, g.math("ADD", 0.86, g.math("MULTIPLY", fuzz, 0.1)), g.mixf(scuff, 0.55, 0.75))
     ao = g.mixf(right, g.math("ADD", 0.72, g.math("MULTIPLY", weave, 0.14)), 0.9)
-    return g.finish(col, height, rough, 0.0, ao, 0.22)
+    return g.finish(col, height, rough, 0.0, ao, 0.13)
 
 
 def _sep_u(self):

@@ -58,11 +58,11 @@ def build(seed=11):
     # rag-wrapped head, bulging and ridged, rounded top
     head = []
     radii = []
-    n = 15
+    n = 19
     for i in range(n):
         t = i / (n - 1)
         head.append(C + d * (0.255 + 0.15 * t))
-        r = 0.021 + 0.013 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.5 + 0.0035 * abs(math.sin(t * math.pi * 6.5))
+        r = 0.021 + 0.013 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.5 + 0.0022 * abs(math.sin(t * math.pi * 7.5))
         if t > 0.8:
             r *= math.cos((t - 0.8) / 0.2 * 1.25) ** 0.6
         radii.append(max(r, 0.008))

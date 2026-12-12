@@ -187,7 +187,8 @@ class MB:
                 i = 0 if k == 0 else n - 1
                 Bi = T[i].cross(N[i])
                 o = P[i]
-                uvs = [((v.co - o).dot(N[i]), (v.co - o).dot(Bi)) for v in vs]
+                sg = -1 if k == 0 else 1
+                uvs = [(sg * (v.co - o).dot(N[i]), (v.co - o).dot(Bi)) for v in vs]
                 f = self.face(vs, uvs, mat)
                 self.islands.append(Island([f], cap_group or group))
         return rings
@@ -291,8 +292,7 @@ def select_only(objs):
 
 
 def smooth(ob, angle=40.0):
-    select_only(ob)
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(angle))
+    ob.data.set_sharp_from_angle(angle=math.radians(angle))
 
 
 def smart_uv(ob, angle=66.0, margin=0.006):
@@ -461,6 +461,7 @@ def preview(objs, name, view=(1.0, -1.25, 0.75), lens=50, samples=24):
     sc.render.resolution_x = sc.render.resolution_y = 512
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "AgX"
+    sc.view_settings.exposure = -0.6
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.32, 0.32, 0.32, 1)

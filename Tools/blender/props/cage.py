@@ -110,7 +110,7 @@ def build(seed, lying=False):
 
 
 if __name__ == "__main__":
-    which = args()[0] if args() else "both"
+    which = (args() or ["both"])[0] or "both"
     if which in ("both", "upright"):
         ob = build(1)
         export(ob, "iron_gibbet_cage", "iron_gibbet_cage")
