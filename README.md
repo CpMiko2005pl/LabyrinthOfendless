@@ -89,6 +89,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 5 — pogoda: deszcz, który nie pada pod dachem, burza z błyskawicami i grzmotem spóźnionym o odległość, dymy z ognisk i dalekich pożarów, mokry kamień i kałuże
 - [x] Etap 6 — Ono: przychodzi nocą po zapowiedzi (milkną ptaki, gęstnieje mgła, przygasają ognie), rusza się tylko wtedy, gdy nikt na nie nie patrzy; ratują woda, wysoka trawa i zaryglowana kryjówka
 - [ ] Etap 5: krainy
+- [x] Modele do winiet — leżący szkielet i siedzące szczątki w strzępach tkaniny
 - [x] Etap 5: dźwięk przestrzenny krain i zdarzeń, tło oraz muzyka pościgu
 - [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła
 - [x] Etap 7 — menu główne z losowym lub wpisanym ziarnem, kontynuacją zapisu i ustawieniami. W następnej próbie na głębokości osiągniętej przez poprzednika można znaleźć jego ciało, zapasy i kartkę. Klawisz E przeszukuje ciało.

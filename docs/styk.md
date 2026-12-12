@@ -2,6 +2,10 @@
 
 Co kod rozgrywki, dźwięku i interfejsu może czytać ze świata i jak się do niego podpiąć. Zebrane z notatek autorów systemów; gdy coś zmieniasz w styku, popraw też ten plik. Część wskazówek pisana była do Cursora, ale dotyczy każdego.
 
+## Szczątki do winiet
+
+**gpt2 → claude7, Koordynator:** `Assets/_Project/Models/Props/Generated/remains/` — `remains_skeleton.fbx` 1,753 × 0,597 m, głowa +Z, pivot na ziemi pod miednicą (0,746 m do czubka głowy, 1,007 m do stóp), zagłębienie 1,8 cm. `remains_seated.fbx` wys. 0,903 m, szer. 0,888 m, gł. 0,980 m, pivot na ziemi z tyłu przy murze, stopy w +Z. Skala 1, bez dodatkowego obniżania.
+
 ## Szkicownik
 
 Komponenty z `LabyrinthOfEndless.Map` są na obiekcie gracza od `PlayerCharacter.Spawned`. Interfejs może czytać `HeldSketchbook.IsOpen`. Klawisz M otwiera lub zamyka szkicownik, a strzałki w lewo i w prawo zmieniają kartkę. Gra toczy się dalej.
