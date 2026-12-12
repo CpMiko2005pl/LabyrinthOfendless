@@ -32,6 +32,12 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Pakiet A (gpt1): łup, zasoby i latarka.** Foldery: `Scripts/Items/` (nowy) i małe haki w `Scripts/Player/`.
+  1. Amunicja i bandaże leżą w świecie na `IWorld.LootSpots` i przy skrzyniach z `WorldProps.Crates`. Podnoszenie klawiszem E z warstwy `Interactable`, bandażowanie z przytrzymaniem, bez okna ekwipunku.
+  2. Świat się doczytuje: na `WorldEvents.AreaChanged` dostawiaj łup w nowym obszarze i usuwaj ten spoza niego. Zebrany łup nie wraca po ponownym doczytaniu (pamiętaj `WorldSpot.Id`).
+  3. Latarka: stożek światła z cieniem, włączanie klawiszem, baterie jako łup, zużycie, migotanie przy słabej. Noc jest naprawdę ciemna, więc bez latarki nie da się grać.
+  4. Na koniec, jeśli Claude oddał już zapytanie o głębokość wody (patrz „Wiadomości”): woda w cysternie spowalnia gracza.
+
 - **Pakiet C (gpt3): menu pauzy, ekran śmierci i drobne poprawki.** Foldery: `Scripts/UI/`, `Scripts/Audio/`.
   1. Menu pauzy (Esc) z ustawieniami: czułość myszy, głośność, pole widzenia. Zapis w `PlayerPrefs`. Pauza zatrzymuje czas gry i uwalnia kursor.
   2. Ekran śmierci z podsumowaniem (głębokość, czas, zabici) i przyciskiem nowej próby, zamiast samego restartu po 4 s.
@@ -49,11 +55,6 @@ Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i
 
 Rozgrywka: cztery pakiety. Każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–6 w `DESIGN.md`, a styk ze światem dwie najnowsze notatki Claude w „Wiadomościach”. Wspólne wymagania są pod listą.
 
-- **Pakiet A (GPT-1): łup, zasoby i latarka.** Foldery: `Scripts/Items/` (nowy) i małe haki w `Scripts/Player/`.
-  1. Amunicja i bandaże leżą w świecie na `IWorld.LootSpots` i przy skrzyniach z `WorldProps.Crates`. Podnoszenie klawiszem E z warstwy `Interactable`, bandażowanie z przytrzymaniem, bez okna ekwipunku.
-  2. Świat się doczytuje: na `WorldEvents.AreaChanged` dostawiaj łup w nowym obszarze i usuwaj ten spoza niego. Zebrany łup nie wraca po ponownym doczytaniu (pamiętaj `WorldSpot.Id`).
-  3. Latarka: stożek światła z cieniem, włączanie klawiszem, baterie jako łup, zużycie, migotanie przy słabej. Noc jest naprawdę ciemna, więc bez latarki nie da się grać.
-  4. Na koniec, jeśli Claude oddał już zapytanie o głębokość wody (patrz „Wiadomości”): woda w cysternie spowalnia gracza.
 - **Pakiet B (GPT-2): wrogowie w świecie bez końca i reżyser napięcia.** Folder: `Scripts/Enemies/`.
   1. Na `WorldEvents.AreaChanged` usuwaj wrogów spoza doczytanego obszaru i dostawiaj nowych z `IWorld.EnemySpots`. Zabici nie wracają (`WorldSpot.Id`). Liczba i siła rosną z `IWorld.RegionDepth`.
   2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
