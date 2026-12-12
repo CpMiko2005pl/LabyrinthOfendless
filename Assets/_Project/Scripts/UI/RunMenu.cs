@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace LabyrinthOfEndless.UI
 {
-    public sealed class RunMenu : MonoBehaviour
+    public sealed partial class RunMenu : MonoBehaviour
     {
         private const string MouseKey = "Settings.MousePercent";
         private const string VolumeKey = "Settings.VolumePercent";
@@ -77,6 +77,7 @@ namespace LabyrinthOfEndless.UI
             }
             if (Notes.JournalReader.HandlesMenuInput || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             if (_panel == null) Pause();
+            else if (_back != null) _back();
             else Resume();
         }
 
@@ -141,10 +142,10 @@ namespace LabyrinthOfEndless.UI
             Settings("Pauza", "Wznów grę", Resume);
             // The journal of pages found (package I), styled like the main menu's entries.
             var link = Label(_panel, $"Dziennik   <size=26><color=#b3ab99>{Notes.NoteJournal.Count} z {Notes.NoteJournal.Total}</color></size>",
-                -238, 40, TextAnchor.MiddleLeft);
+                -262, 40, TextAnchor.MiddleLeft);
             link.font = _display;
             link.supportRichText = true;
-            link.rectTransform.sizeDelta = new Vector2(560, 64);
+            link.rectTransform.sizeDelta = new Vector2(560, 48);
             link.raycastTarget = true;
             link.color = Color.white;
             var button = link.gameObject.AddComponent<Button>();
@@ -156,10 +157,10 @@ namespace LabyrinthOfEndless.UI
             button.onClick.AddListener(Notes.JournalReader.OpenArchive);
             if (!RunMode.IsDaily && !RunMode.IsWalk) return;
 
-            link.rectTransform.sizeDelta = new Vector2(280, 64);
+            link.rectTransform.sizeDelta = new Vector2(280, 48);
             link.rectTransform.anchoredPosition += Vector2.left * 140;
-            var back = Label(_panel, "Menu główne", -238, 36, TextAnchor.MiddleRight);
-            back.rectTransform.sizeDelta = new Vector2(270, 64);
+            var back = Label(_panel, "Menu główne", -262, 36, TextAnchor.MiddleRight);
+            back.rectTransform.sizeDelta = new Vector2(270, 48);
             back.rectTransform.anchoredPosition += Vector2.right * 145;
             back.font = _display;
             back.color = Color.white;
@@ -178,9 +179,10 @@ namespace LabyrinthOfEndless.UI
         {
             _editingSettings = true;
             Open(title, false);
-            Setting("Czułość myszy", 144, 10, 300, _mouse, "%", value => _mouse = value);
-            Setting("Głośność", 8, 0, 100, _volume, "%", value => _volume = value);
-            Setting("Pole widzenia", -128, 55, 100, _fov, "°", value => _fov = value);
+            Setting("Czułość myszy", 156, 10, 300, _mouse, "%", value => _mouse = value);
+            Setting("Głośność", 76, 0, 100, _volume, "%", value => _volume = value);
+            Setting("Pole widzenia", -4, 55, 100, _fov, "°", value => _fov = value);
+            AddSettingsExtras(() => Settings(title, button, done));
             ActionButton(button, done);
         }
 
@@ -188,6 +190,7 @@ namespace LabyrinthOfEndless.UI
         internal Font Display => _display;
         internal void Open(string title, bool summary)
         {
+            _back = null;
             _speed = Time.timeScale;
             _audioPaused = AudioListener.pause;
             Time.timeScale = 0f;

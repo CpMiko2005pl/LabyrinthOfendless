@@ -10,6 +10,9 @@
         "LabyrinthOfEndless.Weapons",
         "LabyrinthOfEndless.Trade",
         "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Enemies",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
         "Unity.InputSystem",
         "UnityEngine.UI"
     ],
