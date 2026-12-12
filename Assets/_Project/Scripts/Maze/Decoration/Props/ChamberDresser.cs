@@ -87,6 +87,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             if (dresser.InHunterQuarter) dresser.DressHunterCorridors();
+            if (dresser.InPopielisko) dresser.DressAshenCorridors();
             return new RegionDressing(region, dresser._props, dresser._pools);
         }
 
@@ -144,6 +145,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             if (_forest != null)
             {
                 DressForestChamber();
+            }
+
+            if (InPopielisko)
+            {
+                DressAshenChamber();
             }
         }
 
