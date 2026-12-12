@@ -14,6 +14,9 @@ namespace LabyrinthOfEndless.Enemies
         private const float ReturnTimeout = 60f;
         private const float SearchPause = 1.2f;
 
+        /// <summary>Seconds a search round a dead ally lasts: longer than one after a noise.</summary>
+        public const float AllySearchDuration = 20f;
+
         // A blood trail is followed this long at most, then searched around where the tracker stands.
         private const float TrackTimeout = 150f;
 
@@ -33,6 +36,7 @@ namespace LabyrinthOfEndless.Enemies
         private float _idleDuration;
         private float _attackCooldown;
         private float _nextSearchMoveAt = -1f;
+        private float _searchFor;
         private float _legStartedAt;
 
         /// <param name="pickPointNear">Returns a reachable point within a radius of a centre.</param>
@@ -165,6 +169,7 @@ namespace LabyrinthOfEndless.Enemies
             }
 
             BeginSearch(point);
+            _searchFor = Mathf.Max(_searchFor, AllySearchDuration);
         }
 
         public void Kill()
@@ -284,7 +289,7 @@ namespace LabyrinthOfEndless.Enemies
         // Walks from spot to spot around the point of interest, pausing at each, until time is up.
         private void UpdateSearch(in EnemySenses senses)
         {
-            if (TimeInState >= _config.SearchDuration)
+            if (TimeInState >= _searchFor)
             {
                 SetDestination(Home);
                 Enter(EnemyState.Return);
@@ -352,6 +357,7 @@ namespace LabyrinthOfEndless.Enemies
             PointOfInterest = point;
             SetDestination(point);
             _nextSearchMoveAt = -1f;
+            _searchFor = _config.SearchDuration;
             Enter(EnemyState.Search);
         }
 

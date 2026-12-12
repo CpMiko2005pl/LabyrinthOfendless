@@ -38,6 +38,21 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
         }
 
         [Test]
+        public void ASearchRoundADeadAlly_LastsLongerThanOneAfterANoise()
+        {
+            EnemyStateMachine machine = Create();
+            machine.SearchAround(new Vector3(5f, 0f, 0f));
+            Assert.That(machine.State, Is.EqualTo(EnemyState.Search));
+            Assert.That(EnemyStateMachine.AllySearchDuration, Is.GreaterThan(_config.SearchDuration));
+
+            machine.Tick(Calm(), _config.SearchDuration + 0.5f);
+            Assert.That(machine.State, Is.EqualTo(EnemyState.Search), "still searching where the ally lies");
+
+            machine.Tick(Calm(), EnemyStateMachine.AllySearchDuration - _config.SearchDuration);
+            Assert.That(machine.State, Is.EqualTo(EnemyState.Return), "about 20 s, then home");
+        }
+
+        [Test]
         public void SeeingThePlayer_StartsAChase_AndASwingOnceInRange()
         {
             EnemyStateMachine machine = Create();
