@@ -69,6 +69,36 @@ def write_lock(what):
         json.dump({"owner": AGENT, "what": what, "since": time.time()}, handle)
 
 
+def take_lock(what):
+    """Take the Editor for this agent; False when another agent got there first.
+
+    Two agents can pass the busy check in the same second. The file is created
+    exclusively and read back after a moment, so only one of them keeps it.
+    """
+    os.makedirs(os.path.dirname(LOCK_FILE), exist_ok=True)
+    live = read_lock()
+    if live and live.get("owner") != AGENT:
+        return False
+    try:
+        os.remove(LOCK_FILE)  # a leftover that expired, or our own
+    except OSError:
+        pass
+    try:
+        handle = os.open(LOCK_FILE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except OSError:
+        return False
+    with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        json.dump({"owner": AGENT, "what": what, "since": time.time()}, stream)
+    time.sleep(0.4)
+    live = read_lock()
+    return bool(live) and live.get("owner") == AGENT
+
+
+def refuse_race():
+    print("BUSY: another agent took the Editor in the same second; try again in a minute")
+    return 1
+
+
 def clear_lock():
     try:
         os.remove(LOCK_FILE)
@@ -233,7 +263,8 @@ def cmd_test(filter_text):
     args = ["test", "run", "--mode", "editor"]
     if filter_text:
         args += ["--filter", filter_text]
-    write_lock("test")
+    if not take_lock("test"):
+        return refuse_race()
     try:
         data = run(*args, timeout=900)
     finally:
@@ -274,7 +305,8 @@ def cmd_smoke():
         print("BUSY: %s; PlayMode tests cannot run now, try again in a minute" % (
             other or "Play Mode is '%s'" % mode))
         return 1
-    write_lock("smoke")
+    if not take_lock("smoke"):
+        return refuse_race()
     try:
         return run_smoke()
     finally:
@@ -334,7 +366,8 @@ def cmd_play():
         print("BUSY: %s; try again in a minute" % (
             other or "Play Mode is already '%s'" % state.get("playMode")))
         return 1
-    write_lock("play")
+    if not take_lock("play"):
+        return refuse_race()
     run("editor.playmode", "start")
     for _ in range(40):
         time.sleep(1.5)
@@ -383,7 +416,8 @@ def cmd_march(regions, speed):
         print("BUSY: the editor is '%s' (compiling=%s); try again in a minute" % (
             state.get("status"), state.get("compiling")))
         return 1
-    write_lock("march")
+    if not take_lock("march"):
+        return refuse_race()
     before = report_stamp()
     started = time.time()
     try:
