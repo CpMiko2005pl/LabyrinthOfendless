@@ -80,6 +80,32 @@ namespace LabyrinthOfEndless.Tests.Editor.Build
                 "Resources.Load paths with no asset in a Resources folder:\n" + string.Join("\n", missing));
         }
 
+        [Test]
+        public void OnlyLabyrinthScene_IsEnabledInBuild()
+        {
+            List<string> enabled = EditorBuildSettings.scenes
+                .Where(s => s.enabled).Select(s => s.path).ToList();
+            Assert.That(enabled, Is.EqualTo(new[] { FirstBuildSettings.LabyrinthScenePath }),
+                "exactly one scene must be enabled in the build:\n" + string.Join("\n", enabled));
+        }
+
+        [Test]
+        public void SampleScene_IsNotEnabledInBuild()
+        {
+            EditorBuildSettingsScene sample = EditorBuildSettings.scenes
+                .FirstOrDefault(s => s.path == FirstBuildSettings.SampleScenePath);
+            Assert.That(sample == null || !sample.enabled, Is.True,
+                "SampleScene.unity stays on disk but must not be enabled in the build");
+        }
+
+        [Test]
+        public void CompanyName_IsSetForFirstBuild()
+        {
+            Assert.That(PlayerSettings.companyName, Is.Not.EqualTo("DefaultCompany"),
+                "company name must be set before the first player saves exist");
+            Assert.That(PlayerSettings.companyName, Is.EqualTo(FirstBuildSettings.CompanyName));
+        }
+
         /// <summary>The real thing: compiles the player scripts for Windows (about half a minute).</summary>
         [Test, Explicit("compiles the player scripts, ~30 s; run by hand or before a build")]
         public void PlayerScripts_CompileForWindows()

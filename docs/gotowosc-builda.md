@@ -17,25 +17,30 @@ Bez uruchamiania prawdziwego builda Playera. Stan po krokach 1–5.
 
 | Co | Stan |
 |---|---|
-| Sceny w buildzie | `Assets/_Project/Scenes/Labyrinth.unity` włączona oraz `Assets/Scenes/SampleScene.unity` włączona |
-| Firma / produkt | `DefaultCompany` / `LabyrinthOfendless` |
+| Sceny w buildzie | tylko `Assets/_Project/Scenes/Labyrinth.unity` włączona (`Assets/Scenes/SampleScene.unity` na dysku, wyłączona; dec. 1, muse14) |
+| Firma / produkt | `CpMiko2005pl` / `LabyrinthOfendless` (dec. 2, muse14) |
 | Wersja | `0.1.0` |
 | Backend skryptowy | Mono2x (Standalone), API .NET Standard 2.0, Linear, MT Rendering wł. |
 | Ikona / splash | brak ikon aplikacji (0), brak logo splash (`m_SplashScreenLogos: []`) |
 
 Żadnych ustawień nie zmieniono: zmiana firmy/produktu zmienia ścieżki zapisu (PlayerPrefs i profile), a backend IL2CPP wydłuża build i wymaga toolchainu — to decyzje na pierwszy build, nie poprawki po cichu.
 
+## Decyzje pierwszego builda (muse14, 12 grudnia)
+
+Zastosowane kodem edytora (`Editor/Build/FirstBuildSettings.cs`, menu `Tools/Labyrinth/Build/Apply First Build Settings`, idempotentne) i pilnowane testami `BuildReadinessTests` (`OnlyLabyrinthScene_IsEnabledInBuild`, `SampleScene_IsNotEnabledInBuild`, `CompanyName_IsSetForFirstBuild`).
+
+1. **SampleScene poza buildem.** `Assets/Scenes/SampleScene.unity` zostaje na dysku, ale jest wyłączona w `EditorBuildSettings`; jedyna włączona scena to `Assets/_Project/Scenes/Labyrinth.unity`.
+2. **Firma i nazwa produktu.** Firma `CpMiko2005pl`, produkt bez zmian `LabyrinthOfendless`, wersja bez zmian `0.1.0` — firma ustawiona zanim powstaną pierwsze zapisy graczy, bo późniejsza zmiana przenosi zapisy.
+3. **Mono.** Backend skryptowy zostaje Mono2x dla Standalone (bez zmian) — pierwszy build jest diagnostyczny, a IL2CPP to osobna późniejsza decyzja.
+
 ## Czego brakuje przed pierwszym buildem
 
-1. **Decyzja: SampleScene w buildzie.** Szablonowa scena jest włączona w `EditorBuildSettings`. Wyłączyć ją (albo usunąć) przed buildem, inaczej build niesie scenę z szablonu URP.
-2. **Decyzja: firma i nazwa produktu.** Zostaje `DefaultCompany`/`LabyrinthOfendless`, albo ustalić właściwe przed pierwszym zapisem graczy — późniejsza zmiana przenosi zapisy.
-3. **Decyzja: Mono czy IL2CPP.** Mono działa i jest szybszy w buildzie; IL2CPP to docelowy wybór dla wydania (wydajność, trudniejszy reverse engineering), ale pierwszy build diagnostyczny lepiej zrobić na Mono bez zmian.
 4. **Ikona i splash**: brak. Nie blokuje builda technicznego, blokuje wydanie.
 5. **Pełny `test` nie jest zielony** (patrz niżej) — właściciele cudzych testów muszą je domknąć przed buildem nocnym, bo build.py nie sprawdza testów.
 
 ## Testy i Play (12 grudnia, muse9)
 
-- `test BuildReadinessTests`: **5/5** (w tym nowe testy shaderów i ścieżek Resources).
+- `test BuildReadinessTests`: **8/8** (5 z pakietu AM + 3 nowe muse14: sceny i firma).
 - Pełny `test`: **902/910**. Pada 8 cudzych: `Maze.AnomalyTests.ShallowLayoutsAreUnchanged` ×2 (właściciel: integracja krain w `Maze`/`LandMap` — w drzewie leżą niezatwierdzone zmiany integratora Popieliska) oraz `UI.RunMenuPagesTests.NothingOnAPage_TouchesAnythingElse` ×6 (właściciel: menu UI w `Scripts/UI/`). Plików cudzych nie ruszano.
 - `smoke`: **1/1**.
 - Play (jedna sesja poniżej 3 minut, zrzut `look_shiftdust_after.png`): gra wygląda jak wcześniej (mgła, mury, bruk, pistolet, HUD 0 m). **Przesunięcia nie udało się wywołać**, więc pyłu `ShiftDust` na zrzucie nie ma i nie twierdzę, że widziałem go po zmianie; ścieżkę assetu pokrywają testy `ShadersFoundByName_AreInTheBuild` i `ResourcePaths_ExistInResourcesFolders`, a wygląd runtime bez assetu to ten sam kod `Configure` co wcześniej.
