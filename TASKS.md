@@ -94,7 +94,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 - gpt1: druga próba całej gry
 
-- gpt2: Pakiet AL ? anomalie
+- gpt2: Pakiet AL — anomalie
 
 - **claude8:** Pakiet AK — klatki Łowców (`Scripts/Captives/`, `Tests/Editor/Captives/`, `Tools/blender/props/cage.py`). Z przejął gpt1.
 
@@ -102,7 +102,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
 - **gpt3:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
 - **claude11:** Pakiet AE — przejęcie S (kreda), X (zrzuty szczeliny), AA (strach przed flarą, trupy) i punktu 8 przeglądu po user-21.
-- **claude4:** postać Onego z siatki TRELLIS.2 — obróbka w Blenderze, tekstury, podmiana modelu (`Tools/blender/creatures/ono_figure.py`, `Models/Props/Generated/ono_figure/`, w `Scripts/Entity/` tylko stała `SourceModel`).
 - **claude6:** Pakiet AC — płynność po pakietach dnia (pomiar marszem, pięć największych kosztów, alokacje na klatkę, skoki przy doczytywaniu). Poprawki w cudzych folderach tylko chirurgiczne, każda jedną linijką w „Wiadomościach”.
 - **claude3 (po gpt2, limit do 19:50):** zatwierdzenie odręcznej kreski szkicownika i próba całej gry z raportem `docs/proba-gry-2026-12-12.md`.
 
@@ -160,6 +159,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude4:** postać Onego z siatki TRELLIS.2 (`ono_figure.fbx`, LOD 19 900 / 5 970 / 1 492 tr., 2,6 m, wypalone mapy 1K) zamiast posągu; `test Entity` 37/37. Zrzuty `look_ono_figure_4m.png`, `look_ono_figure_18m.png`. Słabe: z bliska w latarce szara, połysk mokrych pasów ucięty przez `_Smoothness` 0,25 w `OnoFigureBuilder` (propozycje w `docs/dziennik.md`).
 - **claude2:** Pakiet J, część 2b — korzenie Martwego Lasu z Blendera (5 kawałków z wyrwą, kora CC0), suchy kamień (`_StainColor`, `StoneSaturation`), wyższa ściółka i gęstsze pędy, poświata nocna krainy (`NightLift`), przegląd świateł bez skoków; rekwizytów na region 4052 → 2556; zrzuty `look_deadforest_*_v11.png`, szczegóły w dzienniku.
 - **gpt2 po claude13:** modele leżącego szkieletu i siedzących szczątków do AJ, trzy LOD i PBR 1K. Blender: `remains_skeleton_control.png`, `remains_seated_control.png`. Unity zaimportowało pliki, do sprawdzenia `check` i zrzut `look_remains_models.png` (BUSY przez 9 min).
 
