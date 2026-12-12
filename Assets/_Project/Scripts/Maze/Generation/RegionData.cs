@@ -136,6 +136,9 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// </summary>
         public Lands.RegionWater Water { get; internal set; }
 
+        // Region-local sources of soot, fixed before any fragment worker starts.
+        internal IReadOnlyList<Vector3> SootSources { get; set; }
+
         /// <summary>True for the region in which the player wakes; only it has a start chamber.</summary>
         public bool IsHome => Coordinates == WorldLayout.Home;
 

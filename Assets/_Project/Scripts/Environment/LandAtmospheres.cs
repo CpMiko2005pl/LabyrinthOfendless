@@ -71,6 +71,23 @@ namespace LabyrinthOfEndless.Environment
             NightTint = new Color(0.6f, 0.66f, 0.78f, 1f),
         };
 
+        public static readonly LandAtmosphere HunterQuarter = new LandAtmosphere
+        {
+            FogScale = 3.1f,
+            FogResponse = .64f,
+            GroundFogShare = .22f,
+            FogTint = new Color(.96f, .93f, .9f),
+            FogGroundShade = .18f,
+            LightTint = new Color(.97f, .97f, .96f),
+            LightIntensity = .83f,
+            Weather = new WeatherBias(2.6f, .6f, .8f, .24f, .19f, .2f),
+            WindScale = .78f,
+            WetnessScale = .23f,
+            Dryness = 1f,
+            NightLift = .17f,
+            NightTint = new Color(1f, .65f, .43f),
+        };
+
         /// <summary>The atmosphere of a land.</summary>
         public static LandAtmosphere Of(LandKind land)
         {
@@ -78,6 +95,8 @@ namespace LabyrinthOfEndless.Environment
             {
                 case LandKind.MistyMarshes:
                     return Marsh;
+                case LandKind.HunterQuarter:
+                    return HunterQuarter;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

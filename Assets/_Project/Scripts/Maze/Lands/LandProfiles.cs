@@ -117,6 +117,34 @@ namespace LabyrinthOfEndless.Maze.Lands
             GreatTreeScale = 2.6f,
         };
 
+        public static readonly LandProfile HunterQuarter = new LandProfile(LandKind.HunterQuarter)
+        {
+            StoneTint = new Color(.93f, .9f, .86f),
+            StoneSaturation = .06f,
+            StainColor = new Color(.43f, .39f, .34f, .18f),
+            MossAmount = .025f,
+            WetBase = .12f,
+            LichenAmount = .12f,
+            StreakAmount = .84f,
+            UsesDryGround = true,
+            DirtAmount = .88f,
+            DirtColor = new Color(.32f, .27f, .21f),
+            LeavesAtWalls = 0f,
+            LeavesScatter = 0f,
+            LeavesCover = 0f,
+            MudAmount = .06f,
+            PuddleLevel = .06f,
+            JointMoss = .05f,
+            SoilMoss = .02f,
+            GrassAmount = .08f,
+            FernAmount = .04f,
+            IvyThresholdShift = .36f,
+            IvyLeafShare = .05f,
+            FoliageDryness = .86f,
+            EnemySpotScale = 1.45f,
+            GreatTreeScale = .12f,
+        };
+
         /// <summary>The profile of a land.</summary>
         public static LandProfile Of(LandKind land)
         {
@@ -124,6 +152,8 @@ namespace LabyrinthOfEndless.Maze.Lands
             {
                 case LandKind.MistyMarshes:
                     return Marsh;
+                case LandKind.HunterQuarter:
+                    return HunterQuarter;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

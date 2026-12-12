@@ -91,6 +91,15 @@ namespace LabyrinthOfEndless.Maze.Runtime
             var watch = Stopwatch.StartNew();
             RegionData region = RegionGenerator.Generate(worldSeed, coordinates, version, settings);
             RegionDressing dressing = ChamberDresser.Plan(region);
+            if (region.Land == Core.LandKind.HunterQuarter)
+            {
+                var sources = new List<Vector3>();
+                foreach (var prop in dressing.Props)
+                    if (prop.Lit && (prop.Kind == PropKind.FirePit || prop.Kind == PropKind.HunterWatch ||
+                        prop.Kind == PropKind.Brazier || prop.Kind == PropKind.WallTorch))
+                        sources.Add(prop.Position + prop.Rotation * Vector3.up * prop.Size.y);
+                region.SootSources = sources;
+            }
             List<Landmark> landmarks = LandmarkPlanner.Plan(region);
             KeepDryUnder(region, dressing, landmarks);
             return new RegionBundle(region, dressing, landmarks, watch.Elapsed.TotalMilliseconds);

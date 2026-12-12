@@ -45,6 +45,7 @@ namespace LabyrinthOfEndless.Editor
             switch (land)
             {
                 case LandKind.MistyMarshes: return new Color32(150, 205, 215, 255);
+                case LandKind.HunterQuarter: return new Color32(196, 101, 82, 255);
                 case LandKind.DeadForest: return new Color32(222, 178, 128, 255);
                 default: return new Color32(255, 255, 255, 255);
             }
@@ -280,9 +281,9 @@ namespace LabyrinthOfEndless.Editor
 
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "world seed {0}: {1} regions ({2},{3})..({4},{5}), {6} chambers, main routes {7:F0}..{8:F0} m ({9:F0} m on average), {10} towers, {11} great trees; lands: {12} overgrown, {13} marsh, {14} dead forest",
+                "world seed {0}: {1} regions ({2},{3})..({4},{5}), {6} chambers, main routes {7:F0}..{8:F0} m ({9:F0} m on average), {10} towers, {11} great trees; lands: {12} overgrown, {13} marsh, {14} dead forest, {15} hunter quarter",
                 worldSeed, regions.Count, min.x, min.y, max.x, max.y, chambers, shortest, longest, regions.Count > 0 ? route / regions.Count : 0f, towers, trees,
-                lands[(int)LandKind.OvergrownWalls], lands[(int)LandKind.MistyMarshes], lands[(int)LandKind.DeadForest]);
+                lands[(int)LandKind.OvergrownWalls], lands[(int)LandKind.MistyMarshes], lands[(int)LandKind.DeadForest], lands[(int)LandKind.HunterQuarter]);
         }
 
         /// <summary>Writes the map of a region to a PNG file.</summary>

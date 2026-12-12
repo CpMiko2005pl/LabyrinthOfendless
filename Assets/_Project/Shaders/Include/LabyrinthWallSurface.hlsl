@@ -111,6 +111,8 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
 
     // A film stains the stone well before the moss itself closes over it: green where it is
     // damp, a dull brown in a dry land (_StainColor).
+    half soot = smoothstep(0.26h, 0.94h, mossNoise * (0.82h + 0.36h * macro.g));
+    stoneAlbedo *= lerp(1.0h, _StainColor.a, soot * side);
     half3 stained = stoneAlbedo * _StainColor.rgb;
     stoneAlbedo = lerp(stoneAlbedo, stained, saturate(mossPotential * 1.5) * 0.45);
 

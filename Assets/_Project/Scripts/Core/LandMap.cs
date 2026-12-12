@@ -10,14 +10,14 @@ namespace LabyrinthOfEndless.Core
     /// <para>
     /// Row 0 (where the player wakes) and everything behind it is Overgrown Walls. Row 1, from
     /// about 0.4 km toward the Beacon, is mostly Misty Marshes with some columns still
-    /// overgrown; rows 2 and 3 are mostly Dead Forest with pockets of marsh; further rows mix
-    /// the three. Lands further on (DESIGN 3.5) will take over the deeper rows.
+    /// overgrown; rows 2 and 3 are mostly Dead Forest with pockets of marsh; rows 4 to 6 belong mostly
+    /// to the hunters. Beyond them all four lands can occur.
     /// </para>
     /// </summary>
     public static class LandMap
     {
         /// <summary>Number of lands in <see cref="LandKind"/>.</summary>
-        public const int Count = 3;
+        public const int Count = 4;
 
         /// <summary>Share of the columns of row 1 that stay Overgrown Walls.</summary>
         public const float RowOneOvergrownShare = 0.25f;
@@ -58,7 +58,12 @@ namespace LabyrinthOfEndless.Core
                 return roll < ForestMarshShare ? LandKind.MistyMarshes : LandKind.DeadForest;
             }
 
-            // Until more lands exist the deep rows mix the three evenly.
+            // A row spans 64 * 6 m. The fourth begins at about 1.54 km.
+            if (region.y <= 6)
+            {
+                return roll < 0.22f ? LandKind.DeadForest : LandKind.HunterQuarter;
+            }
+
             return (LandKind)Mathf.Min(Count - 1, (int)(roll * Count));
         }
 
@@ -68,6 +73,7 @@ namespace LabyrinthOfEndless.Core
             switch (land)
             {
                 case LandKind.MistyMarshes: return "Mgliste Mokradła";
+                case LandKind.HunterQuarter: return "Dzielnica Łowców";
                 case LandKind.DeadForest: return "Martwy Las";
                 default: return "Zarośnięte Mury";
             }

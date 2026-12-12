@@ -1475,6 +1475,21 @@ namespace LabyrinthOfEndless.Maze.Building
                 float u = Vector3.Dot(foot, right);
                 float floorOpenness = againstFloor ? SampleOpenness(foot.x, foot.z) : 1f;
 
+                // Project the nearest plume up the wall once per column. Blue normally
+                // encodes moss noise. In the dry quarter its upper range carries soot.
+                float soot = 0f, fireHeight = 0f;
+                if (againstFloor && _region.SootSources != null)
+                {
+                    var sources = _region.SootSources;
+                    for (int i = 0; i < sources.Count; i++)
+                    {
+                        Vector3 d = sources[i] - foot;
+                        float weight = 1f - (d.x * d.x + d.z * d.z) / 30f;
+                        if (weight <= soot) continue;
+                        soot = weight;
+                        fireHeight = sources[i].y;
+                    }
+                }
                 for (int level = 0; level < count; level++)
                 {
                     float y = levels[level];
@@ -1493,7 +1508,13 @@ namespace LabyrinthOfEndless.Maze.Building
                     }
 
                     var world = new Vector3(foot.x, y, foot.z);
-                    var color = new Color32(ToByte(openness), tint, Moss(world.x, y, world.z), ToByte((height - y) / TopDepthRange));
+                    byte patch = Moss(world.x, y, world.z);
+                    if (_region.SootSources != null)
+                    {
+                        float plume = soot * Mathf.Clamp01(1f - Mathf.Abs(y - fireHeight - 1f) / 5f);
+                        patch = ToByte(.24f * (patch / 255f) + .76f * plume);
+                    }
+                    var color = new Color32(ToByte(openness), tint, patch, ToByte((height - y) / TopDepthRange));
                     _buffer.AddVertex(world - origin, normal, tangent, new Vector2(u, y), color);
                 }
             }

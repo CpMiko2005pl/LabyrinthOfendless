@@ -15,7 +15,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _LichenColor;
     half4 _StreakColor;
     half4 _TideColor;
-    half4 _StainColor;          // rgb: multiplies the stone where moss is about to grow (green in a damp land)
+    half4 _StainColor;          // rgb: film tint, a: transmission at full soot (1 disables soot)
     half _StoneATile;
     half _StoneASaturation;
     half _StoneANormalStrength;

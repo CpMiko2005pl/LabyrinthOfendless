@@ -76,6 +76,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         {
             int[] rowOne = new int[LandMap.Count];
             int[] forest = new int[LandMap.Count];
+            int[] quarter = new int[LandMap.Count];
             int[] deep = new int[LandMap.Count];
             foreach (int seed in s_seeds)
             {
@@ -84,7 +85,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     rowOne[(int)LandMap.Of(seed, new Vector2Int(x, 1))]++;
                     forest[(int)LandMap.Of(seed, new Vector2Int(x, 2))]++;
                     forest[(int)LandMap.Of(seed, new Vector2Int(x, 3))]++;
-                    deep[(int)LandMap.Of(seed, new Vector2Int(x, 4 + (x & 7)))]++;
+                    quarter[(int)LandMap.Of(seed, new Vector2Int(x, 4 + (x + 100) % 3))]++;
+                    deep[(int)LandMap.Of(seed, new Vector2Int(x, 7 + (x & 7)))]++;
                 }
             }
 
@@ -98,9 +100,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(forest[(int)LandKind.MistyMarshes] / forestCount, Is.InRange(0.2f, 0.4f), "with marsh pockets");
             Assert.That(forest[(int)LandKind.OvergrownWalls], Is.Zero);
 
+            Assert.That(quarter[(int)LandKind.HunterQuarter] / rowOneCount, Is.InRange(.72f, .84f));
+            Assert.That(quarter[(int)LandKind.DeadForest] + quarter[(int)LandKind.HunterQuarter], Is.EqualTo(rowOneCount));
             for (int land = 0; land < LandMap.Count; land++)
             {
-                Assert.That(deep[land] / rowOneCount, Is.InRange(0.25f, 0.42f), $"the deep rows mix the lands: {(LandKind)land}");
+                Assert.That(deep[land] / rowOneCount, Is.InRange(0.19f, 0.31f), $"the deep rows mix the lands: {(LandKind)land}");
             }
         }
 
@@ -166,12 +170,26 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(_changes[1], Is.EqualTo((LandKind.MistyMarshes, LandKind.OvergrownWalls)));
         }
 
+        // FNV-1a fingerprints of the pre-quarter mapping, including negative columns.
+        [TestCase(1977, 2515151555u)]
+        [TestCase(-42, 3894134211u)]
+        [TestCase(123456789, 608074425u)]
+        public void FirstFourRowsKeepTheirLands(int seed, uint expected)
+        {
+            uint hash = 2166136261u;
+            for (int y = -1; y <= 3; y++)
+                for (int x = -48; x <= 48; x++)
+                    hash = unchecked((hash ^ (uint)LandMap.Of(seed, new Vector2Int(x, y))) * 16777619u);
+            Assert.That(hash, Is.EqualTo(expected));
+        }
+
         [Test]
         public void TheNames_AreInPolish()
         {
             Assert.That(LandMap.DisplayName(LandKind.OvergrownWalls), Is.EqualTo("Zarośnięte Mury"));
             Assert.That(LandMap.DisplayName(LandKind.MistyMarshes), Is.EqualTo("Mgliste Mokradła"));
             Assert.That(LandMap.DisplayName(LandKind.DeadForest), Is.EqualTo("Martwy Las"));
+            Assert.That(LandMap.DisplayName(LandKind.HunterQuarter), Is.EqualTo("Dzielnica Łowców"));
         }
 
         private static Vector2Int FindRegion(int seed, int row, LandKind land)

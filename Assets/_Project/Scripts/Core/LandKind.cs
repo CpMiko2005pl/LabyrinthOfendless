@@ -14,6 +14,9 @@ namespace LabyrinthOfEndless.Core
         MistyMarshes,
 
         /// <summary>Roots split the walls, dry trees stand in the corridors, leaves underfoot.</summary>
-        DeadForest
+        DeadForest,
+
+        /// <summary>Smoke, timber galleries and hunter camps on the walls.</summary>
+        HunterQuarter
     }
 }
