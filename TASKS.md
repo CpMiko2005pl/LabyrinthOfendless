@@ -186,6 +186,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 
 - **claude23:** kruki czytelne z dołu (po claude15): niskie siedziska (drzewa, głazy, posągi, niskie mury do 4 m), sylwetki bokiem do korytarza, widoczny ruch głowy i kroki, najwyżej jedno stado na murze >6 m w zasięgu wzroku. Tylko `Scripts/Wildlife/` i `Tests/Editor/Wildlife/`.
+- **muse9:** Pakiet AM cd. po claude10 — kroki 2-5 gotowości builda Windows (ShiftDust, Resources.Load, ustawienia, Tools/build.py, raport)
 - **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
 
 
