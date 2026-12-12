@@ -18,7 +18,8 @@ namespace LabyrinthOfEndless.Wildlife
     /// someone moving below, a shot, a stone landing near, the omens. A flock that rises circles
     /// over the place and settles on another perch; one that rises above the player gives them
     /// away to every enemy in earshot (<see cref="Noise"/>). Over the dead, flocks gather and
-    /// circle silently. Every frame the birds are moved and drawn instanced
+    /// circle silently (<see cref="Ravens.GatherOver"/>; the crows over killed enemies are
+    /// <c>Enemies.CorpseCrows</c>, package AA). Every frame the birds are moved and drawn instanced
     /// (<see cref="RavenDrawer"/>): no GameObject per bird, nothing allocated per frame.
     /// </summary>
     public sealed class RavenField : MonoBehaviour
@@ -37,9 +38,6 @@ namespace LabyrinthOfEndless.Wildlife
 
         public const int MaxGatherFlocks = 3;
 
-        /// <summary>A dead enemy draws ravens after this long, seconds.</summary>
-        public const float CorpseDelay = 60f;
-
         /// <summary>Perched flocks this close to one that rises go up too, a moment later.</summary>
         public const float ChainRadius = 14f;
 
@@ -51,7 +49,6 @@ namespace LabyrinthOfEndless.Wildlife
         private const int MaxBodies = 48;
         private const int MaxNoises = 16;
         private const int LoudFlocks = 4;
-        private const long DeadKeyTag = 0x7EAD000000000000L;
 
         private static RavenField s_active;
 
@@ -69,9 +66,6 @@ namespace LabyrinthOfEndless.Wildlife
         private readonly List<RavenPerch> _candidates = new List<RavenPerch>(256);
         private readonly List<Vector3> _candidatePositions = new List<Vector3>(256);
         private readonly List<bool> _candidateFree = new List<bool>(256);
-        private readonly Dictionary<int, float> _deadSince = new Dictionary<int, float>();
-        private readonly HashSet<int> _deadSeen = new HashSet<int>();
-        private readonly List<int> _deadGone = new List<int>();
         private readonly Vector3[] _seats = new Vector3[RavenFlock.MaxBirds];
         private readonly float[] _yaws = new float[RavenFlock.MaxBirds];
         private readonly Vector3[] _bodies = new Vector3[MaxBodies];
@@ -959,7 +953,6 @@ namespace LabyrinthOfEndless.Wildlife
 
         private void Gather(Vector3 playerPosition, float now)
         {
-            WatchTheDead(now);
             IReadOnlyDictionary<long, Vector3> gatherings = Ravens.Gatherings;
 
             // Flocks whose body is gone fly off.
@@ -1014,51 +1007,6 @@ namespace LabyrinthOfEndless.Wildlife
                 _byGathering.Add(pair.Key, flock);
                 _flocks.Add(flock);
             }
-        }
-
-        private void WatchTheDead(float now)
-        {
-            _deadSeen.Clear();
-            IReadOnlyList<EnemyCharacter> enemies = EnemyCharacter.All;
-            for (int i = 0; i < enemies.Count; i++)
-            {
-                EnemyCharacter enemy = enemies[i];
-                if (enemy == null || !enemy.IsDead)
-                {
-                    continue;
-                }
-
-                int id = enemy.GetInstanceID();
-                _deadSeen.Add(id);
-                if (!_deadSince.TryGetValue(id, out float since))
-                {
-                    _deadSince.Add(id, now);
-                }
-                else if (now - since >= CorpseDelay)
-                {
-                    Ravens.GatherOver(DeadKey(id), enemy.transform.position);
-                }
-            }
-
-            _deadGone.Clear();
-            foreach (int id in _deadSince.Keys)
-            {
-                if (!_deadSeen.Contains(id))
-                {
-                    _deadGone.Add(id);
-                }
-            }
-
-            for (int i = 0; i < _deadGone.Count; i++)
-            {
-                _deadSince.Remove(_deadGone[i]);
-                Ravens.Disperse(DeadKey(_deadGone[i]));
-            }
-        }
-
-        private static long DeadKey(int instanceId)
-        {
-            return DeadKeyTag | (uint)instanceId;
         }
 
         // ---- Omens ----

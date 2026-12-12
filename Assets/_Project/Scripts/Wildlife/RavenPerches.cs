@@ -37,7 +37,7 @@ namespace LabyrinthOfEndless.Wildlife
         public const int MaxFlock = 9;
 
         /// <summary>Wall perches lie this far from the middle of the wall toward the side they watch (the rim is at 1 m).</summary>
-        public const float RimOffset = 0.72f;
+        public const float RimOffset = 0.88f;
 
         /// <summary>How far along a 4 m wall slab birds may sit from its middle.</summary>
         public const float WallHalfLength = 1.6f;
