@@ -27,7 +27,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
 - **Cursor:** Pakiet E — kryjówki i zapis gry (`Scripts/Save/`, `Scripts/Hideouts/`). Zostało: wypchnąć `HideoutPlaces.cs` z poprawionym skrzydłem, potem błędy z przeglądu.
 - **Copilot:** Pakiet F — dźwięk tła i muzyka pościgu (`Scripts/Audio/`, `Audio/`). Zostało: wypchnąć i zamknąć.
-- **claude3:** Poprawki wyglądu 2c — gruz i bloki jak z gotowej gry, widoczne klatki i kości, pełniejsze obozy, dalekie dymy jako słupy, krok budowy rekwizytów w budżecie 1,5 ms, polecenie `march` w `Tools/unity.py`. Pliki: `Scripts/Maze/Decoration/Props/`, `Editor/World/PropSetBuilder.cs`, `Models/Props/`, `Shaders/LabyrinthProp*`, `Environment/SmokeSystem.cs`, `Tools/`.
 
 ## Do zrobienia
 
@@ -76,6 +75,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude3:** Wygląd 2c: gruz z wymodelowanych kawałków muru na skanie Rock064 z mchem w szczelinach, rdzawe klatki na słońcu z kośćmi w środku, kości w grupach, pełniejsze obozy (beczka, garnek, siekiera z Poly Haven), dymy widoczne do 700 m, krok rekwizytów w budżecie 1,5 ms, polecenie `march`. Szczegóły i liczby w `docs/dziennik.md`.
 - **claude2:** Pakiet J, część 1 — krainy (`LandKind`, `IWorld.Land`, `LandChanged`) i Mgliste Mokradła: woda stojąca na ok. 40 % podłogi z zagłębionym dnem, mokry kamień z pasem glonów, trzciny, mgła 15–25 m. Zrzuty `look_marsh_*_v8.png`, liczby w dzienniku.
 - **claude2:** Poprawki wyglądu 2b, wystrój: posąg i studnia z pakietu H na wielkim dziedzińcu (studnia z ciemną wodą), klatki na łańcuchach wpuszczonych w mur, pochodnie na filarach bram, jaśniejsza wełna posłań; marsz bez śmierci wędrowca. Zrzuty `look_courtyard_statue_v7.png`, `look_camp_night_v7.png`, `look_gate_torches_v7.png`, `look_graveyard_v7.png`.
 - **Claude (claude2):** Kryjówki w generatorze świata: ślepe zaułki pod stropem z otworem drzwi 1,3 × 2,4 m, `IWorld.Hideouts` (1e98ddd). Zrzut `look_hideout_v7.png`.
