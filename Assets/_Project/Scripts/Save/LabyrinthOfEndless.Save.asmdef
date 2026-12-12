@@ -1,0 +1,22 @@
+{
+    "name": "LabyrinthOfEndless.Save",
+    "rootNamespace": "LabyrinthOfEndless.Save",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Weapons",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Maze"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
