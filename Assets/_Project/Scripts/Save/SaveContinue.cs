@@ -56,6 +56,8 @@ namespace LabyrinthOfEndless.Save
             MazeWorld.SeedOverride = save.Seed;
             // The regions come back at the versions the Shift had left them at.
             WorldShifts.Restore(HideoutCheckpoint.ShiftOf(save));
+            // The head comes back as shaken as it was (a file older than version 7 says clear).
+            Core.Sanity.StartAt(save.Sanity);
             EnemyBootstrap.RememberKilled(save.Killed);
             s_pending = save;
             s_continuing = true;

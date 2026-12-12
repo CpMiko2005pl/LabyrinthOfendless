@@ -49,6 +49,31 @@ namespace LabyrinthOfEndless.Core
             Value = Mathf.Clamp01(value);
         }
 
+        private static float? s_start;
+
+        /// <summary>
+        /// For the save: the run being continued starts at this sanity instead of a clear head.
+        /// The director takes it (<see cref="TakeStart"/>) when its world is ready.
+        /// </summary>
+        public static void StartAt(float value)
+        {
+            s_start = Mathf.Clamp01(value);
+        }
+
+        /// <summary>For the sanity director: where a new world's sanity starts, 1 unless a continued run said otherwise. One use.</summary>
+        public static float TakeStart()
+        {
+            float start = s_start ?? 1f;
+            s_start = null;
+            return start;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ForgetStart()
+        {
+            s_start = null;
+        }
+
         /// <summary>Back to a clear head, between Play sessions, runs and tests.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset()

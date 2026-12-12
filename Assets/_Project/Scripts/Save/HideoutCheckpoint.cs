@@ -94,6 +94,7 @@ namespace LabyrinthOfEndless.Save
             EnemyBootstrap.CopyKilled(save.Killed);
             TradeLedger.CopyTo(save.Deals);
             CopyShift(MazeWorld.Instance != null ? MazeWorld.Instance.Shifts : null, save);
+            save.Sanity = Core.Sanity.Value;
             return save;
         }
 

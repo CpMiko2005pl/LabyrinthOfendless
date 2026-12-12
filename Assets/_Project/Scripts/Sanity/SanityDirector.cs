@@ -40,7 +40,9 @@ namespace LabyrinthOfEndless.Sanity
             director._sounds = new PhantomSounds(host.transform, seed ^ 0x5A17);
             director._figure = new PhantomFigure(seed ^ 0x0F16);
             director._sway = new SanitySway(host.transform);
-            Core.Sanity.Publish(1f);
+            // A continued run starts where its save left the head (Scripts/Save); a new one clear.
+            director._value = Core.Sanity.TakeStart();
+            Core.Sanity.Publish(director._value);
             return director;
         }
 

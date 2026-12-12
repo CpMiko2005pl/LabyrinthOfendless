@@ -24,11 +24,12 @@ namespace LabyrinthOfEndless.Save
     /// Version 5 adds the deals each trader has made, so "Kontynuuj" does not restock them;
     /// older files read with no deals made. Version 6 adds the Shift: how many times the
     /// labyrinth has rebuilt itself, the play left until the next time and the version of every
-    /// region the run knows; older files read as a run in which it never has.
+    /// region the run knows; older files read as a run in which it never has. Version 7 adds the
+    /// player's sanity (<see cref="Core.Sanity"/>); older files read with a clear head.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         /// <summary>More regions than this in one file is damage, not a save.</summary>
         public const int MaxRegionVersions = 100000;
@@ -78,6 +79,9 @@ namespace LabyrinthOfEndless.Save
         /// <summary>The version of every region the run knew (region → how many times the Shift rebuilt it).</summary>
         public readonly List<KeyValuePair<Vector2Int, int>> RegionVersions = new List<KeyValuePair<Vector2Int, int>>();
 
+        /// <summary>The player's sanity (<see cref="Core.Sanity.Value"/>, 0..1); older files than version 7 read as a clear head.</summary>
+        public float Sanity = 1f;
+
         public void Write(TextWriter writer)
         {
             CultureInfo culture = CultureInfo.InvariantCulture;
@@ -125,6 +129,7 @@ namespace LabyrinthOfEndless.Save
             }
 
             writer.WriteLine(versions.ToString());
+            writer.WriteLine(Sanity.ToString("R", culture));
             writer.WriteLine(Footer);
         }
 
@@ -222,6 +227,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 7 && !ReadSanity(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -285,6 +295,19 @@ namespace LabyrinthOfEndless.Save
                 loaded.RegionVersions.Add(new KeyValuePair<Vector2Int, int>(new Vector2Int(x, y), regionVersion));
             }
 
+            return true;
+        }
+
+        private static bool ReadSanity(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] parts) || parts.Length != 1
+                || !float.TryParse(parts[0], NumberStyles.Float, culture, out float sanity)
+                || float.IsNaN(sanity) || sanity < 0f || sanity > 1f)
+            {
+                return false;
+            }
+
+            loaded.Sanity = sanity;
             return true;
         }
 

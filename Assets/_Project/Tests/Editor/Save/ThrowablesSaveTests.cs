@@ -71,8 +71,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             GameSaveFile.Write(_path, new GameSave { Seed = 8, Bandages = 1 });
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 2";
-            // Version 2 had no pockets line, marks count, daily line, deals line or Shift lines before the footer.
-            lines.RemoveRange(lines.Count - 7, 6);
+            // Version 2 had no pockets line, marks count, daily line, deals line, Shift lines or sanity line before the footer.
+            lines.RemoveRange(lines.Count - 8, 7);
             File.WriteAllLines(_path, lines);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);
@@ -94,7 +94,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
 
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 3";
-            lines.RemoveRange(lines.Count - 5, 4); // the daily line, the deals line (version 5) and the two Shift lines (version 6)
+            lines.RemoveRange(lines.Count - 6, 5); // the daily line, the deals line (version 5), the two Shift lines (version 6) and the sanity line (version 7)
             File.WriteAllLines(_path, lines);
             Assert.That(GameSaveFile.TryRead(_path, out GameSave old), Is.True);
             Assert.That(old.DailySeed, Is.Null);
