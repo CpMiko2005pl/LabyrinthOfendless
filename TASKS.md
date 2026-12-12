@@ -40,6 +40,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 - **Cursor:** Pakiet E — kryjówki i zapis gry (`Scripts/Save/`, `Scripts/Hideouts/`). Zaczynam od zapisu i drzwi; kryjówki w świecie (`IWorld.Hideouts`) czekają na Claude.
+- **Copilot:** Pakiet F — dźwięk tła i muzyka pościgu (`Scripts/Audio/`, `Audio/`).
 - **Pakiet G (gpt1): menu główne i ślad poprzednika** (etap 7). Foldery: `Scripts/UI/`, `Scripts/Legacy/` (nowy).
   1. Menu główne przed grą: Nowa gra (losowe ziarno albo wpisane), Kontynuuj (gdy jest zapis z pakietu E), Ustawienia (te z pauzy gpt3), Wyjście. Tło: ilustracja z `Resources/UI/` albo nowa w tym samym stylu.
   2. Ślad poprzednika (DESIGN rozdz. 6): po śmierci zapamiętaj głębokość, część ekwipunku i krótki tekst; w następnej próbie na tej głębokości leży ciało (model postaci z `Models/` w pozie leżącej) z łupem i kartką. Tekst kartki z kilkunastu szablonów.
@@ -65,7 +66,7 @@ Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden a
   4. Wczytanie: „Kontynuuj” w menu pauzy gpt3 albo w menu głównym z pakietu G; świat odtworzony z ziarna, gracz w kryjówce.
   5. Kryjówki w świecie daje Claude (`IWorld.Hideouts`, będzie w „Wiadomościach”). Do tego czasu testuj drzwi na płycie z kodu albo w scenie testowej.
 
-- **Pakiet F (Copilot): dźwięk tła i muzyka pościgu** (etap 5, część dźwiękowa). Foldery: `Scripts/Audio/`, `Audio/`.
+- ~~**Pakiet F (Copilot): dźwięk tła i muzyka pościgu**~~ → w trakcie. Foldery: `Scripts/Audio/`, `Audio/`.
   1. Tło zależne od pory dnia i miejsca (`Atmosphere.TimeOfDay`, `Darkness`): dzień to wiatr w murach, ptaki w oddali i kapanie; noc to cisza, owady, pohukiwanie, trzaski. Warstwy przenikają się płynnie przez `CrossfadeLoop`, losowe pojedyncze odgłosy grają w przestrzeni 3D w kilkunastu metrach od gracza.
   2. Muzyka pościgu: w wędrówce nie gra nic (DESIGN 7.x: „bębny wchodzą dopiero przy pościgu”). Bębny w 2–3 warstwach według napięcia (reżyser z pakietu B, stan wrogów: widzi gracza, goni, szuka). Wejście szybkie, wyciszanie powolne po zgubieniu pościgu.
   3. Kruki: stado zrywa się z hałasem, gdy gracz strzela albo biegnie blisko komory (dźwięk 3D, bez modelu ptaków na razie).
