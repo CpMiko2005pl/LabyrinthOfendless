@@ -51,6 +51,7 @@ namespace LabyrinthOfEndless.UI
         private PlayerCharacter _player;
         private float _ammoTimer;
         private float _sinceSpawn;
+        private int _depthShown;
 
         public static Hud Instance { get; private set; }
 
@@ -129,12 +130,14 @@ namespace LabyrinthOfEndless.UI
             _woundImage.color = color;
         }
 
+        // The text is rebuilt only when the whole metres change, so a steady HUD allocates nothing.
         public void SetDepth(float metres)
         {
-            string text = DepthRecord.Format(metres);
-            if (_depthText.text != text)
+            int whole = DepthRecord.WholeMetres(metres);
+            if (whole != _depthShown)
             {
-                _depthText.text = text;
+                _depthShown = whole;
+                _depthText.text = DepthRecord.Format(metres);
             }
         }
 

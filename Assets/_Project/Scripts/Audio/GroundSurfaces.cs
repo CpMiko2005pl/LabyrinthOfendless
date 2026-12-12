@@ -68,10 +68,11 @@ namespace LabyrinthOfEndless.Audio
 
         private static bool IsNearWall(RegionData region, Vector2Int tile, Vector3 feet)
         {
-            return (region.IsWallTile(tile.x - 1, tile.y) && feet.x - MazeMetrics.TileMin(tile.x) < LeafBand)
-                || (region.IsWallTile(tile.x + 1, tile.y) && MazeMetrics.TileMax(tile.x) - feet.x < LeafBand)
-                || (region.IsWallTile(tile.x, tile.y - 1) && feet.z - MazeMetrics.TileMin(tile.y) < LeafBand)
-                || (region.IsWallTile(tile.x, tile.y + 1) && MazeMetrics.TileMax(tile.y) - feet.z < LeafBand);
+            Vector3 local = region.WorldToRegion(feet);
+            return (region.IsWallTile(tile.x - 1, tile.y) && local.x - MazeMetrics.TileMin(tile.x) < LeafBand)
+                || (region.IsWallTile(tile.x + 1, tile.y) && MazeMetrics.TileMax(tile.x) - local.x < LeafBand)
+                || (region.IsWallTile(tile.x, tile.y - 1) && local.z - MazeMetrics.TileMin(tile.y) < LeafBand)
+                || (region.IsWallTile(tile.x, tile.y + 1) && MazeMetrics.TileMax(tile.y) - local.z < LeafBand);
         }
 
         // Statics survive between Play sessions when domain reload is disabled.

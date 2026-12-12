@@ -27,7 +27,12 @@ namespace LabyrinthOfEndless.UI
         /// <summary>Whole metres, as the HUD shows them: "137 m".</summary>
         public static string Format(float metres)
         {
-            return Mathf.FloorToInt(Mathf.Max(0f, metres)) + " m";
+            return WholeMetres(metres) + " m";
+        }
+
+        public static int WholeMetres(float metres)
+        {
+            return Mathf.FloorToInt(Mathf.Max(0f, metres));
         }
     }
 }
