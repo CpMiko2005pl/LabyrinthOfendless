@@ -77,6 +77,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 
 **Później**
 
+- [x] Ostatni etap — nauka bez tłumaczenia: podpowiedzi przy pierwszym użyciu, strona „Sterowanie”, ustawienia obrazu (pakiet AH)
 - [x] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
 - [x] Modele na dziedziniec — posąg i kamienna cembrowina studni (pakiet H)
 - [x] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
