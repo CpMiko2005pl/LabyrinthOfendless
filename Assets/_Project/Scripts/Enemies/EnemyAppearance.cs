@@ -19,7 +19,9 @@ namespace LabyrinthOfEndless.Enemies
         {
             // Both population systems seed this stream from the world and the persistent spot.
             // Roll before choosing a body so hair and beard options cannot change the outfit.
-            int outfit = random.Next(4);
+            double roll = random.NextDouble() * 4;
+            int outfit = (int)roll;
+            float wear = (float)(roll - outfit);
             body = PickBody(config.Bodies, random);
             if (body == null)
             {
@@ -34,9 +36,10 @@ namespace LabyrinthOfEndless.Enemies
             SetLayer(model.transform, GameLayers.Enemy);
 
             var animator = model.GetComponent<Animator>();
-            bool hooded = config.Faction == EnemyFaction.Hunter && FitCowl(animator);
+            var block = new MaterialPropertyBlock();
+            bool hooded = config.Faction == EnemyFaction.Hunter && FitCowl(animator, block, wear);
             ChooseHair(model.transform, body, random, hooded);
-            Dress(model, config, body, random, outfit);
+            Dress(model, config, body, random, outfit, wear, block);
 
             if (animator != null)
             {
@@ -73,7 +76,7 @@ namespace LabyrinthOfEndless.Enemies
             return null;
         }
 
-        private static bool FitCowl(Animator animator)
+        private static bool FitCowl(Animator animator, MaterialPropertyBlock block, float wear)
         {
             if (animator == null || !animator.isHuman)
             {
@@ -92,7 +95,11 @@ namespace LabyrinthOfEndless.Enemies
             cowl.name = "Cowl";
             cowl.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             SetLayer(cowl.transform, GameLayers.Enemy);
-            cowl.GetComponentInChildren<MeshRenderer>().sharedMaterial = wool;
+            var renderer = cowl.GetComponentInChildren<MeshRenderer>();
+            renderer.sharedMaterial = wool;
+            block.SetColor(BaseColorId, Color.Lerp(new Color(.41f, .43f, .46f), new Color(.97f, .87f, .64f), wear));
+            renderer.SetPropertyBlock(block);
+            block.Clear();
             return true;
         }
 
@@ -119,10 +126,13 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
-        private static void Dress(GameObject model, EnemyConfig config, EnemyBodyVariant body, System.Random random, int outfit)
+        private static void Dress(GameObject model, EnemyConfig config, EnemyBodyVariant body, System.Random random,
+            int outfit, float wear, MaterialPropertyBlock block)
         {
-            string prefix = config.Faction == EnemyFaction.Hunter ? "People/M_Hunter" : "People/M_Lost";
-            Material clothes = Resources.Load<Material>(prefix + outfit) ?? Pick(body.Clothes, random);
+            bool hunter = config.Faction == EnemyFaction.Hunter;
+            string prefix = hunter ? "People/M_Hunter" : "People/M_Lost";
+            Material uniform = Resources.Load<Material>(prefix + outfit);
+            Material clothes = uniform ?? Pick(body.Clothes, random);
             Material skin = Pick(body.Skins, random);
             if (body.Model.name == "Peasant_Male" || body.Model.name == "Peasant_Female")
             {
@@ -131,7 +141,10 @@ namespace LabyrinthOfEndless.Enemies
             }
             Color[] hairColors = config.HairColors;
             Color hairColor = hairColors != null && hairColors.Length > 0 ? hairColors[random.Next(hairColors.Length)] : Color.white;
-            var block = new MaterialPropertyBlock();
+            // Reuse the fractional part of the outfit roll for dye fading without advancing the AI stream.
+            Color dye = hunter
+                ? Color.Lerp(new Color(1.18f, 1.24f, 1.31f), new Color(1.61f, 1.46f, 1.29f), wear)
+                : Color.Lerp(new Color(1.40f, 1.51f, 1.63f), new Color(1.75f, 1.67f, 1.44f), wear);
             Vector3 boundsCentre = model.transform.TransformPoint(new Vector3(0f, BoundsCentreHeight, 0f));
 
             foreach (SkinnedMeshRenderer renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -152,7 +165,13 @@ namespace LabyrinthOfEndless.Enemies
                 renderer.sharedMaterials = materials;
                 for (int i = 0; i < materials.Length; i++)
                 {
-                    if (Contains(config.HairMaterials, materials[i]))
+                    if (uniform != null && materials[i] == uniform)
+                    {
+                        block.Clear();
+                        block.SetColor(BaseColorId, dye);
+                        renderer.SetPropertyBlock(block, i);
+                    }
+                    else if (Contains(config.HairMaterials, materials[i]))
                     {
                         block.Clear();
                         block.SetColor(BaseColorId, hairColor);

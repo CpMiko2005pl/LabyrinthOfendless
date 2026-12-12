@@ -34,6 +34,13 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
 
                     Transform head = first.GetBoneTransform(HumanBodyBones.Head);
                     Assert.That(head.Find("Cowl") != null, Is.EqualTo(hunter));
+                    if (hunter)
+                    {
+                        int neighbour = Enumerable.Range(seed + 1, 100).First(s => new System.Random(s).Next(4) == variant);
+                        var otherHunter = EnemyAppearance.Build(root.transform, config, new System.Random(neighbour), out _);
+                        Assert.That(WoolTint(again), Is.EqualTo(WoolTint(first)));
+                        Assert.That(WoolTint(otherHunter), Is.Not.EqualTo(WoolTint(first)));
+                    }
                 }
             }
             finally
@@ -41,6 +48,13 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
                 Object.DestroyImmediate(root);
                 Object.DestroyImmediate(config);
             }
+        }
+
+        private static Color WoolTint(Animator model)
+        {
+            var block = new MaterialPropertyBlock();
+            model.GetBoneTransform(HumanBodyBones.Head).Find("Cowl").GetComponentInChildren<MeshRenderer>().GetPropertyBlock(block);
+            return block.GetColor("_BaseColor");
         }
 
         private static Material[] Materials(Animator model)
