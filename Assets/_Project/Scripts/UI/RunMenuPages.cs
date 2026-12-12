@@ -67,7 +67,14 @@ namespace LabyrinthOfEndless.UI
             colors.pressedColor = Gold;
             button.colors = colors;
             button.onClick.AddListener(() => click(label));
+            BindButtonAudio(button);
         }
+
+        /// <summary>Opens the display page straight away (for screenshots and tooling); Esc closes it.</summary>
+        public void OpenDisplayPageDirect() => ShowDisplayPage(Resume);
+
+        /// <summary>Opens the controls page straight away (for screenshots and tooling); Esc closes it.</summary>
+        public void OpenControlsPageDirect() => ShowControlsPage(Resume);
 
         private void ShowDisplayPage(Action reopenSettings)
         {

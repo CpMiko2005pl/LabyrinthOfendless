@@ -108,6 +108,7 @@ namespace LabyrinthOfEndless.UI
 
         private void ShowSummary()
         {
+            UiSounds.Play(UiSound.Death);
             Open("Koniec próby", true);
             Result("Głębokość", DepthRecord.Format(_depth), 148);
             Result("Czas próby", FormatDuration(_elapsed), 64);
@@ -125,9 +126,27 @@ namespace LabyrinthOfEndless.UI
             }
             ActionButton("Nowa próba", () =>
             {
+                UiSounds.Play(UiSound.NewAttempt);
                 Close();
                 SceneManager.LoadScene(GameScenes.Labyrinth);
             });
+            var menu = Label(_panel, "Menu główne", -262, 36, TextAnchor.MiddleCenter);
+            menu.rectTransform.sizeDelta = new Vector2(280, 48);
+            menu.font = _display;
+            menu.color = Color.white;
+            menu.raycastTarget = true;
+            var toMenu = menu.gameObject.AddComponent<Button>();
+            toMenu.targetGraphic = menu;
+            var menuColors = toMenu.colors;
+            menuColors.normalColor = Ivory;
+            menuColors.highlightedColor = menuColors.selectedColor = new Color(1f, 0.77f, 0.4f);
+            toMenu.colors = menuColors;
+            toMenu.onClick.AddListener(() =>
+            {
+                Close();
+                MainMenu.ReturnToMenu();
+            });
+            BindButtonAudio(toMenu);
         }
 
         private void Result(string title, string value, int y)
@@ -139,6 +158,7 @@ namespace LabyrinthOfEndless.UI
 
         private void Pause()
         {
+            UiSounds.Play(UiSound.PauseOpen);
             Settings("Pauza", "Wznów grę", Resume);
             // The journal of pages found (package I), styled like the main menu's entries.
             var link = Label(_panel, $"Dziennik   <size=26><color=#b3ab99>{Notes.NoteJournal.Count} z {Notes.NoteJournal.Total}</color></size>",
@@ -155,8 +175,7 @@ namespace LabyrinthOfEndless.UI
             colors.highlightedColor = colors.selectedColor = new Color(1f, 0.77f, 0.4f);
             button.colors = colors;
             button.onClick.AddListener(Notes.JournalReader.OpenArchive);
-            if (!RunMode.IsDaily && !RunMode.IsWalk) return;
-
+            BindButtonAudio(button);
             link.rectTransform.sizeDelta = new Vector2(280, 48);
             link.rectTransform.anchoredPosition += Vector2.left * 140;
             var back = Label(_panel, "Menu główne", -262, 36, TextAnchor.MiddleRight);
@@ -168,11 +187,22 @@ namespace LabyrinthOfEndless.UI
             var exit = back.gameObject.AddComponent<Button>();
             exit.targetGraphic = back;
             exit.colors = colors;
+            var confirm = new TwoClickConfirm();
+            Text warning = null;
             exit.onClick.AddListener(() =>
             {
+                if (!confirm.Click(Time.unscaledTime))
+                {
+                    // Leaving does not touch the save: "Kontynuuj" resumes from the last rest.
+                    warning = Label(_panel, "Postęp od ostatniego odpoczynku przepadnie. Kliknij jeszcze raz", -233, 22, TextAnchor.MiddleCenter);
+                    warning.color = Copper;
+                    back.text = "Na pewno?";
+                    return;
+                }
                 Close();
                 MainMenu.ReturnToMenu();
             });
+            BindButtonAudio(exit);
         }
 
         internal void Settings(string title, string button, UnityEngine.Events.UnityAction done)
@@ -312,6 +342,19 @@ namespace LabyrinthOfEndless.UI
             var label = Label(face.transform, caption, 2, 40, TextAnchor.MiddleCenter);
             label.font = _display;
             button.onClick.AddListener(action);
+            BindButtonAudio(button);
+        }
+
+        internal static void BindButtonAudio(Button button)
+        {
+            EventTrigger trigger = button.GetComponent<EventTrigger>();
+            if (trigger == null) trigger = button.gameObject.AddComponent<EventTrigger>();
+            var hover = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            hover.callback.AddListener(_ => UiSounds.Play(UiSound.Hover));
+            trigger.triggers.Add(hover);
+            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            click.callback.AddListener(_ => UiSounds.Play(UiSound.Click));
+            trigger.triggers.Add(click);
         }
 
         private static Image Block(Transform parent, string name, float x, float y, float w, float h, Color color)
@@ -342,6 +385,7 @@ namespace LabyrinthOfEndless.UI
 
         private void Resume()
         {
+            UiSounds.Play(UiSound.PauseClose);
             Close();
             _player.Look.CaptureCursor();
         }
