@@ -28,6 +28,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private const float CorridorRootReach = 1.6f;
 
         private const int CorridorSalt = 0x464F5245;
+
+        // Standing trees: how far a crown keeps off a wall, how far it may reach along a
+        // straight corridor each way, and how thin a squeezed crown may get (share of its width).
+        private const float CrownGap = 0.2f;
+        private const float CorridorCrownAlong = 3.6f;
+        private const float CorridorMinSqueeze = 0.45f;
+        private const float ChamberMinSqueeze = 0.8f;
         private const float HalfCell = MazeMetrics.CellSize * 0.5f;
 
         private readonly ForestDressing _forest;
@@ -113,11 +120,28 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 _bandSide = _rng.Chance(0.5f) ? 1f : -1f;
                 _bandUsed = true;
 
-                if (_rng.Chance(Mathf.Min(0.9f, _forest.CorridorTree * boost)))
+                // Blocks fallen from a breach already lie by one wall: the band keeps to that
+                // side, and with blocks by both walls nothing more solid goes in.
+                int sides = 0;
+                for (int i = 0; i < _taken.Count; i++)
+                {
+                    float across = Vector2.Dot(_taken[i].Center - _cellCentre, _bandAcross);
+                    if (Mathf.Abs(across) > 0.3f)
+                    {
+                        sides |= across > 0f ? 1 : 2;
+                    }
+                }
+
+                if (sides == 1 || sides == 2)
+                {
+                    _bandSide = sides == 1 ? 1f : -1f;
+                }
+
+                if (sides != 3 && _rng.Chance(Mathf.Min(0.9f, _forest.CorridorTree * boost)))
                 {
                     CorridorTree(along);
                 }
-                else if (_rng.Chance(_forest.FallenTrunk * boost))
+                else if (sides != 3 && _rng.Chance(_forest.FallenTrunk * boost))
                 {
                     CorridorTrunk(along);
                 }
@@ -164,41 +188,117 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
         }
 
-        // A standing dead tree near one wall of a straight corridor, leaning on it, its crown
-        // pressed along the corridor.
+        // A standing dead tree in a straight corridor: its trunk on the band's side, up to the
+        // edge of the lane, its crown turned and squeezed so it stays clear of both walls.
         private void CorridorTree(Vector2 along)
         {
-            float h = RandomRange(5.5f, 9f);
-            float fromWall = RandomRange(0.8f, 1.1f);
+            float roll = _rng.NextFloat();
+            PropKind kind = roll < 0.4f ? PropKind.DeadAsh : roll < 0.8f ? PropKind.DeadAshTall : PropKind.DeadOakSmall;
+            float radius = PropCatalog.TrunkRadius(kind);
+
+            // The trunk may stand anywhere from near the wall to the edge of the lane.
+            float nearest = radius + 0.35f;
+            float farthest = MazeMetrics.CellSize - CorridorLane - radius - 0.1f;
+            float fromWall = RandomRange(nearest, Mathf.Max(nearest, farthest));
             Vector2 toWall = _bandAcross * _bandSide;
-            Vector2 spot = _cellCentre + toWall * (HalfCell - fromWall) + along * RandomRange(-1f, 1f);
-            float lean = Mathf.Clamp((fromWall - 0.3f + RandomRange(0f, 0.35f)) / h, 0.02f, 0.14f);
-            AddShapedTree(spot, toWall, h, RandomRange(0.35f, 0.55f), lean, -1);
+            Vector2 spot = _cellCentre + toWall * (HalfCell - fromWall) + along * RandomRange(-0.8f, 0.8f);
+            float alongRoom = CorridorCrownAlong;
+            PlaceStandingTree(kind, spot, toWall, fromWall - CrownGap, MazeMetrics.CellSize - fromWall - CrownGap, along, alongRoom, alongRoom,
+                CorridorMinSqueeze, -1);
         }
 
-        // A tree in the outer corner of a turn, leaning into the corner.
+        // A tree in the outer corner of a turn: the crown keeps off both closed walls and
+        // reaches out over the bend.
         private void CornerTree(Vector2 face, Vector2 other)
         {
-            float h = RandomRange(5.5f, 8.5f);
-            float fromWall = RandomRange(0.85f, 1.1f);
-            Vector2 corner = _cellCentre + (face + other) * HalfCell;
-            Vector2 spot = corner - (face + other) * fromWall;
-            Vector2 lean = (face + other).normalized;
-            AddShapedTree(spot, lean, h, RandomRange(0.45f, 0.65f), Mathf.Clamp((fromWall * 1.41f - 0.4f) / h, 0.02f, 0.12f), -1);
+            PropKind kind = _rng.Chance(0.5f) ? PropKind.DeadAsh : PropKind.DeadAshTall;
+            float radius = PropCatalog.TrunkRadius(kind);
+            float fromWall = RandomRange(radius + 0.5f, radius + 1.1f);
+            Vector2 spot = _cellCentre + (face + other) * HalfCell - (face + other) * fromWall;
+            float open = MazeMetrics.CellSize - fromWall - CrownGap + MazeMetrics.WallThickness;
+            PlaceStandingTree(kind, spot, face, fromWall - CrownGap, open, other, fromWall - CrownGap, open, CorridorMinSqueeze, -1);
         }
 
-        private bool AddShapedTree(Vector2 spot, Vector2 leanDirection, float h, float squeeze, float lean, int chamber)
+        // A standing dead tree with its trunk at `spot`: tries the four quarter turns against
+        // the ground axes u and v (room for the crown towards +u, -u, +v and -v), squeezes the
+        // crown along the model's axes where it must, and keeps the turn that squeezes least.
+        // Fails when the crown would have to be thinner than `minSqueeze`, or the trunk does not fit.
+        private bool PlaceStandingTree(PropKind kind, Vector2 spot, Vector2 u, float uPos, float uNeg, Vector2 v, float vPos, float vNeg,
+            float minSqueeze, int chamber, float baseScale = 1f)
         {
-            Quaternion rotation = Quaternion.Euler(0f, WallYaw(leanDirection), 0f);
-            var size = new Vector3(0.9f, h, 0.9f);
-            PropFootprint footprint = PropFootprint.FromBox(new Vector3(spot.x, h * 0.5f, spot.y), rotation, size);
-            if (chamber < 0 ? !CorridorFits(footprint, true) : !Fits(footprint, true, h, false))
+            PropCatalog.GetCrown(kind, out Vector2 crownMin, out Vector2 crownMax);
+            crownMin *= baseScale;
+            crownMax *= baseScale;
+            int first = _rng.Range(0, 4);
+            float bestArea = -1f;
+            Quaternion rotation = Quaternion.identity;
+            float scaleX = 1f;
+            float scaleZ = 1f;
+            for (int k = 0; k < 4; k++)
+            {
+                Quaternion turn = Quaternion.Euler(0f, WallYaw(u) + 90f * ((first + k) & 3), 0f);
+                Vector3 x3 = turn * Vector3.right;
+                Vector3 z3 = turn * Vector3.forward;
+                float sx = CrownSqueeze(new Vector2(x3.x, x3.z), crownMin.x, crownMax.x, u, uPos, uNeg, v, vPos, vNeg);
+                float sz = CrownSqueeze(new Vector2(z3.x, z3.z), crownMin.y, crownMax.y, u, uPos, uNeg, v, vPos, vNeg);
+                if (Mathf.Min(sx, sz) < minSqueeze || sx * sz <= bestArea)
+                {
+                    continue;
+                }
+
+                bestArea = sx * sz;
+                rotation = turn;
+                scaleX = sx;
+                scaleZ = sz;
+            }
+
+            if (bestArea < 0f)
             {
                 return false;
             }
 
-            Place(PropKind.DeadTree, chamber, new Vector3(spot.x, 0f, spot.y), rotation, DeadTreeMeshBuilder.ShapeScale(h, squeeze, lean), size, footprint, true);
+            Vector3 size = PropCatalog.Get(kind).Size;
+            float height = size.y * baseScale * RandomRange(0.9f, 1.05f);
+            var scale = new Vector3(scaleX * baseScale, height / size.y, scaleZ * baseScale);
+
+            // Solid at the trunk only (the capsule's radius grows with the larger squeeze).
+            float trunk = 2f * PropCatalog.TrunkRadius(kind) * Mathf.Max(scale.x, scale.z) + 0.1f;
+            var trunkSize = new Vector3(trunk, height, trunk);
+            PropFootprint footprint = PropFootprint.FromBox(new Vector3(spot.x, height * 0.5f, spot.y), rotation, trunkSize);
+            if (chamber < 0 ? !CorridorFits(footprint, true) : !Fits(footprint, true, height, false))
+            {
+                return false;
+            }
+
+            Place(kind, chamber, new Vector3(spot.x, 0f, spot.y), rotation, scale, trunkSize, footprint, true);
             return true;
+        }
+
+        // How much a crown must shrink along one model axis (lying along `axis` in the ground,
+        // reaching from lo to hi along it) to keep inside the room along u and v; 1 when it fits.
+        private static float CrownSqueeze(Vector2 axis, float lo, float hi, Vector2 u, float uPos, float uNeg, Vector2 v, float vPos, float vNeg)
+        {
+            float onU = Vector2.Dot(axis, u);
+            bool alongU = Mathf.Abs(onU) >= Mathf.Abs(Vector2.Dot(axis, v));
+            float sign = alongU ? Mathf.Sign(onU) : Mathf.Sign(Vector2.Dot(axis, v));
+            float roomPos = alongU ? uPos : vPos;
+            float roomNeg = alongU ? uNeg : vNeg;
+
+            // Reach along the world axis's positive and negative side.
+            float reachPos = sign > 0f ? hi : -lo;
+            float reachNeg = sign > 0f ? -lo : hi;
+            float squeeze = 1f;
+            if (reachPos > 0.01f)
+            {
+                squeeze = Mathf.Min(squeeze, Mathf.Max(0f, roomPos) / reachPos);
+            }
+
+            if (reachNeg > 0.01f)
+            {
+                squeeze = Mathf.Min(squeeze, Mathf.Max(0f, roomNeg) / reachNeg);
+            }
+
+            return squeeze;
         }
 
         // A fallen trunk along one wall of a straight corridor, a little askew.
@@ -489,23 +589,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
-            int trees = start ? 0 : Mathf.Clamp(Mathf.RoundToInt(_layout.Area / 100f * _forest.ChamberTreesPer100 * RandomRange(0.7f, 1.3f)), 1, 8);
-            for (int i = 0; i < trees; i++)
+            // Standing trees in groups of two to four, crowns kept off the walls.
+            int groups = start ? 0 : Mathf.Clamp(Mathf.RoundToInt(_layout.Area / 100f * _forest.ChamberTreesPer100 * RandomRange(0.7f, 1.3f) / 3f), 1, 3);
+            for (int g = 0; g < groups; g++)
             {
-                if (_rng.Chance(0.45f))
-                {
-                    // Near a wall, leaning onto it.
-                    Vector2 edge = _layout.PointOnEdge(_rng.NextFloat(), out Vector2 inward, out Vector2 _);
-                    float fromWall = RandomRange(1f, 1.5f);
-                    float h = RandomRange(6f, 10f);
-                    AddShapedTree(edge + inward * fromWall, -inward, h, RandomRange(0.6f, 0.9f), Mathf.Clamp((fromWall - 0.25f) / h * RandomRange(0.85f, 1.1f), 0.02f, 0.16f),
-                        _layout.Chamber.Index);
-                }
-                else
-                {
-                    float h = RandomRange(6.5f, 11f);
-                    AddShapedTree(RandomInterior(2.5f), Direction(RandomYaw()), h, 1f, RandomRange(0f, 0.06f), _layout.Chamber.Index);
-                }
+                ChamberTreeGroup(_rng.Range(2, 5));
             }
 
             if (!start)
@@ -545,6 +633,34 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // The great root mass at a wall: a torn wall with trunk-thick roots spreading far over
         // the floor (solid). Now and then the scanned mound of roots instead, with a breach
         // above it the roots came out of.
+        // A group of standing trees round a point of the floor: the first at the point, the
+        // rest one to four metres from it. Oaks are commoner here than in the corridors.
+        private void ChamberTreeGroup(int count)
+        {
+            Vector2 centre = RandomInterior(3f);
+            int placed = 0;
+            for (int attempt = 0; attempt < count * 6 && placed < count; attempt++)
+            {
+                Vector2 spot = placed == 0 && attempt < 3 ? centre : centre + Direction(RandomYaw()) * RandomRange(1.6f, 4f);
+                float roll = _rng.NextFloat();
+                PropKind kind = roll < 0.3f ? PropKind.DeadOak : roll < 0.55f ? PropKind.DeadOakSmall : roll < 0.8f ? PropKind.DeadAsh : PropKind.DeadAshTall;
+                if (_layout.EdgeDistance(spot) < PropCatalog.TrunkRadius(kind) + 0.6f)
+                {
+                    continue;
+                }
+
+                float xPos = _layout.Max.x - spot.x - CrownGap;
+                float xNeg = spot.x - _layout.Min.x - CrownGap;
+                float zPos = _layout.Max.y - spot.y - CrownGap;
+                float zNeg = spot.y - _layout.Min.y - CrownGap;
+                if (PlaceStandingTree(kind, spot, Vector2.right, xPos, xNeg, Vector2.up, zPos, zNeg, ChamberMinSqueeze, _layout.Chamber.Index,
+                        RandomRange(0.85f, 1.15f)))
+                {
+                    placed++;
+                }
+            }
+        }
+
         private void ChamberRootMass(bool scanned)
         {
             PropKind kind = scanned ? PropKind.RootMass : PropKind.RootsMass;

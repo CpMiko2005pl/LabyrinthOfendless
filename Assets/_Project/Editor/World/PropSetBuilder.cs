@@ -89,6 +89,12 @@ namespace LabyrinthOfEndless.Editor.World
             /// the root pieces have theirs at the wall foot, with part of the model behind it.
             /// </summary>
             public bool KeepOrigin;
+
+            /// <summary>
+            /// The model brings its own materials, made by another builder (the dead trees:
+            /// Editor/Props/DeadTreeModelBuilder); they are used as the FBX has them.
+            /// </summary>
+            public bool OwnMaterials;
         }
 
         // The texture sets of the models scripted in Blender (Tools/blender/props/proplib.py,
@@ -172,6 +178,13 @@ namespace LabyrinthOfEndless.Editor.World
             new Source { Kind = PropKind.RootsLow, Folder = PropFolder + "/wall_roots", File = "roots_low.fbx", TextureSets = true, KeepOrigin = true },
             new Source { Kind = PropKind.RootsHigh, Folder = PropFolder + "/wall_roots", File = "roots_high.fbx", TextureSets = true, KeepOrigin = true },
             new Source { Kind = PropKind.RootsMass, Folder = PropFolder + "/wall_roots", File = "roots_mass.fbx", TextureSets = true, KeepOrigin = true },
+
+            // Standing dead trees: image to model (gpt3), three levels of detail each, pivot at
+            // the trunk foot, materials from Tools/Labyrinth/Build Dead Tree Models.
+            new Source { Kind = PropKind.DeadOak, Folder = PropFolder + "/Generated/dead_trees", File = "dead_oak.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.DeadOakSmall, Folder = PropFolder + "/Generated/dead_trees", File = "dead_oak_b.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.DeadAsh, Folder = PropFolder + "/Generated/dead_trees", File = "dead_ash.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.DeadAshTall, Folder = PropFolder + "/Generated/dead_trees", File = "dead_ash_b.fbx", KeepOrigin = true, OwnMaterials = true },
         };
 
         // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.
@@ -287,11 +300,14 @@ namespace LabyrinthOfEndless.Editor.World
             {
                 string fbx = source.File != null ? source.Folder + "/" + source.File : FindSingle(source.Folder, "*.fbx");
                 reimported += ApplyModelImport(fbx) ? 1 : 0;
-                reimported += ApplyTextureImport(source.Folder + "/textures");
+                if (!source.OwnMaterials)
+                {
+                    reimported += ApplyTextureImport(source.Folder + "/textures");
+                }
 
                 Material body = null;
                 Material glass = null;
-                if (!source.TextureSets)
+                if (!source.TextureSets && !source.OwnMaterials)
                 {
                     string baseName = Regex.Replace(Path.GetFileNameWithoutExtension(fbx), @"_\dk$", string.Empty);
                     string materialName = source.Kind == PropKind.Well ? "M_Prop_Well" : null;
@@ -475,6 +491,17 @@ namespace LabyrinthOfEndless.Editor.World
                     string sourceName = renderer != null && s < renderer.sharedMaterials.Length && renderer.sharedMaterials[s] != null
                         ? renderer.sharedMaterials[s].name
                         : detailed.name;
+                    if (source.OwnMaterials)
+                    {
+                        materials[s] = renderer != null && s < renderer.sharedMaterials.Length ? renderer.sharedMaterials[s] : null;
+                        if (materials[s] == null)
+                        {
+                            throw new InvalidDataException($"{fbx} has no material in slot {s}; run {LabyrinthOfEndless.Editor.Props.DeadTreeModelBuilder.MenuPath} first.");
+                        }
+
+                        continue;
+                    }
+
                     if (source.TextureSets)
                     {
                         materials[s] = setMaterial(sourceName);

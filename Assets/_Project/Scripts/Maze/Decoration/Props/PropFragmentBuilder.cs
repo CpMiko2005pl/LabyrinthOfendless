@@ -741,6 +741,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     break;
                 }
 
+                case PropKind.DeadOak:
+                case PropKind.DeadOakSmall:
+                case PropKind.DeadAsh:
+                case PropKind.DeadAshTall:
+                    // Round the trunk only: the crown hangs over the corridor above head height.
+                    AddCapsule(root, new Vector3(0f, PropCatalog.TrunkHeight * 0.5f, 0f), PropCatalog.TrunkRadius(kind), PropCatalog.TrunkHeight, 1);
+                    break;
                 default:
                     AddBox(root, new Vector3(bounds.center.x, height * 0.5f, bounds.center.z), new Vector3(size.x * shrink.x, height, size.z * shrink.x));
                     break;

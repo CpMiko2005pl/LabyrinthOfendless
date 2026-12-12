@@ -151,6 +151,22 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>The great root mass of a chamber: a torn wall and five trunk-thick roots; 7.1 x 3.6 m, 3.8 m out. Solid.</summary>
         RootsMass = 42,
 
+        // ---- Standing dead trees (image to model, Models/Props/Generated/dead_trees) ----
+        // Each stands with its pivot at the foot of the trunk; the crown is uneven, so the
+        // planner turns and squeezes it to fit (PropCatalog.GetCrown). Solid at the trunk.
+
+        /// <summary>A dead oak, 8 m high, a broad crown 7.4 x 5.8 m (dead_oak).</summary>
+        DeadOak = 43,
+
+        /// <summary>A smaller dead oak with a limb broken off, 6.6 m high, crown 5.5 x 4.8 m (dead_oak_b).</summary>
+        DeadOakSmall = 44,
+
+        /// <summary>A slender dead ash, 7 m high, crown 3.8 x 4.1 m (dead_ash).</summary>
+        DeadAsh = 45,
+
+        /// <summary>A tall dead ash, 8.5 m high, crown 4.6 x 3.8 m (dead_ash_b).</summary>
+        DeadAshTall = 46,
+
         // ---- Generated from code ----
 
         /// <summary>

@@ -9,7 +9,7 @@ namespace LabyrinthOfEndless.Maze.Lands
     public sealed class ForestDressing
     {
         /// <summary>Chance that a corridor node grows a standing dead tree through its paving.</summary>
-        public float CorridorTree { get; set; } = 0.12f;
+        public float CorridorTree { get; set; } = 0.3f;
 
         /// <summary>Chance that a straight corridor node has a heavy trunk fallen along one wall (thin logs lie across, see GroundWood).</summary>
         public float FallenTrunk { get; set; } = 0.05f;
@@ -20,8 +20,8 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>Chance that a wall face beside a corridor node is burst by roots.</summary>
         public float WallRoots { get; set; } = 0.05f;
 
-        /// <summary>Standing dead trees in a chamber per 100 m² of its floor.</summary>
-        public float ChamberTreesPer100 { get; set; } = 0.5f;
+        /// <summary>Standing dead trees in a chamber per 100 m² of its floor (planted in groups of two to four).</summary>
+        public float ChamberTreesPer100 { get; set; } = 1.2f;
 
         /// <summary>Great root masses in a chamber (at its walls), at most.</summary>
         public int ChamberRootMasses { get; set; } = 2;

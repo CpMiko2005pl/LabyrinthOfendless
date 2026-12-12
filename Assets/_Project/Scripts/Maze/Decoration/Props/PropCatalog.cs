@@ -98,6 +98,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.RootsLow: return new Entry(new Vector3(3.57f, 1.50f, 2.67f), 0f, false, true, s_fullBox, 0.006f);
                 case PropKind.RootsHigh: return new Entry(new Vector3(3.73f, 4.14f, 2.10f), 0f, false, true, s_fullBox, 0.006f);
                 case PropKind.RootsMass: return new Entry(new Vector3(7.07f, 3.55f, 4.29f), 0f, true, true, new Vector2(0.55f, 0.45f), 0.004f);
+
+                // Standing dead trees: the size is the model's bounds (crown and all) from its
+                // pivot at the trunk foot; the collider is a capsule round the trunk (TrunkRadius).
+                case PropKind.DeadOak: return new Entry(new Vector3(7.43f, 8.10f, 5.81f), 0f, true, true, s_fullBox, 0.003f);
+                case PropKind.DeadOakSmall: return new Entry(new Vector3(5.54f, 6.68f, 4.79f), 0f, true, true, s_fullBox, 0.003f);
+                case PropKind.DeadAsh: return new Entry(new Vector3(3.77f, 7.10f, 4.14f), 0f, true, true, s_fullBox, 0.003f);
+                case PropKind.DeadAshTall: return new Entry(new Vector3(4.57f, 8.62f, 3.82f), 0f, true, true, s_fullBox, 0.003f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
             }
         }
@@ -137,6 +144,44 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.RootsLow: return -0.52f;
                 case PropKind.RootsHigh: return 0.18f;
                 default: return 0f;
+            }
+        }
+
+        /// <summary>Height of the trunk capsule of a standing tree, metres before scaling; its middle is at half this height.</summary>
+        public const float TrunkHeight = 3f;
+
+        /// <summary>True for the modelled standing dead trees (<see cref="PropKind.DeadOak"/> to <see cref="PropKind.DeadAshTall"/>).</summary>
+        public static bool IsStandingTree(PropKind kind)
+        {
+            return kind >= PropKind.DeadOak && kind <= PropKind.DeadAshTall;
+        }
+
+        /// <summary>Radius of a standing tree's trunk capsule in the model's frame, metres (Models/Props/Generated/dead_trees, measured by gpt3).</summary>
+        public static float TrunkRadius(PropKind kind)
+        {
+            switch (kind)
+            {
+                case PropKind.DeadOak: return 1.04f;
+                case PropKind.DeadOakSmall: return 0.81f;
+                case PropKind.DeadAsh: return 0.32f;
+                case PropKind.DeadAshTall: return 0.41f;
+                default: return 0.5f;
+            }
+        }
+
+        /// <summary>
+        /// The crown of a standing tree seen from above, in the model's frame around its pivot
+        /// (the trunk foot): x and z of the bounds' corners, metres before scaling.
+        /// </summary>
+        public static void GetCrown(PropKind kind, out Vector2 min, out Vector2 max)
+        {
+            switch (kind)
+            {
+                case PropKind.DeadOak: min = new Vector2(-3.54f, -3.15f); max = new Vector2(3.89f, 2.66f); return;
+                case PropKind.DeadOakSmall: min = new Vector2(-2.62f, -2.60f); max = new Vector2(2.92f, 2.19f); return;
+                case PropKind.DeadAsh: min = new Vector2(-1.38f, -2.48f); max = new Vector2(2.39f, 1.66f); return;
+                case PropKind.DeadAshTall: min = new Vector2(-2.90f, -1.80f); max = new Vector2(1.67f, 2.02f); return;
+                default: min = new Vector2(-0.5f, -0.5f); max = new Vector2(0.5f, 0.5f); return;
             }
         }
 

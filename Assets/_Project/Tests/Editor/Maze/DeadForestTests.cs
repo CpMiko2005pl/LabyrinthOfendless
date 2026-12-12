@@ -87,12 +87,145 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 }
             }
 
-            foreach (PropKind kind in new[] { PropKind.DeadTree, PropKind.FallenTrunk, PropKind.ThinLog, PropKind.RootsNarrow, PropKind.RootsWide, PropKind.RootsHigh, PropKind.RootsLow })
+            foreach (PropKind kind in new[] { PropKind.DeadAsh, PropKind.DeadAshTall, PropKind.FallenTrunk, PropKind.ThinLog, PropKind.RootsNarrow, PropKind.RootsWide, PropKind.RootsHigh, PropKind.RootsLow })
             {
                 Assert.That(corridor.ContainsKey(kind) ? corridor[kind] : 0, Is.GreaterThan(5), $"{kind} in the corridors");
             }
 
             Assert.That(plan.Count(PropKind.RootsMass), Is.GreaterThan(0), "root masses in the chambers");
+        }
+
+        [Test]
+        public void StandingTrees_KeepTheirCrownsOffTheWalls([ValueSource(nameof(s_seeds))] int seed)
+        {
+            RegionBundle bundle = Get(seed);
+            RegionData region = bundle.Region;
+            int trees = 0;
+            foreach (PropPlacement prop in bundle.Dressing.Props)
+            {
+                if (!PropCatalog.IsStandingTree(prop.Kind))
+                {
+                    continue;
+                }
+
+                trees++;
+                PropCatalog.GetCrown(prop.Kind, out Vector2 min, out Vector2 max);
+
+                // The crown's outline seen from above: its corners and the edges between them.
+                var corners = new Vector3[4];
+                for (int c = 0; c < 4; c++)
+                {
+                    var local = new Vector3(((c & 1) == 0 ? min.x : max.x) * prop.Scale.x, 0f, ((c & 2) == 0 ? min.y : max.y) * prop.Scale.z);
+                    corners[c] = prop.Position + prop.Rotation * local;
+                }
+
+                int[] ring = { 0, 1, 3, 2 };
+                for (int e = 0; e < 4; e++)
+                {
+                    Vector3 a = corners[ring[e]];
+                    Vector3 b = corners[ring[(e + 1) & 3]];
+                    for (int t = 0; t <= 8; t++)
+                    {
+                        Vector3 point = Vector3.Lerp(a, b, t / 8f);
+                        Vector2Int tile = region.WorldToTile(point);
+                        Assert.That(region.IsFloorTile(tile.x, tile.y), Is.True, $"{prop.Kind} at {prop.Position} reaches into a wall at {point}");
+                        if (prop.Chamber >= 0)
+                        {
+                            Assert.That(region.GetChamberIndexAtTile(tile.x, tile.y), Is.EqualTo(prop.Chamber), $"{prop.Kind} at {prop.Position} reaches out of its chamber");
+                        }
+                    }
+                }
+            }
+
+            Assert.That(trees, Is.GreaterThan(20), "standing trees in the region");
+        }
+
+        [Test]
+        public void EveryOtherStraightCorridor_HasAStandingTree([ValueSource(nameof(s_seeds))] int seed)
+        {
+            RegionBundle bundle = Get(seed);
+            RegionData region = bundle.Region;
+
+            // Straight runs of at least two corridor nodes, each a list of node centres.
+            var runs = new List<List<Vector3>>();
+            CollectRuns(region, 0, runs);
+            CollectRuns(region, 1, runs);
+
+            int withTree = 0;
+            foreach (List<Vector3> run in runs)
+            {
+                bool found = false;
+                foreach (PropPlacement prop in bundle.Dressing.Props)
+                {
+                    if (prop.Chamber >= 0 || !PropCatalog.IsStandingTree(prop.Kind))
+                    {
+                        continue;
+                    }
+
+                    foreach (Vector3 centre in run)
+                    {
+                        if (Vector2.Distance(new Vector2(prop.Position.x, prop.Position.z), new Vector2(centre.x, centre.z)) < 3f)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (found)
+                    {
+                        break;
+                    }
+                }
+
+                withTree += found ? 1 : 0;
+            }
+
+            Assert.That(runs.Count, Is.GreaterThan(10), "straight corridors");
+            Assert.That(withTree / (float)runs.Count, Is.GreaterThanOrEqualTo(0.5f), $"{withTree} of {runs.Count} straight corridors have a standing tree");
+        }
+
+        // Straight runs of at least two corridor nodes along one axis (0: x, 1: y), as node centres.
+        private static void CollectRuns(RegionData region, int axis, List<List<Vector3>> runs)
+        {
+            int lines = axis == 0 ? region.NodesY : region.NodesX;
+            int length = axis == 0 ? region.NodesX : region.NodesY;
+            for (int line = 0; line < lines; line++)
+            {
+                List<Vector3> run = null;
+                for (int step = 0; step <= length; step++)
+                {
+                    int x = axis == 0 ? step : line;
+                    int y = axis == 0 ? line : step;
+                    if (step < length && Straight(region, x, y, axis))
+                    {
+                        run ??= new List<Vector3>();
+                        run.Add(region.GetNodeCenter(new Vector2Int(x, y)));
+                        continue;
+                    }
+
+                    if (run != null && run.Count >= 2)
+                    {
+                        runs.Add(run);
+                    }
+
+                    run = null;
+                }
+            }
+        }
+
+        // A corridor node open on both sides along the axis (0: x, 1: y) and closed across it.
+        private static bool Straight(RegionData region, int x, int y, int axis)
+        {
+            if (region.GetChamberIndex(x, y) >= 0 || region.IsHideout(x, y))
+            {
+                return false;
+            }
+
+            bool north = region.IsOpen(x, y, MazeDirection.North);
+            bool east = region.IsOpen(x, y, MazeDirection.East);
+            bool south = region.IsOpen(x, y, MazeDirection.South);
+            bool west = region.IsOpen(x, y, MazeDirection.West);
+            return axis == 0 ? east && west && !north && !south : north && south && !east && !west;
         }
 
         [Test]
