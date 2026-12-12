@@ -21,6 +21,24 @@ namespace LabyrinthOfEndless.Enemies
 
         /// <summary>The flare that decided it.</summary>
         public Vector3 Flare;
+
+        /// <summary>Index of that flare in the list given to <see cref="FlareFear.DecideLost"/>, or -1.</summary>
+        public int FlareIndex;
+
+        /// <summary>The goal itself lies in the light: no way round leads there.</summary>
+        public bool GoalLit;
+    }
+
+    /// <summary>A way round the light: a point outside it and the walk through it to the goal.</summary>
+    public struct DetourOption
+    {
+        public Vector3 Point;
+
+        /// <summary>Walking length from the Lost through <see cref="Point"/> to the goal, metres.</summary>
+        public float Length;
+
+        /// <summary>Both legs are complete paths and neither passes through the light.</summary>
+        public bool Clear;
     }
 
     /// <summary>
@@ -42,6 +60,15 @@ namespace LabyrinthOfEndless.Enemies
 
         /// <summary>How far past the edge a Lost caught in the light runs, metres.</summary>
         public const float FleeMargin = 5f;
+
+        /// <summary>Points of a way round lie this far outside the edge of the light, metres.</summary>
+        public const float DetourMargin = 2.5f;
+
+        /// <summary>Points tried round a flare for a way round.</summary>
+        public const int DetourPoints = 8;
+
+        /// <summary>With no way round, a Lost backs off this far past the edge and waits for the flare to die, metres.</summary>
+        public const float RetreatMargin = 8f;
 
         /// <summary>Hunters this far off see the glow and come to look, metres.</summary>
         public const float HunterSight = 170f;
@@ -123,7 +150,7 @@ namespace LabyrinthOfEndless.Enemies
         /// </summary>
         public static LostFlareStep DecideLost(Vector3 position, Vector3 goal, Vector3 steering, IReadOnlyList<BurningFlare> flares)
         {
-            var step = new LostFlareStep { Goal = goal };
+            var step = new LostFlareStep { Goal = goal, FlareIndex = -1 };
             if (flares == null || flares.Count == 0)
             {
                 return step;
@@ -135,6 +162,7 @@ namespace LabyrinthOfEndless.Enemies
                 step.Engaged = true;
                 step.Flee = true;
                 step.Flare = flare.Position;
+                step.FlareIndex = inside;
                 step.Goal = Edge(flare.Position, position, KeepOut(flare) + FleeMargin);
                 return step;
             }
@@ -143,7 +171,9 @@ namespace LabyrinthOfEndless.Enemies
             {
                 BurningFlare flare = flares[lit];
                 step.Engaged = true;
+                step.GoalLit = true;
                 step.Flare = flare.Position;
+                step.FlareIndex = lit;
                 step.Goal = Edge(flare.Position, position, KeepOut(flare) + EdgeMargin);
             }
 
@@ -151,10 +181,77 @@ namespace LabyrinthOfEndless.Enemies
             {
                 step.Engaged = true;
                 step.Hold = true;
-                step.Flare = flares[crossed].Position;
+                if (step.FlareIndex < 0)
+                {
+                    step.Flare = flares[crossed].Position;
+                    step.FlareIndex = crossed;
+                }
             }
 
             return step;
+        }
+
+        /// <summary>
+        /// <paramref name="count"/> points evenly round a flare, <paramref name="radius"/> metres out,
+        /// at the height of <paramref name="from"/>, the first one on its side.
+        /// </summary>
+        public static void RingPoints(Vector3 flare, Vector3 from, float radius, int count, List<Vector3> into)
+        {
+            into.Clear();
+            Vector3 away = Planar(from - flare);
+            float start = away.sqrMagnitude > 1e-4f ? Mathf.Atan2(away.z, away.x) : 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = start + i * Mathf.PI * 2f / Mathf.Max(1, count);
+                into.Add(new Vector3(flare.x + Mathf.Cos(angle) * radius, from.y, flare.z + Mathf.Sin(angle) * radius));
+            }
+        }
+
+        /// <summary>Whether a path (its first <paramref name="count"/> corners) keeps out of the light all the way.</summary>
+        public static bool PathClear(Vector3[] corners, int count, IReadOnlyList<BurningFlare> flares)
+        {
+            for (int i = 1; i < count; i++)
+            {
+                if (Crosses(corners[i - 1], corners[i], flares, out _))
+                {
+                    return false;
+                }
+            }
+
+            return count > 0 && !InLight(corners[count - 1], flares, 0f, out _);
+        }
+
+        /// <summary>Walking length of a path's first <paramref name="count"/> corners, metres.</summary>
+        public static float PathLength(Vector3[] corners, int count)
+        {
+            float length = 0f;
+            for (int i = 1; i < count; i++)
+            {
+                length += Vector3.Distance(corners[i - 1], corners[i]);
+            }
+
+            return length;
+        }
+
+        /// <summary>The shortest clear way round, or -1 when there is none.</summary>
+        public static int PickDetour(IReadOnlyList<DetourOption> options)
+        {
+            int best = -1;
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (options[i].Clear && (best < 0 || options[i].Length < options[best].Length))
+                {
+                    best = i;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Where a Lost with no way round waits for the flare to die: back on its own side, out of the light.</summary>
+        public static Vector3 RetreatPoint(in BurningFlare flare, Vector3 from)
+        {
+            return Edge(flare.Position, from, KeepOut(flare) + RetreatMargin);
         }
 
         /// <summary>The nearest flare a hunter at <paramref name="position"/> sees the glow of, if any.</summary>

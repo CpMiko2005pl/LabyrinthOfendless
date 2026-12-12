@@ -68,6 +68,7 @@ namespace LabyrinthOfEndless.Enemies
         private bool _flareGoalSet;
         private Vector3 _flareGoal;
         private float _nextFlareCall;
+        private LostFlareDetour _detour;
 
         private EnemyAttackMove _attack;
         private int _lastAttackIndex = -1;
@@ -108,6 +109,7 @@ namespace LabyrinthOfEndless.Enemies
 
             // Hunters read blood trails; the Lost do not.
             _scent = _config.Faction == EnemyFaction.Hunter ? new BloodTrailScent() : null;
+            _detour = _config.Faction == EnemyFaction.Lost ? new LostFlareDetour() : null;
             Machine.Changed += OnStateChanged;
             _health.Damaged += OnDamaged;
             _health.Died += OnDied;
@@ -382,14 +384,24 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
-        // The Lost never step into flare light: out of it at a run, to its edge instead of a goal
-        // inside it, and a stop where the path would lead in. True while a flare decides the move.
+        // The Lost never step into flare light: out of it at a run, round it by a point outside
+        // (LostFlareDetour), or back off and wait for it to die. True while a flare decides the move.
         private bool SteerAroundFlares(EnemyState state)
         {
             IReadOnlyList<BurningFlare> flares = WorldFlares.Burning;
             if (flares.Count == 0 || !CanSteer())
             {
-                ReleaseFlare();
+                // The flare is out: back to the place it wanted before it backed off.
+                if (_detour.TakeReturn(out Vector3 back))
+                {
+                    ReleaseFlare();
+                    AlertTo(back);
+                }
+                else
+                {
+                    ReleaseFlare();
+                }
+
                 return false;
             }
 
@@ -397,35 +409,30 @@ namespace LabyrinthOfEndless.Enemies
             Vector3 goal = Machine.IsMoving ? Machine.MoveTarget : position;
             Vector3 steering = _agent.hasPath && !_agent.pathPending ? _agent.steeringTarget : position;
             LostFlareStep step = FlareFear.DecideLost(position, goal, steering, flares);
-            if (!step.Engaged)
+            LostFlareMoveKind move = _detour.Next(step, position, goal, flares, Time.time, out Vector3 point);
+            if (move == LostFlareMoveKind.None)
             {
                 ReleaseFlare();
                 return false;
             }
 
             _flareEngaged = true;
-            bool newGoal = !_flareGoalSet || (step.Goal - _flareGoal).sqrMagnitude > RepathDistance * RepathDistance;
-            if (newGoal)
-            {
-                _flareGoal = step.Goal;
-                _flareGoalSet = true;
-                SetAgentDestination(step.Goal);
-            }
-
-            // The path just asked for is not the one being walked yet; its stretches are judged once it is.
-            if (step.Hold && !step.Flee && !newGoal)
+            if (move == LostFlareMoveKind.Hold)
             {
                 Stop();
-                if (state == EnemyState.Chase || state == EnemyState.Investigate)
-                {
-                    Face(step.Flare, Time.deltaTime);
-                }
-
+                Face(step.Flare, Time.deltaTime);
                 return true;
             }
 
+            if (!_flareGoalSet || (point - _flareGoal).sqrMagnitude > RepathDistance * RepathDistance)
+            {
+                _flareGoal = point;
+                _flareGoalSet = true;
+                SetAgentDestination(point);
+            }
+
             _agent.isStopped = false;
-            _agent.speed = step.Flee || state == EnemyState.Chase ? _config.ChaseSpeed : _config.WalkSpeed;
+            _agent.speed = move == LostFlareMoveKind.Flee || state == EnemyState.Chase ? _config.ChaseSpeed : _config.WalkSpeed;
             _agent.stoppingDistance = WaypointStoppingDistance;
             return true;
         }
@@ -698,6 +705,7 @@ namespace LabyrinthOfEndless.Enemies
             _damageOrigin += offset;
             _lastChaseTarget += offset;
             _flareGoal += offset;
+            _detour?.Shift(offset);
             Vector3 shifted = transform.position + offset;
             if (_agent == null || !_agent.enabled || !_agent.Warp(shifted))
             {
