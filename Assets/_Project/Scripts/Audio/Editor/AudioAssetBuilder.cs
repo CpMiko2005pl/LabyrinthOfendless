@@ -68,6 +68,9 @@ namespace LabyrinthOfEndless.Audio.Editor
                 Find("wind_strong_loop_01", log),
                 Find("forest_branch_creak_01", log),
                 Find("forest_leaves_rustle_01", log));
+            config.SetDreadAudioContent(
+                Find("drone_dark_01", log),
+                Find("heartbeat_dread_loop_01", log));
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 

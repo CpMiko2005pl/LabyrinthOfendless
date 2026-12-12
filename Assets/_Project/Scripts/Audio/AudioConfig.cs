@@ -82,6 +82,12 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Range(0f, 1f)] private float _deadForestBranchesVolume = 0.18f;
         [SerializeField, Range(0f, 1f)] private float _deadForestLeavesVolume = 0.14f;
 
+        [Header("Dread")]
+        [SerializeField] private AudioClip _dreadDroneLoop;
+        [SerializeField] private AudioClip _heartbeatLoop;
+        [SerializeField, Range(0f, 1f)] private float _dreadDroneVolume = 0.28f;
+        [SerializeField, Range(0f, 1f)] private float _heartbeatVolume = 0.42f;
+
         [Header("Crows (s, m)")]
         [SerializeField] private AudioClip[] _crowCalls = new AudioClip[0];
         [SerializeField, Min(1f)] private float _minCrowInterval = 9f;
@@ -197,6 +203,11 @@ namespace LabyrinthOfEndless.Audio
         public float DeadForestBranchesVolume => _deadForestBranchesVolume;
         public float DeadForestLeavesVolume => _deadForestLeavesVolume;
 
+        public AudioClip DreadDroneLoop => _dreadDroneLoop;
+        public AudioClip HeartbeatLoop => _heartbeatLoop;
+        public float DreadDroneVolume => _dreadDroneVolume;
+        public float HeartbeatVolume => _heartbeatVolume;
+
         public AudioClip[] CrowCalls => _crowCalls;
         public float MinCrowInterval => _minCrowInterval;
         public float MaxCrowInterval => Mathf.Max(_minCrowInterval, _maxCrowInterval);
@@ -275,6 +286,13 @@ namespace LabyrinthOfEndless.Audio
             _deadForestWindLoop = deadForestWind;
             _deadForestBranchesLoop = deadForestBranches;
             _deadForestLeavesLoop = deadForestLeaves;
+        }
+
+        /// <summary>Assigns the dread layers found by the audio asset builder.</summary>
+        public void SetDreadAudioContent(AudioClip drone, AudioClip heartbeat)
+        {
+            _dreadDroneLoop = drone;
+            _heartbeatLoop = heartbeat;
         }
 #endif
     }

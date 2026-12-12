@@ -64,6 +64,9 @@ namespace LabyrinthOfEndless.Audio
             LandAmbience landAmbience = gameObject.AddComponent<LandAmbience>();
             landAmbience.Initialize(config, seed, land);
 
+            DreadAudio dreadAudio = gameObject.AddComponent<DreadAudio>();
+            dreadAudio.Initialize(config, seed);
+
             _wind = CreateLoop("WindLoop");
             _wind.Volume = config.WindCorridorVolume;
             if (config.WindLoop != null)
