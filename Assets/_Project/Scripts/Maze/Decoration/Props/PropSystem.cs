@@ -42,6 +42,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Most fire lights with shadows at once.</summary>
         public const int MaxShadowLights = 2;
 
+        // Fires whose embers, sound or light may switch on in one light review (CullByDistance).
+        private const int MaxSwitchesPerPass = 3;
+
         private const double BuildBudgetMilliseconds = 1.5;
 
         // A step is not started when the cost expected of it would take the frame past the
@@ -678,6 +681,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             int maxLights = FireLightBudget.Left(MaxLights, FireLightBudget.ReservedLights);
             int maxShadows = FireLightBudget.Left(MaxShadowLights, FireLightBudget.ReservedShadows);
             int chosen = 0;
+            int nearChanges = 0;
             for (int i = fires.Count - 1; i >= 0; i--)
             {
                 PropFire fire = fires[i];
@@ -689,7 +693,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
                 float distanceSquared = (fire.transform.position - viewer).sqrMagnitude;
                 bool near = distanceSquared < rangeSquared;
-                fire.SetNear(near);
+                if (near != fire.IsNear && nearChanges < MaxSwitchesPerPass)
+                {
+                    // Embers and sound start or stop: a few per pass, the rest in the next ones.
+                    nearChanges++;
+                    fire.SetNear(near);
+                }
+
                 if (!near)
                 {
                     continue;
@@ -758,21 +768,36 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 _shadowed[shadowed++] = _chosen[best];
             }
 
+            // Lights go out at once (that keeps the budget), but only a few new ones come on per
+            // pass: after loading, many fires can enter the range in the same pass.
+            int lit = 0;
+            int lightsOn = 0;
             for (int i = 0; i < fires.Count; i++)
             {
                 PropFire fire = fires[i];
-                bool lit = false;
+                bool wanted = false;
                 for (int c = 0; c < chosen; c++)
                 {
-                    if (_chosen[c] == fire)
+                    if (ReferenceEquals(_chosen[c], fire))
                     {
-                        lit = true;
+                        wanted = true;
                         break;
                     }
                 }
 
-                fire.SetLit(lit);
-                fire.SetShadows(lit && IsShadowed(fire, shadowed));
+                if (wanted && !fire.IsLit)
+                {
+                    if (lightsOn >= MaxSwitchesPerPass)
+                    {
+                        continue;
+                    }
+
+                    lightsOn++;
+                }
+
+                fire.SetLit(wanted);
+                fire.SetShadows(wanted && IsShadowed(fire, shadowed));
+                lit += wanted ? 1 : 0;
             }
 
             for (int i = chosen; i < MaxLights; i++)
@@ -780,7 +805,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 _chosen[i] = null;
             }
 
-            LitLightCount = chosen;
+            LitLightCount = lit;
             ShadowLightCount = shadowed;
 
             List<GameObject> water = _builder.WaterSounds;
