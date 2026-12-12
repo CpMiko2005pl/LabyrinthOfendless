@@ -194,7 +194,8 @@ namespace LabyrinthOfEndless.UI
                 if (!confirm.Click(Time.unscaledTime))
                 {
                     // Leaving does not touch the save: "Kontynuuj" resumes from the last rest.
-                    warning = Label(_panel, "Postęp od ostatniego odpoczynku przepadnie. Kliknij jeszcze raz", -233, 22, TextAnchor.MiddleCenter);
+                    warning = Label(_panel, "Postęp od ostatniego odpoczynku przepadnie. Kliknij jeszcze raz", -408, 22, TextAnchor.MiddleCenter);
+                    warning.rectTransform.sizeDelta = new Vector2(600, 56);
                     warning.color = Copper;
                     back.text = "Na pewno?";
                     return;
