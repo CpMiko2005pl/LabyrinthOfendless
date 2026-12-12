@@ -15,5 +15,8 @@ namespace LabyrinthOfEndless.Core
 
         /// <summary>Standing water or a cistern (<see cref="WorldWater.IsInWater"/>).</summary>
         Water = 2,
+
+        /// <summary>A carpet of ash (Popielisko): steps are muffled, but every print stays visible.</summary>
+        Ash = 3,
     }
 }

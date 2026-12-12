@@ -11,13 +11,14 @@ namespace LabyrinthOfEndless.Core
     /// Row 0 (where the player wakes) and everything behind it is Overgrown Walls. Row 1, from
     /// about 0.4 km toward the Beacon, is mostly Misty Marshes with some columns still
     /// overgrown; rows 2 and 3 are mostly Dead Forest with pockets of marsh; rows 4 to 6 belong mostly
-    /// to the hunters. Beyond them all four lands can occur.
+    /// to the hunters. Rows 7 to 9 (from about 2.7 km) are mostly Popielisko, every fourth region
+    /// staying with the hunters; deeper still the ash, the quarter and the forest mix evenly.
     /// </para>
     /// </summary>
     public static class LandMap
     {
         /// <summary>Number of lands in <see cref="LandKind"/>.</summary>
-        public const int Count = 4;
+        public const int Count = 5;
 
         /// <summary>Share of the columns of row 1 that stay Overgrown Walls.</summary>
         public const float RowOneOvergrownShare = 0.25f;
@@ -64,7 +65,14 @@ namespace LabyrinthOfEndless.Core
                 return roll < 0.22f ? LandKind.DeadForest : LandKind.HunterQuarter;
             }
 
-            return (LandKind)Mathf.Min(Count - 1, (int)(roll * Count));
+            // Popielisko (docs/krainy/popielisko.md §1): mostly ash from row 7, every fourth
+            // region staying with the previous land; from row 10 the three deep lands mix.
+            if (region.y <= 9)
+            {
+                return roll < 0.25f ? LandKind.HunterQuarter : LandKind.Popielisko;
+            }
+
+            return roll < 1f / 3f ? LandKind.Popielisko : roll < 2f / 3f ? LandKind.HunterQuarter : LandKind.DeadForest;
         }
 
         /// <summary>The name of a land as the player reads it.</summary>
@@ -75,6 +83,7 @@ namespace LabyrinthOfEndless.Core
                 case LandKind.MistyMarshes: return "Mgliste Mokradła";
                 case LandKind.HunterQuarter: return "Dzielnica Łowców";
                 case LandKind.DeadForest: return "Martwy Las";
+                case LandKind.Popielisko: return "Popielisko";
                 default: return "Zarośnięte Mury";
             }
         }

@@ -58,6 +58,9 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>Share of the dry leaves that fall and blow around the camera (0 none, 1 all); faded in with the land.</summary>
         public float FallingLeaves;
 
+        /// <summary>Share of the ash flakes that fall around the camera (0 none, 1 all); faded in with the land. Drawn by the same falling-leaves path with the ash atlas.</summary>
+        public float FallingAsh;
+
         /// <summary>How dead and dry the moss on props looks (_LabyrinthDryness, 0 alive, 1 dry); faded in with the land.</summary>
         public float Dryness;
 
@@ -94,6 +97,7 @@ namespace LabyrinthOfEndless.Environment
                 WindScale = Mathf.Lerp(a.WindScale, b.WindScale, t),
                 WetnessScale = Mathf.Lerp(a.WetnessScale, b.WetnessScale, t),
                 FallingLeaves = Mathf.Lerp(a.FallingLeaves, b.FallingLeaves, t),
+                FallingAsh = Mathf.Lerp(a.FallingAsh, b.FallingAsh, t),
                 Dryness = Mathf.Lerp(a.Dryness, b.Dryness, t),
                 NightLift = Mathf.Lerp(a.NightLift, b.NightLift, t),
                 NightTint = Color.Lerp(a.NightTintOrWhite, b.NightTintOrWhite, t),

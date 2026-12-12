@@ -17,6 +17,9 @@ namespace LabyrinthOfEndless.Core
         DeadForest,
 
         /// <summary>Smoke, timber galleries and hunter camps on the walls.</summary>
-        HunterQuarter
+        HunterQuarter,
+
+        /// <summary>Soot-black walls, ash falling like snow and embers in the cracks; the cultists' land.</summary>
+        Popielisko
     }
 }

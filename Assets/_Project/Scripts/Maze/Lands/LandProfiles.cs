@@ -145,6 +145,66 @@ namespace LabyrinthOfEndless.Maze.Lands
             GreatTreeScale = .12f,
         };
 
+        /// <summary>
+        /// Popielisko (docs/krainy/popielisko.md §2): soot-dark, warm-grey stone almost without
+        /// colour, soot in the joints and smoke streaks, and a carpet of ash on dry ground. The
+        /// ash plays on the ground shader's leaf fields (grey, near-zero saturation, drifted
+        /// against the walls by <see cref="LandProfile.LitterDrift"/>); there is no separate
+        /// _AshCover (sheet §6.1, integrator's note). Underfoot it is its own cover,
+        /// <see cref="GroundCover.Ash"/>. The burnt props come from the ashen dressing in
+        /// ChamberDresser, so <see cref="LandProfile.Forest"/> stays null.
+        /// </summary>
+        public static readonly LandProfile Popielisko = new LandProfile(LandKind.Popielisko)
+        {
+            FloodShare = 0f,
+            IslandChance = 0f,
+            ChamberReeds = 0f,
+
+            StoneTint = new Color(0.62f, 0.58f, 0.54f, 1f),
+            StoneSaturation = 0.05f,
+            StainColor = new Color(0.22f, 0.20f, 0.19f, 1f),
+            MossAmount = 0.02f,
+            MossTopReach = 0.30f,
+            WetBase = 0.25f,
+            TideHeight = 0f,
+            TideColor = new Color(0.30f, 0.28f, 0.25f, 1f),
+            MossColor = new Color(0.18f, 0.17f, 0.16f, 1f),
+            LichenColor = new Color(0.68f, 0.66f, 0.62f, 1f),
+            LichenAmount = 0.35f,
+            MossSaturation = 0f,
+            StreakAmount = 1.25f,
+
+            UsesDryGround = true,
+            MudAmount = 0.04f,
+            PuddleLevel = 0.05f,
+            LeavesAtWalls = 1f,
+            LeavesScatter = 0.90f,
+            LeavesCover = 0.82f,
+            LeavesColor = new Color(0.58f, 0.56f, 0.53f, 1f),
+            LeavesSaturation = 0.08f,
+            DirtAmount = 0.35f,
+            DirtColor = new Color(0.30f, 0.28f, 0.26f, 1f),
+            JointMoss = 0.02f,
+            SoilMoss = 0.02f,
+            SoilEdge = 0.85f,
+            LitterDrift = 0.22f,
+            Underfoot = GroundCover.Ash,
+            SunkTint = new Color(0.40f, 0.38f, 0.35f, 1f),
+            ShoreStones = 0f,
+
+            GrassAmount = 0.03f,
+            IvyThresholdShift = 0.55f,
+            ReedRate = 0f,
+            FernAmount = 0.02f,
+            IvyLeafShare = 0.02f,
+            IvyStemScale = 1.6f,
+            FoliageDryness = 1f,
+            FoliageDryColor = new Color(0.16f, 0.15f, 0.14f, 1f),
+
+            EnemySpotScale = 1.15f,
+            GreatTreeScale = 0.30f,
+        };
+
         /// <summary>The profile of a land.</summary>
         public static LandProfile Of(LandKind land)
         {
@@ -154,6 +214,8 @@ namespace LabyrinthOfEndless.Maze.Lands
                     return Marsh;
                 case LandKind.HunterQuarter:
                     return HunterQuarter;
+                case LandKind.Popielisko:
+                    return Popielisko;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

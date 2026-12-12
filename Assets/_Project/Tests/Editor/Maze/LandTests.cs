@@ -77,6 +77,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             int[] rowOne = new int[LandMap.Count];
             int[] forest = new int[LandMap.Count];
             int[] quarter = new int[LandMap.Count];
+            int[] ash = new int[LandMap.Count];
             int[] deep = new int[LandMap.Count];
             foreach (int seed in s_seeds)
             {
@@ -86,7 +87,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     forest[(int)LandMap.Of(seed, new Vector2Int(x, 2))]++;
                     forest[(int)LandMap.Of(seed, new Vector2Int(x, 3))]++;
                     quarter[(int)LandMap.Of(seed, new Vector2Int(x, 4 + (x + 100) % 3))]++;
-                    deep[(int)LandMap.Of(seed, new Vector2Int(x, 7 + (x & 7)))]++;
+                    ash[(int)LandMap.Of(seed, new Vector2Int(x, 7 + (x + 100) % 3))]++;
+                    deep[(int)LandMap.Of(seed, new Vector2Int(x, 10 + (x & 7)))]++;
                 }
             }
 
@@ -102,10 +104,19 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             Assert.That(quarter[(int)LandKind.HunterQuarter] / rowOneCount, Is.InRange(.72f, .84f));
             Assert.That(quarter[(int)LandKind.DeadForest] + quarter[(int)LandKind.HunterQuarter], Is.EqualTo(rowOneCount));
-            for (int land = 0; land < LandMap.Count; land++)
+
+            // Rows 7-9: mostly Popielisko, every fourth region staying with the hunters, nothing else.
+            Assert.That(ash[(int)LandKind.Popielisko] / rowOneCount, Is.InRange(0.68f, 0.82f), "rows 7-9 are mostly Popielisko");
+            Assert.That(ash[(int)LandKind.HunterQuarter] / rowOneCount, Is.InRange(0.18f, 0.32f), "every fourth stays with the hunters");
+            Assert.That(ash[(int)LandKind.Popielisko] + ash[(int)LandKind.HunterQuarter], Is.EqualTo(rowOneCount));
+
+            // From row 10 the three deep lands mix evenly; the shallow lands no longer occur.
+            foreach (LandKind land in new[] { LandKind.Popielisko, LandKind.HunterQuarter, LandKind.DeadForest })
             {
-                Assert.That(deep[land] / rowOneCount, Is.InRange(0.19f, 0.31f), $"the deep rows mix the lands: {(LandKind)land}");
+                Assert.That(deep[(int)land] / rowOneCount, Is.InRange(0.27f, 0.40f), $"the deep rows mix the deep lands: {land}");
             }
+
+            Assert.That(deep[(int)LandKind.OvergrownWalls] + deep[(int)LandKind.MistyMarshes], Is.Zero);
         }
 
         [Test]
@@ -190,6 +201,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(LandMap.DisplayName(LandKind.MistyMarshes), Is.EqualTo("Mgliste Mokradła"));
             Assert.That(LandMap.DisplayName(LandKind.DeadForest), Is.EqualTo("Martwy Las"));
             Assert.That(LandMap.DisplayName(LandKind.HunterQuarter), Is.EqualTo("Dzielnica Łowców"));
+            Assert.That(LandMap.DisplayName(LandKind.Popielisko), Is.EqualTo("Popielisko"));
         }
 
         private static Vector2Int FindRegion(int seed, int row, LandKind land)

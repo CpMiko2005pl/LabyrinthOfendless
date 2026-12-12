@@ -88,6 +88,31 @@ namespace LabyrinthOfEndless.Environment
             NightTint = new Color(1f, .65f, .43f),
         };
 
+        /// <summary>
+        /// Popielisko (docs/krainy/popielisko.md §3): a grey suspension of ash in the air, one
+        /// sees 35 to 60 m by day; at night the embers are the only warm accent. No leaves fall;
+        /// ash does (<see cref="LandAtmosphere.FallingAsh"/>).
+        /// </summary>
+        public static readonly LandAtmosphere Popielisko = new LandAtmosphere
+        {
+            FogScale = 3.4f,
+            FogResponse = 0.70f,
+            GroundFogShare = 0.50f,
+            FogTint = new Color(0.82f, 0.80f, 0.77f, 1f),
+            FogGroundShade = 0.25f,
+            LightTint = new Color(0.98f, 0.94f, 0.88f, 1f),
+            LightIntensity = 0.78f,
+            //                    overcast clearing fog   drizzle rain  storm
+            Weather = new WeatherBias(2.4f, 0.7f, 1.6f, 0.25f, 0.18f, 0.22f),
+            WindScale = 0.85f,
+            WetnessScale = 0.30f,
+            FallingLeaves = 0f,
+            FallingAsh = 1f,
+            Dryness = 1f,
+            NightLift = 0.08f,
+            NightTint = new Color(0.55f, 0.52f, 0.50f, 1f),
+        };
+
         /// <summary>The atmosphere of a land.</summary>
         public static LandAtmosphere Of(LandKind land)
         {
@@ -97,6 +122,8 @@ namespace LabyrinthOfEndless.Environment
                     return Marsh;
                 case LandKind.HunterQuarter:
                     return HunterQuarter;
+                case LandKind.Popielisko:
+                    return Popielisko;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

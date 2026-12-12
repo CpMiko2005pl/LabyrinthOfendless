@@ -98,13 +98,11 @@ namespace LabyrinthOfEndless.Footprints
     }
 
     /// <summary>
-    /// The ash of the design: everywhere in the land Popielisko, nowhere else. Popielisko
-    /// is not in <see cref="LandKind"/> yet (the generator has four lands, none of them
-    /// ash), so today no land answers true and the mechanic sleeps unless the debug
-    /// override wakes it. When the land arrives, <see cref="IsAshLand"/> is the one line
-    /// to teach it. A position is ash when the land of its own region is — read from
-    /// <see cref="LandMap"/>, so a walker one region past a gate is judged by the ground
-    /// under their feet, not by the player's region.
+    /// The ash of the design: everywhere in the land Popielisko, nowhere else
+    /// (<see cref="IsAshLand"/> is the one line that knows it). A position is ash when
+    /// the land of its own region is — read from <see cref="LandMap"/>, so a walker one
+    /// region past a gate is judged by the ground under their feet, not by the player's
+    /// region.
     /// </summary>
     public sealed class DefaultAshGround : IAshGround
     {
@@ -132,9 +130,7 @@ namespace LabyrinthOfEndless.Footprints
 
         public bool IsAshLand(LandKind land)
         {
-            // Popielisko (DESIGN 3.5, from about 2.5 km) has no LandKind value yet: no
-            // land that exists today is ash. Teach the new value here when it lands.
-            return false;
+            return land == LandKind.Popielisko;
         }
     }
 }

@@ -47,6 +47,7 @@ namespace LabyrinthOfEndless.Editor
                 case LandKind.MistyMarshes: return new Color32(150, 205, 215, 255);
                 case LandKind.HunterQuarter: return new Color32(196, 101, 82, 255);
                 case LandKind.DeadForest: return new Color32(222, 178, 128, 255);
+                case LandKind.Popielisko: return new Color32(158, 152, 145, 255);
                 default: return new Color32(255, 255, 255, 255);
             }
         }
