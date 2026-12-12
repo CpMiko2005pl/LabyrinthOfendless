@@ -11,6 +11,8 @@ namespace LabyrinthOfEndless.Maze.Generation
     /// </summary>
     internal static class ChamberPlacer
     {
+        // Region pitch is 384 m. Row 16 begins at 6144 m from the southern boundary.
+        private const int FirstAnomalyRow = 16;
         private const int StartChamberSize = 2;
         private const int BorderMargin = 1;
         private const int Spacing = 1;
@@ -56,6 +58,13 @@ namespace LabyrinthOfEndless.Maze.Generation
             for (int i = 0; i < sizes.Count; i++)
             {
                 TryPlace(draft, ref rng, kinds[i % kinds.Length], sizes[i].x, sizes[i].y, settings.MinChamberSize);
+            }
+
+            if (draft.Coordinates.y >= FirstAnomalyRow)
+            {
+                var anomaly = new MazeRandom(draft.Seed, 0x414C);
+                if (anomaly.Chance(0.29f))
+                    TryPlace(draft, ref anomaly, ChamberKind.Anomaly, 2, 2, 2);
             }
         }
 

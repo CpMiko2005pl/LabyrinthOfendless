@@ -64,6 +64,8 @@ namespace LabyrinthOfEndless.Maze.Generation
             LoopCarver.Carve(draft, ref loopRng);
 
             RegionAnalyzer.Analyze(draft);
+            if (draft.Chambers.Count > 0)
+                draft.Chambers[draft.Chambers.Count - 1].ValidateAnomaly(draft);
             PopulationPlanner.Plan(draft);
             TileRasterizer.Rasterize(draft);
 

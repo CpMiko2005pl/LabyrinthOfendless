@@ -91,7 +91,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                         {
                             // The start chamber keeps its single exit; no chamber gets a fifth door.
                             Chamber chamber = draft.Chambers[chamberIndex];
-                            if (chamber.Kind == ChamberKind.Start || chamber.Doors.Count >= settings.MaxDoorsPerChamber)
+                            if (chamber.SingleEntrance || chamber.Doors.Count >= settings.MaxDoorsPerChamber)
                             {
                                 continue;
                             }

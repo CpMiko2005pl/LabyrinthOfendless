@@ -20,7 +20,17 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// <summary>Position in <see cref="RegionData.Chambers"/>.</summary>
         public int Index { get; }
 
-        public ChamberKind Kind { get; }
+        public ChamberKind Kind { get; private set; }
+
+        internal bool SingleEntrance => Kind == ChamberKind.Start || Kind == ChamberKind.Anomaly;
+
+        // Connectivity repairs take precedence over a secret room in very tight layouts.
+        internal void ValidateAnomaly(RegionDraft draft)
+        {
+            if (Kind != ChamberKind.Anomaly) return;
+            if (Doors.Count != 1 || draft.MainRoute.Exists(Contains))
+                Kind = ChamberKind.Courtyard;
+        }
 
         /// <summary>The rectangle of nodes the chamber covers.</summary>
         public RectInt Nodes { get; }

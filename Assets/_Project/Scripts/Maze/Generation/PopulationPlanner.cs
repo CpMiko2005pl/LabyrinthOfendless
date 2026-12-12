@@ -117,7 +117,7 @@ namespace LabyrinthOfEndless.Maze.Generation
                 {
                     Chamber chamber = draft.Chambers[chamberIndex];
                     Vector2Int center = chamber.CenterNode;
-                    if (chamber.Kind == ChamberKind.Start || draft.NodeIndex(center.x, center.y) != i)
+                    if (chamber.SingleEntrance || draft.NodeIndex(center.x, center.y) != i)
                     {
                         continue;
                     }

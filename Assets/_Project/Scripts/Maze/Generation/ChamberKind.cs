@@ -20,5 +20,6 @@ namespace LabyrinthOfEndless.Maze.Generation
 
         /// <summary>Tents, a fire pit and crates.</summary>
         Camp = 5,
+        Anomaly = 6,
     }
 }

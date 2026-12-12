@@ -180,12 +180,12 @@ namespace LabyrinthOfEndless.Maze.Generation
             for (int c = 0; c < draft.Chambers.Count; c++)
             {
                 Chamber chamber = draft.Chambers[c];
-                bool isStart = chamber.Kind == ChamberKind.Start;
-                int desired = isStart ? 1 : DesiredDoorCount(chamber, draft.Settings, ref rng);
+                bool singleEntrance = chamber.SingleEntrance;
+                int desired = singleEntrance ? 1 : DesiredDoorCount(chamber, draft.Settings, ref rng);
                 int usedSides = 0;
 
                 // The player wakes facing the Beacon, so the start chamber opens north if it can.
-                bool northOnly = isStart && HasCandidate(draft, chamber, MazeDirection.North);
+                bool northOnly = singleEntrance && HasCandidate(draft, chamber, MazeDirection.North);
 
                 for (int door = 0; door < desired; door++)
                 {
@@ -385,7 +385,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             }
 
             Chamber chamber = draft.Chambers[chamberIndex];
-            if (chamber.Kind == ChamberKind.Start)
+            if (chamber.SingleEntrance)
             {
                 return chamber.Doors.Count == 0 ? 1 : 100;
             }
