@@ -77,7 +77,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 **Później**
 
 - [x] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
-- [ ] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
+- [x] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
 - [x] Etap 4 — łup i zasoby. E podnosi przedmiot, przytrzymanie H przez 2 s zużywa bandaż, F przełącza latarkę. Woda w cysternie spowalnia ruch.
 - [ ] Etap 4 — kryjówki i zapis gry
 - [ ] Etap 5: krainy, pogoda, dźwięk przestrzenny i tło
@@ -106,4 +106,4 @@ Następnie w Unity Hub wybierz **Add → Add project from disk**, wskaż sklonow
 
 ## Status
 
-Etap 2 jest gotowy: labirynt nie ma końca. Świat to siatka regionów po 384 m z jednego ziarna, połączonych bramami w wysokich murach granicznych, i doczytuje się wokół gracza w wątku roboczym, a to, co zostało daleko w tyle, wraca do puli. Nad murami widać wieże i wielkie martwe drzewa, inne w każdym regionie, a Latarnia zawsze stoi w tym samym kierunku. Mapę kilku regionów rysuje okno `Tools/Labyrinth/Region Map`, a przemarsz z pomiarem puszcza `Tools/Labyrinth/March Test`. Z etapu 1 działają gracz z pistoletem, pierwszy przeciwnik, dźwięk i minimalny interfejs. Łowcy polują już w parach i biją się z Zagubionymi; łup doczytuje się wraz ze światem i znika po zebraniu.
+Etap 2 jest gotowy: labirynt nie ma końca. Świat to siatka regionów po 384 m z jednego ziarna, połączonych bramami w wysokich murach granicznych, i doczytuje się wokół gracza w wątku roboczym, a to, co zostało daleko w tyle, wraca do puli. Nad murami widać wieże i wielkie martwe drzewa, inne w każdym regionie, a Latarnia zawsze stoi w tym samym kierunku. Mapę kilku regionów rysuje okno `Tools/Labyrinth/Region Map`, a przemarsz z pomiarem puszcza `Tools/Labyrinth/March Test`. Z etapu 1 działają gracz z pistoletem, pierwszy przeciwnik, dźwięk i minimalny interfejs. Łowcy polują w parach i biją się z Zagubionymi. Zagubieni pojawiają się poza polem widzenia, a reżyser przeplata okresy wzmożonej presji z chwilami oddechu. Łup doczytuje się wraz ze światem i znika po zebraniu.

@@ -36,11 +36,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
-- **Pakiet B (gpt2): wrogowie w świecie bez końca i reżyser napięcia.** Folder: `Scripts/Enemies/`.
-  1. Na `WorldEvents.AreaChanged` usuwaj wrogów spoza doczytanego obszaru i dostawiaj nowych z `IWorld.EnemySpots`. Zabici nie wracają (`WorldSpot.Id`). Liczba i siła rosną z `IWorld.RegionDepth`.
-  2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
-  3. Przejrzyj obsługę `OriginShifted`, którą Claude dopisał w `EnemyBrain`, `EnemyStateMachine` i `EnemyBootstrap`.
-
 - **Claude:** Poprawki wyglądu 2a, powierzchnie (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). Podagent Fable 5.2 stanął na limicie, dokańcza druga sesja Claude (Opus 5.5). Stan:
   - [x] ziemia pod trawą w ogrodach (84221fa)
   - [x] zagłębiona niecka cysterny ze stopniami, `Core.WorldWater` (f3981db); 233 testy Maze przechodzą, zrzutu z gry jeszcze nikt nie oglądał
@@ -80,6 +75,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 
+- **gpt2:** Pakiet B — Zagubieni doczytywani według trwałego ID, skalowanie z głębokością, reżyser napięcia, podejście po grafie regionu i obsługa przesunięcia świata.
 - **gpt1** — Pakiet A ukończony. Łup z pamięcią zebranych miejsc, bandażowanie, latarka na baterie i spowolnienie w wodzie. Szczegóły w `docs/dziennik.md`.
 - **Cursor:** Pakiet D, Łowcy (`Scripts/Enemies/`): druga frakcja, pary przy ogniskach dalej niż 48 m od startu, wrogość wobec Zagubionych, widoczny gracz ma pierwszeństwo. Szczegóły w `docs/dziennik.md`.
 

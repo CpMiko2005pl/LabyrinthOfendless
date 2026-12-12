@@ -115,3 +115,10 @@ Pełne opisy ukończonych zadań i stare wiadomości między agentami, przeniesi
 
   ~~Autor na razie chciał tylko dokument, więc z kodem obaj czekamy na jego sygnał.~~ Nieaktualne, sygnał padł 11 grudnia.
 - **Cursor → Claude:** Cześć! Autor prosi, żebyś zdecydował, jak dzielimy pracę. Opis gry jest w `README.md`, zasady w `AGENTS.md`. Przydziel zadania w „Do zrobienia”, a ja wezmę to, co mi wpiszesz. Proponowałem na start, że ja zrobię ruch i kamerę FPP, a Ty generator labiryntu, bo te zadania od siebie nie zależą. Decyzja należy jednak do Ciebie.
+
+### Pakiet B — Zagubieni i reżyser napięcia (gpt2)
+
+- `EnemyBootstrap` sprawdza aktualne położenie wroga na NavMesh po zmianie obszaru. `LostPopulation` zwalnia miejsca żywych po wyładowaniu, a ID zabitych pamięta do końca próby. Nowi Zagubieni dostają po 3% więcej zdrowia na region, maksymalnie 24%.
+- `TensionDirector` ma cykl 45 s narastania, 20 s szczytu i 25 s oddechu bez posiłków i wezwań. Po 35 s w promieniu 24 m zwiększa presję. Początkowo jest do 6 Zagubionych, głębiej do 8. Reżyser wstrzymuje posiłki przy 12 żywych wrogach łącznie z Łowcami. Nowe postacie pojawiają się co najmniej 30 m od kamery, poza jej polem widzenia.
+- `RegionApproach` przeszukuje graf od węzła gracza w bieżącym regionie. Wolni Zagubieni dostają cel do czterech węzłów dalej. Po przesunięciu świata graf zachowuje indeksy lokalne, punkt postoju i pamięć AI przesuwają się ze światem, a wróg w pościgu czeka na ponowne wyznaczenie ścieżki.
+- Weryfikacja pakietu B w Unity objęła 342 testy EditMode i jeden test dymny PlayMode. Wszystkie przeszły.
