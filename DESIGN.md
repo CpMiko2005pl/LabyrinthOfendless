@@ -277,6 +277,7 @@ Region generujemy w całości, bo 64 × 64 węzły liczą się w milisekundach. 
 ### 9.5 Narzędzia
 
 - Okno w edytorze z mapą z góry: wpisujesz ziarno i widzisz kilka regionów z komorami, główną trasą i krainami. Układ da się ocenić bez wchodzenia do gry.
+- Test przemarszu (`Tools/Labyrinth/March Test`): prowadzi gracza głównymi trasami przez wiele regionów z zadaną prędkością i mierzy klatki, czas oczekiwania fragmentów, pule i pamięć.
 - Nakładka diagnostyczna w grze: ziarno, współrzędne, głębokość, czas generowania.
 - Swobodna kamera do oglądania świata z góry.
 - Testy automatyczne generatora: każde miejsce jest osiągalne, przejścia sąsiednich regionów pasują do siebie, a to samo ziarno daje ten sam wynik.

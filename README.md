@@ -76,7 +76,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 
 **Później**
 
-- [ ] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
+- [x] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
 - [ ] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
 - [ ] Etap 4: łup, ekwipunek, amunicja, latarka, noc, zapis gry
 - [ ] Etap 5: krainy, pogoda, dźwięk przestrzenny i tło
@@ -104,4 +104,4 @@ Następnie w Unity Hub wybierz **Add → Add project from disk**, wskaż sklonow
 
 ## Status
 
-Trwa etap 1. Działa generator labiryntu z komorami, gracz z pistoletem, pierwszy przeciwnik, dźwięk i minimalny interfejs. Powstaje wygląd świata: materiały murów, niebo, mgła i roślinność, więc labirynt jest jeszcze szary.
+Etap 2 jest gotowy: labirynt nie ma końca. Świat to siatka regionów po 384 m z jednego ziarna, połączonych bramami w wysokich murach granicznych, i doczytuje się wokół gracza w wątku roboczym, a to, co zostało daleko w tyle, wraca do puli. Nad murami widać wieże i wielkie martwe drzewa, inne w każdym regionie, a Latarnia zawsze stoi w tym samym kierunku. Mapę kilku regionów rysuje okno `Tools/Labyrinth/Region Map`, a przemarsz z pomiarem puszcza `Tools/Labyrinth/March Test`. Z etapu 1 działają gracz z pistoletem, pierwszy przeciwnik, dźwięk i minimalny interfejs; wrogowie i łup nie nadążają jeszcze za doczytywanym światem.
