@@ -353,13 +353,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
         }
 
-        // A root piece with its origin at the wall foot `foot` and +Z along `inward`. A negative
-        // x scale mirrors it. Only the great mass is solid; the others claim no ground, so other
-        // things may lie over their roots.
+        // A root piece centred on the wall foot `foot` with +Z along `inward`. A negative x scale
+        // mirrors it. Only the great mass is solid; the others claim no ground, so other things
+        // may lie over their roots.
         private void AddRootPiece(PropKind kind, Vector2 foot, Vector2 inward, Vector3 scale, int chamber)
         {
             PropCatalog.Entry entry = PropCatalog.Get(kind);
-            Quaternion rotation = Quaternion.Euler(0f, WallYaw(new Vector2(inward.y, -inward.x)), 0f);
+            // The model's +X runs along `right`; its origin sits off the middle of its bounds.
+            var right = new Vector2(inward.y, -inward.x);
+            Quaternion rotation = Quaternion.Euler(0f, WallYaw(right), 0f);
+            Vector2 origin = foot - right * (PropCatalog.RootPieceCentre(kind) * scale.x);
             float width = entry.Size.x * Mathf.Abs(scale.x);
             float reach = (entry.Size.z - PropCatalog.RootPieceInWall) * scale.z;
             var size = new Vector3(width, entry.Size.y * scale.y, reach);
@@ -370,13 +373,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 var box = new Vector3(width * entry.ColliderShrink.x, size.y * entry.ColliderShrink.y, entry.Size.z * scale.z * entry.ColliderShrink.x);
                 Vector2 centre = foot + inward * middle;
                 PropFootprint solid = PropFootprint.FromBox(new Vector3(centre.x, box.y * 0.5f, centre.y), rotation, box);
-                Place(kind, chamber, new Vector3(foot.x, 0f, foot.y), rotation, scale, size, solid, true);
+                Place(kind, chamber, new Vector3(origin.x, 0f, origin.y), rotation, scale, size, solid, true);
                 return;
             }
 
             Vector2 middleOut = foot + inward * (reach * 0.5f);
             PropFootprint footprint = PropFootprint.FromBox(new Vector3(middleOut.x, size.y * 0.5f, middleOut.y), rotation, size);
-            _props.Add(new PropPlacement(kind, chamber, new Vector3(foot.x, 0f, foot.y), rotation, scale, size, footprint, false, false, _rng.NextUInt()));
+            _props.Add(new PropPlacement(kind, chamber, new Vector3(origin.x, 0f, origin.y), rotation, scale, size, footprint, false, false, _rng.NextUInt()));
         }
 
         // A block fallen from the breach, lying a little way out from the wall foot.

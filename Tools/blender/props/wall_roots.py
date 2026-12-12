@@ -161,7 +161,7 @@ def tip(r0):
 
 def pressed(r):
     """Depth of a root's middle when it runs pressed into the face of the wall."""
-    return -(r * 0.78 + 0.015)
+    return -(r * 0.62 + 0.012)
 
 
 # ---------------------------------------------------------------- roots
@@ -178,19 +178,20 @@ def main_root(w, gap, r0, dx, reach, rnd, dive=True, step=0.07, sides=11):
     x += dx * 0.12
     # Down the face, wandering toward its side, pressed into the joints.
     start_x = x
-    total = max(0.01, z - r0 * 1.8)
-    while z - 0.45 > r0 * 1.8:
-        z -= rnd.uniform(0.32, 0.5)
-        f = 1.0 - (z - r0 * 1.8) / total
-        x = start_x + dx * 0.8 * f ** 0.8 + rnd.uniform(-0.1, 0.1)
+    total = max(0.01, z - r0 * 1.1)
+    while z - 0.4 > r0 * 1.1:
+        z -= rnd.uniform(0.3, 0.45)
+        f = 1.0 - (z - r0 * 1.1) / total
+        x = start_x + dx * 1.25 * f ** 0.8 + rnd.uniform(-0.1, 0.1)
         ctrl.append(V(x, pressed(r0 * 0.9) - rnd.uniform(0.0, 0.03), z))
-    x = start_x + dx * 0.8
+    x = start_x + dx * 1.25
     # The foot: the root bends out over the floor.
-    ctrl.append(V(x + dx * 0.1, -(r0 * 1.1 + 0.1), r0 * 0.8))
-    ctrl.append(V(x + dx * 0.25, -reach * 0.55, r0 * 0.45))
-    ctrl.append(V(x + dx * 0.4, -reach * 0.9, r0 * 0.3))
+    # Out over the floor it lies half sunk in the litter and slips under it at a low angle.
+    ctrl.append(V(x + dx * 0.1, -(r0 * 0.9 + 0.06), r0 * 0.55))
+    ctrl.append(V(x + dx * 0.45, -reach * 0.55, r0 * 0.3))
+    ctrl.append(V(x + dx * 0.75, -reach * 0.9, r0 * 0.18))
     if dive:
-        ctrl.append(V(x + dx * 0.45, -reach - 0.2, -r0 * 1.4))
+        ctrl.append(V(x + dx * 0.9, -reach - 0.45, -r0 * 0.9))
     return w.tube(ctrl, taper(r0), sides=sides, step=step, knots=rnd.randint(1, 3))
 
 
@@ -199,8 +200,8 @@ def face_fork(w, path, radii, at, rnd, reach_floor=False):
     i = max(1, min(len(path) - 2, int(at * len(path))))
     p, r = path[i], radii[i] * rnd.uniform(0.45, 0.65)
     side = rnd.choice((-1, 1))
-    span = rnd.uniform(0.45, 1.2)
-    drop = rnd.uniform(0.25, 0.9)
+    span = rnd.uniform(0.6, 1.5)
+    drop = rnd.uniform(0.25, 0.8)
     start = V(p.x, p.y + radii[i] * 0.4, p.z)
     ctrl = [start, V(p.x + side * span * 0.3, pressed(r), p.z - drop * 0.2)]
     ctrl.append(V(p.x + side * span * 0.7, pressed(r) - 0.01, p.z - drop * 0.6))
@@ -293,8 +294,7 @@ def stone(name, M, scale=(1, 1, 1), rnd=None):
     ob.hide_render = False
     bpy.context.scene.collection.objects.link(ob)
     transform(ob, M @ Matrix.Diagonal(Vector((scale[0], scale[1], scale[2], 1.0))))
-    for p in ob.data.polygons:
-        p.material_index = STONE
+    ob["mat"] = STONE
     ob["block"] = (rnd or random).random()
     return ob
 
@@ -427,7 +427,7 @@ def piece(name, seed, gap, gw, gh, roots, frame, foot=3, spalls=4, mass=False, a
     dives = []
     # The burl the roots spring from, swelling out of the gap.
     gx, gz = gap
-    burl = max(r[0] for r in roots) * 1.55
+    burl = max(r[0] for r in roots) * 1.2
     w.tube([V(gx, 0.3, gz), V(gx, -0.02, gz + 0.02), V(gx + 0.04, -burl * 0.75, gz - 0.06), V(gx + 0.02, -burl * 0.8, gz - burl * 0.9)],
            lambda t: burl * (1.0 - 0.35 * t), sides=14, step=0.05, knots=3, ridges=0.2)
     for r0, dx, reach, ff, gf in roots:
@@ -461,10 +461,10 @@ def piece(name, seed, gap, gw, gh, roots, frame, foot=3, spalls=4, mass=False, a
         along2 = Vector((along.x, along.y, 0))
         along2 = along2.normalized() if along2.length > 1e-4 else Vector((0, -1, 0))
         objs += heaved_slabs(p.x - along2.x * 0.15, p.y - along2.y * 0.15, along2, rnd, 2 if rnd.random() < 0.6 else 1)
-        objs.append(earth(p.x + along2.x * 0.1, p.y + along2.y * 0.1, r0 * 1.5 + 0.06, r0 * 1.3 + 0.06, r0 * 0.5 + 0.03, rnd))
+        objs.append(earth(p.x + along2.x * 0.1, p.y + along2.y * 0.1, r0 * 1.15 + 0.04, r0 * 1.0 + 0.04, r0 * 0.25 + 0.02, rnd))
     if mass:
         # The heap of earth and broken masonry the mass pushed out round its foot.
-        objs.append(earth(gx, -0.6, gw * 0.7, 0.7, 0.28, rnd))
+        objs.append(earth(gx, -0.6, gw * 0.6, 0.6, 0.16, rnd))
     return finish(objs, name, budget)
 
 
@@ -501,7 +501,7 @@ def finish(objs, name, budget):
     return lods
 
 
-def occlusion(ob, rays=14, reach=0.3):
+def occlusion(ob, rays=14, reach=0.2):
     """r of the vertex colour: ambient occlusion from the whole piece (blocks shade blocks,
     roots shade the stone under them); g: convexity. b and a stay."""
     me = ob.data
@@ -524,9 +524,10 @@ def occlusion(ob, rays=14, reach=0.3):
         o = v.co + n * 0.004
         hits = sum(1 for d in dirs if tree.ray_cast(o, rot @ d, reach)[0] is not None)
         # The floor and the wall shade too.
-        floor = max(0.0, 1.0 - v.co.z / 0.25) * 0.35
-        wall = max(0.0, 1.0 - (-v.co.y) / 0.3) * 0.25
-        ao = max(0.0, (1.0 - hits / rays) * (1.0 - floor) * (1.0 - wall))
+        floor = min(1.0, max(0.0, 1.0 - v.co.z / 0.25)) * 0.35
+        wall = min(1.0, max(0.0, 1.0 - (-v.co.y) / 0.3)) * 0.25
+        # Kept gentle: the shader darkens the crevices further and grows moss in them.
+        ao = 0.2 + 0.8 * max(0.0, (1.0 - hits / rays) * (1.0 - floor) * (1.0 - wall))
         conv = 0.0
         if nb[v.index]:
             avg = sum((me.vertices[i].co for i in nb[v.index]), Vector()) / len(nb[v.index])
@@ -541,32 +542,37 @@ def occlusion(ob, rays=14, reach=0.3):
 # (radius at the wall, sideways run, reach over the floor, forks on the face, forks on the floor).
 PIECES = {
     # A breach at chest height, two roots down the face and over the floor.
-    "narrow": dict(seed=11, gap=(0.05, 1.35), gw=0.62, gh=0.5, frame=9, foot=2, spalls=4, arches=0, lets=6,
-                   roots=[(0.20, -0.5, 1.0, 2, 1), (0.15, 0.6, 0.8, 1, 1), (0.11, 0.1, 0.65, 1, 0)]),
+    "narrow": dict(seed=11, gap=(0.05, 1.35), gw=0.85, gh=0.66, frame=9, foot=2, spalls=4, arches=0, lets=6,
+                   roots=[(0.20, -0.35, 1.0, 2, 1), (0.15, 0.42, 0.8, 1, 1), (0.11, 0.07, 0.65, 1, 0)]),
     # A wide breach higher up, three roots fanning out, one crossing the face.
-    "wide": dict(seed=23, gap=(-0.1, 2.0), gw=1.0, gh=0.72, frame=11, foot=3, spalls=5, arches=1, lets=8,
-                 roots=[(0.27, -0.9, 1.25, 2, 1), (0.22, 0.4, 1.1, 2, 1), (0.16, 1.3, 0.9, 1, 0)]),
+    "wide": dict(seed=23, gap=(-0.1, 2.0), gw=1.25, gh=0.9, frame=11, foot=3, spalls=5, arches=1, lets=8,
+                 roots=[(0.27, -0.63, 1.25, 2, 1), (0.22, 0.28, 1.1, 2, 1), (0.16, 0.91, 0.9, 1, 0)]),
     # A breach at the foot: two thick roots burst out level with the floor and heave it.
-    "low": dict(seed=37, gap=(0.00, 0.5), gw=1.0, gh=0.55, frame=9, foot=2, spalls=5, arches=1, lets=2,
-                roots=[(0.27, -0.6, 1.45, 0, 2), (0.20, 0.7, 1.25, 0, 1)]),
+    "low": dict(seed=37, gap=(0.00, 0.5), gw=1.2, gh=0.62, frame=9, foot=2, spalls=5, arches=1, lets=2,
+                roots=[(0.27, -0.42, 1.45, 0, 2), (0.20, 0.49, 1.25, 0, 1)]),
     # High up, roots hanging the whole height of the face in a curtain of rootlets.
-    "high": dict(seed=41, gap=(0.1, 3.1), gw=0.8, gh=0.62, frame=10, foot=3, spalls=4, arches=0, lets=12,
-                 roots=[(0.22, -0.4, 0.95, 3, 1), (0.18, 0.55, 0.85, 2, 0), (0.12, -1.1, 0.7, 1, 0)]),
+    "high": dict(seed=41, gap=(0.1, 3.1), gw=1.0, gh=0.78, frame=10, foot=3, spalls=4, arches=0, lets=12,
+                 roots=[(0.22, -0.28, 0.95, 3, 1), (0.18, 0.39, 0.85, 2, 0), (0.12, -0.77, 0.7, 1, 0)]),
     # The great mass of a chamber: a torn wall, five trunk-thick roots spreading far.
-    "mass": dict(seed=53, gap=(0.00, 1.7), gw=1.8, gh=1.35, frame=18, foot=5, spalls=8, mass=True, budget=16000, arches=3, lets=8,
-                 roots=[(0.54, -1.6, 2.6, 2, 2), (0.46, 1.4, 2.9, 2, 2), (0.41, -0.4, 2.2, 1, 1), (0.35, 0.5, 3.0, 1, 2),
-                        (0.30, 2.4, 1.6, 1, 1)]),
+    "mass": dict(seed=53, gap=(0.00, 1.7), gw=2.2, gh=1.6, frame=18, foot=5, spalls=8, mass=True, budget=16000, arches=3, lets=8,
+                 roots=[(0.54, -1.28, 2.6, 2, 2), (0.46, 1.12, 2.9, 2, 2), (0.41, -0.32, 2.2, 1, 1), (0.35, 0.40, 3.0, 1, 2),
+                        (0.30, 1.30, 1.6, 1, 1)]),
 }
 
 
 def export_fbx(objs, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     select_only(objs)
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH"},
+    # Written beside the target and moved over it: Windows now and then refuses to truncate
+    # the old file in place ("Invalid argument").
+    # The dot keeps Unity from importing the half-written file.
+    temp = os.path.join(os.path.dirname(path), "." + os.path.basename(path)[:-4] + ".part.fbx")
+    bpy.ops.export_scene.fbx(filepath=temp, use_selection=True, object_types={"MESH"},
                              apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
                              bake_space_transform=True, axis_forward="-Z", axis_up="Y",
                              mesh_smooth_type="FACE", use_mesh_modifiers=True, use_tspace=False,
                              colors_type="LINEAR", path_mode="RELATIVE", add_leaf_bones=False, bake_anim=False)
+    os.replace(temp, path)
 
 
 def preview_materials():

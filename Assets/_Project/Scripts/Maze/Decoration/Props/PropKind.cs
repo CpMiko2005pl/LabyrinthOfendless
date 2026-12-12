@@ -148,7 +148,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A breach at 3 m with roots hanging the whole height of the face; 3.2 x 4.1 m, 1.7 m out.</summary>
         RootsHigh = 41,
 
-        /// <summary>The great root mass of a chamber: a torn wall and five trunk-thick roots; 6.9 x 3.6 m, 3.8 m out. Solid.</summary>
+        /// <summary>The great root mass of a chamber: a torn wall and five trunk-thick roots; 7.1 x 3.6 m, 3.8 m out. Solid.</summary>
         RootsMass = 42,
 
         // ---- Generated from code ----

@@ -63,6 +63,9 @@ namespace LabyrinthOfEndless.Editor.World
 
             // The dark gap a root breach opens in the wall and the black earth it pushes up.
             Gap,
+
+            // Old roots bared by the wind: paler and greyer than the bark of the trunks.
+            RootBark,
         }
 
         private sealed class Source
@@ -103,7 +106,7 @@ namespace LabyrinthOfEndless.Editor.World
 
                 // The roots bursting the walls (Tools/blender/props/wall_roots.py); their
                 // masonry is drawn with the rubble material (RubbleMaterialName).
-                ["bark_willow_02"] = (PropFolder + "/wall_roots", "bark_willow_02", Family.Bark),
+                ["bark_willow_02"] = (PropFolder + "/wall_roots", "bark_willow_02", Family.RootBark),
                 ["root_gap"] = (PropFolder + "/wall_roots", "bark_willow_02", Family.Gap),
             };
 
@@ -230,6 +233,12 @@ namespace LabyrinthOfEndless.Editor.World
             {
                 ("_Tint", new Color(0.38f, 0.355f, 0.315f)), ("_Saturation", 0.4f), ("_MossAmount", 0.1f), ("_Porosity", 1f),
                 ("_Smoothness", 0.45f), ("_WetDarkening", 0.68f), ("_WetSmoothness", 0.3f), ("_Variation", 0.15f),
+            },
+
+            [Family.RootBark] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.47f, 0.44f, 0.40f)), ("_Saturation", 0.38f), ("_MossAmount", 0.45f), ("_Porosity", 0.9f),
+                ("_Smoothness", 0.55f), ("_WetDarkening", 0.6f), ("_WetSmoothness", 0.42f), ("_Variation", 0.12f),
             },
 
             // A hole into the dark core of the wall, crumbled earth and rotten wood: almost

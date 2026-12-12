@@ -93,11 +93,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 // Roots bursting the walls: the size is the model's bounds, which start
                 // RootPieceInWall behind the wall face. Low enough to step over, except the
                 // great mass, whose collider keeps to its trunk-thick middle.
-                case PropKind.RootsNarrow: return new Entry(new Vector3(3.19f, 2.29f, 2.03f), 0f, false, true, s_fullBox, 0.006f);
-                case PropKind.RootsWide: return new Entry(new Vector3(4.45f, 3.14f, 2.41f), 0f, false, true, s_fullBox, 0.006f);
-                case PropKind.RootsLow: return new Entry(new Vector3(3.52f, 1.57f, 2.54f), 0f, false, true, s_fullBox, 0.006f);
-                case PropKind.RootsHigh: return new Entry(new Vector3(3.19f, 4.11f, 2.01f), 0f, false, true, s_fullBox, 0.006f);
-                case PropKind.RootsMass: return new Entry(new Vector3(6.90f, 3.60f, 4.23f), 0f, true, true, new Vector2(0.55f, 0.45f), 0.004f);
+                case PropKind.RootsNarrow: return new Entry(new Vector3(3.24f, 2.23f, 2.18f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsWide: return new Entry(new Vector3(4.44f, 3.10f, 2.49f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsLow: return new Entry(new Vector3(3.57f, 1.50f, 2.67f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsHigh: return new Entry(new Vector3(3.73f, 4.14f, 2.10f), 0f, false, true, s_fullBox, 0.006f);
+                case PropKind.RootsMass: return new Entry(new Vector3(7.07f, 3.55f, 4.29f), 0f, true, true, new Vector2(0.55f, 0.45f), 0.004f);
                 default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
             }
         }
@@ -121,9 +121,25 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         }
 
         /// <summary>How far the model of a root piece reaches behind the wall face (its blocks and the roots' hidden starts), metres.</summary>
-        public const float RootPieceInWall = 0.47f;
+        public const float RootPieceInWall = 0.45f;
 
         /// <summary>True for the modelled breaches with roots (<see cref="PropKind.RootsNarrow"/> to <see cref="PropKind.RootsMass"/>).</summary>
+        /// <summary>
+        /// Where the middle of a root piece's bounds lies along the wall (model +X) from its
+        /// origin, metres: the roots fan out unevenly, so the origin is not the middle.
+        /// </summary>
+        public static float RootPieceCentre(PropKind kind)
+        {
+            switch (kind)
+            {
+                case PropKind.RootsNarrow: return 0.12f;
+                case PropKind.RootsWide: return -0.23f;
+                case PropKind.RootsLow: return -0.52f;
+                case PropKind.RootsHigh: return 0.18f;
+                default: return 0f;
+            }
+        }
+
         public static bool IsRootPiece(PropKind kind)
         {
             return kind >= PropKind.RootsNarrow && kind <= PropKind.RootsMass;
