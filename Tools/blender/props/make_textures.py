@@ -211,7 +211,7 @@ def build_wet_wood(g):
     streak = g.noise(g.vec(60, 2.5), 1.0, 8.0, 0.65, 0.6)
     rings = g.wave(g.vec(1, 0.05), 55.0, "X", 6.0, 3.0)
     knots = g.ramp(g.voronoi(g.vec(4, 1.2, 1, 1), 3.0), [(0.0, 1.0), (0.06, 0.0)])
-    wood = g.mixc(streak, lin((44, 32, 23)), lin((80, 58, 40)))
+    wood = g.mixc(streak, lin((34, 25, 18)), lin((60, 43, 30)))
     wood = g.mixc(g.math("MULTIPLY", rings, 0.45), wood, lin((34, 25, 19)))
     wood = g.mixc(knots, wood, lin((26, 19, 14)))
     wet = g.ramp(g.noise(vg, 7.0, 5.0, 0.6), [(0.45, 0.0), (0.65, 1.0)])
@@ -222,8 +222,8 @@ def build_wet_wood(g):
     # wrap: rag strips wound round, soaked in pitch and charred
     weave = g.math("MULTIPLY", g.wave(g.vec(1, 1), 180.0, "X"), g.wave(g.vec(1, 1), 180.0, "Y"))
     strips = g.wave(g.vec(1, 1, 0.0, 0.0), 22.0, "Y", 3.0, 2.0)
-    char = g.ramp(g.noise(g.vec(1, 1, 2, 9), 9.0, 7.0, 0.65), [(0.4, 0.0), (0.6, 1.0)])
-    cloth = g.mixc(g.noise(g.vec(1, 1), 40.0, 4.0), lin((70, 60, 47)), lin((96, 84, 66)))
+    char = g.ramp(g.noise(g.vec(1, 1, 2, 9), 9.0, 7.0, 0.65), [(0.32, 0.0), (0.5, 1.0)])
+    cloth = g.mixc(g.noise(g.vec(1, 1), 40.0, 4.0), lin((48, 41, 33)), lin((68, 58, 45)))
     wrap = g.mixc(char, cloth, lin((24, 21, 18)))
     wrap = g.mixc(g.math("MULTIPLY", g.ramp(g.noise(g.vec(1, 1, 3, 3), 25.0, 6.0), [(0.55, 0.0), (0.7, 1.0)]), 0.9),
                   wrap, lin((12, 11, 10)))
