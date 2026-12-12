@@ -10,6 +10,10 @@ namespace LabyrinthOfEndless.Items
     {
         private readonly Supplies _bag = new Supplies();
         public Supplies Bag => _bag;
+        /// <summary>The thrown stones and flares, or null before Start.</summary>
+        public PlayerThrowing Throwing => _throwing;
+        /// <summary>The chalk marks on the walls, or null before Start.</summary>
+        public ChalkWall Chalk => _chalk;
         /// <summary>Prompt for something else the player looks at (a note); empty when nothing.</summary>
         public static System.Func<string> ExtraPrompt;
         /// <summary>Hold progress 0-1 for <see cref="ExtraPrompt"/> (a bell line being taken down); 0 when none.</summary>
@@ -18,6 +22,8 @@ namespace LabyrinthOfEndless.Items
         public static System.Action<LootField> FieldCreated;
         private PlayerCharacter _player;
         private LootField _field;
+        private PlayerThrowing _throwing;
+        private ChalkWall _chalk;
         private Light _beam;
         private SupplyHint _hint;
         private float _intensity;
@@ -42,12 +48,16 @@ namespace LabyrinthOfEndless.Items
             _beam = Flashlight.Mount(_player.Camera.transform);
             _field = new GameObject("Loot").AddComponent<LootField>();
             FieldCreated?.Invoke(_field);
+            _throwing = PlayerThrowing.Create(_player);
+            _chalk = ChalkWall.Create();
             _hint = new SupplyHint(transform);
         }
 
         private void OnDestroy()
         {
             if (_field) Destroy(_field.gameObject);
+            if (_throwing) Destroy(_throwing.gameObject);
+            if (_chalk) Destroy(_chalk.gameObject);
         }
 
         private void LateUpdate()
@@ -84,13 +94,39 @@ namespace LabyrinthOfEndless.Items
             if (_bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime))
                 Notify($"Opatrzono ranę   •   Zostało {_bag.Bandages}");
 
+            if (keys.gKey.wasPressedThisFrame)
+            {
+                if (_bag.UseStone() && _throwing.ThrowStone())
+                    Notify(_bag.Stones > 0 ? $"Kamienie: {_bag.Stones}" : "Ostatni kamień");
+                else
+                    Notify("Brak kamieni");
+            }
+
+            if (keys.qKey.wasPressedThisFrame)
+            {
+                if (_bag.Flares == 0)
+                    Notify("Brak flar");
+                else if (_throwing.ThrowFlare() && _bag.UseFlare())
+                    Notify($"Flara   •   Zostało {_bag.Flares}");
+            }
+
             var eye = _player.Camera.transform;
+            if (keys.vKey.wasPressedThisFrame)
+                Notify(_chalk.Draw(eye, _bag, out _));
+
             Pickup item = null;
             if (Physics.Raycast(eye.position, eye.forward, out var hit, 3f,
                 GameLayers.InteractableMask | GameLayers.WorldMask, QueryTriggerInteraction.Collide))
                 hit.collider.TryGetComponent(out item);
 
-            if (item && keys.eKey.wasPressedThisFrame)
+            if (item && item.Loose && keys.eKey.wasPressedThisFrame)
+            {
+                if (_bag.Stones < Supplies.MaxStones && _throwing.PickUpStone(item) && _bag.AddLooseStone())
+                    Notify($"Kamienie: {_bag.Stones}   •   [G] Rzuć");
+                else
+                    Notify("Brak miejsca");
+            }
+            else if (item && keys.eKey.wasPressedThisFrame)
             {
                 if (_bag.Take(item.Kind, PistolController.Instance?.Ammo))
                 {
@@ -98,6 +134,9 @@ namespace LabyrinthOfEndless.Items
                     {
                         SupplyKind.Ammo => "+2 naboje",
                         SupplyKind.Battery => "Bateria +5 min   •   [F] Latarka",
+                        SupplyKind.Stone => $"Kamienie: {_bag.Stones}   •   [G] Rzuć",
+                        SupplyKind.Flare => $"Flary: {_bag.Flares}   •   [Q] Zapal i rzuć",
+                        SupplyKind.Chalk => "Kreda   •   [V] Znak na murze",
                         _ => $"+1 bandaż   •   Przytrzymaj [H]"
                     });
                     _field.Collect(item);

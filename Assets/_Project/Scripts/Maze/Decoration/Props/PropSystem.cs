@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
 using UnityEngine;
@@ -673,6 +674,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             float rangeSquared = FireRange * FireRange;
             List<PropFire> fires = _builder.Fires;
+            // Flares and other fires with lights of their own take their slots first (Core.FireLightBudget).
+            int maxLights = FireLightBudget.Left(MaxLights, FireLightBudget.ReservedLights);
+            int maxShadows = FireLightBudget.Left(MaxShadowLights, FireLightBudget.ReservedShadows);
             int chosen = 0;
             for (int i = fires.Count - 1; i >= 0; i--)
             {
@@ -693,15 +697,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
                 float distance = Mathf.Sqrt(distanceSquared);
                 float score = distance / Mathf.Max(1f, fire.Profile.Range);
-                int slot = chosen < MaxLights ? chosen++ : MaxLights;
-                if (slot == MaxLights)
+                if (maxLights == 0)
                 {
-                    if (score >= _chosenScore[MaxLights - 1])
+                    continue;
+                }
+
+                int slot = chosen < maxLights ? chosen++ : maxLights;
+                if (slot == maxLights)
+                {
+                    if (score >= _chosenScore[maxLights - 1])
                     {
                         continue;
                     }
 
-                    slot = MaxLights - 1;
+                    slot = maxLights - 1;
                 }
 
                 // Insertion into the list sorted by score.
@@ -725,7 +734,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 _shadowed[i] = null;
             }
 
-            for (int pick = 0; pick < MaxShadowLights; pick++)
+            for (int pick = 0; pick < maxShadows; pick++)
             {
                 int best = -1;
                 float bestDistance = ShadowRange;

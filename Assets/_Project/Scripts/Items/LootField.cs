@@ -13,7 +13,7 @@ namespace LabyrinthOfEndless.Items
         private readonly HashSet<Key> _taken = new();
         private readonly HashSet<Key> _wanted = new();
         private readonly List<Key> _removed = new();
-        private readonly Stack<Pickup>[] _pools = { new(), new(), new() };
+        private readonly Stack<Pickup>[] _pools = NewPools();
         private bool _dirty = true;
         private float _retry;
 
@@ -94,7 +94,7 @@ namespace LabyrinthOfEndless.Items
             {
                 uint hash = (uint)(key.Item2 ^ (key.Item2 >> 32) ^ seed);
                 hash = unchecked((hash ^ (hash >> 16)) * 0x9E3779B9u);
-                var kind = (SupplyKind)((hash >> 16) % 3);
+                var kind = LootTable.Pick(hash);
                 var pool = _pools[(int)kind];
                 item = pool.Count > 0 ? pool.Pop() : Pickup.Create(transform, kind);
                 item.Key = key;
@@ -141,6 +141,13 @@ namespace LabyrinthOfEndless.Items
             }
 
             _dirty = true;
+        }
+
+        private static Stack<Pickup>[] NewPools()
+        {
+            var pools = new Stack<Pickup>[LootTable.KindCount];
+            for (int i = 0; i < pools.Length; i++) pools[i] = new Stack<Pickup>();
+            return pools;
         }
 
         private void Release(Key key)

@@ -4,6 +4,7 @@
     "references": [
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Enemies",
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Weapons",

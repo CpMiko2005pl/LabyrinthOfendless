@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77aa0eda3a74e4f4fa8726ceb4876719, type: 3}
+  m_Name: ItemResources
+  m_EditorClassIdentifier: LabyrinthOfEndless.Items::LabyrinthOfEndless.Items.ItemResources
+  _stoneImpacts:
+  - {fileID: 8300000, guid: 7376a04fad6694748bdeeaebc068936a, type: 3}
+  - {fileID: 8300000, guid: 0367fe08c09d9d544861fd701cb52786, type: 3}
+  - {fileID: 8300000, guid: 3c8de5cca57712442b98b7e302707c41, type: 3}
+  - {fileID: 8300000, guid: 066ac40664f7a7945a5585f439993be8, type: 3}
+  - {fileID: 8300000, guid: 786b92cb3b5b73f46a7481b9de8d14d0, type: 3}
+  - {fileID: 8300000, guid: 2b11553005258e047b3b347e3b6f1b39, type: 3}
+  _flareIgnite: {fileID: 8300000, guid: dcec2045f43197648b780663f5370149, type: 3}
+  _flareBurn: {fileID: 8300000, guid: 71b5895d91aea304b8242ccae2c0697e, type: 3}
+  _chalkStrokes:
+  - {fileID: 8300000, guid: b574efe0c508bf74b86e909bdc82df7f, type: 3}
+  - {fileID: 8300000, guid: e7bf7893eb8ce4f49afee02e76b56efe, type: 3}
+  _flareFlame: {fileID: 2100000, guid: bdb49c3126d0d7c439badb82e0c196e7, type: 2}
+  _flareSparks: {fileID: 2100000, guid: 0bf8228bdc0f7a349a031c941280fa91, type: 2}
+  _flareSmoke: {fileID: 2100000, guid: fbb5ee2648da36c41af5816aec026b60, type: 2}
+  _chalk: {fileID: 0}
