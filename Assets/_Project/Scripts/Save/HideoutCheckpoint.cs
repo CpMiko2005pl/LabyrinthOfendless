@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
@@ -11,6 +12,33 @@ namespace LabyrinthOfEndless.Save
     /// <summary>Reads and writes the live player into a <see cref="GameSave"/>.</summary>
     public static class HideoutCheckpoint
     {
+        // Taken loot from a restored save, kept until a LootField takes it. "Kontynuuj" applies the
+        // save as soon as the player exists, which can be before PlayerSupplies.Start creates the field.
+        private static readonly List<long> s_pendingSpots = new List<long>();
+        private static readonly List<long> s_pendingCrates = new List<long>();
+
+        /// <summary>Restored loot ids no LootField has taken yet.</summary>
+        public static int PendingLoot => s_pendingSpots.Count + s_pendingCrates.Count;
+
+        /// <summary>Hands restored loot ids to a field that has just been created.</summary>
+        public static void OnLootFieldCreated(LootField field)
+        {
+            if (field == null || PendingLoot == 0)
+            {
+                return;
+            }
+
+            field.Remember(s_pendingSpots, s_pendingCrates);
+            ForgetPendingLoot();
+        }
+
+        /// <summary>A new run or a death: restored loot ids no longer apply.</summary>
+        public static void ForgetPendingLoot()
+        {
+            s_pendingSpots.Clear();
+            s_pendingCrates.Clear();
+        }
+
         public static GameSave Capture(PlayerCharacter player, long hideoutId)
         {
             var save = new GameSave();
@@ -47,11 +75,15 @@ namespace LabyrinthOfEndless.Save
             }
 
             LootField field = Object.FindFirstObjectByType<LootField>();
+            OnLootFieldCreated(field);
             if (field != null)
             {
                 field.CopyTaken(save.LootSpots, save.Crates);
             }
 
+            // Never write a save that forgets what an earlier one remembered.
+            AddMissing(save.LootSpots, s_pendingSpots);
+            AddMissing(save.Crates, s_pendingCrates);
             EnemyBootstrap.CopyKilled(save.Killed);
             return save;
         }
@@ -80,8 +112,32 @@ namespace LabyrinthOfEndless.Save
             {
                 field.Remember(save.LootSpots, save.Crates);
             }
+            else
+            {
+                ForgetPendingLoot();
+                s_pendingSpots.AddRange(save.LootSpots);
+                s_pendingCrates.AddRange(save.Crates);
+            }
 
             EnemyBootstrap.RememberKilled(save.Killed);
+        }
+
+        private static void AddMissing(List<long> into, List<long> ids)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!into.Contains(ids[i]))
+                {
+                    into.Add(ids[i]);
+                }
+            }
+        }
+
+        // Statics survive between Play sessions when domain reload is disabled.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            ForgetPendingLoot();
         }
     }
 }

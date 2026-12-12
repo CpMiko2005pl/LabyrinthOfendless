@@ -12,6 +12,8 @@ namespace LabyrinthOfEndless.Items
         public Supplies Bag => _bag;
         /// <summary>Prompt for something else the player looks at (a note); empty when nothing.</summary>
         public static System.Func<string> ExtraPrompt;
+        /// <summary>Raised once the loot field exists, so a restored save can hand it the taken spots.</summary>
+        public static System.Action<LootField> FieldCreated;
         private PlayerCharacter _player;
         private LootField _field;
         private Light _beam;
@@ -37,6 +39,7 @@ namespace LabyrinthOfEndless.Items
         {
             _beam = Flashlight.Mount(_player.Camera.transform);
             _field = new GameObject("Loot").AddComponent<LootField>();
+            FieldCreated?.Invoke(_field);
             _hint = new SupplyHint(transform);
         }
 

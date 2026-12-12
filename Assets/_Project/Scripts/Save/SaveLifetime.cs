@@ -26,6 +26,7 @@ namespace LabyrinthOfEndless.Save
         {
             GameSaveFile.Delete(GameSaveFile.DefaultPath);
             EnemyBootstrap.ForgetKilled();
+            HideoutCheckpoint.ForgetPendingLoot();
         }
     }
 }

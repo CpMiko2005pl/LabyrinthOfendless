@@ -11,6 +11,9 @@ namespace LabyrinthOfEndless.Hideouts
         private static readonly Dictionary<long, HideoutDoor> s_byId = new Dictionary<long, HideoutDoor>();
         private static readonly List<long> s_stale = new List<long>();
 
+        // "Kontynuuj" bars the saved door, which may not hang yet when the player is placed.
+        private static long s_barWhenHung;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
@@ -27,11 +30,19 @@ namespace LabyrinthOfEndless.Hideouts
             for (int i = 0; i < doors.Count; i++)
             {
                 HideoutDoor door = doors[i];
-                if (door != null && door.HideoutId == hideoutId && door.State != HideoutDoorState.Barred)
+                if (door != null && door.HideoutId == hideoutId)
                 {
-                    door.Apply(HideoutDoorState.Barred);
+                    if (door.State != HideoutDoorState.Barred)
+                    {
+                        door.Apply(HideoutDoorState.Barred);
+                    }
+
+                    s_barWhenHung = 0;
+                    return;
                 }
             }
+
+            s_barWhenHung = hideoutId;
         }
 
         public static void Sync()
@@ -60,7 +71,13 @@ namespace LabyrinthOfEndless.Hideouts
                     continue;
                 }
 
-                s_byId[id] = Hang(hideout);
+                HideoutDoor door = Hang(hideout);
+                s_byId[id] = door;
+                if (id == s_barWhenHung && id != 0)
+                {
+                    door.Apply(HideoutDoorState.Barred);
+                    s_barWhenHung = 0;
+                }
             }
 
             for (int i = 0; i < s_stale.Count; i++)
@@ -109,6 +126,7 @@ namespace LabyrinthOfEndless.Hideouts
         {
             s_byId.Clear();
             s_stale.Clear();
+            s_barWhenHung = 0;
         }
     }
 }

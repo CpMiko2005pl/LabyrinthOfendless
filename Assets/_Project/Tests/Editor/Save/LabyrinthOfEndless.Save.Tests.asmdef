@@ -3,6 +3,8 @@
     "rootNamespace": "LabyrinthOfEndless.Tests.Editor.Save",
     "references": [
         "LabyrinthOfEndless.Save",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Player",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

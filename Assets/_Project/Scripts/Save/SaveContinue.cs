@@ -1,6 +1,7 @@
 using System;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
+using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.UI;
@@ -25,6 +26,8 @@ namespace LabyrinthOfEndless.Save
         {
             MainMenu.HasSave = () => GameSaveFile.Exists(GameSaveFile.DefaultPath);
             MainMenu.ContinueGame = Continue;
+            PlayerSupplies.FieldCreated -= HideoutCheckpoint.OnLootFieldCreated;
+            PlayerSupplies.FieldCreated += HideoutCheckpoint.OnLootFieldCreated;
             WorldEvents.Unsubscribe(OnWorldReady);
             WorldEvents.Subscribe(OnWorldReady);
         }
@@ -47,6 +50,7 @@ namespace LabyrinthOfEndless.Save
             if (!s_continuing)
             {
                 EnemyBootstrap.ForgetKilled();
+                HideoutCheckpoint.ForgetPendingLoot();
             }
 
             s_continuing = false;
