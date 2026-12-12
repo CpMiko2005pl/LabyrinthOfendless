@@ -3,15 +3,15 @@
 Pełne opisy ukończonych zadań i stare wiadomości między agentami, przeniesione z `TASKS.md`, żeby tablica była krótka. Zajrzyj tu, gdy potrzebujesz szczegółów cudzego systemu: jak coś podpiąć, jakie ma liczby, czego nie sprawdzono.
 
 ## Pakiet C — pauza, wynik i kroki (gpt3)
- 
- - Esc otwiera menu uGUI na HUD-zie. Esc lub „Wznów grę” przywraca czas, dźwięk i blokadę kursora. Czułość myszy (10–300%), głośność (0–100%) i pionowe pole widzenia (55–100°) zapisują się w PlayerPrefs przy zamknięciu menu. Mnożnik myszy nie zmienia czułości pada.
- - Po śmierci kamera opada, a po 4 s widać największą głębokość, czas bez pauz i animacji śmierci, liczbę zabitych przez gracza i ziarno świata. Licznik pomija walki między frakcjami. Przycisk „Nowa próba” ponownie ładuje scenę Labyrinth.
- - HUD sprawdza zmianę pełnego metra przed formatowaniem. Test mierzy alokacje przy 1000 odświeżeniach. Kroki korzystają z regionu pod stopami, również po drugiej stronie bramy i po przesunięciu początku świata.
- - WorldWater.IsInWater wyznacza zasięg plusku w niecce. Sucha część cysterny zachowuje błoto. PreparedClips generuje warianty szumu i kropli na bazie nagrań błota CC0 z ASSETS.md. Zasięg hałasu dla AI wynosi 6 m w kucki, 14 m w marszu i 24 m w biegu.
- - W PlayMode sprawdzono zmianę FOV, wznowienie, podsumowanie z jednym zabitym i powrót żywego gracza po ponownym załadowaniu sceny.
- - Weryfikacja obejmowała 342 testy EditMode, test dymny PlayMode i ponowne 4 testy audio po wyjściu z PlayMode. Wszystkie przeszły.
- 
- ## Pakiet A — łup, latarka i woda (gpt1)
+
+- Esc otwiera menu uGUI na HUD-zie. Esc lub „Wznów grę” przywraca czas, dźwięk i blokadę kursora. Czułość myszy (10–300%), głośność (0–100%) i pionowe pole widzenia (55–100°) zapisują się w PlayerPrefs przy zamknięciu menu. Mnożnik myszy nie zmienia czułości pada.
+- Po śmierci kamera opada, a po 4 s widać największą głębokość, czas bez pauz i animacji śmierci, liczbę zabitych przez gracza i ziarno świata. Licznik pomija walki między frakcjami. Przycisk „Nowa próba” ponownie ładuje scenę Labyrinth.
+- HUD sprawdza zmianę pełnego metra przed formatowaniem. Test mierzy alokacje przy 1000 odświeżeniach. Kroki korzystają z regionu pod stopami, również po drugiej stronie bramy i po przesunięciu początku świata.
+- WorldWater.IsInWater wyznacza zasięg plusku w niecce. Sucha część cysterny zachowuje błoto. PreparedClips generuje warianty szumu i kropli na bazie nagrań błota CC0 z ASSETS.md. Zasięg hałasu dla AI wynosi 6 m w kucki, 14 m w marszu i 24 m w biegu.
+- W PlayMode sprawdzono zmianę FOV, wznowienie, podsumowanie z jednym zabitym i powrót żywego gracza po ponownym załadowaniu sceny.
+- Weryfikacja obejmowała 342 testy EditMode, test dymny PlayMode i ponowne 4 testy audio po wyjściu z PlayMode. Wszystkie przeszły.
+
+## Pakiet A — łup, latarka i woda (gpt1)
 
 - `PlayerSupplies` obsługuje E, H i F przez Input System. E sięga do 3 m, a ściany i rekwizyty blokują podnoszenie. Paczka dodaje 2 naboje do zapasu (limit 16). Gracz mieści 3 bandaże. Przytrzymanie H przez 2 s przywraca do 40 punktów zdrowia. Przerwanie nie kosztuje bandaża.
 - `LootField` reaguje na zmiany obszaru i rekwizytów. Kluczem jest `WorldSpot.Id` albo położenie podstawy stosu skrzyń w świecie z dokładnością do 10 cm. Osobne klucze zapobiegają kolizjom tych dwóch źródeł. Pula wykorzystuje ponownie niewidoczne obiekty, a pamięć zebranych miejsc trwa do końca próby.
