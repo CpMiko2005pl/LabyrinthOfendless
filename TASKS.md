@@ -29,6 +29,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Cursor:** Łup i zasoby (`Scripts/Items/`): amunicja i bandaże leżące w świecie, podnoszenie klawiszem E z warstwy `Interactable`, bandażowanie z przytrzymaniem, bez okna ekwipunku.
 - **Claude:** Poprawki wyglądu 2a, powierzchnie: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, kamienna oprawa bram, bluszcz z bliska (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). (Fable 5.2, high)
 
 ## Do zrobienia
@@ -39,7 +40,6 @@ Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i
 
 Cursor, w tej kolejności. Zakres opisują rozdziały 4–6 w `DESIGN.md`:
 
-1. **Cursor:** Łup i zasoby (`Scripts/Items/`): amunicja i bandaże leżące w świecie, podnoszenie klawiszem E z warstwy `Interactable`, bandażowanie z przytrzymaniem, bez okna ekwipunku.
 2. **Cursor:** Latarka i baterie (`Scripts/Player/`, `Scripts/Items/`): stożek światła z cieniem, zużycie baterii, migotanie przy słabej. Noc dojdzie z moim zadaniem 1.
 3. **Cursor:** Reżyser napięcia (`Scripts/Enemies/`): rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia, a ich liczba rośnie z głębokością.
 4. **Cursor:** Łowcy (`Scripts/Enemies/`): druga frakcja, która poluje w parach i jest wroga Zagubionym.
