@@ -17,6 +17,9 @@ namespace LabyrinthOfEndless.Enemies
         /// <summary>Builds the body and returns its animator, or null for the placeholder. <paramref name="body"/> is the variant used, or null.</summary>
         public static Animator Build(Transform root, EnemyConfig config, System.Random random, out EnemyBodyVariant body)
         {
+            // Both population systems seed this stream from the world and the persistent spot.
+            // Roll before choosing a body so hair and beard options cannot change the outfit.
+            int outfit = random.Next(4);
             body = PickBody(config.Bodies, random);
             if (body == null)
             {
@@ -30,10 +33,11 @@ namespace LabyrinthOfEndless.Enemies
             model.transform.localRotation = Quaternion.identity;
             SetLayer(model.transform, GameLayers.Enemy);
 
-            ChooseHair(model.transform, body, random);
-            Dress(model, config, body, random);
-
             var animator = model.GetComponent<Animator>();
+            bool hooded = config.Faction == EnemyFaction.Hunter && FitCowl(animator);
+            ChooseHair(model.transform, body, random, hooded);
+            Dress(model, config, body, random, outfit);
+
             if (animator != null)
             {
                 animator.runtimeAnimatorController = config.AnimatorController;
@@ -69,14 +73,37 @@ namespace LabyrinthOfEndless.Enemies
             return null;
         }
 
-        private static void ChooseHair(Transform model, EnemyBodyVariant body, System.Random random)
+        private static bool FitCowl(Animator animator)
+        {
+            if (animator == null || !animator.isHuman)
+            {
+                return false;
+            }
+
+            Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+            GameObject source = Resources.Load<GameObject>("People/Cowl");
+            Material wool = Resources.Load<Material>("People/Wool");
+            if (head == null || source == null || wool == null)
+            {
+                return false;
+            }
+
+            GameObject cowl = Object.Instantiate(source, head, false);
+            cowl.name = "Cowl";
+            cowl.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            SetLayer(cowl.transform, GameLayers.Enemy);
+            cowl.GetComponentInChildren<MeshRenderer>().sharedMaterial = wool;
+            return true;
+        }
+
+        private static void ChooseHair(Transform model, EnemyBodyVariant body, System.Random random, bool hooded)
         {
             string[] styles = body.HairStyles;
             int chosen = styles.Length > 0 ? random.Next(styles.Length) : -1;
             for (int i = 0; i < styles.Length; i++)
             {
                 Transform hair = string.IsNullOrEmpty(styles[i]) ? null : model.Find(styles[i]);
-                if (hair != null && i != chosen)
+                if (hair != null && (hooded || i != chosen))
                 {
                     hair.gameObject.SetActive(false);
                 }
@@ -92,10 +119,16 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
-        private static void Dress(GameObject model, EnemyConfig config, EnemyBodyVariant body, System.Random random)
+        private static void Dress(GameObject model, EnemyConfig config, EnemyBodyVariant body, System.Random random, int outfit)
         {
-            Material clothes = Pick(body.Clothes, random);
+            string prefix = config.Faction == EnemyFaction.Hunter ? "People/M_Hunter" : "People/M_Lost";
+            Material clothes = Resources.Load<Material>(prefix + outfit) ?? Pick(body.Clothes, random);
             Material skin = Pick(body.Skins, random);
+            if (body.Model.name == "Peasant_Male" || body.Model.name == "Peasant_Female")
+            {
+                string suffix = body.Model.name == "Peasant_Male" ? "Male" : "Female";
+                skin = Resources.Load<Material>(prefix + suffix) ?? skin;
+            }
             Color[] hairColors = config.HairColors;
             Color hairColor = hairColors != null && hairColors.Length > 0 ? hairColors[random.Next(hairColors.Length)] : Color.white;
             var block = new MaterialPropertyBlock();
