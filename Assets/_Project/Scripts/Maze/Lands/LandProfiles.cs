@@ -73,12 +73,12 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// </summary>
         public static readonly LandProfile DeadForest = new LandProfile(LandKind.DeadForest)
         {
-            StoneTint = new Color(1.22f, 1.17f, 1.08f, 1f),
+            StoneTint = new Color(1.22f, 1.2f, 1.2f, 1f),
             MossAmount = 0.3f,
             MossTopReach = 0.55f,
             WetBase = 0.45f,
-            MossColor = new Color(0.43f, 0.39f, 0.32f, 1f),
-            LichenColor = new Color(0.74f, 0.72f, 0.62f, 1f),
+            MossColor = new Color(0.42f, 0.40f, 0.37f, 1f),
+            LichenColor = new Color(0.73f, 0.72f, 0.68f, 1f),
             LichenAmount = 0.9f,
             MossSaturation = 0.1f,
             StreakAmount = 0.65f,

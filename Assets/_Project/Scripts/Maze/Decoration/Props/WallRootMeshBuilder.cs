@@ -107,7 +107,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 var point = new Vector3(px, radius * 0.4f + reach * t, r * FaceShare);
                 _path.Add(point);
                 _radii.Add(r);
-                if (forks < _forks.Length && i > 1 && i < rings - 1 && _rng.Chance(0.4f))
+                if (forks < _forks.Length && i > 1 && i < rings - 1 && _rng.Chance(0.55f))
                 {
                     _forks[forks] = point;
                     _forkRadii[forks] = r;
@@ -123,11 +123,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 Vector3 from = _forks[f];
                 float r = _forkRadii[f] * RandomRange(0.45f, 0.65f);
                 float side = _rng.Chance(0.5f) ? 1f : -1f;
-                float length = RandomRange(0.5f, 1.3f);
+                float length = RandomRange(0.7f, 1.7f);
                 _path.Clear();
                 _radii.Clear();
-                const int ForkRings = 5;
-                float climb = RandomRange(0.2f, 0.9f);
+                const int ForkRings = 6;
+                float climb = RandomRange(0.05f, 0.7f);
                 for (int i = 0; i <= ForkRings; i++)
                 {
                     float t = i / (float)ForkRings;
@@ -165,9 +165,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void Burst(float x, float height, float depth)
         {
             float radius = RandomRange(0.12f, 0.24f);
-            float exit = RandomRange(0.7f, Mathf.Max(0.8f, height * 0.75f));
+            float exit = RandomRange(0.6f, Mathf.Max(0.7f, height * 0.6f));
             float landZ = depth * RandomRange(0.5f, 0.95f);
-            float dx = RandomRange(-0.5f, 0.5f);
+            float dx = RandomRange(0.5f, 1.2f) * (_rng.Chance(0.5f) ? 1f : -1f);
             var p0 = new Vector3(x, exit + 0.15f, -0.35f);
             var p1 = new Vector3(x + dx * 0.3f, exit, landZ * 0.55f);
             var p2 = new Vector3(x + dx * 0.8f, exit * 0.35f, landZ * 0.95f);
