@@ -9,13 +9,14 @@ namespace LabyrinthOfEndless.Weapons
     public sealed class ShotImpacts : MonoBehaviour
     {
         public const int BloodLimit = 20;
-        private readonly Card[] _blood = new Card[BloodLimit];
+        // Unity preserves these slots across Editor script reloads.
+        private Card[] _blood = new Card[BloodLimit];
         private int _stain;
         private Material _bloodMask;
         public const int MarkLimit = 40;
         public const int BurstLimit = 24;
-        private readonly Card[] _marks = new Card[MarkLimit];
-        private readonly Card[] _bursts = new Card[BurstLimit];
+        private Card[] _marks = new Card[MarkLimit];
+        private Card[] _bursts = new Card[BurstLimit];
         private int _mark, _burst;
         private Material _dust, _chips, _spark, _scar;
         private Transform _view;
@@ -115,13 +116,13 @@ namespace LabyrinthOfEndless.Weapons
 
         private void Blood(Vector3 point, Vector3 normal)
         {
-            Burst(point, normal, _bloodMask, new Color(2f, .8f, .8f), .46f, .27f, .85f);
-            Burst(point, normal, _chips, new Color(.52f, .012f, .018f), .62f, .35f, 1.45f);
+            Burst(point, normal, _bloodMask, new Color(.65f, .48f, .48f, .72f), .46f, .27f, .85f);
+            Burst(point, normal, _chips, new Color(.31f, .012f, .018f), .62f, .35f, 1.45f);
             if (!Physics.Raycast(point + Vector3.up * .1f, Vector3.down, out RaycastHit floor,
                 3f, GameLayers.GroundMask, QueryTriggerInteraction.Ignore) || WorldWater.IsInWater(floor.point))
                 return;
             Mark(_blood, ref _stain, floor.transform, floor.point, floor.normal,
-                _bloodMask, Color.white, .55f);
+                _bloodMask, new Color(.52f, .43f, .43f, .89f), .48f);
         }
 
         private enum Surface { Stone, Wood, Metal }
@@ -195,6 +196,7 @@ namespace LabyrinthOfEndless.Weapons
                 if (card.Renderer.enabled) card.Follow();
         }
 
+        [Serializable]
         private sealed class Card
         {
             private static readonly int Tint = Shader.PropertyToID("_BaseColor");

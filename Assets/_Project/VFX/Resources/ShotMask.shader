@@ -48,7 +48,9 @@ Shader "Hidden/ShotMask"
                     return half4(MixFog(stain.rgb * _BaseColor.rgb, i.fog), stain.a * _BaseColor.a);
                 }
                 half mask = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r;
-                return half4(MixFog(_BaseColor.rgb, i.fog), saturate(_BaseColor.a * sqrt(mask)));
+                float2 edge = min(i.uv, 1 - i.uv);
+                half fade = smoothstep(0, .12, min(edge.x, edge.y));
+                return half4(MixFog(_BaseColor.rgb, i.fog), fade * saturate(_BaseColor.a * sqrt(mask)));
             }
             ENDHLSL
         }
