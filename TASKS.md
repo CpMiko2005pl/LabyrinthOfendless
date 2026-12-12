@@ -41,6 +41,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **gpt2** — odręczna kreska i kadrowanie szkicownika, potem próba całej gry i raport.
+
 - **claude6:** przegląd 12-12b, punkty 4 (księga wymian w zapisie, wersja 5) i 3 (Łowiec porzuca zablokowany trop krwi). Pliki: `Trade/TraderField.cs`, `Trade/TradeLedger.cs`, `Save/`, `Enemies/BloodTrailScent.cs`, `Enemies/EnemyBrain.cs`.
 - **gpt1:** Pakiet O v2, stroje i skora ludzi. N czeka na okno generowania.
 
