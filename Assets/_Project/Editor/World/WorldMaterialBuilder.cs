@@ -144,7 +144,7 @@ namespace LabyrinthOfEndless.Editor.World
         }
 
         // Writes the file only when its content changes, so a second run touches nothing.
-        private static bool WriteTexture(string assetPath, byte[] png)
+        internal static bool WriteTexture(string assetPath, byte[] png)
         {
             if (File.Exists(assetPath) && BytesEqual(File.ReadAllBytes(assetPath), png))
             {
@@ -174,7 +174,7 @@ namespace LabyrinthOfEndless.Editor.World
             return true;
         }
 
-        private static Material LoadOrCreateMaterial(string path, Shader shader)
+        internal static Material LoadOrCreateMaterial(string path, Shader shader)
         {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
@@ -191,7 +191,7 @@ namespace LabyrinthOfEndless.Editor.World
         }
 
         // Puts every property back to the default written in the shader, textures to none.
-        private static void ResetToShaderDefaults(Material material)
+        internal static void ResetToShaderDefaults(Material material)
         {
             Shader shader = material.shader;
             int count = shader.GetPropertyCount();
@@ -249,7 +249,7 @@ namespace LabyrinthOfEndless.Editor.World
                 normalLength > LongestHealthyNormal ? $" WARNING: normal vectors are {normalLength:F2} long, the map looks gamma-encoded" : string.Empty));
         }
 
-        private static Texture2D LoadTexture(string path)
+        internal static Texture2D LoadTexture(string path)
         {
             Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (texture == null)
@@ -260,7 +260,7 @@ namespace LabyrinthOfEndless.Editor.World
             return texture;
         }
 
-        private static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder))
             {

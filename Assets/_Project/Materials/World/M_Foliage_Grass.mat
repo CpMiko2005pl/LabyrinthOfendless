@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Foliage_Grass
+  m_Shader: {fileID: 4800000, guid: ec864442f87bd9948b7676f3ee59851b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 5286a955596bd2f40ab7817122dec292, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: d6f1e826989710c41a04577a8b0572e2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BaseOcclusion: 0.45
+    - _Cutoff: 0.35
+    - _DryAmount: 0.35
+    - _FadeEnd: 75
+    - _FadeSoftness: 0.15
+    - _FadeStart: 28
+    - _FlutterAmplitude: 0.006
+    - _FlutterFrequency: 9
+    - _NormalBend: 0.75
+    - _NormalStrength: 1
+    - _Saturation: 0.8
+    - _SkyOcclusionFloor: 0.36
+    - _Smoothness: 0.2
+    - _SwayAmplitude: 0.22
+    - _SwayFrequency: 1.8
+    - _Translucency: 0.5
+    - _Variation: 0.3
+    - _WetDarkening: 0.8
+    - _WetSmoothness: 0.7
+    - _WindSurfaceLock: 0
+    m_Colors:
+    - _AverageColor: {r: 0.08539071, g: 0.14433078, b: 0.036620937, a: 1}
+    - _DryColor: {r: 0.6, g: 0.53, b: 0.31, a: 1}
+    - _Tint: {r: 0.36, g: 0.42, b: 0.2, a: 1}
+    - _TranslucencyColor: {r: 0.75, g: 0.95, b: 0.35, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
