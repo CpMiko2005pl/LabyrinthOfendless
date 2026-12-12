@@ -28,6 +28,7 @@ namespace LabyrinthOfEndless.Cultists
         private const float SlotStop = 0.15f;
         private const float WaitForSlot = 4f;
         private const float StragglerDistance = 15f;
+        private const float RouseGrace = 3f;
         private const float BlockedOffset = 2.5f;
         private const float BlockedSeconds = 3f;
         private const float BlockedSpeed = 0.2f;
@@ -814,7 +815,10 @@ namespace LabyrinthOfEndless.Cultists
                 }
 
                 EnemyState state = brain.State;
-                bool givenUp = state == EnemyState.Idle || state == EnemyState.Wander || state == EnemyState.Return;
+                // AlertTo only takes effect at the brain's next think: give it time before reading
+                // an idle state as giving up.
+                bool givenUp = Time.time - member.RousedAt > RouseGrace
+                    && (state == EnemyState.Idle || state == EnemyState.Wander || state == EnemyState.Return);
                 if (givenUp || (Time.time - member.RousedAt > CultistRules.MaxChaseSeconds && !brain.IsSeeingPlayer))
                 {
                     Calm(member);
