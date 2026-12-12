@@ -71,35 +71,32 @@ MonoBehaviour:
   - _kind: 4
     _parts:
     - _lods:
-      - {fileID: 4698301958008671950, guid: aa6dc2f9e8f58494d9f9b4548f7276e9, type: 3}
-      - {fileID: -8240593795417075217, guid: aa6dc2f9e8f58494d9f9b4548f7276e9, type: 3}
       - {fileID: -7151690840949211915, guid: aa6dc2f9e8f58494d9f9b4548f7276e9, type: 3}
       - {fileID: 8715959788550044959, guid: aa6dc2f9e8f58494d9f9b4548f7276e9, type: 3}
       _materials:
       - {fileID: 2100000, guid: c5a0957e879fb134cb439f54d1fc169c, type: 2}
-      _position: {x: -0.0031639934, y: 0.001901269, z: 0.017828405}
+      _position: {x: -0.0033709034, y: 0.0017068014, z: 0.018082842}
       _rotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071067}
       _scale: {x: 100, y: 99.99999, z: 99.99999}
     _bounds:
-      m_Center: {x: 0, y: 0.071878545, z: 0}
-      m_Extent: {x: 0.08442353, y: 0.071878545, z: 0.16009124}
-    _triangles: 5332
+      m_Center: {x: 0, y: 0.07178131, z: 0}
+      m_Extent: {x: 0.08409195, y: 0.07178131, z: 0.16006419}
+    _triangles: 1332
   - _kind: 5
     _parts:
     - _lods:
-      - {fileID: -3616331531761725884, guid: 1cdcd9aa704368a4f890c153b9e2c926, type: 3}
       - {fileID: 400154576437932573, guid: 1cdcd9aa704368a4f890c153b9e2c926, type: 3}
       - {fileID: -6216121953392824900, guid: 1cdcd9aa704368a4f890c153b9e2c926, type: 3}
       - {fileID: -5189662880171250201, guid: 1cdcd9aa704368a4f890c153b9e2c926, type: 3}
       _materials:
       - {fileID: 2100000, guid: 6741116febeb8304189fbd00d730a706, type: 2}
-      _position: {x: 0.0031067133, y: 0.0142894145, z: 0.0001789704}
+      _position: {x: 0.0031077936, y: 0.014521385, z: -0.00005878508}
       _rotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071067}
       _scale: {x: 100, y: 99.99999, z: 99.99999}
     _bounds:
-      m_Center: {x: 0, y: 0.035722647, z: 0}
-      m_Extent: {x: 0.07342149, y: 0.035722647, z: 0.04465049}
-    _triangles: 4464
+      m_Center: {x: 0, y: 0.035635155, z: 0}
+      m_Extent: {x: 0.07272577, y: 0.035635155, z: 0.04403437}
+    _triangles: 1116
   - _kind: 6
     _parts:
     - _lods:

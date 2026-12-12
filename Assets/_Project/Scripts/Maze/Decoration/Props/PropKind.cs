@@ -18,8 +18,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Flat boulder, about 1.4 x 0.7 x 0.5 m.</summary>
         BoulderFlat = 2,
 
-        /// <summary>Upright boulder, about 0.7 x 1.2 x 0.65 m.</summary>
-        BoulderUpright = 3,
+        /// <summary>Small boulder, about 0.7 x 0.65 x 1.2 m.</summary>
+        BoulderSmall = 3,
 
         /// <summary>Head-sized rock; decoration, no collider.</summary>
         Rock = 4,

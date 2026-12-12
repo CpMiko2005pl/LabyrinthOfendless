@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Maze.Decoration.Props
+{
+    /// <summary>
+    /// What the planner knows about each kind of prop without loading a mesh: its size (as
+    /// Tools/Labyrinth/Build Prop Set measured it, x by height by z, before scaling), how deep
+    /// it sinks into the ground, how its collider is fitted and whether it is solid. A test
+    /// keeps these sizes in step with the built prop set.
+    /// </summary>
+    public static class PropCatalog
+    {
+        public readonly struct Entry
+        {
+            public Entry(Vector3 size, float sink, bool solid, bool castsShadows, Vector2 colliderShrink, float cullScreenSize)
+            {
+                Size = size;
+                Sink = sink;
+                Solid = solid;
+                CastsShadows = castsShadows;
+                ColliderShrink = colliderShrink;
+                CullScreenSize = cullScreenSize;
+            }
+
+            /// <summary>Size of the model's bounds in metres: x, height, z.</summary>
+            public Vector3 Size { get; }
+
+            /// <summary>Share of the height that goes into the ground.</summary>
+            public float Sink { get; }
+
+            public bool Solid { get; }
+
+            public bool CastsShadows { get; }
+
+            /// <summary>Share of the bounds the box collider keeps: x is across (x and z), y is the height.</summary>
+            public Vector2 ColliderShrink { get; }
+
+            /// <summary>Screen height share below which the prop is no longer drawn.</summary>
+            public float CullScreenSize { get; }
+        }
+
+        private static readonly Vector2 s_fullBox = new Vector2(1f, 1f);
+
+        // Measured by PropSetBuilder; see the report of Tools/Labyrinth/Build Prop Set.
+        public static Entry Get(PropKind kind)
+        {
+            switch (kind)
+            {
+                case PropKind.Boulder: return new Entry(new Vector3(1.28f, 1.00f, 1.83f), 0.12f, true, true, new Vector2(0.82f, 0.9f), 0.012f);
+                case PropKind.BoulderLong: return new Entry(new Vector3(2.53f, 0.88f, 1.23f), 0.12f, true, true, new Vector2(0.82f, 0.9f), 0.012f);
+                case PropKind.BoulderFlat: return new Entry(new Vector3(1.36f, 0.53f, 0.75f), 0.1f, true, true, new Vector2(0.82f, 0.9f), 0.012f);
+                case PropKind.BoulderSmall: return new Entry(new Vector3(0.68f, 0.65f, 1.21f), 0.1f, true, true, new Vector2(0.82f, 0.9f), 0.012f);
+                case PropKind.Rock: return new Entry(new Vector3(0.17f, 0.14f, 0.32f), 0.15f, false, false, s_fullBox, 0.02f);
+                case PropKind.Stone: return new Entry(new Vector3(0.15f, 0.07f, 0.09f), 0.15f, false, false, s_fullBox, 0.03f);
+                case PropKind.StoneRow: return new Entry(new Vector3(1.02f, 0.08f, 0.11f), 0.15f, false, false, s_fullBox, 0.02f);
+                case PropKind.FirePit: return new Entry(new Vector3(1.45f, 0.39f, 1.43f), 0.05f, true, true, new Vector2(0.9f, 1f), 0.008f);
+                case PropKind.Crate: return new Entry(new Vector3(0.83f, 0.35f, 0.41f), 0f, true, true, s_fullBox, 0.01f);
+                case PropKind.CrateLarge: return new Entry(new Vector3(1.17f, 0.46f, 0.53f), 0f, true, true, s_fullBox, 0.01f);
+                case PropKind.Bucket: return new Entry(new Vector3(0.37f, 0.55f, 0.34f), 0f, true, true, new Vector2(0.9f, 0.85f), 0.012f);
+                case PropKind.OilLamp: return new Entry(new Vector3(0.22f, 0.80f, 0.22f), 0f, false, false, s_fullBox, 0.015f);
+                case PropKind.Lantern: return new Entry(new Vector3(0.22f, 0.53f, 0.23f), 0f, false, false, s_fullBox, 0.015f);
+                case PropKind.DeadTrunk: return new Entry(new Vector3(0.31f, 1.99f, 0.27f), 0.02f, true, true, new Vector2(0.9f, 1f), 0.008f);
+                case PropKind.Stump: return new Entry(new Vector3(1.43f, 0.57f, 1.59f), 0.03f, true, true, new Vector2(0.6f, 1f), 0.01f);
+                case PropKind.StumpWide: return new Entry(new Vector3(1.52f, 0.52f, 1.39f), 0.03f, true, true, new Vector2(0.6f, 1f), 0.01f);
+                case PropKind.Branches: return new Entry(new Vector3(1.06f, 0.34f, 1.30f), 0f, true, true, new Vector2(0.85f, 0.8f), 0.01f);
+                case PropKind.Ladder: return new Entry(new Vector3(0.96f, 1.33f, 0.50f), 0f, true, true, new Vector2(0.9f, 1f), 0.01f);
+                case PropKind.FallenTrunk: return new Entry(new Vector3(4.05f, 1.06f, 1.06f), 0.08f, true, true, new Vector2(0.9f, 0.85f), 0.006f);
+                default: return new Entry(Vector3.one, 0f, true, true, s_fullBox, 0.005f);
+            }
+        }
+
+        /// <summary>True for the kinds that come from the scanned models of the prop set.</summary>
+        public static bool IsModel(PropKind kind)
+        {
+            return kind < PropKind.RubbleBlock;
+        }
+    }
+}

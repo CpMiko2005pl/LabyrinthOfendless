@@ -65,9 +65,10 @@ namespace LabyrinthOfEndless.Editor.World
             new Source { Kind = PropKind.Boulder, Folder = PropFolder + "/boulder_01", Family = Family.Stone },
             new Source { Kind = PropKind.BoulderLong, Folder = PropFolder + "/namaqualand_boulder_02", Family = Family.Stone },
             new Source { Kind = PropKind.BoulderFlat, Folder = PropFolder + "/namaqualand_boulder_05", Family = Family.Stone },
-            new Source { Kind = PropKind.BoulderUpright, Folder = PropFolder + "/namaqualand_boulder_06", Family = Family.Stone },
-            new Source { Kind = PropKind.Rock, Folder = PropFolder + "/rock_07", Family = Family.Stone },
-            new Source { Kind = PropKind.Stone, Folder = PropFolder + "/stone_01", Family = Family.Stone },
+            new Source { Kind = PropKind.BoulderSmall, Folder = PropFolder + "/namaqualand_boulder_06", Family = Family.Stone },
+            // Head-sized rocks and pebbles: the scans' finest levels are wasted on them.
+            new Source { Kind = PropKind.Rock, Folder = PropFolder + "/rock_07", Family = Family.Stone, FirstLod = 2 },
+            new Source { Kind = PropKind.Stone, Folder = PropFolder + "/stone_01", Family = Family.Stone, FirstLod = 1 },
             new Source { Kind = PropKind.StoneRow, Folder = PropFolder + "/namaqualand_stones_01", Family = Family.Stone },
             new Source { Kind = PropKind.FirePit, Folder = PropFolder + "/stone_fire_pit", Family = Family.Stone },
             new Source { Kind = PropKind.Crate, Folder = PropFolder + "/wooden_crate_01", Family = Family.Wood },
