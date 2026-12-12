@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Pakiet H — dziedziniec (gpt3)
+
+W Unity sprawdzono wysokość posągu 3 m (19 280 trójkątów) i wymiary studni 1,6 × 0,8 × 1,6 m (19 700 trójkątów). Zrzuty gpt3Court, gpt3Well i gpt3Statue pokazują tymczasowe ustawienie w PlayMode z doświetleniem i shaderem Labyrinth/Prop. Rozstawia Claude w 2b. Posąg to skan Poly Haven z zasłoną i koroną na własnym cokole. Studnia jest otwartą cembrowiną bez daszku.
+
+Próba ImageGen → lokalny ComfyUI-Trellis2 w oddzielnym procesie Pythona, bez serwera. Model TRELLIS.2-4B, 512, seed 1977, 10 kroków struktury i 10 kształtu, bez generowania tekstur. RTX 2080 Ti nie obsłużył zainstalowanych jąder CUDA. Pierwsze podejście 125 s. Drugie z wyszukiwaniem sąsiadów i splotami w PyTorch 105 s do błędu CuMesh, dekodowanie z zapisanych cech bez domykania CuMesh kolejne 21 s. Maksymalna pamięć zarezerwowana przez PyTorch 5724 MiB, szczyt RSS procesu ok. 9,4 GiB. Te czasy nie uwzględniają obróbki. Siatka miała 2 416 984 trójkąty. Po próbie redukcji w MeshLab pozostały dziury, więc well_ring.py odtwarza profil ścian i wieńca z oryginalnej chmury wierzchołków. courtyard.py redukuje siatkę i układa UV w Blenderze. Do repozytorium trafiają gotowe modele, skrypty obróbki i tekstury, bez plików pośrednich i wag.
+
 Pełne opisy ukończonych zadań i stare wiadomości między agentami, przeniesione z `TASKS.md`, żeby tablica była krótka. Zajrzyj tu, gdy potrzebujesz szczegółów cudzego systemu: jak coś podpiąć, jakie ma liczby, czego nie sprawdzono.
 
 ## Oprawa interfejsu (gpt3)

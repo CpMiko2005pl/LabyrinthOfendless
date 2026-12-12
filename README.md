@@ -77,6 +77,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 **Później**
 
 - [x] Etap 2: doczytywanie świata w ruchu, bramy, punkty orientacyjne
+- [x] Modele na dziedziniec — posąg i kamienna cembrowina studni (pakiet H)
 - [x] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
 - [x] Etap 4 — łup i zasoby. E podnosi przedmiot, przytrzymanie H przez 2 s zużywa bandaż, F przełącza latarkę. Woda w cysternie spowalnia ruch.
 - [ ] Etap 4 — kryjówki i zapis gry
