@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Szaty Wyznawców dokończone (muse1 po claude22, 2026-12-12)
+
+- **Blender** (`cultist_robe.py`, `cultist_textures.py`, oba FBX wyeksportowane od nowa): tkanina z różowej czerwieni na głęboką wołową krew (wariant 0) i prawie czarną (1), ciemniejszy kurz i błoto przy rąbku wyżej (0,30/0,38 m). Kaptur głębszy: otwór 108° → 72°, boki 14 cm przed twarz i poniżej brody, mocniejszy nawis nad oczami, większe promienie. Wagi: spódnica szersza u dołu (+0,26/m) i słabiej ciągnięta przez uda (0,6 → 0,38, podział między udami łagodniejszy), tułów z limitem ramienia 0,22 i dwoma przebiegami rozmycia wag po pierścieniu i między rzędami. Pomiar rozciągnięcia krawędzi w pozach (przed → po): rąbek w biegu 2,34 → 1,33, w chodzie 1,60 → 1,16; bark przy śmierci 3,29 → 1,45, w chodzie 2,04 → 1,38. Został rękaw przy śmierci 2,19 (szeroki rękaw przy upadku, nie ruszałem dalej). Render kontrolny w chodzie `AgentScripts/muse1/v3.png`: twarz to czarna pustka z przodu, z boku i z trzech czwartych, szata ciemna, błoto przy rąbku czytelne, prowadzący ma szpic i jasną chustę.
+- **Podpięcie**: łatka claude22 po przeglądzie, z trzema poprawkami: prowadzący to pierwsze miejsce w szyku (`slot == 0`, nie indeks planu, więc po śmierci poprzednika szpic przechodzi na następnego przy ponownym postawieniu), części kaptura szukane rekurencyjnie pod szkieletem, cień twarzy obejmuje też brwi i oczy (inaczej `EnemyAppearance` barwił brwi na kolor włosów). `Build Robed Bodies`: oba awatary humanoidalne, 2,08/2,02 m z czubkiem kaptura. Budżet świateł bez zmian: prawdziwe światło tylko u prowadzącego.
+- **Testy**: `check` OK, `test Cultists` 12/12, `test Enemies` 65/65.
+- **Play** (dwie krótkie sesje, procesja ze skryptu `AgentScripts/muse1/look.cs`): sonda liczbowa potwierdza u wszystkich pięciu: płomień 0,44–0,47 m w bok od środka głowy, 0,54–0,59 m od twarzy, pięść na chwycie (0,07 m), światło tylko u prowadzącego z `Hood_Leader` i `Mantle_Leader`, u reszty mieszane warianty szaty 0/1. Zrzut `look_cultists_procession_night_v2.png` (19 m, noc): prowadzący czytelny jako szpiczasta sylwetka na tle własnej łuny, za murem płomienie reszty; chusta w tej ciemności nie odcina się, czyta się sam szpic i światło. Zrzut `look_cultists_close_v2.png` się nie udał: gracz po ustawieniu patrzy w mur z bliska i Wyznawców w kadrze nie ma (w pierwszej rundzie procesja doszła do aparatu, zanim powstał zrzut). Wyglądu z 6 m w latarce więc nie widziałem; z bliska szatę ocenia tylko render Blendera. Trzeciej rundy nie robiłem (limit z zadania).
+
 ## Dzielnica Łowców, pakiet AO 1–2 (gpt3, 2026-12-12)
 
 - Blender 5.1, `Tools/blender/props/hunter_quarter.py`. Uruchomienie z `-- preview` daje podglądy Cycles i wypieka poroże na lnie, bez argumentów eksportuje 11 FBX. Trzy LOD na model. Po ponownym imporcie 33 siatek do Blendera test UV nie wykrył nakładania ani wyjść poza 0–1, brak trójkątów zerowych. Poprawione mocowanie poręczy i oczodoły czaszek. Skan juty na wiązaniach i poręczach. Materiały 1K i źródła w ASSETS.md.
@@ -70,12 +77,6 @@
 - **Cudze foldery**: `Scripts/Enemies/EnemyFaction.cs` (`Cultist = 2`) i dwie linie w `EnemyAppearance.cs`, ogłoszone na tablicy. Dźwięk (`Scripts/Audio/CultistAudio.cs`, `Audio/Cultists/`) robi Copilot, nie ruszałem.
 - **Testy**: `Cultists` 10/10; pełny `test` 811/824 (13 cudzych: 4 `AudioConfigTests`, `ChamberDresserTests` w Martwym Lesie), `smoke` 1/1.
 - **Nie sprawdzone w Play**: zawracanie przy prawdziwej bramie, przesunięcie z procesją w regionie, bitwa Łowców z Wyznawcami, zmiana prowadzącego po śmierci, świt.
-
-## Kruki czytelne z dołu (claude23, 2026-12-12, część)
-
-- **Zrobione** (`Scripts/Wildlife/`): nowy rodzaj miejsca `Prop` (wierzch posągu, głazów, stojących pni, leżącego pnia), niskie konary drzew (siedziska od 45 % wysokości, min. 2,5 m), `MinHeight` 1,4 m; niskie miejsca ważone ×3,5, średnie ×1,8; wysokie (>6 m) co najmniej 40 m od siebie w planie i przy lądowaniu (`RavenRules.HighCrowded`); siedzenie bokiem do korytarza (`SeatYaw`, 90 % wysokich ptaków w profilu); częstsze rozglądanie, dziobanie, kiwanie ogonem, otrząsanie skrzydeł i kroki co 3–10 s (0,3–0,6 m); siedzące ptaki do 1,3× większe z odległością. Zasady płoszenia i `GatherOver` bez zmian; koszt na klatkę nie zmieniony w kodzie (nie mierzony).
-- **Testy**: `Wildlife` 32/32 (nowe: niskie stada, rzadkie wysokie, wierzch rekwizytu, profil, `HighCrowded`, wagi, powiększenie).
-- **Otwarte**: w wygenerowanych regionach nie ma niskich murów, a niskich rekwizytów jest kilka na region, więc tylko 1–5 z 34 stad siada do 4,2 m; wymagałoby to nowych rekwizytów/niskich murów (poza `Wildlife`). Nie zrobiono `look_ravens_perched_v2.png` ani pomiaru Play (tryb oszczędny).
 
 ## Pakiet AG — kruki (claude15, 2026-12-12)
 
