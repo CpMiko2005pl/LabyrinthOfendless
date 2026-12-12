@@ -19,11 +19,12 @@ namespace LabyrinthOfEndless.Save
     /// version is refused rather than guessed. Version 2 ends with <see cref="Footer"/>, so a file
     /// cut short (a crash while writing) is refused instead of read as a smaller save. Version 3
     /// adds the stones, flares and chalk in the pockets and the chalk marks on the walls; older
-    /// files read with empty pockets and no marks.
+    /// files read with empty pockets and no marks. Version 4 adds the daily-maze seed (or none)
+    /// so "Kontynuuj" resumes a daily run as a daily run; older files read as normal runs.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         /// <summary>More marks than this in one file is damage, not a save (100 per region).</summary>
         public const int MaxChalkMarks = 100000;
@@ -52,6 +53,8 @@ namespace LabyrinthOfEndless.Save
         public int Stones;
         public int Flares;
         public int Chalk;
+        /// <summary>The day's seed when this run is a daily labyrinth, otherwise null.</summary>
+        public int? DailySeed;
         public readonly List<SavedChalkMark> ChalkMarks = new List<SavedChalkMark>();
 
         public void Write(TextWriter writer)
@@ -83,6 +86,7 @@ namespace LabyrinthOfEndless.Save
                     mark.Shape, mark.Size, mark.Seed));
             }
 
+            writer.WriteLine(DailySeed.HasValue ? "1 " + DailySeed.Value.ToString(culture) : "0");
             writer.WriteLine(Footer);
         }
 
@@ -165,6 +169,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 4 && !ReadDaily(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -174,6 +183,27 @@ namespace LabyrinthOfEndless.Save
 
             save = loaded;
             return true;
+        }
+
+        private static bool ReadDaily(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] daily))
+            {
+                return false;
+            }
+
+            if (daily.Length == 1 && daily[0] == "0")
+            {
+                return true;
+            }
+
+            if (daily.Length == 2 && daily[0] == "1" && int.TryParse(daily[1], NumberStyles.Integer, culture, out int seed))
+            {
+                loaded.DailySeed = seed;
+                return true;
+            }
+
+            return false;
         }
 
         private static bool ReadThrowables(TextReader reader, GameSave loaded, CultureInfo culture)

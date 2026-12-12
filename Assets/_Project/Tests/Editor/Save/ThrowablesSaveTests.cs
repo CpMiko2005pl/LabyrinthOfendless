@@ -72,13 +72,32 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 2";
             // Version 2 had no pockets line and no marks count before the footer.
-            lines.RemoveRange(lines.Count - 3, 2);
+            lines.RemoveRange(lines.Count - 4, 3);
             File.WriteAllLines(_path, lines);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);
             Assert.That(loaded.Bandages, Is.EqualTo(1));
             Assert.That(loaded.Stones + loaded.Flares + loaded.Chalk, Is.EqualTo(0));
             Assert.That(loaded.ChalkMarks, Is.Empty);
+        }
+
+        [Test]
+        public void ADailyRun_KeepsItsSeed_AndOlderSavesReadAsNormal()
+        {
+            GameSaveFile.Write(_path, new GameSave { Seed = 20261212, DailySeed = 20261212 });
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave daily), Is.True);
+            Assert.That(daily.DailySeed, Is.EqualTo(20261212));
+
+            GameSaveFile.Write(_path, new GameSave { Seed = 8 });
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave normal), Is.True);
+            Assert.That(normal.DailySeed, Is.Null);
+
+            var lines = new List<string>(File.ReadAllLines(_path));
+            lines[0] = "LOE-SAVE 3";
+            lines.RemoveAt(lines.Count - 2);
+            File.WriteAllLines(_path, lines);
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave old), Is.True);
+            Assert.That(old.DailySeed, Is.Null);
         }
 
         [Test]

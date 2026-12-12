@@ -37,6 +37,7 @@ namespace LabyrinthOfEndless.Save
             MainMenu.HasSave = () => GameSaveFile.Probe(GameSaveFile.DefaultPath) == SaveFileState.Readable;
             MainMenu.SaveDamaged = () => GameSaveFile.Probe(GameSaveFile.DefaultPath) == SaveFileState.Damaged;
             MainMenu.ContinueGame = Continue;
+            MainMenu.ContinuedDailySeed = () => s_pending?.DailySeed;
             PlayerSupplies.FieldCreated -= HideoutCheckpoint.OnLootFieldCreated;
             PlayerSupplies.FieldCreated += HideoutCheckpoint.OnLootFieldCreated;
             WorldEvents.Unsubscribe(OnWorldReady);

@@ -57,6 +57,7 @@ namespace LabyrinthOfEndless.Save
             save.Z = absolute.z;
             save.Yaw = player.transform.eulerAngles.y;
             save.HideoutId = hideoutId;
+            save.DailySeed = RunMode.DailySeed;
             save.Health = player.Health.Current;
 
             PistolAmmo ammo = PistolController.Instance != null ? PistolController.Instance.Ammo : null;
