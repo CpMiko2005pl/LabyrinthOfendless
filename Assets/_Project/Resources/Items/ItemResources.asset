@@ -27,4 +27,4 @@ MonoBehaviour:
   _flareFlame: {fileID: 2100000, guid: bdb49c3126d0d7c439badb82e0c196e7, type: 2}
   _flareSparks: {fileID: 2100000, guid: 0bf8228bdc0f7a349a031c941280fa91, type: 2}
   _flareSmoke: {fileID: 2100000, guid: fbb5ee2648da36c41af5816aec026b60, type: 2}
-  _chalk: {fileID: 0}
+  _chalk: {fileID: 2100000, guid: 1658fef67f68e404b98e0af42eabc58d, type: 2}

@@ -40,7 +40,7 @@ namespace LabyrinthOfEndless.Items
         /// <summary>Shapes of the atlas T_ChalkMarks, tiles 0-5 (6 and 7 are blank).</summary>
         public const int ShapeCount = 6;
 
-        private static readonly string[] s_names = { "strzałka", "zakręt", "w obie strony", "nie tędy", "krzyżyk", "kółko" };
+        private static readonly string[] s_names = { "strzałka", "zakręt", "podwójna strzałka", "nie tędy", "krzyżyk", "byłem tu" };
 
         private readonly Dictionary<Vector2Int, List<ChalkMark>> _regions = new Dictionary<Vector2Int, List<ChalkMark>>();
 
