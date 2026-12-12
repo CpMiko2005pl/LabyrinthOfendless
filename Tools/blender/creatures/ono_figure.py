@@ -483,11 +483,11 @@ def source_material():
     # Water: broad streaks and thin drips, from the head and shoulders down.
     from_top = N.ramp(z, 0.7, 2.3)
     # Runs of water are the ridges of stretched noise: long, narrow, wandering a little.
-    streak = N.ramp(N.ridge(N.noise(pos, (7.0, 7.0, 0.42), detail=2, distortion=0.12)), 0.84, 0.96)
-    drips = N.ramp(N.ridge(N.noise(pos, (42.0, 42.0, 0.9), detail=1)), 0.9, 0.975)
+    streak = N.ramp(N.ridge(N.noise(pos, (7.0, 7.0, 0.42), detail=2, distortion=0.12)), 0.948, 0.995)
+    drips = N.ramp(N.ridge(N.noise(pos, (42.0, 42.0, 0.9), detail=1)), 0.975, 0.998)
     wet_amount = N.math("ADD", N.math("MULTIPLY", from_top, 0.43), 0.57)
     wet = N.math("MAXIMUM", N.math("MULTIPLY", streak, wet_amount), N.math("MULTIPLY", drips, from_top))
-    wet = N.math("MAXIMUM", wet, N.math("MULTIPLY", up, N.math("MULTIPLY", from_top, 0.8)))
+    wet = N.math("MAXIMUM", wet, N.math("MULTIPLY", up, N.math("MULTIPLY", from_top, 0.52)))
     wet = N.math("MULTIPLY", wet, N.ramp(z, 0.25, 0.6), clamp=True)
 
     # Hem: dark wet mud along the ground, paler dried dirt above it, both with ragged edges.
@@ -508,10 +508,10 @@ def source_material():
     col = N.mixc(col, (0.034, 0.027, 0.02), mud)
     col = N.mixc(col, (0.0004, 0.0004, 0.0004), inner)
 
-    rough = N.math("ADD", N.math("MULTIPLY", grain, 0.12), 0.8)
-    rough = N.mix(rough, 0.22, wet)
+    rough = N.math("ADD", N.math("MULTIPLY", grain, 0.05), 0.963)
+    rough = N.mix(rough, 0.46, wet)
     rough = N.mix(rough, 0.95, N.math("MULTIPLY", dirt, N.math("SUBTRACT", 1.0, mud)))
-    rough = N.mix(rough, 0.5, mud)
+    rough = N.mix(rough, 0.84, mud)
     rough = N.mix(rough, 0.95, inner)
 
     # Bump: grain, plus the raised lips of drips and streaks.

@@ -57,7 +57,7 @@ Material:
     - _WetDarkening: 0.55
     - _WetSmoothness: 0.65
     m_Colors:
-    - _Calibration: {r: 0.02851851, g: 0, b: 0, a: 0}
+    - _Calibration: {r: 0.030829603, g: 0, b: 0, a: 0}
     - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
     - _MossAverage: {r: 0.034, g: 0.082, b: 0.009, a: 0}
     - _MossColor: {r: 0.23999995, g: 0.30999997, b: 0.14999998, a: 1}
