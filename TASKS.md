@@ -41,8 +41,8 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 - **Claude:** Poprawki wyglądu 2a, powierzchnie (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). Podagent Fable 5.2 stanął na limicie, dokańcza druga sesja Claude (Opus 5.5). Stan:
   - [x] ziemia pod trawą w ogrodach (84221fa)
   - [x] zagłębiona niecka cysterny ze stopniami, `Core.WorldWater` (f3981db); 233 testy Maze przechodzą, zrzutu z gry jeszcze nikt nie oglądał
-  - [ ] kamienna oprawa bram z łukiem (w trakcie)
-  - [ ] bluszcz z bliska
+  - [x] kamienna oprawa bram z łukiem (8ae5784): półkolisty łuk od wysokości otworu (6 m, prześwit bez zmian) do 8 m, imposty, pierścień klińców, klucz, kolebka przez mur; zrzuty `Screenshots/look_gate_arch1.png` i `look_gate_arch2.png`
+  - [ ] bluszcz z bliska (w trakcie)
 
 ## Do zrobienia
 
