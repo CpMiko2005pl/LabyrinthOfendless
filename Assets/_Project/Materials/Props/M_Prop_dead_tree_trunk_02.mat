@@ -31,6 +31,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 6e9311ca35e508841a61aa4a2f57c2e0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _MossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _NormalMap:
         m_Texture: {fileID: 2800000, guid: a1b18a2c8ca4a5a4f90f4f3d49d51aba, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -43,15 +47,18 @@ Material:
     - _NormalStrength: 1
     - _OcclusionStrength: 1
     - _Porosity: 0.9
+    - _Rubble: 0
     - _Saturation: 0.32
     - _SkyOcclusionFloor: 0.36
     - _Smoothness: 0.6
+    - _TriplanarTile: 3
     - _Variation: 0.12
     - _WetDarkening: 0.6
     - _WetSmoothness: 0.42
     m_Colors:
     - _Calibration: {r: 0.10348299, g: 0, b: 0, a: 0}
     - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
+    - _MossAverage: {r: 0.034, g: 0.082, b: 0.009, a: 0}
     - _MossColor: {r: 0.24, g: 0.31, b: 0.15, a: 1}
     - _Tint: {r: 0.31, g: 0.295, b: 0.27, a: 1}
   m_BuildTextureStacks: []

@@ -110,10 +110,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         // ---- Generated from code ----
 
-        /// <summary>A block fallen from a wall: an irregular box or wedge drawn with the wall material.</summary>
+        /// <summary>
+        /// A block fallen from a wall: one of the modelled pieces of masonry (Models/Props/rubble),
+        /// turned and stretched to the planned box and merged with the other blocks of its fragment.
+        /// </summary>
         RubbleBlock = 64,
 
         /// <summary>A standing, leafless tree.</summary>
         DeadTree = 65,
+
+        /// <summary>A drum of a fallen column, lying along its x axis; merged like the rubble blocks.</summary>
+        RubbleDrum = 66,
     }
 }

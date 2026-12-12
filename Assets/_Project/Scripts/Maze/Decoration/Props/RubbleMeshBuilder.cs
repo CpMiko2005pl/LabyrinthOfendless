@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using LabyrinthOfEndless.Maze.Generation;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -6,33 +7,101 @@ using UnityEngine.Rendering;
 namespace LabyrinthOfEndless.Maze.Decoration.Props
 {
     /// <summary>
-    /// Builds the fallen wall blocks of one fragment as a single mesh for the wall material:
-    /// each block is a box with chamfered edges, its corners pulled in a little at random and
-    /// now and then one top edge broken off into a wedge. The block stays inside the size the
-    /// planner gave it, so its footprint and collider still enclose it.
+    /// Merges fallen masonry into one mesh per group of blocks, at two levels of detail. Each
+    /// planned block (or column drum, or chip) becomes one of the modelled pieces of the prop
+    /// set (<see cref="RubblePiece"/>, Tools/blender/props/rubble.py): the piece whose
+    /// proportions, turned onto any of its sides, fit the planned box best (with a little
+    /// choice left to the block's seed), stretched to fill the box exactly, so the planned
+    /// footprint and collider still enclose it.
     /// <para>
-    /// The vertex colours follow the wall mesh (FragmentMeshBuilder): r = sky openness at the
-    /// block, g = a random tint, b = the moss noise, a = metres below the block's top / 16, so
-    /// the wall shader puts moss on the tops and dirt streaks down the sides.
+    /// The vertex colours feed Labyrinth/Prop with the _RUBBLE keyword: r = ambient occlusion
+    /// baked into the piece (crevices), g = convexity (worn arrises), b = sky openness where the
+    /// block lies, a = a random value per block (texture offset, brightness, moss).
     /// </para>
     /// </summary>
     public sealed class RubbleMeshBuilder
     {
-        /// <summary>Width of the chamfer along every edge, metres.</summary>
-        public const float Bevel = 0.05f;
+        /// <summary>Blocks whose longest side is shorter than this become chips, metres.</summary>
+        public const float ChipSize = 0.45f;
 
-        private const float TopDepthRange = 16f;
+        /// <summary>Pieces whose fit is within this much of the best one may be chosen by the seed.</summary>
+        public const float FitSlack = 0.35f;
 
-        private VegetationField _field;
-        private readonly List<Vector3> _vertices = new List<Vector3>(4096);
-        private readonly List<Vector3> _normals = new List<Vector3>(4096);
-        private readonly List<Color32> _colors = new List<Color32>(4096);
-        private readonly List<int> _indices = new List<int>(8192);
-        private readonly Vector3[] _corners = new Vector3[8];
-
-        public RubbleMeshBuilder(VegetationField field)
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Vertex
         {
-            _field = field;
+            public Vector3 Position;
+            public Vector3 Normal;
+            public Color32 Color;
+        }
+
+        private sealed class Source
+        {
+            public RubbleShape Shape;
+            public Vector3 Centre;
+            public Vector3 Size;
+            public Vector3[][] Positions = new Vector3[2][];
+            public Vector3[][] Normals = new Vector3[2][];
+            public Color32[][] Colors = new Color32[2][];
+            public int[][] Indices = new int[2][];
+        }
+
+        private sealed class Level
+        {
+            public readonly List<Vertex> Vertices = new List<Vertex>(16384);
+            public readonly List<int> Indices = new List<int>(32768);
+            public Vector3 Min;
+            public Vector3 Max;
+
+            public void Clear()
+            {
+                Vertices.Clear();
+                Indices.Clear();
+                Min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                Max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+            }
+        }
+
+        // Turns that put each side of a piece up, each with the long side along x or z.
+        private static readonly Quaternion[] s_turns =
+        {
+            Quaternion.identity,
+            Quaternion.Euler(0f, 90f, 0f),
+            Quaternion.Euler(0f, 0f, 90f),
+            Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(0f, 0f, 90f),
+            Quaternion.Euler(90f, 0f, 0f),
+            Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(90f, 0f, 0f),
+        };
+
+        private static readonly VertexAttributeDescriptor[] s_layout =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+        };
+
+        private readonly Source[] _sources;
+        private readonly Level[] _levels = { new Level(), new Level() };
+        private readonly int[] _candidates = new int[64];
+        private readonly float[] _scores = new float[64];
+        private VegetationField _field;
+
+        public RubbleMeshBuilder(RubblePiece[] pieces)
+        {
+            var sources = new List<Source>(pieces != null ? pieces.Length : 0);
+            if (pieces != null)
+            {
+                foreach (RubblePiece piece in pieces)
+                {
+                    if (piece != null && piece.IsValid)
+                    {
+                        sources.Add(Read(piece));
+                    }
+                }
+            }
+
+            _sources = sources.ToArray();
+            Clear();
         }
 
         /// <summary>The field of the region the next blocks lie in; set it before <see cref="Add"/>.</summary>
@@ -44,211 +113,291 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         public int BlockCount { get; private set; }
 
+        /// <summary>Vertices of the detailed level so far.</summary>
+        public int VertexCount => _levels[0].Vertices.Count;
+
+        public int TriangleCount => _levels[0].Indices.Count / 3;
+
+        public int CoarseTriangleCount => _levels[1].Indices.Count / 3;
+
+        /// <summary>True when the prop set brought at least one piece.</summary>
+        public bool HasPieces => _sources.Length > 0;
+
         public void Clear()
         {
-            _vertices.Clear();
-            _normals.Clear();
-            _colors.Clear();
-            _indices.Clear();
+            _levels[0].Clear();
+            _levels[1].Clear();
             BlockCount = 0;
         }
 
-        /// <summary>Adds one block. <paramref name="origin"/> is the region position of the mesh's origin.</summary>
-        public void Add(in PropPlacement block, Vector3 origin)
+        /// <summary>
+        /// Adds one block and returns how many vertices it added at both levels together.
+        /// <paramref name="origin"/> is the region position of the mesh's origin.
+        /// </summary>
+        public int Add(in PropPlacement block, Vector3 origin)
         {
-            Vector3 half = block.Size * 0.5f;
-            var rng = new MazeRandom(unchecked((int)block.Seed), 0x52554242);
-
-            // Corners pulled in by up to 12 %, and sometimes a wedge: one top edge broken off.
-            int wedgeEdge = rng.Chance(0.35f) ? rng.Range(0, 4) : -1;
-            float wedgeDrop = 0.25f + 0.3f * rng.NextFloat();
-            for (int i = 0; i < 8; i++)
+            if (_sources.Length == 0)
             {
-                float sx = (i & 1) == 0 ? -1f : 1f;
-                float sy = (i & 2) == 0 ? -1f : 1f;
-                float sz = (i & 4) == 0 ? -1f : 1f;
-                var corner = new Vector3(
-                    sx * half.x * (1f - 0.12f * rng.NextFloat()),
-                    sy * half.y * (1f - 0.12f * rng.NextFloat()),
-                    sz * half.z * (1f - 0.12f * rng.NextFloat()));
-
-                bool onWedge = sy > 0f && wedgeEdge >= 0 && (wedgeEdge == 0 ? sx < 0f : wedgeEdge == 1 ? sx > 0f : wedgeEdge == 2 ? sz < 0f : sz > 0f);
-                if (onWedge)
-                {
-                    corner.y -= 2f * half.y * wedgeDrop;
-                }
-
-                _corners[i] = corner;
+                return 0;
             }
 
+            int piece = Choose(block, out Quaternion turn);
+            Source source = _sources[piece];
+
+            // The piece turned onto the chosen side, then stretched to the planned box.
+            Vector3 turned = Abs(turn * source.Size);
+            Vector3 size = block.Size;
+            var scale = new Vector3(size.x / Mathf.Max(turned.x, 0.01f), size.y / Mathf.Max(turned.y, 0.01f), size.z / Mathf.Max(turned.z, 0.01f));
             Vector3 centre = block.Position - origin;
-            float top = block.Top;
-            float openness = _field.GroundOpenness(block.Position.x, block.Position.z);
-            byte tint = (byte)rng.Range(0, 256);
-            var bevel = new Vector3(Bevel / Mathf.Max(half.x, 0.05f), Bevel / Mathf.Max(half.y, 0.05f), Bevel / Mathf.Max(half.z, 0.05f));
-            bevel = Vector3.Min(bevel, new Vector3(0.45f, 0.45f, 0.45f));
+            Matrix4x4 place = Matrix4x4.TRS(centre, block.Rotation, scale) * Matrix4x4.Rotate(turn) * Matrix4x4.Translate(-source.Centre);
+            Matrix4x4 bend = Matrix4x4.TRS(Vector3.zero, block.Rotation, new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z)) * Matrix4x4.Rotate(turn);
 
-            int start = _vertices.Count;
+            float openness = _field != null ? _field.GroundOpenness(block.Position.x, block.Position.z) : 1f;
+            byte open = (byte)Mathf.RoundToInt(Mathf.Clamp01(openness) * 255f);
+            byte random = (byte)((block.Seed >> 8) & 0xFF);
 
-            // The six faces.
-            for (int axis = 0; axis < 3; axis++)
+            int added = 0;
+            for (int l = 0; l < 2; l++)
             {
-                for (int s = -1; s <= 1; s += 2)
+                Level level = _levels[l];
+                Vector3[] positions = source.Positions[l];
+                Vector3[] normals = source.Normals[l];
+                Color32[] colors = source.Colors[l];
+                int[] indices = source.Indices[l];
+                int start = level.Vertices.Count;
+                Vector3 min = level.Min;
+                Vector3 max = level.Max;
+                for (int i = 0; i < positions.Length; i++)
                 {
-                    Vector3 a = FacePoint(axis, s, -1, -1, bevel);
-                    Vector3 b = FacePoint(axis, s, 1, -1, bevel);
-                    Vector3 c = FacePoint(axis, s, 1, 1, bevel);
-                    Vector3 d = FacePoint(axis, s, -1, 1, bevel);
-                    Quad(a, b, c, d);
-                }
-            }
-
-            // The twelve chamfers between two faces.
-            for (int a = 0; a < 3; a++)
-            {
-                for (int b = a + 1; b < 3; b++)
-                {
-                    int c = 3 - a - b;
-                    for (int sa = -1; sa <= 1; sa += 2)
+                    Vector3 p = place.MultiplyPoint3x4(positions[i]);
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
+                    Color32 c = colors[i];
+                    level.Vertices.Add(new Vertex
                     {
-                        for (int sb = -1; sb <= 1; sb += 2)
-                        {
-                            Vector3 p0 = EdgePoint(a, sa, b, sb, c, -1, bevel, true);
-                            Vector3 p1 = EdgePoint(a, sa, b, sb, c, 1, bevel, true);
-                            Vector3 p2 = EdgePoint(a, sa, b, sb, c, 1, bevel, false);
-                            Vector3 p3 = EdgePoint(a, sa, b, sb, c, -1, bevel, false);
-                            Quad(p0, p1, p2, p3);
-                        }
-                    }
+                        Position = p,
+                        Normal = bend.MultiplyVector(normals[i]).normalized,
+                        Color = new Color32(c.r, c.g, open, random),
+                    });
                 }
-            }
 
-            // The eight corner triangles.
-            for (int i = 0; i < 8; i++)
-            {
-                var s = new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f);
-                Vector3 x = new Vector3(s.x, s.y * (1f - bevel.y), s.z * (1f - bevel.z));
-                Vector3 y = new Vector3(s.x * (1f - bevel.x), s.y, s.z * (1f - bevel.z));
-                Vector3 z = new Vector3(s.x * (1f - bevel.x), s.y * (1f - bevel.y), s.z);
-                Triangle(x, y, z);
-            }
-
-            // Into the fragment's space, with flat normals facing out and the wall's vertex data.
-            for (int i = start; i < _vertices.Count; i += 3)
-            {
-                Vector3 a = centre + block.Rotation * _vertices[i];
-                Vector3 b = centre + block.Rotation * _vertices[i + 1];
-                Vector3 c = centre + block.Rotation * _vertices[i + 2];
-                Vector3 normal = Vector3.Cross(b - a, c - a);
-                if (Vector3.Dot(normal, (a + b + c) / 3f - centre) < 0f)
+                level.Min = min;
+                level.Max = max;
+                for (int i = 0; i < indices.Length; i++)
                 {
-                    (b, c) = (c, b);
-                    normal = -normal;
+                    level.Indices.Add(start + indices[i]);
                 }
 
-                normal = normal.sqrMagnitude > 1e-12f ? normal.normalized : Vector3.up;
-                _vertices[i] = a;
-                _vertices[i + 1] = b;
-                _vertices[i + 2] = c;
-                for (int k = 0; k < 3; k++)
-                {
-                    Vector3 local = _vertices[i + k];
-                    Vector3 region = local + origin;
-                    _normals.Add(normal);
-                    _colors.Add(new Color32(
-                        ToByte(openness),
-                        tint,
-                        ToByte(_field.Moss(region.x, region.y, region.z)),
-                        ToByte((top - region.y) / TopDepthRange)));
-                    _indices.Add(i + k);
-                }
+                added += positions.Length;
             }
 
             BlockCount++;
+            return added;
         }
 
-        /// <summary>Writes what was added into a mesh, or returns false when nothing was.</summary>
-        public bool ApplyTo(Mesh mesh)
+        /// <summary>
+        /// The piece for a planned block and the turn that puts it on the side that fits the
+        /// box best; among the pieces that fit nearly as well the block's seed decides.
+        /// </summary>
+        public int Choose(in PropPlacement block, out Quaternion turn)
         {
-            if (_vertices.Count == 0)
+            Vector3 size = block.Size;
+            RubbleShape wanted = block.Kind == PropKind.RubbleDrum ? RubbleShape.Drum
+                : Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < ChipSize ? RubbleShape.Chip : RubbleShape.Block;
+            if (!HasShape(wanted))
+            {
+                wanted = RubbleShape.Block;
+            }
+
+            int count = 0;
+            float best = float.MaxValue;
+            for (int p = 0; p < _sources.Length && count < _candidates.Length; p++)
+            {
+                Source source = _sources[p];
+                if (source.Shape != wanted)
+                {
+                    continue;
+                }
+
+                // A drum keeps its axis along the box's x.
+                int turns = wanted == RubbleShape.Drum ? 1 : s_turns.Length;
+                for (int t = 0; t < turns && count < _candidates.Length; t++)
+                {
+                    float score = Misfit(Abs(s_turns[t] * source.Size), size);
+                    _candidates[count] = p * 8 + t;
+                    _scores[count] = score;
+                    best = Mathf.Min(best, score);
+                    count++;
+                }
+            }
+
+            int fitting = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (_scores[i] <= best + FitSlack)
+                {
+                    _candidates[fitting++] = _candidates[i];
+                }
+            }
+
+            int pick = _candidates[(int)(block.Seed % (uint)Mathf.Max(1, fitting))];
+            turn = s_turns[pick % 8];
+
+            // Upside down or end for end now and then: the broken faces do not all look one way.
+            if ((block.Seed & 0x10000u) != 0)
+            {
+                turn = Quaternion.Euler(0f, 180f, 0f) * turn;
+            }
+
+            if (wanted != RubbleShape.Drum && (block.Seed & 0x20000u) != 0)
+            {
+                turn = Quaternion.Euler(180f, 0f, 0f) * turn;
+            }
+
+            return pick / 8;
+        }
+
+        /// <summary>Writes both levels into the meshes, or returns false when nothing was added.</summary>
+        public bool ApplyTo(Mesh detailed, Mesh coarse, out Bounds bounds)
+        {
+            bounds = default;
+            if (BlockCount == 0)
             {
                 return false;
             }
 
-            mesh.Clear();
-            mesh.indexFormat = _vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            mesh.SetVertices(_vertices);
-            mesh.SetNormals(_normals);
-            mesh.SetColors(_colors);
-            mesh.SetTriangles(_indices, 0, true);
+            Write(_levels[0], detailed);
+            Write(_levels[1], coarse);
+            bounds = new Bounds((_levels[0].Min + _levels[0].Max) * 0.5f, _levels[0].Max - _levels[0].Min);
             return true;
         }
 
-        public int TriangleCount => _indices.Count / 3;
-
-        // A point of the unit box's face (axis, side) at (u, v) on the two other axes, pulled
-        // in by the chamfer, then into the deformed block.
-        private Vector3 FacePoint(int axis, int side, int u, int v, Vector3 bevel)
+        /// <summary>The shape of the piece <see cref="Choose"/> returned.</summary>
+        public RubbleShape ShapeOf(int piece)
         {
-            var p = new Vector3();
-            int b = (axis + 1) % 3;
-            int c = (axis + 2) % 3;
-            p[axis] = side;
-            p[b] = u * (1f - bevel[b]);
-            p[c] = v * (1f - bevel[c]);
-            return p;
+            return _sources[piece].Shape;
         }
 
-        private static Vector3 EdgePoint(int a, int sa, int b, int sb, int c, int sc, Vector3 bevel, bool onFaceA)
+        private static void Write(Level level, Mesh mesh)
         {
-            var p = new Vector3();
-            p[c] = sc * (1f - bevel[c]);
-            if (onFaceA)
+            int vertices = level.Vertices.Count;
+            int indices = level.Indices.Count;
+            mesh.Clear();
+            mesh.SetVertexBufferParams(vertices, s_layout);
+            mesh.SetVertexBufferData(level.Vertices, 0, 0, vertices, 0, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds);
+            IndexFormat format = vertices > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetIndexBufferParams(indices, format);
+            if (format == IndexFormat.UInt32)
             {
-                p[a] = sa;
-                p[b] = sb * (1f - bevel[b]);
+                mesh.SetIndexBufferData(level.Indices, 0, 0, indices, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds);
             }
             else
             {
-                p[a] = sa * (1f - bevel[a]);
-                p[b] = sb;
+                WriteShortIndices(level.Indices, mesh);
             }
 
-            return p;
+            var bounds = new Bounds((level.Min + level.Max) * 0.5f, level.Max - level.Min);
+            mesh.subMeshCount = 1;
+            mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices) { bounds = bounds, vertexCount = vertices },
+                MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds);
+            mesh.bounds = bounds;
         }
 
-        private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        private static ushort[] s_shortIndices = new ushort[0];
+
+        private static void WriteShortIndices(List<int> source, Mesh mesh)
         {
-            Triangle(a, b, c);
-            Triangle(a, c, d);
+            int count = source.Count;
+            if (s_shortIndices.Length < count)
+            {
+                s_shortIndices = new ushort[Mathf.NextPowerOfTwo(count)];
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                s_shortIndices[i] = (ushort)source[i];
+            }
+
+            mesh.SetIndexBufferData(s_shortIndices, 0, 0, count, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds);
         }
 
-        // Unit-box points go through the trilinear map of the eight corners; the winding is
-        // settled later from the block's centre.
-        private void Triangle(Vector3 a, Vector3 b, Vector3 c)
+        private bool HasShape(RubbleShape shape)
         {
-            _vertices.Add(Deform(a));
-            _vertices.Add(Deform(b));
-            _vertices.Add(Deform(c));
+            for (int i = 0; i < _sources.Length; i++)
+            {
+                if (_sources[i].Shape == shape)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
-        private Vector3 Deform(Vector3 p)
+        // How far the stretch to the box is from a uniform scale: the sum of the logarithms of
+        // each axis's stretch over their geometric mean. 0 for a perfect fit.
+        private static float Misfit(Vector3 piece, Vector3 box)
         {
-            float tx = (p.x + 1f) * 0.5f;
-            float ty = (p.y + 1f) * 0.5f;
-            float tz = (p.z + 1f) * 0.5f;
-            Vector3 x00 = Vector3.Lerp(_corners[0], _corners[1], tx);
-            Vector3 x10 = Vector3.Lerp(_corners[2], _corners[3], tx);
-            Vector3 x01 = Vector3.Lerp(_corners[4], _corners[5], tx);
-            Vector3 x11 = Vector3.Lerp(_corners[6], _corners[7], tx);
-            Vector3 y0 = Vector3.Lerp(x00, x10, ty);
-            Vector3 y1 = Vector3.Lerp(x01, x11, ty);
-            return Vector3.Lerp(y0, y1, tz);
+            float sx = Mathf.Log(box.x / Mathf.Max(piece.x, 0.01f));
+            float sy = Mathf.Log(box.y / Mathf.Max(piece.y, 0.01f));
+            float sz = Mathf.Log(box.z / Mathf.Max(piece.z, 0.01f));
+            float mean = (sx + sy + sz) / 3f;
+            return Mathf.Abs(sx - mean) + Mathf.Abs(sy - mean) + Mathf.Abs(sz - mean);
         }
 
-        private static byte ToByte(float value)
+        private static Vector3 Abs(Vector3 v)
         {
-            return (byte)Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
+            return new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+        }
+
+        private static Source Read(RubblePiece piece)
+        {
+            var source = new Source { Shape = piece.Shape, Centre = piece.Bounds.center, Size = piece.Bounds.size };
+            Matrix4x4 matrix = piece.Matrix;
+            Matrix4x4 normalMatrix = matrix.inverse.transpose;
+            for (int l = 0; l < 2; l++)
+            {
+                Mesh mesh = l == 0 ? piece.Detailed : piece.Coarse;
+                Vector3[] positions = mesh.vertices;
+                Vector3[] normals = mesh.normals;
+                Color32[] colors = mesh.colors32;
+                if (normals == null || normals.Length != positions.Length)
+                {
+                    normals = new Vector3[positions.Length];
+                }
+
+                for (int i = 0; i < positions.Length; i++)
+                {
+                    positions[i] = matrix.MultiplyPoint3x4(positions[i]);
+                    normals[i] = normals[i] == Vector3.zero ? Vector3.up : normalMatrix.MultiplyVector(normals[i]).normalized;
+                }
+
+                if (colors == null || colors.Length != positions.Length)
+                {
+                    colors = new Color32[positions.Length];
+                    for (int i = 0; i < colors.Length; i++)
+                    {
+                        colors[i] = new Color32(255, 128, 255, 255);
+                    }
+                }
+
+                // The file's handedness may flip the winding once the matrix mirrors an axis.
+                int[] indices = mesh.triangles;
+                if (matrix.determinant < 0f)
+                {
+                    for (int i = 0; i < indices.Length; i += 3)
+                    {
+                        (indices[i + 1], indices[i + 2]) = (indices[i + 2], indices[i + 1]);
+                    }
+                }
+
+                source.Positions[l] = positions;
+                source.Normals[l] = normals;
+                source.Colors[l] = colors;
+                source.Indices[l] = indices;
+            }
+
+            return source;
         }
     }
 }

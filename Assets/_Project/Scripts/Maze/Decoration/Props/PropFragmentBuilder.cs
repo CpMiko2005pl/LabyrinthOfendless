@@ -37,7 +37,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         // Logs in an iron basket: the pit's logs at this scale.
         private const float BrazierLogScale = 0.5f;
-        private const int RubbleBlocksPerStep = 8;
+
+        // Rubble is merged into meshes of at most this many blocks, a step adds blocks until
+        // it has copied about this many vertices, and the upload of a finished mesh is a step
+        // of its own.
+        public const int RubbleBlocksPerMesh = 24;
+        public const int RubbleVerticesPerStep = 6000;
+
+        // The merged rubble shows its detailed level up to this far beyond its middle and its
+        // coarse level up to the second distance, metres.
+        private const float RubbleDetailReach = 30f;
+        private const float RubbleCullReach = 150f;
+
+        // Screen height of an object one metre high at one metre, for the 70 degree view.
+        private const float ScreenHeightPerMetre = 1f / 1.4f;
 
         // The water in a well, in the well's own frame: the bore is 0.45-0.48 m wide at every
         // height, so a disc a little wider runs into the stone all round.
@@ -50,9 +63,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private static readonly string[] s_kindNames = new string[KeyCount];
 
         private readonly PropSet _set;
-        private readonly Material _wallMaterial;
         private readonly Transform _poolRoot;
-        private readonly RubbleMeshBuilder _rubble = new RubbleMeshBuilder(null);
+        private readonly RubbleMeshBuilder _rubble;
+        private readonly LOD[] _rubbleLods = new LOD[2];
         private readonly DeadTreeMeshBuilder _trees = new DeadTreeMeshBuilder();
         private readonly List<Mesh> _ownedMeshes = new List<Mesh>();
         private readonly List<Renderer> _renderers = new List<Renderer>(16);
@@ -75,6 +88,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private int _step;
         private int _rubbleCursor;
 
+        /// <param name="wallMaterial">Unused since the rubble has its own material in the prop set; kept for callers.</param>
         /// <param name="poolRoot">
         /// An inactive object that holds the pieces nobody needs at the moment; null makes one
         /// that belongs to no parent.
@@ -82,7 +96,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         public PropFragmentBuilder(PropSet set, Material wallMaterial, Transform poolRoot = null)
         {
             _set = set;
-            _wallMaterial = wallMaterial;
+            _rubble = new RubbleMeshBuilder(set != null ? set.RubblePieces : null);
             if (poolRoot == null)
             {
                 var pool = new GameObject("Prop Pool");
@@ -158,13 +172,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             _plan = plan;
             _field = field;
-            _rubble.Field = field;
             _origin = plan.Region.GetFragmentOrigin(coordinates.x, coordinates.y);
             _props = plan.GetFragmentProps(coordinates.x, coordinates.y);
             _poolIndices = plan.GetFragmentPools(coordinates.x, coordinates.y);
             _step = -1;
             _rubbleCursor = 0;
             _rubble.Clear();
+            _rubble.Field = field;
 
             PropFragment part;
             if (_freeParts.Count > 0)
@@ -207,7 +221,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             while (_step < _props.Count)
             {
                 PropPlacement prop = _plan.Props[_props[_step++]];
-                if (prop.Kind == PropKind.RubbleBlock)
+                if (PropCatalog.IsRubble(prop.Kind))
                 {
                     continue;
                 }
@@ -255,7 +269,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             PropFragment part = Begin(plan, field, Vector2Int.zero, _poolRoot);
             foreach (PropKind kind in (PropKind[])System.Enum.GetValues(typeof(PropKind)))
             {
-                if (kind == PropKind.RubbleBlock)
+                if (PropCatalog.IsRubble(kind))
                 {
                     continue;
                 }
@@ -361,6 +375,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                         DestroyObject(instance.OwnedMesh);
                         instance.OwnedMesh = null;
                     }
+
+                    if (instance != null && instance.OwnedLowMesh != null)
+                    {
+                        DestroyObject(instance.OwnedLowMesh);
+                        instance.OwnedLowMesh = null;
+                    }
                 }
             }
 
@@ -444,61 +464,110 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         // ---- Rubble ----
 
-        // A few blocks per step: a ruin holds hundreds, and each is a small mesh of its own
-        // with moss noise at every corner. Returns true once the rubble mesh is complete.
+        // The fallen masonry of the fragment, merged into meshes of a few dozen blocks. A step
+        // copies the pieces of some blocks (and gives the solid ones their colliders); when a
+        // mesh is full, or the fragment has no more blocks, the next step uploads it. Returns
+        // true once all the rubble of the fragment stands.
         private bool BuildRubble()
         {
-            int budget = RubbleBlocksPerStep;
-            while (_rubbleCursor < _props.Count && budget > 0)
+            SkipToRubble();
+            bool more = _rubbleCursor < _props.Count;
+            if (_rubble.BlockCount > 0 && (!more || _rubble.BlockCount >= RubbleBlocksPerMesh))
             {
-                PropPlacement block = _plan.Props[_props[_rubbleCursor++]];
-                if (block.Kind != PropKind.RubbleBlock)
-                {
-                    continue;
-                }
-
-                budget--;
-                _rubble.Add(block, _origin);
-                CountProp();
-                if (!block.Solid)
-                {
-                    continue;
-                }
-
-                PropInstance piece = Acquire(BlockKey, "Block", block.Position - _origin, block.Rotation, out bool created);
-                if (created)
-                {
-                    AddBox(piece, Vector3.zero, Vector3.one);
-                }
-
-                var size = new Vector3(block.Size.x * 0.92f, block.Size.y * 0.92f, block.Size.z * 0.92f);
-                piece.Box.size = size;
-                piece.Obstacle.size = size;
-                Count(piece);
+                LastStep = "Rubble upload";
+                FlushRubble();
+                return !more;
             }
 
-            if (_rubbleCursor < _props.Count)
-            {
-                return false;
-            }
-
-            if (_rubble.BlockCount == 0)
+            if (!more)
             {
                 return true;
             }
 
-            PropInstance rubble = Acquire(RubbleKey, "Rubble", Vector3.zero, Quaternion.identity, out bool createdRubble);
-            if (createdRubble)
+            LastStep = "Rubble";
+            int vertices = 0;
+            while (more && vertices < RubbleVerticesPerStep && _rubble.BlockCount < RubbleBlocksPerMesh)
             {
-                rubble.OwnedMesh = new Mesh { name = "Rubble" };
-                AddRenderer(rubble, rubble.gameObject, rubble.OwnedMesh, _wallMaterial, ShadowCastingMode.On);
+                PropPlacement block = _plan.Props[_props[_rubbleCursor++]];
+                vertices += _rubble.Add(block, _origin);
+                CountProp();
+                if (block.Solid)
+                {
+                    PropInstance piece = Acquire(BlockKey, "Block", block.Position - _origin, block.Rotation, out bool created);
+                    if (created)
+                    {
+                        AddBox(piece, Vector3.zero, Vector3.one);
+                    }
+
+                    var size = new Vector3(block.Size.x * 0.92f, block.Size.y * 0.92f, block.Size.z * 0.92f);
+                    piece.Box.size = size;
+                    piece.Obstacle.size = size;
+                    Count(piece);
+                }
+
+                SkipToRubble();
+                more = _rubbleCursor < _props.Count;
             }
 
-            _rubble.ApplyTo(rubble.OwnedMesh);
+            return false;
+        }
+
+        private void SkipToRubble()
+        {
+            while (_rubbleCursor < _props.Count && !PropCatalog.IsRubble(_plan.Props[_props[_rubbleCursor]].Kind))
+            {
+                _rubbleCursor++;
+            }
+        }
+
+        private void FlushRubble()
+        {
+            PropInstance rubble = Acquire(RubbleKey, "Rubble", Vector3.zero, Quaternion.identity, out bool created);
+            if (created)
+            {
+                rubble.OwnedMesh = new Mesh { name = "Rubble" };
+                rubble.OwnedLowMesh = new Mesh { name = "Rubble LOD1" };
+                GameObject near = NewChild("Rubble LOD0", rubble.transform, Vector3.zero, Quaternion.identity);
+                GameObject far = NewChild("Rubble LOD1", rubble.transform, Vector3.zero, Quaternion.identity);
+                MeshRenderer detailed = AddRenderer(rubble, near, rubble.OwnedMesh, _set.RubbleMaterial, ShadowCastingMode.On);
+                MeshRenderer coarse = AddRenderer(rubble, far, rubble.OwnedLowMesh, _set.RubbleMaterial, ShadowCastingMode.On);
+                rubble.Renderers = new[] { detailed, coarse };
+                rubble.RendererCount = 1; // one level shows at a time
+                LODGroup group = rubble.gameObject.AddComponent<LODGroup>();
+                group.fadeMode = LODFadeMode.None;
+                rubble.Lods = group;
+            }
+
+            _rubble.ApplyTo(rubble.OwnedMesh, rubble.OwnedLowMesh, out Bounds bounds);
+
+            // The group's size is that of the merged blocks, so each level reaches a fixed
+            // distance beyond their middle whatever the size of the heap.
+            float size = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z), 1f);
+            float half = size * 0.5f;
+            _rubbleLods[0] = new LOD(size * ScreenHeightPerMetre / (half + RubbleDetailReach), RendererArray(rubble.Renderers, 0));
+            _rubbleLods[1] = new LOD(size * ScreenHeightPerMetre / (half + RubbleCullReach), RendererArray(rubble.Renderers, 1));
+            rubble.Lods.localReferencePoint = bounds.center;
+            rubble.Lods.size = size;
+            rubble.Lods.SetLODs(_rubbleLods);
+
             rubble.Triangles = _rubble.TriangleCount;
             Count(rubble);
             _rubble.Clear();
-            return true;
+        }
+
+        // One-renderer arrays for the LOD levels of the rubble, made once per pooled piece.
+        private readonly Dictionary<MeshRenderer, Renderer[]> _singleRenderers = new Dictionary<MeshRenderer, Renderer[]>();
+
+        private Renderer[] RendererArray(MeshRenderer[] renderers, int index)
+        {
+            MeshRenderer renderer = renderers[index];
+            if (!_singleRenderers.TryGetValue(renderer, out Renderer[] array))
+            {
+                array = new Renderer[] { renderer };
+                _singleRenderers.Add(renderer, array);
+            }
+
+            return array;
         }
 
         // ---- Props ----

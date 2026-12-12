@@ -38,6 +38,12 @@ Shader "Labyrinth/Prop"
         _WetDarkening("Albedo when soaked", Range(0.2, 1)) = 0.55
         _WetSmoothness("Smoothness when soaked", Range(0, 1)) = 0.65
 
+        [Header(Fallen masonry)]
+        [Toggle(_RUBBLE)] _Rubble("Merged rubble: world-projected textures, data in vertex colours", Float) = 0
+        _TriplanarTile("Metres per texture tile", Float) = 3.0
+        [NoScaleOffset] _MossMap("Moss albedo", 2D) = "grey" {}
+        [HideInInspector] _MossAverage("Average linear colour of the moss albedo", Vector) = (0.034, 0.082, 0.009, 0)
+
         [Header(Burning)]
         [HDR] _GlowColor("Glow while burning", Color) = (0, 0, 0, 1)
         _GlowPattern("Glow pattern (0 even, 1 embers)", Range(0, 1)) = 0
@@ -71,6 +77,8 @@ Shader "Labyrinth/Prop"
 
             #pragma vertex LabyrinthPropVertex
             #pragma fragment LabyrinthPropFragment
+
+            #pragma shader_feature_local _RUBBLE
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS

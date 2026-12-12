@@ -20,6 +20,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A mesh made for this instance alone and rewritten on reuse.</summary>
         internal Mesh OwnedMesh;
 
+        /// <summary>The coarse level of <see cref="OwnedMesh"/>, where the piece has one (rubble).</summary>
+        internal Mesh OwnedLowMesh;
+
         internal BoxCollider Box;
         internal CapsuleCollider Capsule;
         internal NavMeshObstacle Obstacle;
@@ -34,21 +37,27 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         private void OnDestroy()
         {
-            if (OwnedMesh == null)
+            DestroyMesh(OwnedMesh);
+            DestroyMesh(OwnedLowMesh);
+            OwnedMesh = null;
+            OwnedLowMesh = null;
+        }
+
+        private static void DestroyMesh(Mesh mesh)
+        {
+            if (mesh == null)
             {
                 return;
             }
 
             if (Application.isPlaying)
             {
-                Destroy(OwnedMesh);
+                Destroy(mesh);
             }
             else
             {
-                DestroyImmediate(OwnedMesh);
+                DestroyImmediate(mesh);
             }
-
-            OwnedMesh = null;
         }
     }
 }

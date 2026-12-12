@@ -10,6 +10,12 @@
 // (PropShading.Pack): bits 0-7 sky openness where the prop stands, 8-15 a random brightness
 // variation, 16-23 a moss bias, bit 24 burning (the material's glow shows); bit 31 marks the
 // value as set. Unset means open sky.
+//
+// With _RUBBLE the material draws the merged fallen masonry (RubbleMeshBuilder): no UVs, the
+// walls' rock scan projected from the world on three axes and blended by the normal, and the
+// per-block data in the vertex colour instead of the user value: r baked occlusion, g
+// convexity (worn arrises), b sky openness, a a random value per block. Moss gathers in the
+// crevices, at the foot and on the sheltered side rather than capping the top.
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "LabyrinthCommon.hlsl"
@@ -21,6 +27,9 @@ struct PropAttributes
     float3 normalOS   : NORMAL;
     float4 tangentOS  : TANGENT;
     float2 uv         : TEXCOORD0;
+#if defined(_RUBBLE)
+    half4 color       : COLOR;
+#endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -40,6 +49,10 @@ struct PropVaryings
 #endif
 
     DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 6);
+
+#if defined(_RUBBLE)
+    half4 color       : TEXCOORD8;
+#endif
 
     float4 positionCS : SV_POSITION;
     UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -85,6 +98,48 @@ half3 LabyrinthPropGlow(float3 patternWS, half3 albedo)
     return _GlowColor.rgb * (pattern * flicker * burning);
 }
 
+#if defined(_RUBBLE)
+struct LabyrinthRubbleSurface
+{
+    half3 albedo;
+    half3 normalWS;
+    half3 mask;
+};
+
+// Three planar reads of each map, blended by the normal (whiteout blend of the normals).
+// The random value of the block shifts its pattern, so neighbouring blocks never share one.
+LabyrinthRubbleSurface LabyrinthRubbleSample(float3 positionWS, half3 normalWS, half offset)
+{
+    float3 p = LabyrinthPatternPosition(positionWS) / max(_TriplanarTile, 0.1) + offset * float3(7.31, 3.17, 5.53);
+    half3 w = abs(normalWS);
+    w = w * w;
+    w = w * w;
+    w /= max(w.x + w.y + w.z, 1e-4);
+
+    float2 uvX = p.zy;
+    float2 uvY = p.xz;
+    float2 uvZ = p.xy;
+    half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvX).rgb * w.x
+        + SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvY).rgb * w.y
+        + SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvZ).rgb * w.z;
+    half3 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, uvX).rgb * w.x
+        + SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, uvY).rgb * w.y
+        + SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, uvZ).rgb * w.z;
+    half3 nX = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_BaseMap, uvX), _NormalStrength);
+    half3 nY = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_BaseMap, uvY), _NormalStrength);
+    half3 nZ = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_BaseMap, uvZ), _NormalStrength);
+    nX = half3(nX.xy + normalWS.zy, abs(nX.z) * normalWS.x);
+    nY = half3(nY.xy + normalWS.xz, abs(nY.z) * normalWS.y);
+    nZ = half3(nZ.xy + normalWS.xy, abs(nZ.z) * normalWS.z);
+
+    LabyrinthRubbleSurface surface;
+    surface.albedo = albedo;
+    surface.mask = mask;
+    surface.normalWS = normalize(nX.zyx * w.x + nY.xzy * w.y + nZ.xyz * w.z);
+    return surface;
+}
+#endif
+
 PropVaryings LabyrinthPropVertex(PropAttributes input)
 {
     PropVaryings output = (PropVaryings)0;
@@ -97,6 +152,9 @@ PropVaryings LabyrinthPropVertex(PropAttributes input)
     VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);
 
     output.uv = input.uv;
+#if defined(_RUBBLE)
+    output.color = input.color;
+#endif
     output.positionWS = vertexInput.positionWS;
     output.normalWS = normalInput.normalWS;
     real sign = input.tangentOS.w * GetOddNegativeScale();
@@ -127,9 +185,55 @@ void LabyrinthPropFragment(
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
+    half wetness = saturate(_LabyrinthWetness);
+    half heightAboveGround = max(input.positionWS.y, 0.0);
+    half nearGround = saturate(1.0 - heightAboveGround / 0.35);
+    float3 patternWS = LabyrinthPatternPosition(input.positionWS);
+
+#if defined(_RUBBLE)
+    half4 block = input.color;
+    half openness = block.b;
+    half3 geometricNormal = normalize(input.normalWS);
+    LabyrinthRubbleSurface rubble = LabyrinthRubbleSample(input.positionWS, geometricNormal, block.a);
+    half3 mask = rubble.mask;   // r occlusion, g roughness, b height
+    half3 detailNormal = rubble.normalWS;
+
+    // Any frame around the normal will do: the normal is already in world space.
+    half3 tangentWS = normalize(cross(geometricNormal, abs(geometricNormal.y) < 0.99 ? half3(0.0, 1.0, 0.0) : half3(1.0, 0.0, 0.0)));
+    half3 bitangentWS = cross(geometricNormal, tangentWS);
+    half3x3 tangentToWorld = half3x3(tangentWS, bitangentWS, geometricNormal);
+    half3 normalTS = half3(dot(detailNormal, tangentWS), dot(detailNormal, bitangentWS), dot(detailNormal, geometricNormal));
+
+    half3 albedo = LabyrinthGrade(rubble.albedo, _Calibration.x, _Tint.rgb, _Saturation);
+    albedo *= lerp(1.0 - _Variation, 1.0 + _Variation, block.a);
+
+    // Worn arrises are paler and cleaner; the crevices darker.
+    half wear = saturate((block.g - 0.58) * 3.0);
+    albedo *= 1.0 + 0.3 * wear;
+
+    // Moss where water stays and the sun does not reach: in the crevices and the crack of a
+    // split block, along the foot, under overhangs and on the side turned from the south;
+    // only a little on the open top.
+    half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz / 9.0 + patternWS.y * 0.05);
+    half cavity = 1.0 - block.r;
+    half sideways = 1.0 - abs(detailNormal.y);
+    half shaded = saturate(dot(detailNormal.xz, half2(0.28, -0.96))) * sideways;
+    half underside = saturate(-detailNormal.y);
+    half facingUp = saturate(detailNormal.y);
+    half mossPotential = (cavity * 1.6 + shaded * 0.55 + nearGround * 0.65 + underside * 0.4 + (1.0 - openness) * 0.35 + facingUp * 0.1)
+        * _MossAmount * lerp(0.85, 1.2, wetness);
+    half patches = noise.g * 0.55 + noise.b * 0.25 + block.a * 0.3;
+    half moss = saturate((mossPotential * (0.4 + patches) - 0.5) * 2.5);
+    moss = saturate((moss - mask.b * 0.4) * 1.7) * (1.0 - wear * 0.8);
+    half3 mossScan = SAMPLE_TEXTURE2D(_MossMap, sampler_BaseMap, patternWS.xz / 1.5 + patternWS.y * 0.37).rgb;
+    half3 mossAlbedo = LabyrinthGradeColored(mossScan, _MossAverage.rgb, _MossColor.rgb, 0.7);
+    half stain = saturate(mossPotential * 1.2) * 0.3;
+    albedo = lerp(albedo, albedo * half3(0.78, 0.95, 0.66), stain);
+    albedo = lerp(albedo, mossAlbedo, moss);
+    mask.r *= lerp(0.35, 1.0, block.r);
+#else
     half3 user = LabyrinthPropUserValues();
     half openness = user.x;
-    half wetness = saturate(_LabyrinthWetness);
 
     half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
     half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_BaseMap, input.uv), _NormalStrength);
@@ -147,18 +251,16 @@ void LabyrinthPropFragment(
 
     // Moss and green stain on whatever faces the sky, in patches of the world noise; the
     // noise is read in world space, so a row of props does not repeat one pattern.
-    float3 patternWS = LabyrinthPatternPosition(input.positionWS);
     half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, patternWS.xz / 9.0 + patternWS.y * 0.05);
     half facingUp = saturate((detailNormal.y * 0.6 + geometricNormal.y * 0.4 - 0.2) / 0.55);
     half patches = noise.g * 0.55 + noise.b * 0.25 + user.z * 0.4;
-    half heightAboveGround = max(input.positionWS.y, 0.0);
-    half nearGround = saturate(1.0 - heightAboveGround / 0.35);
     half mossPotential = (facingUp * (0.55 + 0.45 * (1.0 - openness)) + nearGround * 0.35) * _MossAmount * lerp(0.85, 1.2, wetness);
     half moss = saturate((mossPotential * (0.4 + patches) - 0.45) * 3.0);
     half3 mossAlbedo = _MossColor.rgb * lerp(0.7, 1.25, noise.b);
     half stain = saturate(mossPotential * 1.4) * 0.35;
     albedo = lerp(albedo, albedo * half3(0.78, 0.95, 0.66), stain);
     albedo = lerp(albedo, mossAlbedo, moss);
+#endif
 
     half smoothness = (1.0 - mask.g) * _Smoothness;
     smoothness = lerp(smoothness, 0.08, moss);

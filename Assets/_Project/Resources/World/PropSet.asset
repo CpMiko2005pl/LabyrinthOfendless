@@ -554,6 +554,200 @@ MonoBehaviour:
     _triangles: 19280
   _barkMaterial: {fileID: 2100000, guid: 9e65740787af6ae40b54ef530be75e20, type: 2}
   _charredMaterial: {fileID: 2100000, guid: 34117f90c1b1960439eb9373a8f78620, type: 2}
+  _rubblePieces:
+  - _name: ashlar
+    _shape: 0
+    _detailed: {fileID: -4796161800679040941, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: -930764235143260550, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.0000031590462, y: 0.00015416741, z: 0.00007215142}
+      m_Extent: {x: 0.50273407, y: 0.2630784, z: 0.31396922}
+  - _name: broken
+    _shape: 0
+    _detailed: {fileID: 1618699894725865028, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: 70302920709094695, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.000017881393, y: -0.0000071823597, z: 0.0000027120113}
+      m_Extent: {x: 0.4142813, y: 0.2544806, z: 0.30461302}
+  - _name: chip_a
+    _shape: 2
+    _detailed: {fileID: -1950717675629988639, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: -5279769836947380486, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.000031098723, y: -0.000055380166, z: -0.00000040978193}
+      m_Extent: {x: 0.15991655, y: 0.09005633, z: 0.11999792}
+  - _name: chip_b
+    _shape: 2
+    _detailed: {fileID: -8476526457686695382, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: -921427268452810049, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.00007468462, y: 0.000012412667, z: -0.0002584979}
+      m_Extent: {x: 0.12783968, y: 0.09995991, z: 0.10109779}
+  - _name: cube
+    _shape: 0
+    _detailed: {fileID: -5351441767372185855, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: -3360824748779545084, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.00019836426, y: 0.00013336539, z: 0.000096440315}
+      m_Extent: {x: 0.33293447, y: 0.27905953, z: 0.30313134}
+  - _name: drum
+    _shape: 1
+    _detailed: {fileID: -1408030030064687284, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: 6562793782700927141, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: 0.0001796186, y: -0.00020191073, z: 0.00035002828}
+      m_Extent: {x: 0.44938627, y: 0.37991965, z: 0.38085648}
+  - _name: slab
+    _shape: 0
+    _detailed: {fileID: 88399534636609221, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: 4794940156202357764, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.00035703182, y: -0.0002658218, z: 0.00007298589}
+      m_Extent: {x: 0.56832683, y: 0.15457338, z: 0.3126044}
+  - _name: split
+    _shape: 0
+    _detailed: {fileID: 5203031334624493717, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _coarse: {fileID: -1694285055964941555, guid: b14eab0e4cc8c8e45bb86143a60b7a90, type: 3}
+    _matrix:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    _bounds:
+      m_Center: {x: -0.00005197525, y: -0.00011411309, z: 0.00012466311}
+      m_Extent: {x: 0.5926739, y: 0.27641696, z: 0.32047853}
+  _rubbleMaterial: {fileID: 2100000, guid: 36ee5d631c06805458802fc9c94f78a5, type: 2}
   _flameMaterial: {fileID: 2100000, guid: 8131965403ae5a0409db203bb0254528, type: 2}
   _emberMaterial: {fileID: 2100000, guid: 0f54d74a9f2340249bbbd0324b8b7adb, type: 2}
   _waterMaterial: {fileID: 2100000, guid: 4d993de2eea4b99429f71803cd377d76, type: 2}

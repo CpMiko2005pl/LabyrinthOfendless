@@ -21,11 +21,14 @@ CBUFFER_START(UnityPerMaterial)
     half _SkyOcclusionFloor;
     half4 _GlowColor;          // light given off while the prop burns (bit 24 of the user value)
     half _GlowPattern;         // 0: even (lamp glass), 1: embers creeping in the noise (torch head)
+    half4 _MossAverage;        // average linear colour of the moss albedo (rubble)
+    float _TriplanarTile;      // metres per texture tile of the world projection (rubble)
 CBUFFER_END
 
 TEXTURE2D(_BaseMap);
 TEXTURE2D(_NormalMap);
 TEXTURE2D(_MaskMap);        // Poly Haven "arm": r ambient occlusion, g roughness, b metalness
+TEXTURE2D(_MossMap);        // rubble only: the walls' moss scan
 SAMPLER(sampler_BaseMap);
 
 #endif

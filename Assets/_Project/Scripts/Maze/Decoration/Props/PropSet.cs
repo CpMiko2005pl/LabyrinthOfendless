@@ -25,6 +25,10 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         [SerializeField] private Material _barkMaterial;
         [SerializeField] private Material _charredMaterial;
 
+        [Header("Fallen masonry")]
+        [SerializeField] private RubblePiece[] _rubblePieces;
+        [SerializeField] private Material _rubbleMaterial;
+
         [Header("Fire and water")]
         [SerializeField] private Material _flameMaterial;
         [SerializeField] private Material _emberMaterial;
@@ -45,6 +49,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>The burnt logs in a fire pit.</summary>
         public Material CharredMaterial { get => _charredMaterial; set => _charredMaterial = value; }
 
+        /// <summary>The modelled pieces the rubble blocks, column drums and chips are made of.</summary>
+        public RubblePiece[] RubblePieces { get => _rubblePieces; set => _rubblePieces = value; }
+
+        /// <summary>The walls' rock scan, projected in world space (Labyrinth/Prop with _RUBBLE).</summary>
+        public Material RubbleMaterial { get => _rubbleMaterial; set => _rubbleMaterial = value; }
+
         public Material FlameMaterial { get => _flameMaterial; set => _flameMaterial = value; }
 
         public Material EmberMaterial { get => _emberMaterial; set => _emberMaterial = value; }
@@ -64,7 +74,24 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             get
             {
                 if (_models == null || _models.Length == 0 || _barkMaterial == null || _charredMaterial == null
-                    || _flameMaterial == null || _emberMaterial == null || _waterMaterial == null || _wellWaterMaterial == null)
+                    || _flameMaterial == null || _emberMaterial == null || _waterMaterial == null || _wellWaterMaterial == null
+                    || _rubbleMaterial == null || _rubblePieces == null || _rubblePieces.Length == 0)
+                {
+                    return false;
+                }
+
+                bool block = false;
+                for (int i = 0; i < _rubblePieces.Length; i++)
+                {
+                    if (_rubblePieces[i] == null || !_rubblePieces[i].IsValid)
+                    {
+                        return false;
+                    }
+
+                    block |= _rubblePieces[i].Shape == RubbleShape.Block;
+                }
+
+                if (!block)
                 {
                     return false;
                 }

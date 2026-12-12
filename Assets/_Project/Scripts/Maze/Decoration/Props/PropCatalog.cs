@@ -109,5 +109,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             return kind < PropKind.RubbleBlock;
         }
+
+        /// <summary>True for the fallen masonry merged per fragment: wall blocks and column drums.</summary>
+        public static bool IsRubble(PropKind kind)
+        {
+            return kind == PropKind.RubbleBlock || kind == PropKind.RubbleDrum;
+        }
     }
 }

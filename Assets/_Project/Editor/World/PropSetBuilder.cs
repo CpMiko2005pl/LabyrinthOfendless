@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using LabyrinthOfEndless.Maze.Decoration.Props;
+using LabyrinthOfEndless.Maze.Runtime;
 using UnityEditor;
 using UnityEngine;
 
@@ -35,6 +36,13 @@ namespace LabyrinthOfEndless.Editor.World
         public const string FireShaderName = "Labyrinth/Fire";
         public const string WaterShaderName = "Labyrinth/Water";
         public const string SettingsPath = WorldMaterialBuilder.SettingsFolder + "/" + PropSet.ResourceName + ".asset";
+
+        /// <summary>The modelled fallen masonry (Tools/blender/props/rubble.py): LOD0 and LOD1 of every piece.</summary>
+        public const string RubbleFbx = PropFolder + "/rubble/rubble_pieces.fbx";
+
+        public const string RubbleMaterialPath = MaterialFolder + "/M_Prop_Rubble.mat";
+
+        private static readonly Regex s_rubbleName = new Regex(@"^rubble_(\w+?)_LOD(\d)$", RegexOptions.Compiled);
 
         /// <summary>Props are seen from a few metres at most; 1K keeps their texture memory small.</summary>
         public const int TextureSize = 1024;
@@ -250,6 +258,17 @@ namespace LabyrinthOfEndless.Editor.World
                     source.Kind, model.Parts.Length, model.Triangles, b.size.x, b.size.y, b.size.z, glass != null ? ", with glass" : string.Empty));
             }
 
+            // Fallen masonry: modelled pieces, merged at run time and drawn with the walls' rock.
+            reimported += ApplyModelImport(RubbleFbx, true) ? 1 : 0;
+            RubblePiece[] rubblePieces = BuildRubblePieces(RubbleFbx);
+            Material rubble = BuildRubbleMaterial(propShader);
+            foreach (RubblePiece piece in rubblePieces)
+            {
+                report.Append(string.Format(CultureInfo.InvariantCulture, "  rubble {0} ({1}): {2} / {3} triangles, size {4:F2} x {5:F2} x {6:F2} m\n",
+                    piece.Name, piece.Shape, piece.Detailed.triangles.Length / 3, piece.Coarse.triangles.Length / 3,
+                    piece.Bounds.size.x, piece.Bounds.size.y, piece.Bounds.size.z));
+            }
+
             // The generated props reuse the fallen trunk's bark scan.
             const string barkFolder = ModelRoot + "/dead_tree_trunk_02";
             Material bark = BuildMaterial(propShader, barkFolder, "dead_tree_trunk_02", string.Empty, Family.Bark, "M_Prop_DeadTreeBark");
@@ -284,6 +303,8 @@ namespace LabyrinthOfEndless.Editor.World
 
             set.SetModels(models.ToArray());
             set.BarkMaterial = bark;
+            set.RubblePieces = rubblePieces;
+            set.RubbleMaterial = rubble;
             set.CharredMaterial = charred;
             set.FlameMaterial = flame;
             set.EmberMaterial = ember;
@@ -443,7 +464,7 @@ namespace LabyrinthOfEndless.Editor.World
             return new PropModel(source.Kind, parts, bounds, triangles);
         }
 
-        private static bool ApplyModelImport(string fbx)
+        private static bool ApplyModelImport(string fbx, bool readable = false)
         {
             if (!(AssetImporter.GetAtPath(fbx) is ModelImporter importer))
             {
@@ -457,11 +478,13 @@ namespace LabyrinthOfEndless.Editor.World
             importer.importLights = false;
             importer.importVisibility = false;
             importer.animationType = ModelImporterAnimationType.None;
-            importer.isReadable = false;
+            importer.isReadable = readable;
             importer.generateSecondaryUV = false;
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.importNormals = ModelImporterNormals.Import;
-            importer.importTangents = ModelImporterTangents.CalculateMikk;
+
+            // The merged rubble is lit with normals projected from the world; it needs no tangents.
+            importer.importTangents = readable ? ModelImporterTangents.None : ModelImporterTangents.CalculateMikk;
             if (EditorJsonUtility.ToJson(importer) == before)
             {
                 return false;
@@ -469,6 +492,116 @@ namespace LabyrinthOfEndless.Editor.World
 
             importer.SaveAndReimport();
             return true;
+        }
+
+        // ---- Rubble ----
+
+        // Every rubble_<name>_LOD0/1 pair of the file, with the transform the file puts on its
+        // node and the bounds of the detailed level after it.
+        private static RubblePiece[] BuildRubblePieces(string fbx)
+        {
+            GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (root == null)
+            {
+                throw new FileNotFoundException($"Rubble model not found: {fbx}. Run Tools/blender/props/rubble.py.");
+            }
+
+            var levels = new SortedDictionary<string, MeshFilter[]>(StringComparer.Ordinal);
+            foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Match match = s_rubbleName.Match(filter.name);
+                if (!match.Success || filter.sharedMesh == null)
+                {
+                    continue;
+                }
+
+                int lod = int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+                if (lod > 1)
+                {
+                    continue;
+                }
+
+                string name = match.Groups[1].Value;
+                if (!levels.TryGetValue(name, out MeshFilter[] pair))
+                {
+                    pair = new MeshFilter[2];
+                    levels.Add(name, pair);
+                }
+
+                pair[lod] = filter;
+            }
+
+            var pieces = new List<RubblePiece>(levels.Count);
+            foreach (KeyValuePair<string, MeshFilter[]> level in levels)
+            {
+                MeshFilter detailed = level.Value[0];
+                MeshFilter coarse = level.Value[1];
+                if (detailed == null || coarse == null)
+                {
+                    throw new InvalidDataException($"Rubble piece '{level.Key}' needs both LOD0 and LOD1 in {fbx}.");
+                }
+
+                Matrix4x4 matrix = root.transform.worldToLocalMatrix * detailed.transform.localToWorldMatrix;
+                Vector3[] vertices = detailed.sharedMesh.vertices;
+                var bounds = new Bounds(matrix.MultiplyPoint3x4(vertices[0]), Vector3.zero);
+                foreach (Vector3 vertex in vertices)
+                {
+                    bounds.Encapsulate(matrix.MultiplyPoint3x4(vertex));
+                }
+
+                RubbleShape shape = level.Key.Contains("drum") ? RubbleShape.Drum
+                    : level.Key.Contains("chip") ? RubbleShape.Chip : RubbleShape.Block;
+                pieces.Add(new RubblePiece(level.Key, shape, detailed.sharedMesh, coarse.sharedMesh, matrix, bounds));
+            }
+
+            if (pieces.Count == 0)
+            {
+                throw new InvalidDataException($"No rubble_<name>_LOD0 meshes in {fbx}.");
+            }
+
+            return pieces.ToArray();
+        }
+
+        // The rubble wears the walls' second stone (the Rock064 scan) and their moss, graded
+        // like the walls, so a block reads as fallen from the wall beside it.
+        private static Material BuildRubbleMaterial(Shader shader)
+        {
+            MazeVisualSettings visuals = AssetDatabase.LoadAssetAtPath<MazeVisualSettings>(WorldMaterialBuilder.SettingsPath);
+            Material wall = visuals != null ? visuals.WallMaterial : null;
+            if (wall == null || wall.GetTexture("_StoneBAlbedo") == null)
+            {
+                throw new FileNotFoundException("The wall material is needed for the rubble; run Tools/Labyrinth/Build World Materials first.");
+            }
+
+            Material material = WorldMaterialBuilder.LoadOrCreateMaterial(RubbleMaterialPath, shader);
+            WorldMaterialBuilder.ResetToShaderDefaults(material);
+            material.SetTexture("_BaseMap", wall.GetTexture("_StoneBAlbedo"));
+            material.SetTexture("_NormalMap", wall.GetTexture("_StoneBNormal"));
+            material.SetTexture("_MaskMap", wall.GetTexture("_StoneBMask"));
+            material.SetTexture("_MossMap", wall.GetTexture("_MossAlbedo"));
+            Vector4 calibration = wall.GetVector("_StoneBCalibration");
+            material.SetVector("_Calibration", new Vector4(calibration.z, 0f, 0f, 0f));
+            material.SetColor("_Tint", wall.GetColor("_StoneBColor"));
+            material.SetFloat("_Saturation", wall.GetFloat("_StoneBSaturation"));
+            material.SetFloat("_NormalStrength", wall.GetFloat("_StoneBNormalStrength"));
+            material.SetFloat("_TriplanarTile", wall.GetFloat("_StoneBTile"));
+            Color moss = wall.GetColor("_MossColor");
+            material.SetColor("_MossColor", moss);
+            material.SetVector("_MossAverage", wall.GetVector("_MossAverage"));
+
+            // Stone as on the wall, a little more varied from block to block.
+            material.SetFloat("_Variation", 0.14f);
+            material.SetFloat("_Smoothness", 0.8f);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_MossAmount", 1f);
+            material.SetFloat("_Porosity", 1f);
+            material.SetFloat("_WetDarkening", 0.55f);
+            material.SetFloat("_WetSmoothness", 0.62f);
+            material.SetFloat("_Rubble", 1f);
+            material.EnableKeyword("_RUBBLE");
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         // ---- Textures and materials ----

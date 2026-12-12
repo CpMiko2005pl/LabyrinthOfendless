@@ -4,7 +4,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 {
     /// <summary>
     /// One prop as the chamber dressing planned it, in region space. For a scanned model the
-    /// position is the middle of its base; for a rubble block it is the centre of the block.
+    /// position is the middle of its base; for a rubble block or drum it is the centre of its box.
     /// </summary>
     public readonly struct PropPlacement
     {
@@ -54,7 +54,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             get
             {
-                if (Kind == PropKind.RubbleBlock)
+                if (PropCatalog.IsRubble(Kind))
                 {
                     Vector3 half = Size * 0.5f;
                     float reach = 0f;

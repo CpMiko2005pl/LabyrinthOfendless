@@ -826,8 +826,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     Vector2 at = spot + axis * (cursor + length * 0.5f);
                     cursor += length + RandomRange(0.05f, 0.35f);
                     var size = new Vector3(length, thickness, thickness);
-                    Quaternion rotation = Quaternion.Euler(0f, yaw + RandomRange(-8f, 8f), 0f) * Quaternion.Euler(RandomRange(-10f, 10f), 0f, 0f);
-                    if (TryAddBlock(new Vector3(at.x, HalfHeight(rotation, size) - 0.06f, at.y), rotation, size, false))
+                    Quaternion rotation = Quaternion.Euler(0f, yaw + RandomRange(-8f, 8f), 0f) * Quaternion.Euler(RandomRange(-10f, 10f), 0f, RandomRange(-3f, 3f));
+                    if (TryAddBlock(new Vector3(at.x, HalfHeight(rotation, size) - RandomRange(0.05f, 0.12f), at.y), rotation, size, false, PropKind.RubbleDrum))
                     {
                         placed++;
                     }
@@ -1018,11 +1018,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 {
                     var size = new Vector3(RandomRange(0.7f, 1.5f), RandomRange(0.35f, 0.85f), RandomRange(0.5f, 1.0f));
                     Quaternion rotation = Quaternion.Euler(0f, wallYaw + RandomRange(-15f, 15f), 0f)
-                        * Quaternion.Euler(RandomRange(-6f, 6f), 0f, RandomRange(-5f, 5f));
+                        * Quaternion.Euler(RandomRange(-11f, 11f), 0f, RandomRange(-9f, 9f));
                     float out_ = size.z * 0.5f + WallGap + 0.08f + _rng.NextFloat() * 0.5f;
                     Vector2 spot = edge + along * (cursor + size.x * 0.5f) + inward * out_;
                     cursor += size.x + 0.06f + _rng.NextFloat() * 0.3f;
-                    var centre = new Vector3(spot.x, HalfHeight(rotation, size) - 0.06f, spot.y);
+                    // Fallen blocks sit a little into the ground they hit.
+                    var centre = new Vector3(spot.x, HalfHeight(rotation, size) - size.y * RandomRange(0.08f, 0.2f), spot.y);
                     if (!TryAddBlock(centre, rotation, size, false))
                     {
                         continue;
@@ -1061,16 +1062,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     TryAddBlock(new Vector3(spot.x, slab.y * 0.5f * cos + slab.z * 0.5f * sin - 0.05f, spot.y), rotation, slab, false);
                 }
 
-                // Chips that rolled further out.
-                int chips = _rng.Range(1, 4);
-                for (int i = 0; i < chips; i++)
-                {
-                    var size = new Vector3(RandomRange(0.2f, 0.45f), RandomRange(0.15f, 0.3f), RandomRange(0.2f, 0.4f));
-                    Vector2 spot = edge + along * RandomRange(-0.5f, cursor + 0.5f) + inward * RandomRange(1.2f, 2.2f);
-                    Quaternion rotation = Quaternion.Euler(RandomRange(-15f, 15f), RandomYaw(), RandomRange(-15f, 15f));
-                    TryAddBlock(new Vector3(spot.x, HalfHeight(rotation, size) - 0.04f, spot.y), rotation, size, false);
-                }
-
+                // Spalls at the foot of the heap and some that rolled further out.
+                Debris(edge + along * (cursor * 0.5f) + inward * 0.9f, along * (cursor * 0.5f + 0.4f), inward * 1.1f, _rng.Range(4, 9));
                 return;
             }
         }
@@ -1086,10 +1079,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     : new Vector3(RandomRange(0.6f, 1.2f), RandomRange(0.4f, 0.8f), RandomRange(0.5f, 0.9f));
                 float tip = _rng.Chance(0.35f) ? RandomRange(8f, 22f) : RandomRange(-4f, 4f);
                 Quaternion rotation = Quaternion.Euler(0f, RandomYaw(), 0f) * Quaternion.Euler(tip, 0f, RandomRange(-4f, 4f));
-                float sink = 0.08f + Mathf.Abs(Mathf.Sin(tip * Mathf.Deg2Rad)) * size.z * 0.35f;
+                float sink = size.y * RandomRange(0.06f, 0.16f) + Mathf.Abs(Mathf.Sin(tip * Mathf.Deg2Rad)) * size.z * 0.35f;
                 float lift = HalfHeight(rotation, size) - sink;
                 if (TryAddBlock(new Vector3(spot.x, lift, spot.y), rotation, size, false))
                 {
+                    // What broke off when it landed.
+                    Vector2 across = Direction(RandomYaw());
+                    Debris(spot, across * (size.x * 0.5f + 0.5f), new Vector2(-across.y, across.x) * (size.z * 0.5f + 0.5f), _rng.Range(2, 5));
                     return;
                 }
             }
@@ -1155,7 +1151,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return true;
         }
 
-        private bool TryAddBlock(Vector3 centre, Quaternion rotation, Vector3 size, bool allowOverlap)
+        private bool TryAddBlock(Vector3 centre, Quaternion rotation, Vector3 size, bool allowOverlap, PropKind kind = PropKind.RubbleBlock)
         {
             PropFootprint footprint = PropFootprint.FromBox(centre, rotation, size);
             bool solid = Mathf.Max(size.x, size.z) >= 0.5f && size.y >= 0.3f;
@@ -1165,8 +1161,21 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return false;
             }
 
-            Commit(PropKind.RubbleBlock, centre, rotation, Vector3.one, size, footprint, solid, false, allowOverlap);
+            Commit(kind, centre, rotation, Vector3.one, size, footprint, solid, false, allowOverlap);
             return true;
+        }
+
+        // Small spalls of stone strewn in the area centre +- a +- b, half sunk in the ground.
+        private void Debris(Vector2 centre, Vector2 a, Vector2 b, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float scale = RandomRange(0.12f, 0.36f);
+                var size = new Vector3(scale * RandomRange(0.9f, 1.4f), scale * RandomRange(0.5f, 0.8f), scale * RandomRange(0.8f, 1.2f));
+                Vector2 spot = centre + a * RandomRange(-1f, 1f) + b * RandomRange(-1f, 1f);
+                Quaternion rotation = Quaternion.Euler(RandomRange(-20f, 20f), RandomYaw(), RandomRange(-20f, 20f));
+                TryAddBlock(new Vector3(spot.x, HalfHeight(rotation, size) - size.y * 0.3f, spot.y), rotation, size, false);
+            }
         }
 
         // Inside the floor, out of the clear zones (when solid), clear of other props (unless
