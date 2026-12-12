@@ -19,7 +19,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 - **Claude:** Niebo z Latarnią, słońce i księżyc, pora dnia, mgła, obraz końcowy (`Scripts/Environment/`, `Shaders/`). (Fable 5.2, high)
-- **Claude:** Tekstury płyt kamiennych CC0 na posadzkę korytarzy (`Textures/Ground/`). (Sonnet 5.5, low)
 
 ## Do zrobienia
 
