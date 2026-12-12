@@ -1,26 +1,120 @@
+using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Decoration;
+using LabyrinthOfEndless.Maze.Runtime;
 using UnityEngine;
+using Key = System.ValueTuple<bool, long>;
 
 namespace LabyrinthOfEndless.Items
 {
     public sealed class LootField : MonoBehaviour
     {
-        private void Start()
-        {
-            var world = WorldEvents.Current;
-            if (world == null) return;
-            foreach (var spot in world.LootSpots)
-                Pickup.Create(transform, spot.Position, (SupplyKind)((spot.Id ^ world.Seed) & 1));
+        private readonly Dictionary<Key, Pickup> _active = new();
+        private readonly HashSet<Key> _taken = new();
+        private readonly HashSet<Key> _wanted = new();
+        private readonly List<Key> _removed = new();
+        private readonly Stack<Pickup> _pool = new();
+        private bool _dirty = true;
+        private float _retry;
 
-            foreach (var crate in WorldProps.Crates)
-                if (Physics.Raycast(crate + Vector3.up, Vector3.down, out var hit, 1f, GameLayers.PropMask))
-                    Pickup.Create(transform, hit.point, (SupplyKind)(Mathf.RoundToInt(crate.x * 10) & 1));
+        private void OnEnable()
+        {
+            WorldEvents.AreaChanged += Refresh;
+            WorldProps.Changed += Refresh;
+            WorldEvents.OriginShifted += Shift;
+            Refresh();
         }
 
-        private void OnEnable() => WorldEvents.OriginShifted += Shift;
-        private void OnDisable() => WorldEvents.OriginShifted -= Shift;
-        private void Shift(Vector3 offset) => transform.position += offset;
-        public void Collect(Pickup item) => Destroy(item.gameObject);
+        private void OnDisable()
+        {
+            WorldEvents.AreaChanged -= Refresh;
+            WorldProps.Changed -= Refresh;
+            WorldEvents.OriginShifted -= Shift;
+        }
+
+        private void Refresh() => _dirty = true;
+
+        private void Shift(Vector3 offset)
+        {
+            foreach (var item in _active.Values) item.transform.position += offset;
+            Refresh();
+        }
+
+        // Coalesce notifications: props can publish during a shift, before the new origin is live.
+        private void LateUpdate()
+        {
+            if (!_dirty && Time.time < _retry) return;
+            var world = WorldEvents.Current;
+            if (world == null) return;
+            _dirty = false;
+            _retry = float.PositiveInfinity;
+            Sync(world.Seed, world.LootSpots, WorldProps.Crates, WorldOrigin.Offset);
+        }
+
+        public static long CrateId(Vector3 position, Vector3 origin)
+        {
+            // One pickup per stack. Quantize after adding the origin in double precision.
+            int x = (int)System.Math.Round(((double)position.x + origin.x) * 10);
+            int z = (int)System.Math.Round(((double)position.z + origin.z) * 10);
+            return ((long)x << 32) | (uint)z;
+        }
+
+        public void Sync(int seed, IReadOnlyList<WorldSpot> spots, IReadOnlyList<Vector3> crates, Vector3 origin)
+        {
+            _wanted.Clear();
+            for (int i = 0; i < spots.Count; i++)
+            {
+                var spot = spots[i];
+                Ensure((false, spot.Id), spot.Position, seed);
+            }
+
+            for (int i = 0; i < crates.Count; i++)
+            {
+                var crate = crates[i];
+                if (crate.y > .1f) continue;
+                var key = (true, CrateId(crate, origin));
+                if (_taken.Contains(key)) continue;
+                if (Physics.Raycast(crate + Vector3.up * 1.1f, Vector3.down, out var hit, 1.1f,
+                    GameLayers.PropMask, QueryTriggerInteraction.Ignore))
+                    Ensure(key, hit.point, seed);
+                else
+                    _retry = Time.time + .5f;
+            }
+
+            _removed.Clear();
+            foreach (var key in _active.Keys)
+                if (!_wanted.Contains(key)) _removed.Add(key);
+            foreach (var key in _removed) Release(key);
+        }
+
+        private void Ensure(Key key, Vector3 position, int seed)
+        {
+            if (_taken.Contains(key) || !_wanted.Add(key)) return;
+            if (!_active.TryGetValue(key, out var item))
+            {
+                uint hash = (uint)(key.Item2 ^ (key.Item2 >> 32) ^ seed);
+                hash = unchecked((hash ^ (hash >> 16)) * 0x9E3779B9u);
+                var kind = (SupplyKind)(hash >> 31);
+                item = _pool.Count > 0 ? _pool.Pop() : Pickup.Create(transform);
+                item.Configure(key, kind);
+                _active.Add(key, item);
+            }
+            item.transform.position = position;
+            item.gameObject.SetActive(true);
+        }
+
+        public void Collect(Pickup item)
+        {
+            _taken.Add(item.Key);
+            Release(item.Key);
+        }
+
+        private void Release(Key key)
+        {
+            var item = _active[key];
+            _active.Remove(key);
+            item.gameObject.SetActive(false);
+            _pool.Push(item);
+        }
     }
 }

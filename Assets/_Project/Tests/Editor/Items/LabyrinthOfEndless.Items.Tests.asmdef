@@ -3,6 +3,7 @@
     "references": [
         "LabyrinthOfEndless.Items",
         "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Weapons",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

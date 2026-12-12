@@ -62,7 +62,7 @@ namespace LabyrinthOfEndless.Items
             }
 
             if (_bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime))
-                Notify($"Opatrzono ran?   ?   Banda?e {_bag.Bandages}");
+                Notify($"Opatrzono ranę   •   Bandaże {_bag.Bandages}");
 
             var eye = _player.Camera.transform;
             Pickup item = null;
@@ -74,15 +74,15 @@ namespace LabyrinthOfEndless.Items
             {
                 if (_bag.Take(item.Kind, PistolController.Instance?.Ammo))
                 {
-                    Notify(item.Kind == SupplyKind.Ammo ? "+2 naboje" : $"+1 banda?   ?   H przytrzymaj   ({_bag.Bandages})");
+                    Notify(item.Kind == SupplyKind.Ammo ? "+2 naboje" : $"+1 bandaż   •   H przytrzymaj   ({_bag.Bandages})");
                     _field.Collect(item);
                 }
                 else Notify("Brak miejsca");
             }
 
-            _hint.text = _bag.HoldSeconds > 0 ? (_bag.HoldSeconds < 1 ? "Banda?owanie  ?" : "Banda?owanie  ? ?")
+            _hint.text = _bag.HoldSeconds > 0 ? (_bag.HoldSeconds < 1 ? "Bandażowanie  •" : "Bandażowanie  • •")
                 : Time.time < _until ? _message : item ? item.Prompt
-                : _bag.Bandages > 0 && _player.Health.Normalized < 1f ? "H   Przytrzymaj, aby opatrzy? ran?" : "";
+                : _bag.Bandages > 0 && _player.Health.Normalized < 1f ? "H   Przytrzymaj, aby opatrzyć ranę" : "";
         }
 
         private void Notify(string message)
