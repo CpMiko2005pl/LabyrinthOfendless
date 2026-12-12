@@ -34,7 +34,6 @@ namespace LabyrinthOfEndless.Environment
         private static readonly int s_offset = Shader.PropertyToID("_RainOffset");
         private static readonly int s_velocity = Shader.PropertyToID("_RainVelocity");
         private static readonly int s_amount = Shader.PropertyToID("_RainAmount");
-        private static readonly int s_shelter = Shader.PropertyToID("_RainShelter");
 
         private readonly Mesh _mesh;
         private readonly Material _material;
@@ -42,7 +41,7 @@ namespace LabyrinthOfEndless.Environment
         private double _offsetY;
         private double _offsetZ;
 
-        public RainRenderer(WeatherResources resources)
+        public RainRenderer(WeatherResources resources, RainOcclusion occlusion)
         {
             if (resources.RainShader == null)
             {
@@ -65,6 +64,7 @@ namespace LabyrinthOfEndless.Environment
             }
 
             _material.SetVector(s_box, new Vector4(BoxSize, BoxHeight, AboveCamera, 0f));
+            occlusion?.Bind(_material);
             _mesh = BuildMesh(DropCount, 1977u);
         }
 
@@ -85,10 +85,10 @@ namespace LabyrinthOfEndless.Environment
         }
 
         /// <summary>
-        /// Moves the rain on and draws it for <paramref name="camera"/>. <paramref name="shelter"/>
-        /// is a roofed room in which no rain falls: xyz its floor centre, w half its size (0: none).
+        /// Moves the rain on and draws it for <paramref name="camera"/>. No drop falls under a
+        /// roof: the <see cref="RainOcclusion"/> handed in at the start says where they stop.
         /// </summary>
-        public void Draw(Camera camera, float rain, Vector3 wind, float deltaTime, Vector4 shelter)
+        public void Draw(Camera camera, float rain, Vector3 wind, float deltaTime)
         {
             VisibleDrops = 0;
             if (_material == null)
@@ -119,7 +119,6 @@ namespace LabyrinthOfEndless.Environment
             _material.SetVector(s_offset, new Vector4((float)_offsetX, (float)_offsetY, (float)_offsetZ, 0f));
             _material.SetVector(s_velocity, new Vector4(velocity.x, velocity.y, velocity.z, Shutter));
             _material.SetFloat(s_amount, amount);
-            _material.SetVector(s_shelter, shelter);
 
             var renderParams = new RenderParams(_material)
             {

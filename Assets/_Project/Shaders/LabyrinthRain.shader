@@ -12,8 +12,9 @@
 // (Tools/blender/weather/rain_streaks.py): alpha is coverage, grey the glint pattern. The
 // colour comes from the light around the drop: the sky, the sun or moon, fires, torches, the
 // flashlight and lightning (Include/LabyrinthWeather.hlsl). The fog in front of each streak
-// is applied with LabyrinthApplyFog. Inside the shelter box (a hideout under its roof) no
-// rain falls.
+// is applied with LabyrinthApplyFog. Under a roof, a gate vault or a lintel no rain falls:
+// _RainOcclusion (RainOcclusion.cs) holds, for every square metre around the camera, the
+// height of the first stone a falling drop would hit, and drops below it are not drawn.
 Shader "Labyrinth/Rain"
 {
     Properties
@@ -29,7 +30,8 @@ Shader "Labyrinth/Rain"
         _RainOffset("Fallen and drifted at speed 1, m (wrapped)", Vector) = (0, 0, 0, 0)
         _RainVelocity("Velocity at speed 1 (xyz, m/s), w: shutter s", Vector) = (0, -8, 0, 0.0167)
         _RainAmount("Share of the drops that fall", Range(0, 1)) = 1
-        _RainShelter("Shelter: xyz floor centre, w half size (0: none)", Vector) = (0, 0, 0, 0)
+        [NoScaleOffset] _RainOcclusion("Height where the rain stops, ring map (RFloat)", 2D) = "black" {}
+        _RainOcclusionParams("Occlusion: x 1 / cell size, y cells per side", Vector) = (1, 32, 0, 0)
     }
 
     SubShader
@@ -74,13 +76,14 @@ Shader "Labyrinth/Rain"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            TEXTURE2D(_RainOcclusion);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _RainBox;
                 float4 _RainCenter;
                 float4 _RainOffset;
                 float4 _RainVelocity;
-                float4 _RainShelter;
+                float4 _RainOcclusionParams;
                 half _Tiles;
                 half _TileAspect;
                 half _Opacity;
@@ -88,9 +91,6 @@ Shader "Labyrinth/Rain"
                 half _StreakScale;
                 half _RainAmount;
             CBUFFER_END
-
-            // The shelter's stone roof is this high over its floor.
-            #define RAIN_SHELTER_ROOF 3.6
 
             struct Attributes
             {
@@ -155,14 +155,12 @@ Shader "Labyrinth/Rain"
                 width *= widen;
                 alpha /= widen;
 
-                // No rain under the roof of the shelter.
-                if (_RainShelter.w > 0.0)
+                // No rain under stone: below the height where a drop over this cell stops.
+                float2 cell = floor(dropWS.xz * _RainOcclusionParams.x);
+                float stop = SAMPLE_TEXTURE2D_LOD(_RainOcclusion, sampler_PointRepeat, (cell + 0.5) / _RainOcclusionParams.y, 0).r;
+                if (dropWS.y < stop)
                 {
-                    float3 fromFloor = dropWS - _RainShelter.xyz;
-                    if (max(abs(fromFloor.x), abs(fromFloor.z)) < _RainShelter.w && fromFloor.y < RAIN_SHELTER_ROOF)
-                    {
-                        alpha = 0.0;
-                    }
+                    alpha = 0.0;
                 }
 
                 if (alpha <= 0.002)

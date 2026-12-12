@@ -25,7 +25,6 @@ namespace LabyrinthOfEndless.Environment
 
         // A roof closer than this above the eye counts as shelter (a hideout, a gate arch).
         private const float ShelterRoofDistance = 6f;
-        private const float ShelterHalfSize = 2.2f;
 
         private readonly float[] _thunderIn = new float[MaxPendingThunder];
         private readonly float[] _thunderDistance = new float[MaxPendingThunder];
@@ -37,9 +36,9 @@ namespace LabyrinthOfEndless.Environment
         private float _untilStrike = float.PositiveInfinity;
         private LightningStrike _strike;
         private float _strikeAge = -1f;
-        private Vector4 _shelterBox;
         private float _shelter;
 
+        private RainOcclusion _occlusion;
         private RainRenderer _rain;
         private SmokeSystem _smoke;
         private WeatherAudio _audio;
@@ -125,10 +124,12 @@ namespace LabyrinthOfEndless.Environment
             }
 
             WeatherResources resources = WeatherResources.Load();
-            _rain = new RainRenderer(resources);
+            _occlusion = new RainOcclusion();
+            _rain = new RainRenderer(resources, _occlusion);
             _smoke = new SmokeSystem(resources);
             _audio = new WeatherAudio(transform, resources);
             WorldEvents.Subscribe(OnWorldReady);
+            WorldEvents.OriginShifted += OnOriginShifted;
         }
 
         private void OnDestroy()
@@ -140,7 +141,9 @@ namespace LabyrinthOfEndless.Environment
 
             Instance = null;
             WorldEvents.Unsubscribe(OnWorldReady);
+            WorldEvents.OriginShifted -= OnOriginShifted;
             _rain?.Dispose();
+            _occlusion?.Dispose();
             _smoke?.Dispose();
             _audio?.Dispose();
             WorldWind.ResetToDefault();
@@ -150,6 +153,13 @@ namespace LabyrinthOfEndless.Environment
         private void OnWorldReady(IWorld world)
         {
             _smoke?.SetSeed(world.Seed);
+            _occlusion?.Invalidate();
+        }
+
+        // The stone has moved under the camera: every measured height is somewhere else now.
+        private void OnOriginShifted(Vector3 offset)
+        {
+            _occlusion?.Invalidate();
         }
 
         private void Update()
@@ -185,7 +195,12 @@ namespace LabyrinthOfEndless.Environment
 
             WeatherLook look = _schedule.Look;
             float windHere = WorldWind.SampleStrength(camera.transform.position);
-            _rain.Draw(camera, look.Rain, RainRenderer.WindVelocity(WorldWind.Direction, windHere), Time.deltaTime, _shelterBox);
+            if (look.Rain > 0.005f)
+            {
+                _occlusion.Update(camera.transform.position);
+            }
+
+            _rain.Draw(camera, look.Rain, RainRenderer.WindVelocity(WorldWind.Direction, windHere), Time.deltaTime);
             _smoke.Draw(camera, WorldWind.Direction * WorldWind.Strength, Atmosphere.Darkness, look.Rain);
         }
 
@@ -282,23 +297,20 @@ namespace LabyrinthOfEndless.Environment
             return Vector3.Dot(right.normalized, direction.normalized);
         }
 
-        // A roof right above the eye: a hideout or a gate arch. The rain is muffled and does not
-        // fall in a small box around the player.
+        // A roof right above the eye: a hideout or a gate arch. The rain sounds muffled there
+        // (where it does not fall is RainOcclusion's business).
         private void UpdateShelter(float deltaTime)
         {
             Camera camera = Camera.main;
             bool covered = false;
-            Vector3 eye = Vector3.zero;
             if (camera != null)
             {
-                eye = camera.transform.position;
-                covered = Physics.Raycast(eye, Vector3.up, out RaycastHit hit, ShelterRoofDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                covered = Physics.Raycast(camera.transform.position, Vector3.up, out RaycastHit hit, ShelterRoofDistance,
+                        GameLayers.GroundMask | GameLayers.WallMask, QueryTriggerInteraction.Ignore)
                     && hit.distance > 0.2f;
             }
 
             _shelter = Mathf.MoveTowards(_shelter, covered ? 1f : 0f, deltaTime * 3f);
-            float floor = eye.y - 1.7f;
-            _shelterBox = covered ? new Vector4(eye.x, floor, eye.z, ShelterHalfSize) : Vector4.zero;
         }
     }
 }

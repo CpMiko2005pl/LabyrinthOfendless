@@ -337,5 +337,54 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
                 Atmosphere.Reset();
             }
         }
+
+        [Test]
+        public void RainOcclusion_SlotsWrapAroundTheMap()
+        {
+            Assert.That(RainOcclusion.SlotOf(0, 0), Is.EqualTo(0));
+            Assert.That(RainOcclusion.SlotOf(-1, 0), Is.EqualTo(RainOcclusion.Size - 1));
+            Assert.That(RainOcclusion.SlotOf(RainOcclusion.Size, -RainOcclusion.Size), Is.EqualTo(0));
+            Assert.That(RainOcclusion.SlotOf(3, -2), Is.EqualTo((RainOcclusion.Size - 2) * RainOcclusion.Size + 3));
+        }
+
+        [Test]
+        public void RainOcclusion_StopsUnderARoof_AndFallsBesideIt()
+        {
+            // A hideout far from anything else in the scene: a floor and a roof slab 3.1 m up over 4 x 4 m.
+            var origin = new Vector3(7000.5f, 0f, -7000.5f);
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var roof = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var occlusion = new RainOcclusion();
+            try
+            {
+                floor.layer = GameLayers.Ground;
+                floor.transform.position = origin + new Vector3(0f, -0.5f, 0f);
+                floor.transform.localScale = new Vector3(40f, 1f, 40f);
+                roof.layer = GameLayers.Wall;
+                roof.transform.position = origin + new Vector3(0f, 3.25f, 0f);
+                roof.transform.localScale = new Vector3(4f, 0.3f, 4f);
+                Physics.SyncTransforms();
+
+                Vector3 eye = origin + new Vector3(6f, 1.7f, 0f);
+                occlusion.Update(eye);
+                Assert.That(occlusion.Pending, Is.GreaterThan(0), "one frame does not measure everything");
+                for (int i = 0; i < 400 && occlusion.Pending > 0; i++)
+                {
+                    occlusion.Update(eye);
+                }
+
+                Assert.That(occlusion.Pending, Is.EqualTo(0), "every cell in reach is measured");
+                Assert.That(occlusion.HeightAt(origin + new Vector3(0.5f, 0f, 0.5f)), Is.EqualTo(3.4f).Within(0.01f), "under the roof the rain stops on it");
+                Assert.That(occlusion.HeightAt(origin + new Vector3(-1.5f, 0f, -1.5f)), Is.EqualTo(3.4f).Within(0.01f));
+                Assert.That(occlusion.HeightAt(origin + new Vector3(3.5f, 0f, 0.5f)), Is.EqualTo(0f).Within(0.01f), "beside it the rain reaches the floor");
+                Assert.That(occlusion.HeightAt(origin + new Vector3(40f, 0f, 0f)), Is.EqualTo(RainOcclusion.Open), "out of reach nothing is known");
+            }
+            finally
+            {
+                occlusion.Dispose();
+                Object.DestroyImmediate(floor);
+                Object.DestroyImmediate(roof);
+            }
+        }
     }
 }
