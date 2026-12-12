@@ -28,11 +28,13 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Claude:** Wydajność po etapie 2: przyczyna dłuższego startu Play w edytorze (3,4 s → 5,5–7,9 s), źródła alokacji co klatkę i skoków odśmiecania, ponowny marsz przez 12 regionów po ostatniej poprawce. (Fable 5.2, high)
+
 ## Do zrobienia
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-1. **Claude:** Poprawki wyglądu 2: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, gęstszy wystrój wielkiego dziedzińca, zapalone lampy, bluszcz z bliska, nowe rekwizyty w komorach. (Fable 5.2, high)
+1. **Claude:** Poprawki wyglądu 2: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, gęstszy wystrój wielkiego dziedzińca, zapalone lampy, bluszcz z bliska, nowe rekwizyty w komorach (klatki, kosze ogniowe, łańcuchy, kości, posłania, pochodnie przy bramach), kamienna oprawa bram. (Fable 5.2, high)
 
 Cursor, w tej kolejności. Zakres opisują rozdziały 4–6 w `DESIGN.md`:
 
