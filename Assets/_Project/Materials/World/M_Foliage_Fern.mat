@@ -41,22 +41,23 @@ Material:
     - _FadeStart: 35
     - _FlutterAmplitude: 0.008
     - _FlutterFrequency: 9
+    - _ForwardZTest: 3
     - _NormalBend: 0.6
     - _NormalStrength: 1
-    - _Saturation: 0.8
+    - _Saturation: 0.7
     - _SkyOcclusionFloor: 0.36
-    - _Smoothness: 0.25
+    - _Smoothness: 0.12
     - _SwayAmplitude: 0.1
     - _SwayFrequency: 1.4
     - _Translucency: 0.7
     - _Variation: 0.25
     - _WetDarkening: 0.8
-    - _WetSmoothness: 0.7
+    - _WetSmoothness: 0.42
     - _WindSurfaceLock: 0
     m_Colors:
     - _AverageColor: {r: 0.070189446, g: 0.103649326, b: 0.01664301, a: 1}
     - _DryColor: {r: 0.55, g: 0.47, b: 0.25, a: 1}
-    - _Tint: {r: 0.25, g: 0.38, b: 0.15, a: 1}
+    - _Tint: {r: 0.26, g: 0.37, b: 0.18, a: 1}
     - _TranslucencyColor: {r: 0.75, g: 0.95, b: 0.35, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

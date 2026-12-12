@@ -45,6 +45,7 @@ CBUFFER_START(UnityPerMaterial)
     half _FadeStart;
     half _FadeEnd;
     half _FadeSoftness;
+    half _ForwardZTest;         // render state only; kept here so the buffer matches the properties
 CBUFFER_END
 
 TEXTURE2D(_BaseMap);        // rgb: colour, a: opacity
@@ -117,11 +118,21 @@ FoliageVertex LabyrinthFoliageVertex(FoliageAttributes input)
     float limit = lerp(_FadeStart, _FadeEnd, saturate(input.volume.w));
     output.fade = (limit - distance(positionWS, _WorldSpaceCameraPos)) / (limit * _FadeSoftness);
 
-    output.positionWS = positionWS + LabyrinthFoliageWindOffset(positionWS, output.normalWS, output.volumeNormalWS, input.color);
+    // precise: the lit pass tests for depth equal to what the depth passes wrote, so every
+    // pass has to arrive at the same position bit for bit.
+    precise float3 moved = positionWS + LabyrinthFoliageWindOffset(positionWS, output.normalWS, output.volumeNormalWS, input.color);
+    output.positionWS = moved;
     return output;
 }
 
-// Applied by every pass to the clip-space position it computed.
+// Clip-space position of a vertex for the camera passes; the same in all of them.
+float4 LabyrinthFoliageClipPosition(FoliageVertex vertex)
+{
+    precise float4 positionCS = TransformWorldToHClip(vertex.positionWS);
+    return vertex.fade < LABYRINTH_FOLIAGE_DISCARD_FADE ? float4(2.0, 2.0, 2.0, 1.0) : positionCS;
+}
+
+// The same rejection for a pass that computes its own clip-space position (shadows).
 float4 LabyrinthFoliageDiscardFaded(float4 positionCS, half fade)
 {
     return fade < LABYRINTH_FOLIAGE_DISCARD_FADE ? float4(2.0, 2.0, 2.0, 1.0) : positionCS;

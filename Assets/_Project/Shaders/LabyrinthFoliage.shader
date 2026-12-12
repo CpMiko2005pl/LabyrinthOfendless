@@ -48,6 +48,9 @@ Shader "Labyrinth/Foliage"
         _FlutterFrequency("Flutter speed", Range(0, 30)) = 9.0
         _WindSurfaceLock("Never blown into its surface", Range(0, 1)) = 1.0
 
+        [Header(Rendering)]
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ForwardZTest("Depth test of the lit pass", Float) = 3
+
         [Header(Distance)]
         _FadeStart("First cards disappear at (m)", Float) = 70.0
         _FadeEnd("Last cards disappear at (m)", Float) = 150.0
@@ -66,6 +69,39 @@ Shader "Labyrinth/Foliage"
         }
         LOD 300
 
+        // Lays down the depth of the cut-out cards before they are lit. URP draws a pass with
+        // this light mode in its opaque pass, ahead of the object's UniversalForward pass, so
+        // the lit pass below can test for equal depth and shade every visible pixel exactly
+        // once. Without it the dense, unsorted cards of a tuft are lit several times over, and
+        // lighting them is what the vegetation costs.
+        Pass
+        {
+            Name "DepthPrime"
+            Tags
+            {
+                "LightMode" = "SRPDefaultUnlit"
+            }
+
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma target 4.5
+
+            #pragma vertex LabyrinthFoliageDepthVertex
+            #pragma fragment LabyrinthFoliageDepthOnlyFragment
+
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Include/LabyrinthFoliageInput.hlsl"
+            #include "Include/LabyrinthFoliagePasses.hlsl"
+            ENDHLSL
+        }
+
         Pass
         {
             Name "ForwardLit"
@@ -74,7 +110,10 @@ Shader "Labyrinth/Foliage"
                 "LightMode" = "UniversalForward"
             }
 
-            ZWrite On
+            // Equal: only the pixels the DepthPrime pass left visible. (LEqual also works, at
+            // the old cost.)
+            ZWrite Off
+            ZTest [_ForwardZTest]
             Cull Off
 
             HLSLPROGRAM

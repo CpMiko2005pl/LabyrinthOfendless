@@ -3,7 +3,7 @@
 
 // The passes of Labyrinth/Foliage. The pass that includes this file defines one of
 //     LABYRINTH_FOLIAGE_FORWARD_PASS, LABYRINTH_FOLIAGE_SHADOW_PASS,
-//     LABYRINTH_FOLIAGE_DEPTH_NORMALS_PASS, or nothing for DepthOnly
+//     LABYRINTH_FOLIAGE_DEPTH_NORMALS_PASS, or nothing for DepthOnly and DepthPrime
 // after including Core.hlsl, LabyrinthCommon.hlsl and LabyrinthFoliageInput.hlsl.
 // The lit pass is modelled on URP 17.3 LitForwardPass.hlsl like Include/LabyrinthForwardPass.hlsl:
 // no lightmaps and no URP fog. Foliage is opaque and alpha-tested, so the full-screen fog pass
@@ -70,16 +70,14 @@ FoliageVaryings LabyrinthFoliageForwardVertex(FoliageAttributes input)
     output.vertexLight = VertexLighting(vertex.positionWS, shadingNormalWS);
 #endif
 
-    float4 positionCS = TransformWorldToHClip(vertex.positionWS);
-
 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
     VertexPositionInputs vertexInput = (VertexPositionInputs)0;
     vertexInput.positionWS = vertex.positionWS;
-    vertexInput.positionCS = positionCS;
+    vertexInput.positionCS = TransformWorldToHClip(vertex.positionWS);
     output.shadowCoord = GetShadowCoord(vertexInput);
 #endif
 
-    output.positionCS = LabyrinthFoliageDiscardFaded(positionCS, vertex.fade);
+    output.positionCS = LabyrinthFoliageClipPosition(vertex);
     return output;
 }
 
@@ -262,7 +260,7 @@ FoliageDepthVaryings LabyrinthFoliageDepthVertex(FoliageAttributes input)
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
     FoliageVertex vertex = LabyrinthFoliageVertex(input);
-    output.positionCS = LabyrinthFoliageDiscardFaded(TransformWorldToHClip(vertex.positionWS), vertex.fade);
+    output.positionCS = LabyrinthFoliageClipPosition(vertex);
     output.uvFade = float3(input.uv, vertex.fade);
 #if defined(LABYRINTH_FOLIAGE_DEPTH_NORMALS_PASS)
     output.normalWS = vertex.normalWS;

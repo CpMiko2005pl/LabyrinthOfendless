@@ -1,0 +1,360 @@
+using LabyrinthOfEndless.Maze.Generation;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Maze.Decoration
+{
+    /// <summary>
+    /// Grows ivy on the wall faces of a fragment. Vines root in slots along the wall top (and
+    /// hang down) or along the wall foot (and climb), wander over the wall plane, fork and
+    /// carry leaves that are tilted off the wall. Under the wall top the leaves stand further
+    /// off, with a bush on the edge itself, and a few strands leave the wall and hang free.
+    /// </summary>
+    internal sealed class IvyPlanner
+    {
+        private const float StemLift = 0.012f;
+        private const float FootHeight = 0.05f;
+        private const float BulgeDepth = 1.6f;
+        private const int MaxForkDepth = 2;
+        private const int StepsPerStem = 3;
+
+        private readonly VegetationField _field;
+        private readonly RegionData _region;
+        private readonly VegetationSettings _settings;
+        private FragmentVegetationPlan _plan;
+
+        // The wall face a vine grows on.
+        private struct Face
+        {
+            public Vector3 Normal;
+            public Vector3 Right;
+            public float Height;
+            public float GroundOpenness;
+            public float Density;
+        }
+
+        public IvyPlanner(VegetationField field, VegetationSettings settings)
+        {
+            _field = field;
+            _region = field.Region;
+            _settings = settings;
+        }
+
+        public void Plan(RectInt tiles, FragmentVegetationPlan plan)
+        {
+            _plan = plan;
+            for (int ty = tiles.yMin; ty < tiles.yMax; ty++)
+            {
+                for (int tx = tiles.xMin; tx < tiles.xMax; tx++)
+                {
+                    if (!_region.IsWallTile(tx, ty))
+                    {
+                        continue;
+                    }
+
+                    for (int side = 0; side < MazeDirections.Count; side++)
+                    {
+                        PlanFace(tx, ty, (MazeDirection)side);
+                    }
+                }
+            }
+
+            _plan = null;
+        }
+
+        private void PlanFace(int tx, int ty, MazeDirection side)
+        {
+            int frontX = tx + MazeDirections.Dx(side);
+            int frontY = ty + MazeDirections.Dy(side);
+            float height = _region.GetWallHeight(tx, ty);
+            if (height <= 0f || !_region.IsFloorTile(frontX, frontY))
+            {
+                return;
+            }
+
+            float x0 = MazeMetrics.TileMin(tx);
+            float z0 = MazeMetrics.TileMin(ty);
+            float x1 = MazeMetrics.TileMax(tx);
+            float z1 = MazeMetrics.TileMax(ty);
+
+            // The same corner and direction as FragmentMeshBuilder.AddWallSide: the face starts
+            // at the corner that is on the left for someone facing the wall.
+            Vector3 corner;
+            float width;
+            switch (side)
+            {
+                case MazeDirection.North:
+                    corner = new Vector3(x1, 0f, z1);
+                    width = x1 - x0;
+                    break;
+                case MazeDirection.East:
+                    corner = new Vector3(x1, 0f, z0);
+                    width = z1 - z0;
+                    break;
+                case MazeDirection.South:
+                    corner = new Vector3(x0, 0f, z0);
+                    width = x1 - x0;
+                    break;
+                default:
+                    corner = new Vector3(x0, 0f, z1);
+                    width = z1 - z0;
+                    break;
+            }
+
+            Face face;
+            face.Normal = MazeDirections.ToVector3(side);
+            face.Right = Vector3.Cross(face.Normal, Vector3.up);
+            face.Height = height;
+
+            int slots = Mathf.Max(1, Mathf.RoundToInt(width / _settings.IvySlot));
+            float slotWidth = width / slots;
+
+            for (int slot = 0; slot < slots; slot++)
+            {
+                var random = new MazeRandom(unchecked((int)MazeHash.Hash(_field.IvySeed, tx * 4 + (int)side, ty, slot)));
+                float along = (slot + 0.15f + 0.7f * random.NextFloat()) * slotWidth;
+                Vector3 foot = corner + face.Right * along;
+
+                face.Density = _field.IvyDensity(foot.x, foot.z, frontX, frontY, height);
+                if (face.Density <= 0f)
+                {
+                    continue;
+                }
+
+                face.GroundOpenness = _field.GroundOpenness(foot.x + face.Normal.x * 0.01f, foot.z + face.Normal.z * 0.01f);
+
+                if (random.NextFloat() < face.Density * _settings.IvyHangRate)
+                {
+                    Vector3 top = foot + Vector3.up * height;
+                    bool free = random.NextFloat() < _settings.IvyFreeRate && face.Density > 0.3f
+                        && height - _settings.IvyFreeClearance > 1.2f;
+                    if (free)
+                    {
+                        GrowFree(ref random, in face, top);
+                    }
+                    else
+                    {
+                        float length = Mathf.Min(_settings.IvyHangLength, height * 0.9f)
+                            * (0.25f + 0.75f * face.Density) * (0.35f + 0.65f * random.NextFloat());
+                        Vector3 start = top + Vector3.down * 0.02f;
+                        GrowStrand(ref random, in face, start, (random.NextFloat() - 0.5f) * 0.8f, length, 0, false, 0f);
+                    }
+
+                    GrowCrown(ref random, in face, top);
+                    _plan.IvyStrands++;
+                }
+
+                if (random.NextFloat() < face.Density * _settings.IvyClimbRate)
+                {
+                    float length = Mathf.Min(_settings.IvyClimbLength, height - 0.3f)
+                        * (0.2f + 0.8f * face.Density) * (0.3f + 0.7f * random.NextFloat());
+                    Vector3 start = foot + Vector3.up * FootHeight;
+                    GrowStrand(ref random, in face, start, (random.NextFloat() - 0.5f) * 0.8f, length, 0, true, 0f);
+                    _plan.IvyStrands++;
+                }
+            }
+        }
+
+        // A vine that clings to the wall. heading is the angle from straight down (hanging) or
+        // straight up (climbing), positive toward the face's right.
+        private void GrowStrand(ref MazeRandom random, in Face face, Vector3 point, float heading, float length, int depth, bool climbing, float rootDistance)
+        {
+            float step = _settings.IvyStep;
+            float vertical = climbing ? 1f : -1f;
+            float travelled = 0f;
+            float leafCarry = random.NextFloat();
+            int leafSide = (random.NextUInt() & 1u) == 0u ? 1 : -1;
+            Vector3 lift = face.Normal * StemLift;
+            Vector3 stemStart = point;
+            float stemStartDistance = rootDistance;
+            int stemSteps = 0;
+
+            while (travelled < length)
+            {
+                heading = Mathf.Clamp((heading + (random.NextFloat() - 0.5f) * 0.55f) * 0.9f, -1.1f, 1.1f);
+                Vector3 direction = face.Right * Mathf.Sin(heading) + Vector3.up * (vertical * Mathf.Cos(heading));
+                Vector3 next = point + direction * step;
+                if (!IsOnFace(next, in face))
+                {
+                    // Turn back from the end of the wall or from a higher neighbour once; then give up.
+                    heading = -heading;
+                    direction = face.Right * Mathf.Sin(heading) + Vector3.up * (vertical * Mathf.Cos(heading));
+                    next = point + direction * step;
+                    if (!IsOnFace(next, in face))
+                    {
+                        if (depth == 0 && stemSteps > 0)
+                        {
+                            _plan.IvyStems.Add(new IvyStem(stemStart + lift, point + lift, face.Normal, 0.012f, 0.02f, 0.02f,
+                                _field.WallOpenness(face.GroundOpenness, point.y, face.Height), stemStartDistance, false));
+                        }
+
+                        break;
+                    }
+                }
+
+                float age = travelled / length;
+                float bulge = _settings.IvyBulge * Mathf.Clamp01(1f - (face.Height - next.y) / BulgeDepth);
+                float openness = _field.WallOpenness(face.GroundOpenness, next.y, face.Height);
+
+                // Only the main vine gets a stem, in pieces of a few steps: forks are hidden by their leaves.
+                stemSteps++;
+                if (depth == 0 && (stemSteps >= StepsPerStem || travelled + step >= length))
+                {
+                    float width = Mathf.Lerp(0.026f, 0.01f, age);
+                    _plan.IvyStems.Add(new IvyStem(stemStart + lift, next + lift, face.Normal, width, 0.02f, 0.02f, openness, stemStartDistance, false));
+                    stemStart = next;
+                    stemStartDistance = rootDistance + travelled + step;
+                    stemSteps = 0;
+                }
+
+                // Thick under the wall top, thinning into the tail.
+                float nearTop = Mathf.Clamp01(1f - (face.Height - next.y) / _settings.IvyTopDepth);
+                leafCarry += _settings.IvyLeavesPerStep * Mathf.Lerp(1.15f, 0.8f, age) * Mathf.Lerp(1f, _settings.IvyTopLeafBoost, nearTop * nearTop);
+                while (leafCarry >= 1f)
+                {
+                    leafCarry -= 1f;
+                    leafSide = -leafSide;
+                    Vector3 at = next - direction * (step * random.NextFloat());
+                    AddWallLeaf(ref random, in face, at, direction, leafSide, age, bulge, openness);
+                }
+
+                if (depth < MaxForkDepth && travelled > 0.3f && random.NextFloat() < _settings.IvyBranchChance)
+                {
+                    float branchLength = (length - travelled) * (0.35f + 0.4f * random.NextFloat());
+                    if (branchLength > 0.4f)
+                    {
+                        float turn = (random.NextFloat() < 0.5f ? -1f : 1f) * (0.5f + 0.5f * random.NextFloat());
+                        GrowStrand(ref random, in face, next, heading + turn, branchLength, depth + 1, climbing, rootDistance + travelled);
+                    }
+                }
+
+                point = next;
+                travelled += step;
+            }
+        }
+
+        private bool IsOnFace(Vector3 point, in Face face)
+        {
+            return point.y >= FootHeight && _field.IsOnWallFace(point, face.Normal, point.y);
+        }
+
+        // A leaf on a clinging vine: it points away from the vine to one side, sags, and its tip
+        // stands off the wall.
+        private void AddWallLeaf(ref MazeRandom random, in Face face, Vector3 at, Vector3 strandDirection, int side, float age, float bulge, float openness)
+        {
+            if (_plan.IvyLeaves.Count >= _settings.MaxIvyLeavesPerFragment)
+            {
+                return;
+            }
+
+            float size = Mathf.Lerp(_settings.IvyLeafMax, _settings.IvyLeafMin, age) * (0.8f + 0.4f * random.NextFloat());
+
+            Vector3 lateral = Vector3.Cross(face.Normal, strandDirection);
+            float turn = side * (0.6f + 0.9f * random.NextFloat());
+            Vector3 inPlane = strandDirection * Mathf.Cos(turn) + lateral * Mathf.Sin(turn);
+            inPlane = (inPlane + Vector3.down * (0.35f + 0.5f * random.NextFloat())).normalized;
+
+            float tilt = 0.25f + 0.7f * random.NextFloat() + bulge * 1.5f;
+            float cosTilt = Mathf.Cos(tilt);
+            float sinTilt = Mathf.Sin(tilt);
+            Vector3 axis = inPlane * cosTilt + face.Normal * sinTilt;
+            Vector3 normal = face.Normal * cosTilt - inPlane * sinTilt;
+
+            float roll = random.NextFloat() - 0.5f;
+            normal = normal * Mathf.Cos(roll) + Vector3.Cross(normal, axis) * Mathf.Sin(roll);
+
+            float standOff = 0.02f + Mathf.Abs(Mathf.Sin(roll)) * size * 0.35f + bulge * random.NextFloat();
+            Vector3 position = at + face.Normal * standOff + lateral * (side * 0.01f);
+            float sway = 0.04f + 0.25f * Mathf.Clamp01(standOff / 0.25f);
+
+            _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
+                random.Range(0, FoliageAtlas.IvyLeaves.Length), sway, openness, random.NextFloat(), Mathf.Sqrt(random.NextFloat())));
+        }
+
+        // The bush on the edge of the wall top where a hanging vine roots: leaves in all
+        // directions, some standing above the edge, so the wall gets a soft outline against the sky.
+        private void GrowCrown(ref MazeRandom random, in Face face, Vector3 top)
+        {
+            int count = Mathf.RoundToInt(_settings.IvyCrownLeaves * (0.4f + 0.6f * face.Density) * (0.6f + 0.8f * random.NextFloat()));
+            for (int i = 0; i < count; i++)
+            {
+                if (_plan.IvyLeaves.Count >= _settings.MaxIvyLeavesPerFragment)
+                {
+                    return;
+                }
+
+                float along = (random.NextFloat() + random.NextFloat() - 1f) * 0.5f;
+                float rise = -0.3f + 0.45f * random.NextFloat();
+                float standOff = 0.03f + random.NextFloat() * _settings.IvyBulge;
+
+                // The neighbouring wall may be lower or end here: no leaves in the air beside the wall.
+                Vector3 onWall = top + face.Right * along + Vector3.down * 0.05f;
+                if (!_field.IsOnWallFace(onWall, face.Normal, onWall.y))
+                {
+                    continue;
+                }
+
+                Vector3 position = top + face.Right * along + Vector3.up * rise + face.Normal * standOff;
+                Vector3 axis = (face.Normal * (0.2f + random.NextFloat())
+                    + Vector3.down * (random.NextFloat() * 1.2f - 0.3f)
+                    + face.Right * ((random.NextFloat() - 0.5f) * 1.2f)).normalized;
+
+                Vector3 toward = face.Normal + Vector3.up * 0.7f
+                    + face.Right * ((random.NextFloat() - 0.5f) * 0.8f) + Vector3.up * ((random.NextFloat() - 0.5f) * 0.8f);
+                Vector3 normal = toward - axis * Vector3.Dot(toward, axis);
+                if (normal.sqrMagnitude < 0.0001f)
+                {
+                    normal = Vector3.Cross(axis, face.Right);
+                }
+
+                float size = Mathf.Lerp(_settings.IvyLeafMin, _settings.IvyLeafMax, random.NextFloat()) * 1.1f;
+                _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
+                    random.Range(0, FoliageAtlas.IvyLeaves.Length), 0.15f + 0.2f * random.NextFloat(), 1f, random.NextFloat(), Mathf.Sqrt(random.NextFloat())));
+            }
+        }
+
+        // A strand that swings out from the wall top and hangs in the air. The further below its
+        // root, the more the wind may move it.
+        private void GrowFree(ref MazeRandom random, in Face face, Vector3 top)
+        {
+            float length = Mathf.Min(_settings.IvyFreeLength * (0.4f + 0.6f * random.NextFloat()), face.Height - _settings.IvyFreeClearance);
+            float reach = 0.2f + 0.25f * random.NextFloat();
+            float step = _settings.IvyStep;
+            float drift = 0f;
+            float travelled = 0f;
+            Vector3 point = top + face.Normal * 0.03f;
+            float pointSway = 0f;
+
+            while (travelled < length)
+            {
+                float below = travelled + step;
+                drift += (random.NextFloat() - 0.5f) * 0.035f;
+                float standOff = 0.03f + reach * VegetationField.Smooth01(below / 0.45f);
+                Vector3 next = top + face.Right * drift + Vector3.down * below + face.Normal * standOff;
+                float sway = Mathf.Pow(Mathf.Clamp01((below - 0.2f) / 2.8f), 1.3f);
+                float age = travelled / length;
+                float openness = _field.WallOpenness(face.GroundOpenness, next.y, face.Height);
+
+                _plan.IvyStems.Add(new IvyStem(point, next, face.Normal, Mathf.Lerp(0.02f, 0.008f, age), pointSway, sway, openness, travelled, true));
+
+                int leaves = random.NextFloat() < 0.45f ? 2 : 1;
+                for (int i = 0; i < leaves && _plan.IvyLeaves.Count < _settings.MaxIvyLeavesPerFragment; i++)
+                {
+                    float yaw = random.NextFloat() * Mathf.PI * 2f;
+                    Vector3 radial = face.Right * Mathf.Cos(yaw) + face.Normal * Mathf.Sin(yaw);
+                    Vector3 axis = (radial * 0.75f + Vector3.down * (0.4f + 0.6f * random.NextFloat())).normalized;
+                    Vector3 toward = radial * 0.6f + Vector3.up * 0.8f;
+                    Vector3 normal = (toward - axis * Vector3.Dot(toward, axis)).normalized;
+                    float size = Mathf.Lerp(_settings.IvyLeafMax, _settings.IvyLeafMin, age) * (0.75f + 0.35f * random.NextFloat());
+                    Vector3 position = Vector3.Lerp(point, next, random.NextFloat()) + radial * 0.012f;
+
+                    _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal, face.Normal, size,
+                        random.Range(0, FoliageAtlas.IvyLeaves.Length), Mathf.Max(sway, 0.1f), openness, random.NextFloat(), Mathf.Sqrt(random.NextFloat())));
+                }
+
+                point = next;
+                pointSway = sway;
+                travelled += step;
+            }
+        }
+    }
+}

@@ -437,8 +437,24 @@ namespace LabyrinthOfEndless.Maze.Building
 
         private byte Moss(float x, float y, float z)
         {
-            float noise = MazeHash.Fractal3(_mossSeed, x * MossNoiseScale, y * MossNoiseScale, z * MossNoiseScale, 2);
-            return ToByte((noise - 0.5f) * 1.6f + 0.5f);
+            return ToByte(MossNoise(_mossSeed, x, y, z));
+        }
+
+        /// <summary>Seed of the moss noise of a region; pass it to <see cref="MossNoise"/>.</summary>
+        internal static int MossSeed(int regionSeed)
+        {
+            return MazeHash.Combine(regionSeed, MossSalt);
+        }
+
+        /// <summary>
+        /// The low-frequency noise stored in the blue vertex channel, before it is clamped to
+        /// 0..1, at a position in region space. The vegetation grows by the same noise as the
+        /// moss the wall shader paints.
+        /// </summary>
+        internal static float MossNoise(int mossSeed, float x, float y, float z)
+        {
+            float noise = MazeHash.Fractal3(mossSeed, x * MossNoiseScale, y * MossNoiseScale, z * MossNoiseScale, 2);
+            return (noise - 0.5f) * 1.6f + 0.5f;
         }
 
         private static byte ToByte(float value)
