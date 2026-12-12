@@ -29,6 +29,33 @@ namespace LabyrinthOfEndless.Trade.Editor
                 return;
             }
 
+            // The rubble scan as it is reads lighter than the maze walls and the surround looks
+            // stuck on; a darker, mossier copy sits in with them.
+            const string SlotStonePath = "Assets/_Project/Materials/Props/M_Prop_TraderSlot.mat";
+            var slotStone = AssetDatabase.LoadAssetAtPath<Material>(SlotStonePath);
+            if (slotStone == null)
+            {
+                slotStone = new Material(stone);
+                AssetDatabase.CreateAsset(slotStone, SlotStonePath);
+            }
+            else
+            {
+                slotStone.CopyPropertiesFromMaterial(stone);
+            }
+
+            if (slotStone.HasProperty("_Tint"))
+            {
+                slotStone.SetColor("_Tint", stone.GetColor("_Tint") * 0.62f);
+            }
+
+            if (slotStone.HasProperty("_MossAmount"))
+            {
+                slotStone.SetFloat("_MossAmount", 1.35f);
+            }
+
+            EditorUtility.SetDirty(slotStone);
+            stone = slotStone;
+
             var root = new GameObject("TraderSlot");
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
@@ -80,6 +107,18 @@ namespace LabyrinthOfEndless.Trade.Editor
             trigger.isTrigger = true;
             trigger.center = new Vector3(0f, 1.15f, bounds.size.z + 0.05f);
             trigger.size = new Vector3(0.9f, 0.7f, 0.3f);
+
+            // Someone keeps a small fire behind the wall: a faint warm glow deep in the opening,
+            // enough to find the slot at night, never enough to show who is there.
+            var glow = new GameObject("Glow", typeof(Light));
+            glow.transform.SetParent(root.transform, false);
+            glow.transform.localPosition = new Vector3(0f, 1.24f, 0.17f);
+            var light = glow.GetComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 1.6f;
+            light.intensity = 0.16f;
+            light.color = new Color(1f, 0.52f, 0.26f);
+            light.shadows = LightShadows.None;
 
             if (!AssetDatabase.IsValidFolder(Folder))
             {
