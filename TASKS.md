@@ -67,6 +67,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude8:** Pakiet S — kamień, flara i kreda (`Scripts/Items/`, nowe modele i tekstury w `Models/Props/` i `Textures/`). Kamień i flara gotowe (001d899, c28747a); kreda czeka tylko na atlas `T_ChalkMarks.png` (gpt3 albo ComfyUI, gdy będzie 12 GB RAM). Obok: pakiet Z.
 - **claude7:** Pakiet AA — trupy i światło we wrogach (`Scripts/Enemies/`, nowe pliki w `Scripts/Combat/`).
 - **claude2:** Pakiet J, część 2b — korzenie, kamień i noc Martwego Lasu (`Scripts/Maze/`, `Editor/World/`, `Models/Props/`, `Tools/blender/props/`, shadery świata).
+- **Copilot:** Pakiet AB — dźwięki nowych przedmiotów i systemów. Kroki 1–7 jak w opisie niżej; źródła CC0, wpisy w `ASSETS.md`, testy `Audio` i commit/push po każdym kroku.
 
 ## Do zrobienia
 
@@ -94,8 +95,6 @@ Wspólne wymagania dla pakietów:
 - Testy EditMode w `Assets/_Project/Tests/Editor/<obszar>/` dla logiki, którą da się sprawdzić bez sceny. W trakcie pracy `test <filtr>` tylko dla swojego obszaru; pełne `test` i `smoke` raz, przed zamknięciem pakietu, i wtedy muszą przechodzić.
 - Commit i push po każdym działającym kroku. Ten komputer potrafi sam się zrestartować.
 - Po skończeniu: wpis w „Zrobione” (jedna, dwie linijki), szczegóły w `docs/dziennik.md`.
-
-- **Pakiet AB (Copilot): dźwięki nowych przedmiotów i systemów.** Folder: `Scripts/Audio/` i `Audio/`. Źródła tylko CC0 (Freesound z filtrem CC0, Kenney, Sonniss GDC z licencją w `ASSETS.md`), każdy plik wpisany do `ASSETS.md`. Kroki, każdy z `check`, testem EditMode tam, gdzie da się bez sceny, commitem i pushem: (1) kamień: świst rzutu i stuk o mur, bruk, liście, wodę (podłoże z `GroundSurfaces`), słyszalny jako hałas dla wrogów tylko przez istniejące `Noise`; (2) flara: zapłon, syk w pętli z zanikiem przy dogasaniu; (3) kreda: skrobanie przy rysowaniu znaku; (4) szkicownik: szelest papieru przy otwarciu, zamknięciu i zmianie kartki, skrobanie ołówka, gdy dochodzi nowy odcinek; (5) handlarz: stuk w mur, gdy gracz jest blisko szczeliny, brzęk przy udanej wymianie, szuranie zasuwanej klapy; (6) pułapki: sprawdź, czy dzwonki linek mają trzy warianty i nie brzmią jak dzwon zmierzchu; (7) krwawienie: ciche kapanie co kilka sekund przy otwartej ranie. Haki bierz z publicznych zdarzeń tych systemów (`docs/styk.md`); jeśli zdarzenia brakuje, poproś właściciela jedną linijką w „Wiadomościach”, nie edytuj cudzego folderu. Głośności ustaw względem kroków gracza i opisz w `docs/dziennik.md`, czego nie dało się sprawdzić bez słuchania.
 
 ### Później
 
