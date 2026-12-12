@@ -89,6 +89,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 4 — krwawienie i trop: rana po ciosie albo kuli zostawia krople krwi, które z czasem wysychają, a w deszczu szybciej. Bandaż tamuje krew, głęboka woda urywa trop, a Łowcy, którzy zgubili gracza, idą po kroplach.
 - [x] Etap 5 — pogoda: deszcz, który nie pada pod dachem, burza z błyskawicami i grzmotem spóźnionym o odległość, dymy z ognisk i dalekich pożarów, mokry kamień i kałuże
 - [x] Etap 6 — Ono: przychodzi nocą po zapowiedzi (milkną ptaki, gęstnieje mgła, przygasają ognie), rusza się tylko wtedy, gdy nikt na nie nie patrzy; ratują woda, wysoka trawa i zaryglowana kryjówka
+- [x] Etap 6 — Wyznawcy: nocne procesje w czerwonych kapturach z pochodniami, rytuały w komorach; kto wejdzie w ich światło, budzi się dalej bez światła latarki i bez połowy naboi
 - [x] Etap 5 — modele Martwego Lasu. Dąb i jesion mają po dwa warianty i trzy poziomy szczegółowości.
 - [ ] Etap 5: krainy
 - [x] Modele do winiet — leżący szkielet i siedzące szczątki w strzępach tkaniny
