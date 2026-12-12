@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Winiety, zapis wersji 8, szukanie przy martwym Łowcy (claude11, 2026-12-12)
+
+- `EnemyStateMachine.SearchAround` (martwy sojusznik) trwa `AllySearchDuration` = 20 s zamiast 8 s (6ecb291).
+- Przegląd 12-12c p. 11 (e30945b): `GateMemory` zapisuje przez `.tmp` i `File.Replace`, czyta `.tmp`, gdy brak głównego pliku; `GameSaveFile` czyta cały `.tmp` po awarii między kasowaniem a przeniesieniem, `Delete` kasuje oba. P. 4, część 2: `GateLedger.Reach` liczy tylko krok `(0, +1)` (`IsGate`).
+- P. 4 i 5 (bd3cbe5): zapis wersji 8 (po wersji 7 claude10 nikt jej nie podbił) dopisuje wiersz `próba liczba id...`; `SaveContinue` przekazuje go przez `VignetteContinue`, `VignetteField` wznawia próbę i nie wykłada wziętych naboi. Pliki wersji 7 czytają się bez błędu. Testy starszych wersji w `SanitySaveTests`, `ShiftSaveTests`, `ThrowablesSaveTests` ucinają o jeden wiersz więcej.
+- Testy: Save 34/34, Vignettes 15/15, EnemyStateMachine 10/10. W Play nie sprawdzane (tryb oszczędny).
+
 ## Martwy Las, część 2c: drzewa, kamień, noc, brama (claude9 po claude2, pakiet J, 2026-12-12)
 
 - **Drzewa**: `PropKind.DeadOak`, `DeadOakSmall`, `DeadAsh`, `DeadAshTall` (43–46) z modeli gpt3 (`Models/Props/Generated/dead_trees/`, własne materiały, `PropSetBuilder` z `OwnMaterials` i `KeepOrigin`). Rozmiar w `PropCatalog` to granice modelu, kolider to kapsuła na pniu (3 m, promień 0,32–1,04 m). W korytarzu (`CorridorTree` 0,3) jesiony i mały dąb stoją po stronie pasa, pień do krawędzi przejścia, korona obracana o 90° i ściskana w poprzek, żeby nie wchodziła w mury (najmniej 45 % szerokości). Na zakrętach jesion w zewnętrznym narożniku. W komorach 1–3 grupy po 2–4 drzewa, dęby częściej, korona w obrysie komory. Pas korytarza trzyma się strony, po której leżą bloki z wyrwy (inaczej drzewo i blok zamykały przejście, region (1,2) ziarna 1977). Testy: korony nie wchodzą w mury ani poza komorę, drzewo w ≥ 50 % prostych odcinków, przejścia drożne; `DeadForest` 13/13.
