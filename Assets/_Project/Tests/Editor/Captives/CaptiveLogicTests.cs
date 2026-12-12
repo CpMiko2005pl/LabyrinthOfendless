@@ -1,0 +1,168 @@
+using LabyrinthOfEndless.Captives;
+using LabyrinthOfEndless.Enemies;
+using LabyrinthOfEndless.Items;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Tests.Editor.Captives
+{
+    public sealed class CaptiveLogicTests
+    {
+        private const float Frame = 1f / 50f;
+
+        [Test]
+        public void PadlockGivesAfterFourSecondsHeld()
+        {
+            var pick = new LockPick();
+            LockPickStep first = pick.Step(true, true, Frame);
+            Assert.That(first.Started && first.Noise, Is.True);
+            int opened = 0;
+            int noises = 1;
+            float time = Frame;
+            while (time < LockPick.Seconds + 1f)
+            {
+                LockPickStep step = pick.Step(true, true, Frame);
+                time += Frame;
+                opened += step.Opened ? 1 : 0;
+                noises += step.Noise ? 1 : 0;
+                if (step.Opened)
+                {
+                    Assert.That(time, Is.EqualTo(LockPick.Seconds).Within(Frame * 1.5f));
+                }
+            }
+
+            Assert.That(opened, Is.EqualTo(1));
+            Assert.That(pick.IsOpen, Is.True);
+            Assert.That(noises, Is.EqualTo(1 + Mathf.FloorToInt((LockPick.Seconds - Frame) / LockPick.NoiseInterval)));
+        }
+
+        [Test]
+        public void LettingGoOrWalkingAwayLosesTheWork()
+        {
+            var pick = new LockPick();
+            for (int i = 0; i < 100; i++)
+            {
+                pick.Step(true, true, Frame);
+            }
+
+            Assert.That(pick.Progress, Is.GreaterThan(0.4f));
+            LockPickStep released = pick.Step(false, true, Frame);
+            Assert.That(released.Stopped, Is.True);
+            Assert.That(pick.Progress, Is.Zero);
+            Assert.That(pick.IsWorking, Is.False);
+
+            Assert.That(pick.Step(true, true, Frame).Started, Is.True);
+            LockPickStep away = pick.Step(true, false, Frame);
+            Assert.That(away.Stopped, Is.True);
+            Assert.That(pick.Progress, Is.Zero);
+            Assert.That(pick.Step(false, false, Frame).Stopped, Is.False, "stopped only once");
+        }
+
+        [Test]
+        public void AnOpenLockDoesNothingMore()
+        {
+            var pick = new LockPick();
+            pick.SetOpen();
+            LockPickStep step = pick.Step(true, true, Frame);
+            Assert.That(step.Started || step.Opened || step.Noise || step.Stopped, Is.False);
+        }
+
+        [Test]
+        public void ThiefTakesOnlyWhatThePocketsHold()
+        {
+            Assert.That(CaptiveTheft.Choose(0, 0, 0, 0, 0.5f), Is.Null);
+            for (float roll = 0f; roll <= 1f; roll += 0.05f)
+            {
+                Assert.That(CaptiveTheft.Choose(0, 0, 3, 0, roll), Is.EqualTo(SupplyKind.Stone));
+                SupplyKind? kind = CaptiveTheft.Choose(1, 0, 0, 10, roll);
+                Assert.That(kind == SupplyKind.Bandage || kind == SupplyKind.Chalk, Is.True);
+            }
+
+            // Bandages and flares weigh twice as much as stones and chalk.
+            Assert.That(CaptiveTheft.Choose(1, 1, 1, 1, 0.1f), Is.EqualTo(SupplyKind.Bandage));
+            Assert.That(CaptiveTheft.Choose(1, 1, 1, 1, 0.5f), Is.EqualTo(SupplyKind.Flare));
+            Assert.That(CaptiveTheft.Choose(1, 1, 1, 1, 0.7f), Is.EqualTo(SupplyKind.Stone));
+            Assert.That(CaptiveTheft.Choose(1, 1, 1, 1, 0.95f), Is.EqualTo(SupplyKind.Chalk));
+        }
+
+        [Test]
+        public void ThiefEmptiesOneThingFromRealPockets()
+        {
+            var bag = new Supplies();
+            bag.Take(SupplyKind.Chalk, null);
+            Assert.That(bag.Chalk, Is.EqualTo(Supplies.ChalkPerStick));
+            Assert.That(CaptiveTheft.Steal(bag, 0.5f), Is.EqualTo(SupplyKind.Chalk));
+            Assert.That(bag.Chalk, Is.Zero, "a whole stick");
+
+            bag.Take(SupplyKind.Bandage, null);
+            bag.Take(SupplyKind.Bandage, null);
+            bag.Take(SupplyKind.Stone, null);
+            Assert.That(CaptiveTheft.Steal(bag, 0.1f), Is.EqualTo(SupplyKind.Bandage));
+            Assert.That(bag.Bandages, Is.EqualTo(1));
+            Assert.That(bag.Stones, Is.EqualTo(Supplies.StonesPerFind));
+            Assert.That(CaptiveTheft.Steal(bag, 0.99f), Is.EqualTo(SupplyKind.Stone));
+            Assert.That(bag.Stones, Is.EqualTo(Supplies.StonesPerFind - 1));
+            Assert.That(CaptiveTheft.Steal(null, 0.5f), Is.Null);
+        }
+
+        [Test]
+        public void OpenedCagesAreRememberedUntilTheRunEnds()
+        {
+            CaptiveMemory.Reset();
+            Assert.That(CaptiveMemory.MarkOpened(42L), Is.True);
+            Assert.That(CaptiveMemory.MarkOpened(42L), Is.False);
+            Assert.That(CaptiveMemory.IsOpened(42L), Is.True);
+            Assert.That(CaptiveMemory.IsOpened(43L), Is.False);
+            CaptiveMemory.Reset();
+            Assert.That(CaptiveMemory.IsOpened(42L), Is.False);
+            Assert.That(CaptiveMemory.OpenedCount, Is.Zero);
+        }
+
+        [Test]
+        public void HelperLuresOnlyHuntersOnTheProwl()
+        {
+            Assert.That(CaptiveChoices.IsHunting(EnemyState.Chase), Is.True);
+            Assert.That(CaptiveChoices.IsHunting(EnemyState.Investigate), Is.True);
+            Assert.That(CaptiveChoices.IsHunting(EnemyState.Track), Is.True);
+            Assert.That(CaptiveChoices.IsHunting(EnemyState.Idle), Is.False);
+            Assert.That(CaptiveChoices.IsHunting(EnemyState.Wander), Is.False);
+            Assert.That(CaptiveChoices.IsHunting(EnemyState.Dead), Is.False);
+            bool shout = false, stone = false;
+            for (int seed = 0; seed < 64; seed++)
+            {
+                shout |= CaptiveChoices.PickLure(seed * 977) == LureKind.Shout;
+                stone |= CaptiveChoices.PickLure(seed * 977) == LureKind.Stone;
+            }
+
+            Assert.That(shout && stone, Is.True);
+        }
+
+        [Test]
+        public void StoneLandsAwayFromThePlayerPastTheHunter()
+        {
+            var hunter = new Vector3(10f, 0f, 0f);
+            var player = Vector3.zero;
+            foreach (float side in new[] { -12f, 12f })
+            {
+                Vector3 target = CaptiveChoices.StoneTarget(hunter, player, side, 5f);
+                Assert.That((target - player).magnitude, Is.GreaterThan((hunter - player).magnitude + 4f));
+            }
+        }
+
+        [Test]
+        public void HighArcCarriesTheThrowToItsMark()
+        {
+            foreach (float distance in new[] { 6f, 12f, 18f })
+            {
+                var from = new Vector3(0f, 1.7f, 0f);
+                var target = new Vector3(distance * 0.6f, 1.7f, distance * 0.8f);
+                Vector3 velocity = CaptiveChoices.ThrowVelocity(from, target, 15f, out float flight);
+                Vector3 landed = from + velocity * flight - 0.5f * 9.81f * flight * flight * Vector3.up;
+                Assert.That((landed - target).magnitude, Is.LessThan(0.3f), "distance " + distance);
+                Assert.That(velocity.y / velocity.magnitude, Is.GreaterThan(0.7f), "a high throw, over the walls");
+            }
+
+            Assert.That(Vector3.Dot(CaptiveChoices.FleeHeading(0f), Vector3.forward), Is.EqualTo(1f).Within(1e-5f));
+        }
+    }
+}

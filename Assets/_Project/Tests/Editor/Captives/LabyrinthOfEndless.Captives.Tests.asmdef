@@ -1,0 +1,30 @@
+{
+    "name": "LabyrinthOfEndless.Captives.Tests",
+    "rootNamespace": "LabyrinthOfEndless.Tests.Editor.Captives",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Weapons",
+        "LabyrinthOfEndless.Captives",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

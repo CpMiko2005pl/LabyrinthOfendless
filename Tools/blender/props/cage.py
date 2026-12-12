@@ -1,7 +1,10 @@
 """Riveted iron gibbet cage, about 1.8 m tall and 0.6 m across, ring on top;
-plus a variant lying on its side, dented and bent.
+plus a variant lying on its side, dented and bent;
+plus the hunters' captive cage (package AK): a box of square iron bars 1.7 x 1.6 m and 2 m
+tall on a deck of wet planks, a barred door on the front with a hasp and a padlock.
 
-blender -b -P cage.py
+blender -b -P cage.py                 upright and lying gibbet cages
+blender -b -P cage.py -- captive      the captive cage only
 """
 import os
 import random
@@ -109,8 +112,159 @@ def build(seed, lying=False):
     return ob
 
 
+# ---------------------------------------------------------------- the captive cage
+# Blender X across the front, Y front to back (the door on -Y), Z up; origin on the floor
+# under the middle. Three objects, so the game can swing the door and drop the lock:
+#   captive_cage   frame, bars, roof and the plank deck (materials rusty_iron, wet_wood)
+#   captive_door   the barred door; origin on its hinge axis at the floor, it swings about Z
+#   captive_lock   the padlock; origin where its shackle hangs in the hasp
+
+CW, CD, CH = 1.7, 1.6, 2.0        # outer width, depth, height
+DECK = 0.17                       # top of the plank deck
+DOOR_W = 0.8
+DOOR_X0 = -0.42                   # hinge side of the door opening
+LOCK_Z = 1.05
+
+
+def _bars(mb, xs, y, z0, z1, rnd, seed):
+    bar = prof_bar(0.011, 0.011, 0.3)
+    for i, x in enumerate(xs):
+        pts = [V(x, y, z0)] + [V(x, y, z0 + (z1 - z0) * k / 4) for k in range(1, 4)] + [V(x, y, z1)]
+        pts = wobble(pts, 0.004, 2.0, seed + i, pin_ends=True)
+        mb.sweep(pts, bar, up=V(1, 0, 0), twist=rnd.uniform(-0.1, 0.1))
+
+
+def _side_bars(mb, ys, x, z0, z1, rnd, seed):
+    bar = prof_bar(0.011, 0.011, 0.3)
+    for i, y in enumerate(ys):
+        pts = [V(x, y, z0)] + [V(x, y, z0 + (z1 - z0) * k / 4) for k in range(1, 4)] + [V(x, y, z1)]
+        pts = wobble(pts, 0.004, 2.0, seed + i, pin_ends=True)
+        mb.sweep(pts, bar, up=V(0, 1, 0), twist=rnd.uniform(-0.1, 0.1))
+
+
+def _spread(a, b, step):
+    n = max(1, int(round((b - a) / step)))
+    return [a + (b - a) * (i + 0.5) / n for i in range(n)]
+
+
+def _rim(mb, z, strap, seed):
+    """A flat strap right round the cage at height z, riveted to the posts."""
+    hx, hy = CW / 2 + 0.014, CD / 2 + 0.014
+    for k, (a, b, up) in enumerate(((V(-hx, -hy, z), V(hx, -hy, z), V(0, -1, 0)), (V(hx, -hy, z), V(hx, hy, z), V(1, 0, 0)),
+                                    (V(hx, hy, z), V(-hx, hy, z), V(0, 1, 0)), (V(-hx, hy, z), V(-hx, -hy, z), V(-1, 0, 0)))):
+        pts = wobble([a, (a + b) * 0.5, b], 0.003, 3.0, seed + k, pin_ends=True)
+        mb.sweep(pts, strap, up=up)
+
+
+def build_captive(seed=7):
+    reset()
+    rnd = random.Random(seed)
+    iron = MB()
+    post = prof_bar(0.024, 0.024, 0.3)
+    strap = prof_bar(0.004, 0.028, 0.45)
+    hx, hy = CW / 2, CD / 2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            iron.sweep([V(sx * hx, sy * hy, 0.0), V(sx * hx, sy * hy, CH)], post, up=V(1, 0, 0))
+    # The door opening has posts of its own.
+    for x in (DOOR_X0 - 0.02, DOOR_X0 + DOOR_W + 0.04):
+        iron.sweep([V(x, -hy, 0.0), V(x, -hy, CH)], prof_bar(0.017, 0.017, 0.3), up=V(1, 0, 0))
+    for k, z in enumerate((DECK + 0.02, 1.05, CH - 0.02)):
+        _rim(iron, z, strap, seed * 10 + k * 4)
+    # Bars: back, both sides, the front either side of the door, and across the roof.
+    _bars(iron, _spread(-hx + 0.03, hx - 0.03, 0.14), hy, DECK - 0.05, CH, rnd, 100)
+    _side_bars(iron, _spread(-hy + 0.03, hy - 0.03, 0.14), -hx, DECK - 0.05, CH, rnd, 200)
+    _side_bars(iron, _spread(-hy + 0.03, hy - 0.03, 0.14), hx, DECK - 0.05, CH, rnd, 300)
+    _bars(iron, _spread(-hx + 0.03, DOOR_X0 - 0.05, 0.14), -hy, DECK - 0.05, CH, rnd, 400)
+    _bars(iron, _spread(DOOR_X0 + DOOR_W + 0.07, hx - 0.03, 0.14), -hy, DECK - 0.05, CH, rnd, 500)
+    bar = prof_bar(0.011, 0.011, 0.3)
+    for i, x in enumerate(_spread(-hx + 0.03, hx - 0.03, 0.2)):
+        pts = wobble([V(x, -hy, CH), V(x, 0, CH + 0.012), V(x, hy, CH)], 0.004, 2.0, 600 + i, pin_ends=True)
+        iron.sweep(pts, bar, up=V(0, 0, 1))
+    for y in (-hy * 0.33, hy * 0.33):
+        iron.sweep([V(-hx, y, CH + 0.024), V(hx, y, CH + 0.024)], prof_bar(0.028, 0.004, 0.45), up=V(0, 0, 1))
+    # Rivets where the rims cross the posts.
+    for z in (DECK + 0.02, 1.05, CH - 0.02):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                iron.rivet(V(sx * (hx + 0.02), sy * hy, z), V(sx, 0, 0), 0.009, 0.006, seed=int(z * 100) + sx * 3 + sy)
+                iron.rivet(V(sx * hx, sy * (hy + 0.02), z), V(0, sy, 0), 0.009, 0.006, seed=int(z * 100) + sx * 5 + sy)
+    # The staple the hasp closes over, on the latch-side post.
+    lx = DOOR_X0 + DOOR_W + 0.04
+    staple = [V(lx, -hy - 0.02, LOCK_Z - 0.03), V(lx, -hy - 0.055, LOCK_Z - 0.03), V(lx, -hy - 0.055, LOCK_Z + 0.03), V(lx, -hy - 0.02, LOCK_Z + 0.03)]
+    iron.sweep(staple, prof_round(6, 0.006), up=V(1, 0, 0))
+
+    # The deck: two skids and planks across them, some short, gaps between.
+    wood = []
+    for x in (-hx + 0.2, hx - 0.2):
+        wood.append(([V(x, -hy + 0.02, 0.045), V(x, hy - 0.02, 0.045)], prof_bar(0.05, 0.045, 0.15), V(0, 0, 1)))
+    n = 8
+    for i in range(n):
+        y = -hy + 0.04 + (CD - 0.08) * (i + 0.5) / n
+        a = -hx + 0.03 + rnd.uniform(0, 0.03)
+        b = hx - 0.03 - rnd.uniform(0, 0.03)
+        pts = wobble([V(a, y, DECK - 0.02), V((a + b) / 2, y, DECK - 0.02 - rnd.uniform(0, 0.01)), V(b, y, DECK - 0.02)], 0.004, 2.0, 700 + i, pin_ends=True)
+        wood.append((pts, prof_bar(0.02, (CD - 0.08) / n * 0.5 - 0.006, 0.25), V(0, 0, 1)))
+    for pts, prof, up in wood:
+        iron.sweep(pts, prof, up=up, mat=1, group="wood")
+    iron.pack(groups=None)
+    cage = iron.obj("captive_cage", ["rusty_iron", "wet_wood"])
+    smooth(cage, 35)
+
+    # The door, built about its hinge: the opening runs from x = 0 to DOOR_W on y = 0.
+    door = MB()
+    dz0, dz1 = DECK + 0.06, CH - 0.08
+    frame = prof_bar(0.004, 0.025, 0.45)
+    for k, (a, b, up) in enumerate(((V(0.02, 0, dz0), V(DOOR_W, 0, dz0), V(0, 0, 1)), (V(0.02, 0, dz1), V(DOOR_W, 0, dz1), V(0, 0, 1)),
+                                    (V(0.02, 0, 1.05), V(DOOR_W, 0, 1.05), V(0, 0, 1)))):
+        door.sweep([a, b], frame, up=up)
+    for x in (0.03, DOOR_W - 0.01):
+        door.sweep([V(x, 0, dz0 - 0.02), V(x, 0, dz1 + 0.02)], prof_bar(0.012, 0.012, 0.3), up=V(1, 0, 0))
+    _bars(door, _spread(0.06, DOOR_W - 0.04, 0.14), 0.0, dz0, dz1, rnd, 800)
+    for z in (dz0 + 0.15, dz1 - 0.15):   # hinge loops round the post
+        loop = [V(0.02 + 0.025 * math.cos(a), 0.025 * math.sin(a), z) for a in [2 * math.pi * i / 10 for i in range(10)]]
+        door.sweep(loop, prof_bar(0.004, 0.02, 0.4), closed=True, up=V(0, 0, 1))
+    # The hasp: a strap off the latch edge with a slot the staple goes through.
+    hasp = [V(DOOR_W - 0.09, -0.016, LOCK_Z), V(DOOR_W + 0.02, -0.016, LOCK_Z), V(DOOR_W + 0.06, -0.03, LOCK_Z)]
+    door.sweep(hasp, prof_bar(0.004, 0.022, 0.4), up=V(0, -1, 0))
+    for x in (DOOR_W - 0.07, DOOR_W - 0.02):
+        door.rivet(V(x, -0.021, LOCK_Z), V(0, -1, 0), 0.007, 0.004, seed=int(x * 100))
+    door.pack()
+    door_ob = door.obj("captive_door", ["rusty_iron"])
+    smooth(door_ob, 35)
+
+    # The padlock: a heavy body and a round shackle, hanging from the staple.
+    lock = MB()
+    body = [V(0, -0.012, -0.03), V(0, -0.012, -0.1)]
+    lock.sweep(body, prof_bar(0.034, 0.014, 0.35), up=V(1, 0, 0))
+    shackle = [V(0.022 * math.cos(a), -0.012, -0.03 + 0.03 * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]]
+    lock.sweep(shackle, prof_round(6, 0.0055), up=V(0, 1, 0))
+    lock.rivet(V(0, -0.027, -0.075), V(0, -1, 0), 0.008, 0.002, sides=6, seed=3)   # keyhole boss
+    lock.pack()
+    lock_ob = lock.obj("captive_lock", ["rusty_iron"])
+    smooth(lock_ob, 35)
+    return cage, door_ob, lock_ob
+
+
+def place_captive_parts(cage, door, lock, open_angle=0.0):
+    """Moves door and lock to where they sit on the cage (for the preview only; the export keeps
+    each origin where the game turns it)."""
+    door.location = (DOOR_X0, -CD / 2, 0.0)
+    door.rotation_euler = (0.0, 0.0, math.radians(open_angle))
+    lock.location = (DOOR_X0 + DOOR_W + 0.04, -CD / 2 - 0.05, LOCK_Z)
+
+
 if __name__ == "__main__":
     which = (args() or ["both"])[0] or "both"
+    if which == "captive":
+        cage, door, lock = build_captive()
+        export([cage, door, lock], "captive_cage", "captive_cage")
+        place_captive_parts(cage, door, lock)
+        preview([cage, door, lock], "captive_cage", view=(1.1, -1.5, 0.75), lens=35)
+        place_captive_parts(cage, door, lock, open_angle=-100.0)
+        lock.location = (0.6, -1.0, 0.01)
+        preview([cage, door, lock], "captive_cage_open", view=(0.9, -1.6, 0.9), lens=35)
+        sys.exit(0)
     if which in ("both", "upright"):
         ob = build(1)
         export(ob, "iron_gibbet_cage", "iron_gibbet_cage")

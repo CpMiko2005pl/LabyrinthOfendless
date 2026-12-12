@@ -1,0 +1,21 @@
+{
+    "name": "LabyrinthOfEndless.Captives",
+    "rootNamespace": "LabyrinthOfEndless.Captives",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Maze"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
