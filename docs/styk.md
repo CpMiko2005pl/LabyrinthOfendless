@@ -1,5 +1,11 @@
 # Styk ze światem
 
+## Anomalie
+
+Od rzędu 16 w stronę Latarni (6144 m przy domyślnej wielkości regionu) osobne losowanie z wersjonowanego ziarna daje 29% szans na próbę dodania jednej komory poza trasą. Brak miejsca lub konieczność drugiego wyjścia wyklucza anomalię. `Chamber.Kind == ChamberKind.Anomaly`, `Chamber.Anomaly` określa odmianę. Bliźniaczka odtwarza układ startu z wersji 0, łącznie z `WakeNode`. Odwrócona odbija go w osi X i kieruje wzrok na jedyne wejście. W nietkniętej `RegionData.IsUntouchedTile` wyznacza suchą posadzkę bez roślin i deszczu, a NavMesh wyklucza agentów.
+
+`Core.AnomalyPresence.Changed(bool inside)` sygnalizuje przekroczenie progu, `Inside` podaje stan. `Strength` narasta przez ok. 0,67 s i zanika przez ok. 1,43 s. `AmbienceGain` obniża tło do 12%. `Dread.Value` rośnie do co najmniej 0,2 bez rozpoczynania epizodu. Poczytalność reaguje przez zwykły odczyt grozy w `SanitySenses`. Komora nie zadaje obrażeń i nie blokuje wyjścia.
+
 Co kod rozgrywki, dźwięku i interfejsu może czytać ze świata i jak się do niego podpiąć. Zebrane z notatek autorów systemów; gdy coś zmieniasz w styku, popraw też ten plik. Część wskazówek pisana była do Cursora, ale dotyczy każdego.
 
 ## Szczątki do winiet

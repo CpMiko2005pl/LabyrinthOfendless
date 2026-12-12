@@ -235,6 +235,37 @@ namespace LabyrinthOfEndless.Tests.Editor.Cultists
             Assert.That(CultistRules.Walks(0f, false), Is.False, "not by day");
             Assert.That(CultistRules.Walks(0.8f, false), Is.True, "by night");
             Assert.That(CultistRules.Walks(0f, true), Is.True, "the few who walk by day");
+            Assert.That(CultistRules.ChantReach(false, 1f), Is.EqualTo(CultistRules.ChantReachWalking));
+            Assert.That(CultistRules.ChantReach(true, 1f), Is.GreaterThan(CultistRules.ChantReach(false, 1f)), "a ritual carries farther");
+            Assert.That(CultistRules.ChantReach(false, 0.1f), Is.GreaterThan(CultistRules.ChantReach(false, 0.6f)), "and farther still to a troubled head");
+        }
+
+        [Test]
+        public void Shift_RebuiltRegion_GetsANewProcession_OnItsNewRoute()
+        {
+            int checkedPlans = 0;
+            for (int x = -3; x <= 3 && checkedPlans < 3; x++)
+            {
+                var coordinates = new Vector2Int(x, 4);
+                RegionData rebuilt = RegionGenerator.Generate(WorldSeed, coordinates, 1);
+                ProcessionPlan plan = ProcessionPlan.For(rebuilt);
+                if (plan == null)
+                {
+                    continue;
+                }
+
+                checkedPlans++;
+                Assert.That(plan.Version, Is.EqualTo(1));
+                Assert.That(plan.Id, Is.EqualTo(WorldLayout.VersionedId(ProcessionPlan.IdOf(WorldSeed, coordinates), 1)),
+                    "those killed in the old layout do not stay dead in the new one");
+                Assert.That(plan.Id, Is.Not.EqualTo(ProcessionPlan.IdOf(WorldSeed, coordinates)));
+                for (int i = 0; i < plan.Route.Count; i++)
+                {
+                    Assert.That(rebuilt.IsOnMainRoute(plan.Route[i].x, plan.Route[i].y), Is.True, "they walk the new main route");
+                }
+            }
+
+            Assert.That(checkedPlans, Is.GreaterThan(0));
         }
 
         private static void AssertAmmo(int loaded, int reserve, int keptLoaded, int keptReserve)

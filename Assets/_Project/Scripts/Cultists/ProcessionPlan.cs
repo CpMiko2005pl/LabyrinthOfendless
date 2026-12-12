@@ -75,7 +75,7 @@ namespace LabyrinthOfEndless.Cultists
             }
 
             int depth = region.Coordinates.y;
-            long id = IdOf(region.WorldSeed, region.Coordinates);
+            long id = WorldLayout.VersionedId(IdOf(region.WorldSeed, region.Coordinates), region.Version);
             int seed = MazeHash.Combine(region.WorldSeed, Salt);
             Vector2Int c = region.Coordinates;
             if (MazeHash.Value01(seed, c.x, c.y, 1) >= CultistRules.RegionChance(depth))

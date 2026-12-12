@@ -97,6 +97,22 @@ namespace LabyrinthOfEndless.Cultists
             return groupSize >= 5 ? 3 : 2;
         }
 
+        /// <summary>How far the chant of a walking procession carries, metres.</summary>
+        public const float ChantReachWalking = 26f;
+
+        /// <summary>How far the chant of a ritual carries, metres.</summary>
+        public const float ChantReachRitual = 38f;
+
+        /// <summary>
+        /// How far the chant carries: farther in a ritual, and up to 60 % farther when the
+        /// player's head is not clear (<c>Core.Sanity</c> below the sway threshold).
+        /// </summary>
+        public static float ChantReach(bool ritual, float sanity)
+        {
+            float reach = ritual ? ChantReachRitual : ChantReachWalking;
+            return reach * (1f + 0.6f * LabyrinthOfEndless.Core.Sanity.Below(sanity, LabyrinthOfEndless.Core.Sanity.SwayBelow));
+        }
+
         /// <summary>True while a procession walks: from dusk to dawn, or always for the few that walk by day.</summary>
         public static bool Walks(float darkness, bool walksByDay)
         {

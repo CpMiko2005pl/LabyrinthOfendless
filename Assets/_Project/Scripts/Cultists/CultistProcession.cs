@@ -3,6 +3,7 @@ using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Player;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -27,12 +28,16 @@ namespace LabyrinthOfEndless.Cultists
         private const float SlotStop = 0.15f;
         private const float WaitForSlot = 4f;
         private const float StragglerDistance = 15f;
+        private const float BlockedOffset = 2.5f;
+        private const float BlockedSeconds = 3f;
+        private const float BlockedSpeed = 0.2f;
         private const float MaxCatchUpSpeed = 2.6f;
         private const float FaceTurnSpeed = 160f;
         private const float EyeHeight = 1.6f;
         private const float ChestHeight = 1.2f;
 
         private static readonly List<CultistProcession> s_all = new List<CultistProcession>();
+        private static readonly ProfilerMarker s_updateMarker = new ProfilerMarker("Cultists.Procession");
 
         private readonly List<ProcessionMember> _members = new List<ProcessionMember>(CultistRules.MaxGroup);
         private readonly List<ProcessionMember> _formation = new List<ProcessionMember>(CultistRules.MaxGroup);
@@ -51,6 +56,7 @@ namespace LabyrinthOfEndless.Cultists
         private bool _noiseHeard;
         private Vector3 _noisePosition;
         private bool _noiseFromPlayer;
+        private float _blocked;
 
         /// <summary>Every procession in the loaded area.</summary>
         public static IReadOnlyList<CultistProcession> All => s_all;
@@ -103,6 +109,12 @@ namespace LabyrinthOfEndless.Cultists
 
         /// <summary>Where the leader is on the route, metres from its start.</summary>
         public float LeaderDistance => _leader;
+
+        /// <summary>
+        /// How far the chant carries now, metres: farther in a ritual and when the player's head
+        /// is not clear (<see cref="Sanity"/>). For the sound of the procession.
+        /// </summary>
+        public float ChantReach => CultistRules.ChantReach(_ritual, Sanity.Value);
 
         internal void Begin(ProcessionPlan plan, ProcessionRoute route, float leaderDistance, int direction, int seed)
         {
@@ -219,7 +231,7 @@ namespace LabyrinthOfEndless.Cultists
         }
 
         /// <summary>Takes the procession away with everyone in it, the dead included.</summary>
-        internal void Despawn()
+        public void Despawn()
         {
             for (int i = 0; i < _members.Count; i++)
             {
@@ -257,6 +269,14 @@ namespace LabyrinthOfEndless.Cultists
         }
 
         private void Update()
+        {
+            using (s_updateMarker.Auto())
+            {
+                Tick();
+            }
+        }
+
+        private void Tick()
         {
             float deltaTime = Time.deltaTime;
             if (Route == null || deltaTime <= 0f)
@@ -317,6 +337,13 @@ namespace LabyrinthOfEndless.Cultists
                 return;
             }
 
+            // A shut gate or a fallen ceiling cuts the way (the NavMesh is carved): turn back.
+            if (LeaderBlocked(deltaTime))
+            {
+                TurnBack();
+                return;
+            }
+
             // The leader waits for those behind to keep their places; stragglers are not waited for.
             for (int k = 0; k < _formation.Count; k++)
             {
@@ -337,8 +364,42 @@ namespace LabyrinthOfEndless.Cultists
             }
         }
 
+        private bool LeaderBlocked(float deltaTime)
+        {
+            ProcessionMember head = _formation[0];
+            NavMeshAgent agent = head.Enemy.Agent;
+            bool stuck = agent != null && agent.enabled && agent.isOnNavMesh && !agent.pathPending
+                && Flat(head.Enemy.transform.position - SlotPoint(0)) > BlockedOffset
+                && (agent.pathStatus != NavMeshPathStatus.PathComplete || agent.velocity.sqrMagnitude < BlockedSpeed * BlockedSpeed);
+            _blocked = stuck ? _blocked + deltaTime : 0f;
+            return _blocked > BlockedSeconds;
+        }
+
+        /// <summary>
+        /// The whole file turns round where it stands: the last one leads back, so nobody has
+        /// to pass the others or the blocked way.
+        /// </summary>
+        private void TurnBack()
+        {
+            _blocked = 0f;
+            ProcessionMember head = _formation[0];
+            float behind = Flat(head.Enemy.transform.position - SlotPoint(0));
+            float tail = _leader - _direction * (behind + (_formation.Count - 1) * CultistRules.Spacing);
+            _leader = Mathf.Clamp(tail, 0f, Route.Length);
+            _direction = -_direction;
+            _members.Reverse();
+            PickNextStop();
+            for (int i = 0; i < _members.Count; i++)
+            {
+                _members[i].RepathTimer = 0f;
+            }
+
+            CollectFormation();
+        }
+
         private void BeginRitual()
         {
+            _blocked = 0f;
             _ritual = true;
             _ritualCentre = Route.PointAt(_leader);
             _ritualLeft = Mathf.Lerp(CultistRules.MinRitualSeconds, CultistRules.MaxRitualSeconds, (float)_random.NextDouble());

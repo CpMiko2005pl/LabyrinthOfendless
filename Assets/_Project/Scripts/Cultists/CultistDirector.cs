@@ -50,6 +50,56 @@ namespace LabyrinthOfEndless.Cultists
             WorldEvents.AreaChanged += OnAreaChanged;
             WorldEvents.OriginShifted -= OnOriginShifted;
             WorldEvents.OriginShifted += OnOriginShifted;
+            WorldEvents.Shifted -= OnShifted;
+            WorldEvents.Shifted += OnShifted;
+        }
+
+        /// <summary>
+        /// The labyrinth rebuilt some regions: a procession there would stand in the new walls,
+        /// so it goes (the regions are far from the player) and the plan is made again for the
+        /// new layout when the region loads.
+        /// </summary>
+        private static void OnShifted(IReadOnlyList<Vector2Int> regions)
+        {
+            if (regions == null || regions.Count == 0)
+            {
+                return;
+            }
+
+            IReadOnlyList<CultistProcession> all = CultistProcession.All;
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                CultistProcession procession = all[i];
+                if (Contains(regions, procession.Plan.Region))
+                {
+                    if (procession == s_pending)
+                    {
+                        s_pending = null;
+                    }
+
+                    procession.Despawn();
+                }
+            }
+
+            for (int i = 0; i < regions.Count; i++)
+            {
+                s_plans.Remove(regions[i]);
+            }
+
+            s_dirty = true;
+        }
+
+        private static bool Contains(IReadOnlyList<Vector2Int> regions, Vector2Int region)
+        {
+            for (int i = 0; i < regions.Count; i++)
+            {
+                if (regions[i] == region)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>A Cultist died: it stays dead for the run and in the save.</summary>
