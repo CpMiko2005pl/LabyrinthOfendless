@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Glebia_BlackWater
+  m_Shader: {fileID: 4800000, guid: 88cd7291cc09c9640a1d6d8a9aba293d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Absorption: 24
+    - _DuckweedAmount: 0
+    - _DuckweedTile: 0.55
+    - _LeavesAmount: 0
+    - _LeavesTile: 1.7
+    - _LightGlint: 2
+    - _Opacity: 0.995
+    - _RainRingTile: 0.8
+    - _RainRings: 0.15
+    - _ReflectionStrength: 0.35
+    - _RippleScale: 2.2
+    - _RippleStrength: 0.03
+    - _ShoreLine: 0.8
+    - _ShoreWidth: 0.018
+    - _SkyOcclusionFloor: 0.06
+    - _Smoothness: 0.93
+    - _SoftDepth: 0.03
+    - _SpecularStrength: 0.8
+    - _WallReflection: 0.9
+    m_Colors:
+    - _DeepColor: {r: 0.004, g: 0.005, b: 0.006, a: 1}
+    - _DuckweedColor: {r: 0.85, g: 1, b: 0.45, a: 1}
+    - _LeavesColor: {r: 0.65999997, g: 0.58, b: 0.47999996, a: 1}
+    - _ShallowColor: {r: 0.01, g: 0.013, b: 0.014, a: 1}
+    - _WallColor: {r: 0.29999998, g: 0.30999997, b: 0.26999995, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

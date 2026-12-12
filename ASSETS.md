@@ -312,3 +312,10 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 - `Assets/_Project/Models/Props/BladeMury/textures/flower_diff_1k.png` (oraz płaskie `flower_nor_gl_1k.png`, `flower_arm_1k.png`) — karta bladej rośliny z okazu `flower_source.png` wygenerowanego w tej sesji generatorem obrazów (muse5); czarne tło zamienione na alfę w skrypcie `blade_mury.py`. Własne.
 - Pasy tkaniny używają skanu CC0 [rough_linen](https://polyhaven.com/a/rough_linen) z `Models/Props/HunterQuarter/textures/`.
 - Materiały `M_Prop_BM_{white_stone,chalk,pale_cloth,flower}.mat` tworzy menu `Tools/Labyrinth/Build Blade Mury Models` (`Editor/Props/BladeMuryBuilder.cs`).
+
+## Głębia (muse6)
+
+- `Assets/_Project/Models/Props/Glebia/{ShardSmall,Shard,SpikeCluster,Monolith,FloatingCluster,CrackedArch,BlackPool}.fbx` — własne modele z Blendera 5.1 (`Tools/blender/props/glebia.py`), trzy LOD w każdym FBX.
+- `Assets/_Project/Models/Props/Glebia/textures/black_stone_{diff,arm,nor_gl,veinmask,emissive}_1k.png` oraz kopie w `Assets/_Project/Textures/Stone/glebia_black/T_Glebia_black_stone_*_1k.png` — czarny mokry kamień i świecące żyły wyprowadzone w tym samym skrypcie ze skanu CC0 Rock064 (ambientCG, oryginał w `Textures/Stone/Rock064/`). Własne przetworzenie skanu CC0.
+- `Assets/_Project/Textures/World/T_GlebiaSky_2k.png` — obce niebo (złe gwiazdy, drugi przygaszony księżyc) malowane w `glebia.py`. Własne.
+- Materiały `M_Glebia_BlackStone`, `M_Glebia_VeinStone` (`Materials/Props/`), `M_Glebia_BlackWater` i `M_Glebia_Sky` (`Materials/World/`) tworzy skrypt edytora `AgentScripts/muse6/import_glebia.cs`.
