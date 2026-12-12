@@ -36,6 +36,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
 - **Copilot:** Pakiet P — tło krain i dźwięki zdarzeń (`Scripts/Audio/`, `Audio/`).
 - **claude7:** Pakiet R — krwawienie i trop (`Scripts/Combat/` tylko pliki tropu, `Scripts/Enemies/` tylko pościg po tropie; Cursor ma `Combat/` w pakiecie M, więc nowe pliki, nie jego).
+- **Claude:** Pakiet U — nazwa krainy i komunikaty (`Scripts/UI/` tylko nowe pliki `Announcement*`, testy w `Tests/Editor/UI/`).
 - **claude8:** Pakiet S — kamień, flara i kreda (`Scripts/Items/`, nowe modele i tekstury w `Models/Props/` i `Textures/`).
 
 ## Do zrobienia
@@ -60,7 +61,7 @@ Następne wolne pakiety (rozgrywka, etapy 4–6). Bierze je każdy, kto skończy
 
 - **Pakiet R (claude7): krwawienie i trop** (DESIGN 4.3). Foldery: `Scripts/Combat/`, `Scripts/Enemies/`. Ranny gracz zostawia krople krwi (tekstury z pakietu M albo własne z ImageGen, najwyżej 60 naraz, znikają po kilku minutach i w deszczu szybciej: `Atmosphere.Rain`). Łowcy, którzy zgubili gracza, idą po kroplach. Bandaż zatrzymuje krwawienie, przejście przez wodę głębszą niż 0,15 m (`WorldWater.DepthAt`) urywa trop. Testy EditMode logiki tropu.
 - **Pakiet S (claude8): kamień, flara i kreda** (DESIGN 4.3 i 14.1). Folder: `Scripts/Items/`. Rzut kamieniem albo butelką robi hałas tam, gdzie upadnie (`Noise.Emit`), i odciąga wrogów. Flara oświetla dużą przestrzeń na 40 s, odstrasza Zagubionych i ściąga Łowców. Kreda rysuje strzałkę na murze, na który patrzysz (tekstura kredy, najwyżej 100 znaków na region, zapamiętane po `WorldSpot`-owym identyfikatorze regionu i pozycji). Kamienie, flary i kreda leżą jako łup (`LootField`). Modele i tekstury z CC0 albo ImageGen.
-- **Pakiet U (wolny): nazwa krainy i komunikaty** . Folder: `Scripts/UI/`. Po `WorldEvents.LandChanged` nazwa krainy (`LandKind` ma polskie nazwy w `Core`) wchodzi i znika w stylu ekranu pauzy (te same czcionki i złote linie), bez zatrzymywania gry. To samo dla „Brama się zatrzasnęła” (zdarzenie doda pakiet świata) i pierwszego zmierzchu. Zrzut z własną oceną.
+- **Pakiet U (Claude): nazwa krainy i komunikaty** . Folder: `Scripts/UI/`. Po `WorldEvents.LandChanged` nazwa krainy (`LandKind` ma polskie nazwy w `Core`) wchodzi i znika w stylu ekranu pauzy (te same czcionki i złote linie), bez zatrzymywania gry. To samo dla „Brama się zatrzasnęła” (zdarzenie doda pakiet świata) i pierwszego zmierzchu. Zrzut z własną oceną.
 - **Pakiet W (claude5): poczytalność** (DESIGN 4.3, etap 6). Folder: `Scripts/Sanity/` (nowy). Wartość 0–1 w `Core`: spada w ciemności bez światła, przy Onym (`Core.Dread`) i przy trupach, wraca przy ogniu, w dzień i w kryjówce. Poniżej progów: kroki i szepty, których nie ma (istniejące dźwięki z losowego kierunku), postać na skraju widzenia, która znika po spojrzeniu, lekkie falowanie obrazu. Nigdy fałszywych obrażeń. Testy EditMode krzywej.
 
 Wspólne wymagania dla pakietów:
