@@ -56,8 +56,12 @@ namespace LabyrinthOfEndless.Audio.Editor
                 slideStart,
                 slideLength,
                 Find("wind_gusty_loop_01", log),
+                Find("night_insects_loop_01", log),
+                Numbered("owl_hoot_", 1, 1, log),
                 Numbered("crow_caw_", 1, 6, log),
-                Find("crow_flock_02", log));
+                Find("crow_flock_02", log),
+                Find("war_drum_loop_01", log),
+                Find("horde_war_drums_loop_01", log));
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 

@@ -15,6 +15,7 @@ namespace LabyrinthOfEndless.Audio
         private static FootstepBank s_bank;
         private static AudioConfig s_bankConfig;
         private static Ambience s_ambience;
+        private static ChaseMusic s_chaseMusic;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
@@ -84,7 +85,13 @@ namespace LabyrinthOfEndless.Audio
                 Object.Destroy(s_ambience.gameObject);
             }
 
+            if (s_chaseMusic != null)
+            {
+                Object.Destroy(s_chaseMusic.gameObject);
+            }
+
             s_ambience = Ambience.Create(LoadConfig(), world.Seed);
+            s_chaseMusic = ChaseMusic.Create(LoadConfig());
         }
 
         private static void OnWorldUnloaded()
@@ -93,6 +100,12 @@ namespace LabyrinthOfEndless.Audio
             {
                 Object.Destroy(s_ambience.gameObject);
                 s_ambience = null;
+            }
+
+            if (s_chaseMusic != null)
+            {
+                Object.Destroy(s_chaseMusic.gameObject);
+                s_chaseMusic = null;
             }
         }
 
@@ -117,6 +130,7 @@ namespace LabyrinthOfEndless.Audio
             s_bank = null;
             s_bankConfig = null;
             s_ambience = null;
+            s_chaseMusic = null;
         }
     }
 }

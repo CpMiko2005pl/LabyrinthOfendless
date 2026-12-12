@@ -1,3 +1,4 @@
+using LabyrinthOfEndless.Core;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Audio
@@ -9,6 +10,7 @@ namespace LabyrinthOfEndless.Audio
 
         private static AudioSource[] s_pool;
         private static int s_next;
+        private static bool s_subscribedToOriginShift;
 
         /// <summary>Plays <paramref name="clip"/> at <paramref name="position"/>, fading out linearly to <paramref name="maxDistance"/>.</summary>
         public static void PlayAt(AudioClip clip, Vector3 position, float volume, float pitch, float maxDistance, float minDistance = 1.5f)
@@ -67,15 +69,43 @@ namespace LabyrinthOfEndless.Audio
                 s_pool[i] = source;
             }
 
+            if (!s_subscribedToOriginShift)
+            {
+                WorldEvents.OriginShifted += OnOriginShifted;
+                s_subscribedToOriginShift = true;
+            }
+
             s_next = 0;
+        }
+
+        private static void OnOriginShifted(Vector3 offset)
+        {
+            if (s_pool == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < s_pool.Length; i++)
+            {
+                if (s_pool[i] != null)
+                {
+                    s_pool[i].transform.position += offset;
+                }
+            }
         }
 
         // Statics survive between Play sessions when domain reload is disabled.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            if (s_subscribedToOriginShift)
+            {
+                WorldEvents.OriginShifted -= OnOriginShifted;
+            }
+
             s_pool = null;
             s_next = 0;
+            s_subscribedToOriginShift = false;
         }
     }
 }

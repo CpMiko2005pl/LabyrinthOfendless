@@ -1,7 +1,9 @@
 using System.Collections;
 using LabyrinthOfEndless.Combat;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
+using LabyrinthOfEndless.Player;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Audio
@@ -24,14 +26,18 @@ namespace LabyrinthOfEndless.Audio
         private const float FlockMaxDelay = 0.9f;
         private const float FlockDistance = 35f;
         private const float ReverbRadius = 30f;
+        private const float SprintChamberDistance = 24f;
 
         private AudioConfig _config;
         private CrossfadeLoop _wind;
+        private CrossfadeLoop _nightInsects;
         private AudioReverbZone _reverb;
         private System.Random _random;
-        private float _nextCrowTime;
+        private float _nextWildlifeTime;
         private float _flockReadyTime;
+        private Vector3 _pendingFlockPosition;
         private bool _inChamber;
+        private bool _sprintingNearChamber;
 
         /// <summary>Sky openness around the listener, smoothed: 0 deep in a corridor, 1 in the open.</summary>
         public float Openness { get; private set; } = 0.3f;
@@ -55,11 +61,18 @@ namespace LabyrinthOfEndless.Audio
             _config = config;
             _random = new System.Random(seed);
 
-            _wind = gameObject.AddComponent<CrossfadeLoop>();
+            _wind = CreateLoop("WindLoop");
             _wind.Volume = config.WindCorridorVolume;
             if (config.WindLoop != null)
             {
                 _wind.Play(config.WindLoop, config.WindCrossfade, (float)_random.NextDouble() * config.WindLoop.length);
+            }
+
+            _nightInsects = CreateLoop("NightInsectsLoop");
+            _nightInsects.Volume = 0f;
+            if (config.NightInsectsLoop != null)
+            {
+                _nightInsects.Play(config.NightInsectsLoop, config.NightInsectsCrossfade, (float)_random.NextDouble() * config.NightInsectsLoop.length);
             }
 
             _reverb = gameObject.AddComponent<AudioReverbZone>();
@@ -67,8 +80,16 @@ namespace LabyrinthOfEndless.Audio
             _reverb.maxDistance = ReverbRadius * 2f;
             _reverb.reverbPreset = config.CorridorReverb;
 
-            _nextCrowTime = Time.time + NextCrowDelay();
+            _nextWildlifeTime = Time.time + NextWildlifeDelay();
             Noise.Emitted += OnNoise;
+            WorldEvents.OriginShifted += OnOriginShifted;
+        }
+
+        private CrossfadeLoop CreateLoop(string objectName)
+        {
+            var loopObject = new GameObject(objectName);
+            loopObject.transform.SetParent(transform, false);
+            return loopObject.AddComponent<CrossfadeLoop>();
         }
 
         private void Update()
@@ -83,7 +104,10 @@ namespace LabyrinthOfEndless.Audio
             transform.position = position;
 
             Openness = Mathf.MoveTowards(Openness, SampleOpenness(position), OpennessSmoothing * Time.deltaTime);
-            _wind.Volume = Mathf.Lerp(_config.WindCorridorVolume, _config.WindChamberVolume, Openness);
+            float darkness = Mathf.Clamp01(Atmosphere.Darkness);
+            _wind.Volume = Mathf.Lerp(_config.WindCorridorVolume, _config.WindChamberVolume, Openness)
+                * Mathf.Lerp(1f, 0.58f, darkness);
+            _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness);
 
             Vector2 thresholds = _config.ChamberOpenness;
             if (_inChamber ? Openness < thresholds.x : Openness > thresholds.y)
@@ -92,10 +116,25 @@ namespace LabyrinthOfEndless.Audio
                 _reverb.reverbPreset = _inChamber ? _config.ChamberReverb : _config.CorridorReverb;
             }
 
-            if (Time.time >= _nextCrowTime)
+            bool nearChamberWhileSprinting = IsNearChamberWhileSprinting(position);
+            if (nearChamberWhileSprinting && !_sprintingNearChamber)
             {
-                _nextCrowTime = Time.time + NextCrowDelay();
-                PlayFromAbove(_config.CrowCalls, position, RandomRange(_config.MinCrowDistance, _config.MaxCrowDistance), _config.CrowVolume);
+                BeginFlock(position);
+            }
+
+            _sprintingNearChamber = nearChamberWhileSprinting;
+
+            if (Time.time >= _nextWildlifeTime)
+            {
+                _nextWildlifeTime = Time.time + NextWildlifeDelay();
+                if (IsNight())
+                {
+                    PlayFromAbove(_config.NightBirdCalls, position, RandomRange(_config.MinNightBirdDistance, _config.MaxNightBirdDistance), _config.CrowVolume);
+                }
+                else
+                {
+                    PlayFromAbove(_config.CrowCalls, position, RandomRange(_config.MinCrowDistance, _config.MaxCrowDistance), _config.CrowVolume);
+                }
             }
         }
 
@@ -106,14 +145,25 @@ namespace LabyrinthOfEndless.Audio
                 return;
             }
 
-            _flockReadyTime = Time.time + _config.FlockCooldown;
-            StartCoroutine(FlockAfter(RandomRange(FlockMinDelay, FlockMaxDelay), noise.Position));
+            BeginFlock(noise.Position);
         }
 
-        private IEnumerator FlockAfter(float delay, Vector3 near)
+        private void BeginFlock(Vector3 position)
+        {
+            if (Time.time < _flockReadyTime || _config.CrowFlock == null)
+            {
+                return;
+            }
+
+            _flockReadyTime = Time.time + _config.FlockCooldown;
+            _pendingFlockPosition = position;
+            StartCoroutine(FlockAfter(RandomRange(FlockMinDelay, FlockMaxDelay)));
+        }
+
+        private IEnumerator FlockAfter(float delay)
         {
             yield return new WaitForSeconds(delay);
-            PlayFromAbove(new[] { _config.CrowFlock }, near, FlockDistance, _config.FlockVolume);
+            PlayFromAbove(_config.CrowFlock, _pendingFlockPosition, FlockDistance, _config.FlockVolume);
         }
 
         private void PlayFromAbove(AudioClip[] clips, Vector3 around, float distance, float volume)
@@ -129,6 +179,56 @@ namespace LabyrinthOfEndless.Audio
             OneShotAudio.PlayAt(clip, point, volume, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
         }
 
+        private void PlayFromAbove(AudioClip clip, Vector3 around, float distance, float volume)
+        {
+            if (clip == null)
+            {
+                return;
+            }
+
+            float angle = RandomRange(0f, Mathf.PI * 2f);
+            Vector3 point = new Vector3(around.x + Mathf.Cos(angle) * distance, CrowHeight, around.z + Mathf.Sin(angle) * distance);
+            OneShotAudio.PlayAt(clip, point, volume, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
+        }
+
+        private bool IsNearChamberWhileSprinting(Vector3 position)
+        {
+            PlayerCharacter player = PlayerCharacter.Instance;
+            if (player == null || player.Motor == null || !player.Motor.IsSprinting)
+            {
+                return false;
+            }
+
+            RegionData region = MazeWorld.Instance != null ? MazeWorld.Instance.Region : null;
+            if (region == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < region.Chambers.Count; i++)
+            {
+                Chamber chamber = region.Chambers[i];
+                Vector3 minimum = region.RegionToWorld(chamber.WorldMin);
+                Vector3 maximum = region.RegionToWorld(chamber.WorldMax);
+                Vector3 closest = new Vector3(
+                    Mathf.Clamp(position.x, minimum.x, maximum.x),
+                    position.y,
+                    Mathf.Clamp(position.z, minimum.z, maximum.z));
+                if ((position - closest).sqrMagnitude <= SprintChamberDistance * SprintChamberDistance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsNight()
+        {
+            float time = Atmosphere.TimeOfDay;
+            return Atmosphere.Darkness >= 0.55f || time < 0.22f || time > 0.78f;
+        }
+
         private static float SampleOpenness(Vector3 position)
         {
             MazeWorld world = MazeWorld.Instance;
@@ -142,13 +242,24 @@ namespace LabyrinthOfEndless.Audio
             return region.GetSkyOpenness(tile.x, tile.y);
         }
 
-        private float NextCrowDelay() => RandomRange(_config.MinCrowInterval, _config.MaxCrowInterval);
+        private float NextWildlifeDelay()
+        {
+            return IsNight()
+                ? RandomRange(_config.MinNightBirdInterval, _config.MaxNightBirdInterval)
+                : RandomRange(_config.MinCrowInterval, _config.MaxCrowInterval);
+        }
 
         private float RandomRange(float min, float max) => Mathf.Lerp(min, max, (float)_random.NextDouble());
+
+        private void OnOriginShifted(Vector3 offset)
+        {
+            _pendingFlockPosition += offset;
+        }
 
         private void OnDestroy()
         {
             Noise.Emitted -= OnNoise;
+            WorldEvents.OriginShifted -= OnOriginShifted;
         }
     }
 }

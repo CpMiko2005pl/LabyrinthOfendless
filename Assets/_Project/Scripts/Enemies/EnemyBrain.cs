@@ -75,6 +75,12 @@ namespace LabyrinthOfEndless.Enemies
 
         public EnemyState State => Machine != null ? Machine.State : EnemyState.Dead;
 
+        /// <summary>Whether the current living focus is the player.</summary>
+        public bool IsPlayerFocused => _focusIsPlayer && HasLivingFocus();
+
+        /// <summary>Whether the focused player is visible right now.</summary>
+        public bool IsSeeingPlayer => IsPlayerFocused && _targetVisible;
+
         /// <summary>The swing in progress, or null.</summary>
         public EnemyAttackMove CurrentAttack => _attack;
 

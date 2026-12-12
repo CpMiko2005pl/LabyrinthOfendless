@@ -104,6 +104,18 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             Assert.That(config.CrowFlock, Is.Not.Null);
             Assert.That(config.WindLoop, Is.Not.Null);
             Assert.That(config.WindLoop.loadType, Is.EqualTo(AudioClipLoadType.Streaming), "the long wind loop streams");
+            Assert.That(config.NightInsectsLoop, Is.Not.Null);
+            Assert.That(config.NightInsectsLoop.frequency, Is.EqualTo(44100));
+            Assert.That(config.NightInsectsLoop.loadType, Is.EqualTo(AudioClipLoadType.Streaming));
+            Assert.That(config.NightBirdCalls, Is.Not.Empty);
+            Assert.That(config.NightBirdCalls[0].channels, Is.EqualTo(1), "night calls are spatial mono audio");
+            Assert.That(config.MinNightBirdDistance, Is.InRange(12f, 18f));
+            Assert.That(config.MaxNightBirdDistance, Is.InRange(24f, 34f));
+            Assert.That(config.ChaseDrumLoop, Is.Not.Null);
+            Assert.That(config.ChaseDrumAccentLoop, Is.Not.Null);
+            Assert.That(config.ChaseDrumLoop.frequency, Is.EqualTo(44100));
+            Assert.That(config.ChaseDrumAccentLoop.frequency, Is.EqualTo(44100));
+            Assert.That(config.ChaseDrumAccentLoop.loadType, Is.EqualTo(AudioClipLoadType.Streaming), "the longer drum layer streams");
 
             Assert.That(config.SlideRackClip, Is.Not.Null);
             Assert.That(config.SlideReleaseLength, Is.GreaterThan(0.1f));

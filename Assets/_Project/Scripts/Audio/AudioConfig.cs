@@ -60,6 +60,16 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Range(0f, 1f)] private float _windChamberVolume = 0.5f;
         [SerializeField, Min(0.1f)] private float _windCrossfade = 4f;
 
+        [Header("Night")]
+        [SerializeField] private AudioClip _nightInsectsLoop;
+        [SerializeField, Range(0f, 1f)] private float _nightInsectsVolume = 0.32f;
+        [SerializeField, Min(0.1f)] private float _nightInsectsCrossfade = 6f;
+        [SerializeField] private AudioClip[] _nightBirdCalls = new AudioClip[0];
+        [SerializeField, Min(1f)] private float _minNightBirdInterval = 24f;
+        [SerializeField, Min(1f)] private float _maxNightBirdInterval = 48f;
+        [SerializeField, Min(1f)] private float _minNightBirdDistance = 14f;
+        [SerializeField, Min(1f)] private float _maxNightBirdDistance = 30f;
+
         [Header("Crows (s, m)")]
         [SerializeField] private AudioClip[] _crowCalls = new AudioClip[0];
         [SerializeField, Min(1f)] private float _minCrowInterval = 9f;
@@ -72,6 +82,15 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Min(1f)] private float _flockTriggerRadius = 50f;
         [SerializeField, Min(0f)] private float _flockCooldown = 30f;
         [SerializeField, Range(0f, 1f)] private float _flockVolume = 0.6f;
+
+        [Header("Chase music")]
+        [SerializeField] private AudioClip _chaseDrumLoop;
+        [SerializeField] private AudioClip _chaseDrumAccentLoop;
+        [SerializeField, Min(0.01f)] private float _chaseDrumCrossfade = 0.12f;
+        [SerializeField, Min(0.01f)] private float _chaseMusicRiseRate = 3f;
+        [SerializeField, Min(0.01f)] private float _chaseMusicFallRate = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float _chaseDrumVolume = 0.34f;
+        [SerializeField, Range(0f, 1f)] private float _chaseDrumAccentVolume = 0.28f;
 
         [Header("Reverb")]
         [SerializeField] private AudioReverbPreset _corridorReverb = AudioReverbPreset.Alley;
@@ -146,6 +165,15 @@ namespace LabyrinthOfEndless.Audio
         public float WindChamberVolume => _windChamberVolume;
         public float WindCrossfade => _windCrossfade;
 
+        public AudioClip NightInsectsLoop => _nightInsectsLoop;
+        public float NightInsectsVolume => _nightInsectsVolume;
+        public float NightInsectsCrossfade => _nightInsectsCrossfade;
+        public AudioClip[] NightBirdCalls => _nightBirdCalls;
+        public float MinNightBirdInterval => _minNightBirdInterval;
+        public float MaxNightBirdInterval => Mathf.Max(_minNightBirdInterval, _maxNightBirdInterval);
+        public float MinNightBirdDistance => _minNightBirdDistance > 0f ? _minNightBirdDistance : 14f;
+        public float MaxNightBirdDistance => Mathf.Max(MinNightBirdDistance, _maxNightBirdDistance > 0f ? _maxNightBirdDistance : 30f);
+
         public AudioClip[] CrowCalls => _crowCalls;
         public float MinCrowInterval => _minCrowInterval;
         public float MaxCrowInterval => Mathf.Max(_minCrowInterval, _maxCrowInterval);
@@ -160,6 +188,14 @@ namespace LabyrinthOfEndless.Audio
         public float FlockCooldown => _flockCooldown;
         public float FlockVolume => _flockVolume;
 
+        public AudioClip ChaseDrumLoop => _chaseDrumLoop;
+        public AudioClip ChaseDrumAccentLoop => _chaseDrumAccentLoop;
+        public float ChaseDrumCrossfade => _chaseDrumCrossfade;
+        public float ChaseMusicRiseRate => _chaseMusicRiseRate;
+        public float ChaseMusicFallRate => _chaseMusicFallRate;
+        public float ChaseDrumVolume => _chaseDrumVolume;
+        public float ChaseDrumAccentVolume => _chaseDrumAccentVolume;
+
         public AudioReverbPreset CorridorReverb => _corridorReverb;
         public AudioReverbPreset ChamberReverb => _chamberReverb;
 
@@ -172,7 +208,8 @@ namespace LabyrinthOfEndless.Audio
             AudioClip[] stone, AudioClip[] gravel, AudioClip[] grass, AudioClip[] leaves, AudioClip[] mud, AudioClip[] landing,
             AudioClip[] groundImpacts, AudioClip[] stoneImpacts, AudioClip[] ricochets, AudioClip[] fleshImpacts,
             AudioClip slideRack, float slideReleaseStart, float slideReleaseLength,
-            AudioClip windLoop, AudioClip[] crowCalls, AudioClip crowFlock)
+            AudioClip windLoop, AudioClip nightInsectsLoop, AudioClip[] nightBirdCalls,
+            AudioClip[] crowCalls, AudioClip crowFlock, AudioClip chaseDrumLoop, AudioClip chaseDrumAccentLoop)
         {
             _stoneSteps = stone;
             _gravelSteps = gravel;
@@ -188,8 +225,21 @@ namespace LabyrinthOfEndless.Audio
             _slideReleaseStart = slideReleaseStart;
             _slideReleaseLength = slideReleaseLength;
             _windLoop = windLoop;
+            _nightInsectsLoop = nightInsectsLoop;
+            _nightBirdCalls = nightBirdCalls;
             _crowCalls = crowCalls;
             _crowFlock = crowFlock;
+            _chaseDrumLoop = chaseDrumLoop;
+            _chaseDrumAccentLoop = chaseDrumAccentLoop;
+            if (_minNightBirdDistance <= 0f)
+            {
+                _minNightBirdDistance = 14f;
+            }
+
+            if (_maxNightBirdDistance < _minNightBirdDistance)
+            {
+                _maxNightBirdDistance = 30f;
+            }
         }
 #endif
     }
