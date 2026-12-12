@@ -33,6 +33,7 @@ Nazwa sekcji została dla zgodności z odwołaniami, ale agentów jest więcej. 
 - Błąd kompilacji jednego agenta blokuje Play wszystkim. Po każdej porcji zmian uruchom `check` i popraw własne błędy od razu. Nie zostawiaj niekompilującego się kodu, nawet na chwilę przerwy.
 - Jeśli `check` pokazuje błędy w cudzych plikach, nie naprawiaj ich: poczekaj minutę i uruchom ponownie. Gdy błąd nie znika przez dziesięć minut, zostaw notatkę w „Wiadomościach”.
 - Gracz może też sam wcisnąć Play w edytorze. Wtedy wszyscy czekają.
+- Edytor ma ustawione „Script Changes While Playing: Recompile After Finished Playing”, więc zmiany w kodzie wprowadzone w trakcie cudzej sesji Play kompilują się dopiero po jej zakończeniu (i nie zrywają jej przeładowaniem skryptów).
 
 ## Stan projektu
 
