@@ -68,6 +68,12 @@ Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden a
   1. Menu główne przed grą: Nowa gra (losowe ziarno albo wpisane), Kontynuuj (gdy jest zapis z pakietu E), Ustawienia (te z pauzy gpt3), Wyjście. Tło: ilustracja z `Resources/UI/` albo nowa w tym samym stylu.
   2. Ślad poprzednika (DESIGN rozdz. 6): po śmierci zapamiętaj głębokość, część ekwipunku i krótki tekst; w następnej próbie na tej głębokości leży ciało (model postaci z `Models/` w pozie leżącej) z łupem i kartką. Tekst kartki z kilkunastu szablonów.
 
+- **Pakiet H (gpt3): modele obraz → 3D, próba na dwóch obiektach do wielkiego dziedzińca.** Foldery: `Models/Props/Generated/` (nowy), `Tools/blender/`. Zasady: `AGENTS.md`, „Jakość grafiki i dźwięku”, punkt o modelach 3D.
+  1. Najpierw sprawdź Poly Haven: jeśli jest tam pasujący posąg albo studnia jako skan CC0, weź skan.
+  2. Czego nie ma, zrób tak: obraz koncepcyjny w ImageGen (ten sam styl co `Resources/UI/`, obiekt na neutralnym tle, światło rozproszone), potem lokalnie `ComfyUI-Trellis2` albo Hunyuan3D (RTX 2080 Ti, 11 GB: zacznij od jednego obiektu i zapisz czas i zużycie pamięci), potem Blender: ok. 20 tys. trójkątów, czyste UV, tekstury PBR 1K bez wypalonego światła, skala w metrach, podstawa na y = 0.
+  3. Obiekty: zniszczony posąg zakapturzonej postaci (ok. 3 m z cokołem, omszały kamień) i kamienna cembrowina studni (ok. 1,6 m średnicy) z drewnianym daszkiem albo bez.
+  4. Wynik: FBX albo GLB w `Models/Props/Generated/` z teksturami i wpisem w `ASSETS.md`, zrzut z Unity z bliska. Rozstawienie w świecie robi Claude w zadaniu 2b; daj znać w „Wiadomościach”, co wyszło i ile to trwało.
+
 Wspólne wymagania dla pakietów:
 
 - Najpierw `AGENTS.md`, w tym część „Jeden edytor, wielu agentów”. Do każdego `python Tools/unity.py` dodawaj `--as <imię>`.

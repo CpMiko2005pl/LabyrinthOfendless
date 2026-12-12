@@ -130,7 +130,7 @@ Edytor jest jeden na dwóch agentów, więc:
 - Autor zgodził się na pobieranie zasobów z internetu i generowanie ich lokalnie.
 - Repozytorium jest publiczne, więc trafiają do niego tylko zasoby na licencji CC0 albo wykonane przez nas. Tekstury PBR, modele i HDRI bierzemy z Poly Haven i ambientCG.
 - Każdy dodany zasób dopisz do `ASSETS.md`: plik, źródło i licencja.
-- Tekstury mają najwyżej 2K. Dysk F: jest prawie pełny, a miejsce na duże pliki w Git LFS jest ograniczone.
+- Tekstury mają najwyżej 2K. Na dysku F: jest ok. 130 GB wolnego (12 grudnia), ale miejsce na duże pliki w Git LFS jest ograniczone, więc do repo trafiają tylko gotowe, odchudzone zasoby.
 - Lokalne ComfyUI jest w `F:\AI\ComfyUI-Easy-Install` (start: `Start ComfyUI.bat`, potem API na `http://127.0.0.1:8188`; modele Z-Image Turbo, FLUX.2 Klein, FLUX.1 dev). Służy do obrazów koncepcyjnych, ilustracji, ikon, dekali, notatek i grafiki menu. Materiałów murów i podłoża nim nie robimy, bo skany z bibliotek CC0 wyglądają lepiej. Może go użyć każdy agent, ale tylko jeden naraz: zapowiedz to w „Wiadomościach” i zamknij po pracy. Przed uruchomieniem trzeba mieć około 12 GB wolnego RAM-u.
 
 ### Jakość grafiki i dźwięku
@@ -143,3 +143,6 @@ Autor chce, żeby wszystko wyglądało i brzmiało jak w gotowej grze, a nie jak
 - Dźwięki tylko CC0: freesound.org z filtrem CC0 i OpenGameArt z licencją CC0. Paczki „royalty free” (np. Sonniss) odpadają, bo repozytorium jest publiczne. Montuj je do pętli bez trzasków, normalizuj głośność.
 - Przed oddaniem zadania zrób zrzut (`python Tools/unity.py shot <nazwa>`) z bliska i z daleka, obejrzyj go i popraw to, co wygląda sztucznie. W „Zrobione” podaj nazwę zrzutu.
 - Każdy nowy zasób wpisz do `ASSETS.md` (plik, źródło, licencja albo „wygenerowane w …”).
+- Modele 3D, w tej kolejności: (1) skany CC0 z Poly Haven, bo wyglądają najlepiej; (2) proste bryły skryptem Blendera z teksturą skanu; (3) obraz → model dla rzeczy, których nie ma w bibliotekach (posągi, zdeformowane kształty, potwory): obraz koncepcyjny z ImageGen albo ComfyUI, potem lokalnie TRELLIS (`ComfyUI-Trellis2`, już zainstalowany) albo Hunyuan3D, potem sprzątanie w Blenderze: najwyżej ok. 20 tys. trójkątów, czyste UV, tekstury PBR 1K bez wypalonego światła. Komputer ma RTX 2080 Ti z 11 GB, więc większe modele 3D mogą się nie zmieścić: sprawdź na jednym obiekcie, zanim zaplanujesz serię.
+- Postacie, które się ruszają, zostają na gotowych postaciach CC0 ze szkieletem i animacjami (`Models/`). Model z generatora 3D nie ma szkieletu.
+- Podział: ilustracje, ikony i kartki robi zwykle gpt3 (ImageGen, jeden styl dla całej gry), modele obraz → 3D ten agent, który ma je w zadaniu, a rozstawienie w świecie Claude.
