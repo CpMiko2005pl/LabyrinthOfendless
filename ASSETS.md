@@ -273,3 +273,5 @@ Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trelli
 - `skeleton.png`
 - `skull.png`
 - `trader_hand.png`
+
+- `Assets/_Project/Resources/Barriers/Kit.asset` i `Assets/_Project/Materials/Props/M_BarrierDust.mat` — własne, wygenerowane w Unity przez BarrierKit.Build z materiałów Props, nagrań Audio/Barriers i atlasu Kenney T_SmokePuffs_2x2 (CC0).

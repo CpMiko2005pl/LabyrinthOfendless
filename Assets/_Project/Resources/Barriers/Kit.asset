@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 653fa88bdc73ae04aa4535141d0c0b9f, type: 3}
+  m_Name: Kit
+  m_EditorClassIdentifier: LabyrinthOfEndless.Barriers::LabyrinthOfEndless.Barriers.BarrierKit
+  _iron: {fileID: 2100000, guid: b766bcc98a75ce54a8ccabf813249ffc, type: 2}
+  _wood: {fileID: 2100000, guid: ed75bf40021334f4fa6705bc1c928e1b, type: 2}
+  _stone: {fileID: 2100000, guid: 36ee5d631c06805458802fc9c94f78a5, type: 2}
+  _dust: {fileID: 2100000, guid: cf24dfe6f3560604fa7b92b142c49d3d, type: 2}
+  _sounds:
+  - {fileID: 8300000, guid: 10ae1e94f41a74b4883b934b6f4cd649, type: 3}
+  - {fileID: 8300000, guid: 214caf82d3390f74997e0f1c10d00ac3, type: 3}
+  - {fileID: 8300000, guid: 2a06c5cc266780e48afad0a7ad5b063f, type: 3}
+  - {fileID: 8300000, guid: 2e5c70a3da8202c4f8258252354628d8, type: 3}
+  - {fileID: 8300000, guid: 4bca09008ef200f4eba3a014d4d17fe7, type: 3}
+  - {fileID: 8300000, guid: 4f3ed6add01fdf04daacad55298be2b9, type: 3}
+  - {fileID: 8300000, guid: 6567872ef3e84314ba75876826045229, type: 3}
+  - {fileID: 8300000, guid: 7345d1f16b6b5cf4c821db41b853ea13, type: 3}
+  - {fileID: 8300000, guid: 743cceaf9e1f18145873da5aea02ef41, type: 3}
+  - {fileID: 8300000, guid: 8db9afcf43132ff4d9f912828d541017, type: 3}
+  - {fileID: 8300000, guid: b91282fd60de4f042adec4757dd7f46c, type: 3}
