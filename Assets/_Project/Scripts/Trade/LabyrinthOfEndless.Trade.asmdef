@@ -1,0 +1,21 @@
+{
+    "name": "LabyrinthOfEndless.Trade",
+    "rootNamespace": "LabyrinthOfEndless.Trade",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Weapons",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
