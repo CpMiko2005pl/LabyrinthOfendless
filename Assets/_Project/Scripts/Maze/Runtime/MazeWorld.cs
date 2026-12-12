@@ -330,12 +330,14 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);
             _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
-            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater);
+            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround);
+            WorldWaterLook.Publish(_materials.Settings);
             _streamer.LandMaterials = _landMaterials;
             _streamer.Loaded += OnFragmentLoaded;
             _streamer.Unloading += OnFragmentUnloading;
-            _landmarks = new LandmarkSystem(transform, _materials.Wall, () => PropSystem.Instance != null ? PropSystem.Instance.BarkMaterial : null);
-            _farWalls = new FarWallSystem(transform, _materials.Wall);
+            // Towers and far walls wear the stone of their region's land.
+            _landmarks = new LandmarkSystem(transform, _landMaterials.Wall, () => PropSystem.Instance != null ? PropSystem.Instance.BarkMaterial : null);
+            _farWalls = new FarWallSystem(transform, _landMaterials.Wall);
             _streamer.RegionAdded += OnRegionAdded;
             _streamer.RegionRemoved += OnRegionRemoved;
             _navMesh = new WorldNavMesh();
@@ -440,6 +442,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private void Update()
         {
             long started = Stopwatch.GetTimestamp();
+            WorldWaterLook.Advance(Time.deltaTime);
             Tick();
             LastFrameMilliseconds = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
         }
@@ -864,6 +867,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             _landMaterials?.Release();
             _landMaterials = null;
+            WorldWaterLook.Clear();
             _materials?.Release();
             _materials = null;
         }

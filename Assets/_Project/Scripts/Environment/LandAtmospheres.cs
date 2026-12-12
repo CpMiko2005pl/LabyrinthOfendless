@@ -32,6 +32,7 @@ namespace LabyrinthOfEndless.Environment
             FogResponse = 0.45f,
             GroundFogShare = 0.35f,
             FogTint = new Color(0.86f, 0.95f, 0.88f, 1f),
+            FogGroundShade = 0.45f,
             LightTint = new Color(0.92f, 1.0f, 0.94f, 1f),
             LightIntensity = 0.8f,
             //                    overcast clearing fog   drizzle rain  storm

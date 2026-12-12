@@ -30,6 +30,13 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>Multiplies the colour of the fog, the horizon and the ground below it.</summary>
         public Color FogTint;
 
+        /// <summary>
+        /// How much darker the fog is seen looking down at the ground than at the horizon, 0..1
+        /// (fog lying over dark water and mud is lit less than the air above it). Keeps contrast
+        /// in the first metres where a thick fog would otherwise wash the ground out.
+        /// </summary>
+        public float FogGroundShade;
+
         /// <summary>Multiplies the colour of the sun and the moon.</summary>
         public Color LightTint;
 
@@ -53,6 +60,7 @@ namespace LabyrinthOfEndless.Environment
                 FogResponse = Mathf.Lerp(a.FogResponse, b.FogResponse, t),
                 GroundFogShare = Mathf.Lerp(a.GroundFogShare, b.GroundFogShare, t),
                 FogTint = Color.Lerp(a.FogTint, b.FogTint, t),
+                FogGroundShade = Mathf.Lerp(a.FogGroundShade, b.FogGroundShade, t),
                 LightTint = Color.Lerp(a.LightTint, b.LightTint, t),
                 LightIntensity = Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(a.LightIntensity, 0.01f)), Mathf.Log(Mathf.Max(b.LightIntensity, 0.01f)), t)),
                 Weather = t < 0.5f ? a.Weather : b.Weather,

@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_LabyrinthGround_Wet
+  m_Shader: {fileID: 4800000, guid: 2aafc01d1ae6d6142abf8403b79181e8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CobbleAlbedo:
+        m_Texture: {fileID: 2800000, guid: 23f2be214c369b34db411f9b2bd51e35, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CobbleMask:
+        m_Texture: {fileID: 2800000, guid: 95a89aba33f517740b815954b65f446c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CobbleNormal:
+        m_Texture: {fileID: 2800000, guid: a97e5f5de74f0884392f901f4c9c894a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DirtAlbedo:
+        m_Texture: {fileID: 2800000, guid: d3238dd789b02aa488ce56e96094bee5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DirtMask:
+        m_Texture: {fileID: 2800000, guid: a0a8ea01a37fcac4fb6ca4508d035951, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DirtNormal:
+        m_Texture: {fileID: 2800000, guid: b4b3e36e32d5d504a85db4805bc42d6c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LeavesAlbedo:
+        m_Texture: {fileID: 2800000, guid: 890c00274a596ba42b4205bca1853672, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LeavesMask:
+        m_Texture: {fileID: 2800000, guid: bdab66752d1bb8c46b9f1a2cdd2e0944, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LeavesNormal:
+        m_Texture: {fileID: 2800000, guid: 456beeb5b89944842afa891d103ecd3d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MudAlbedo:
+        m_Texture: {fileID: 2800000, guid: 010c3b89c4696554db57937501e4af99, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MudMask:
+        m_Texture: {fileID: 2800000, guid: 1bc371d5934d3d24b82fc3aa8899b791, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MudNormal:
+        m_Texture: {fileID: 2800000, guid: ea95ed6e89643f5449df89e529ce04f9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseMap:
+        m_Texture: {fileID: 2800000, guid: 91563bf14f7a26740b44d6c28c33ef41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SlabAlbedo:
+        m_Texture: {fileID: 2800000, guid: 26e74ad9f62466b4d8a759f5dc922aab, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SlabMask:
+        m_Texture: {fileID: 2800000, guid: a9466e18a63028a4387df33684adca14, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SlabNormal:
+        m_Texture: {fileID: 2800000, guid: bd0da07bd28457b4dbf8cfbbc4f022ec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ChamberEdge: 0.6
+    - _CobbleSaturation: 0.35
+    - _CobbleTile: 3
+    - _DirtAmount: 0.3
+    - _DirtInOpen: 0.4
+    - _DirtSaturation: 0.6
+    - _DirtTile: 2.2
+    - _EdgeOcclusion: 0.7
+    - _JointMoss: 0.5
+    - _LeavesAtWalls: 0.8
+    - _LeavesSaturation: 0.35
+    - _LeavesScatter: 0.15
+    - _LeavesTile: 2
+    - _MacroVariation: 0.15
+    - _MudAmount: 0.25
+    - _MudSaturation: 0.7
+    - _MudTile: 2
+    - _NormalStrength: 1
+    - _OcclusionStrength: 1
+    - _PuddleLevel: 0.4
+    - _PuddleSmoothness: 0.95
+    - _ShoreStones: 0
+    - _SkyOcclusionFloor: 0.36
+    - _SlabSaturation: 0.3
+    - _SlabTile: 3
+    - _SlabWetSmoothness: 0.8
+    - _SoilCover: 0.9
+    - _SoilEdge: 0.6
+    - _SoilLeaves: 0.45
+    - _SoilMoss: 0.55
+    - _WaterLine: -10
+    - _WaterLineBand: 0.12
+    - _WetDarkening: 0.6
+    m_Colors:
+    - _BasinTint: {r: 0.8, g: 0.9, b: 0.68, a: 1}
+    - _CobbleCalibration: {r: 0.037085444, g: 0.035057258, b: 0.27891982, a: 0}
+    - _CobbleColor: {r: 0.43, g: 0.44, b: 0.44, a: 1}
+    - _DirtCalibration: {r: -0.061327886, g: -0.06214011, b: 0.083948575, a: 0}
+    - _DirtColor: {r: 0.36, g: 0.33, b: 0.29, a: 1}
+    - _JointMossColor: {r: 0.3, g: 0.37, b: 0.18, a: 1}
+    - _LeavesCalibration: {r: 0.011048413, g: 0.013446376, b: 0.19744873, a: 0}
+    - _LeavesColor: {r: 0.29, g: 0.26, b: 0.22, a: 1}
+    - _MudCalibration: {r: 0.0015296031, g: -0.01737802, b: 0.025852785, a: 0}
+    - _MudColor: {r: 0.27, g: 0.24, b: 0.21, a: 1}
+    - _PuddleColor: {r: 0.1, g: 0.11, b: 0.1, a: 1}
+    - _SlabCalibration: {r: -0.00027328928, g: 0.0010031079, b: 0.22145663, a: 0}
+    - _SlabColor: {r: 0.4, g: 0.41, b: 0.41, a: 1}
+    - _SoilColor: {r: 0.8, g: 0.72, b: 0.62, a: 1}
+    - _WetSmoothness: {r: 0.7, g: 0.4, b: 0.75, a: 0.5}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -11,6 +11,8 @@
 // uv1: x = soil weight (0 paving, 1 the paving has gone under soil: where the grass grows),
 // y = wear (1 on the threshold stone of a gateway).
 // Global: _LabyrinthWetness (0 dry .. 1 soaked), set by WorldWetness.
+// In a land with standing water (_WaterLine above -1) the ground is soaked in a band above
+// the waterline and the dirt layer (stones and litter) gathers around it.
 //
 // The pass list and keywords follow URP 17.3 Lit.shader. Textures, tile sizes and the
 // calibration vectors are assigned by Tools/Labyrinth/Build World Materials, which resets
@@ -89,6 +91,11 @@ Shader "Labyrinth/Ground"
         _WetDarkening("Albedo of soaked ground", Range(0.2, 1)) = 0.6
         _WetSmoothness("Soaked smoothness (cobbles, dirt, mud, leaves)", Vector) = (0.7, 0.4, 0.75, 0.5)
         _BasinTint("Tint of the stone under the water of a cistern", Color) = (0.80, 0.90, 0.68, 1)
+
+        [Header(Standing water of a land)]
+        _WaterLine("Height of the standing water above the floor (below -1: none)", Float) = -10
+        _WaterLineBand("Height of the soaked band above it (m)", Range(0.01, 0.5)) = 0.12
+        _ShoreStones("Stony, littered mud around the waterline", Range(0, 1)) = 0
 
         [Header(Variation and light)]
         _NormalStrength("Normal strength", Range(0, 3)) = 1.0

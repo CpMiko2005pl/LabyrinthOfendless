@@ -318,6 +318,64 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(home.Reeds, Is.Empty);
         }
 
+        [Test]
+        public void LargeFloodedChambers_GetDryIslands_WithWaterAllRound()
+        {
+            int islands = 0;
+            foreach (RegionBundle bundle in s_marshes)
+            {
+                RegionData region = bundle.Region;
+                RegionWater water = region.Water;
+                islands += water.IslandCount;
+                Assert.That(water.IslandCount, Is.LessThan(40), "a few islands, not a field of them");
+            }
+
+            Assert.That(islands, Is.GreaterThan(0), "the flooded chambers of three marsh regions have islands");
+        }
+
+        [Test]
+        public void TheWaterSurface_KnowsTheWalls_AndGathersDebrisAlongThem()
+        {
+            RegionData region = s_marshes[0].Region;
+            var builder = new FragmentMeshBuilder(region);
+            float gatherAtWalls = 0f;
+            float gatherInOpen = 0f;
+            int atWalls = 0;
+            int inOpen = 0;
+            for (int fy = 0; fy < region.FragmentsY; fy++)
+            {
+                for (int fx = 0; fx < region.FragmentsX; fx++)
+                {
+                    Mesh surface = builder.BuildWater(fx, fy);
+                    if (surface == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (Color32 color in surface.colors32)
+                    {
+                        Assert.That(color.a, Is.EqualTo(255));
+                        if (color.g >= 250)
+                        {
+                            gatherAtWalls += color.b / 255f;
+                            atWalls++;
+                        }
+                        else if (color.g == 0)
+                        {
+                            gatherInOpen += color.b / 255f;
+                            inOpen++;
+                        }
+                    }
+
+                    Object.DestroyImmediate(surface);
+                }
+            }
+
+            Assert.That(atWalls, Is.GreaterThan(100), "water reaches the foot of the walls");
+            Assert.That(inOpen, Is.GreaterThan(100), "and lies in the open");
+            Assert.That(gatherAtWalls / atWalls, Is.GreaterThan(gatherInOpen / inOpen + 0.2f), "duckweed and leaves gather along the walls");
+        }
+
         private static void AssertTileDry(RegionData region, int tx, int ty)
         {
             RegionWater water = region.Water;

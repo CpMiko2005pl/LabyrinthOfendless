@@ -167,6 +167,19 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     BlendGroundLayer(ground, mud, mudWeight);
 
     // ---------------------------------------------------------------------------------
+    // Standing water of a land: around the waterline the water leaves stones, twigs and
+    // reed litter (the dirt layer) in a ragged band, from a hand below the surface to a
+    // little above it; the band wanders with the noise so the shore is never a clean line.
+    // ---------------------------------------------------------------------------------
+    half hasWaterLine = step(-1.0, _WaterLine);
+    half aboveWater = input.positionWS.y - _WaterLine;
+    half shoreZone = saturate(1.0 - abs(aboveWater + 0.03 + (detail.a - 0.5) * 0.08) / 0.11) * hasWaterLine;
+    half shoreAmount = saturate(shoreZone * _ShoreStones * 1.3 + (detail.b - 0.5) * 0.6 + (macro.r - 0.5) * 0.3 - 0.15) * step(0.001, shoreZone);
+    half shoreWeight = LabyrinthHeightBlend(shoreAmount, dirt.height * 0.6 + detail.g * 0.4, 0.2);
+    BlendGroundLayer(ground, dirt, shoreWeight);
+    dirtWeight = max(dirtWeight, shoreWeight);
+
+    // ---------------------------------------------------------------------------------
     // Moss in the joints of the paving, near the walls and in the shade. Colour only.
     // ---------------------------------------------------------------------------------
     half paveWeight = (1.0 - dirtWeight) * (1.0 - mudWeight);
@@ -200,18 +213,23 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
 
     half soak = smoothstep(0.25, 1.0, wetness);
     half shore = smoothstep(-0.10, 0.0, depth);
-    half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2 + sunk);
+    // Soaked just above the waterline of standing water, darkest at the line.
+    half waterBand = (1.0 - smoothstep(0.0, _WaterLineBand, aboveWater)) * hasWaterLine;
+    half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2 + sunk + waterBand);
 
     half wetSmoothness = lerp(_SlabWetSmoothness, _WetSmoothness.x, cobbleWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, dirtWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.z, mudWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, soilWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.w, leafWeight);
+    // The mud at the waterline is slick.
+    wetSmoothness = lerp(wetSmoothness, _WetSmoothness.z, waterBand * (1.0 - shoreWeight * 0.5));
 
     half3 albedo = lerp(ground.albedo, ground.albedo * _BasinTint.rgb, sunk);
     half3 normalTS = ground.normalTS;
     half smoothness = 1.0 - ground.roughness;
     half gloss = LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, _WetDarkening, wetSmoothness, 0.15);
+    albedo *= 1.0 - 0.25 * waterBand * (1.0 - smoothstep(0.0, _WaterLineBand * 0.5, aboveWater));
 
     albedo = lerp(albedo, _PuddleColor.rgb, puddle * lerp(0.4, 0.92, deep));
     normalTS = lerp(normalTS, half3(0.0, 0.0, 1.0), puddle * lerp(0.85, 1.0, deep));

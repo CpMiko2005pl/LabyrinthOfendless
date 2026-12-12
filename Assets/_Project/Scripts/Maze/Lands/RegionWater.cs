@@ -30,6 +30,12 @@ namespace LabyrinthOfEndless.Maze.Lands
         public const float Lattice = 2f;
 
         private const int NoiseSalt = 0x4D415253;
+        private const int IslandSalt = 0x49534C44;
+
+        // An island needs water all round it this far, lattice steps, and keeps this far from
+        // the next one.
+        private const int IslandMoat = 2;
+        private const int IslandSpacing = 5;
 
         private readonly RegionData _region;
         private readonly bool[] _floodedNodes;
@@ -88,6 +94,7 @@ namespace LabyrinthOfEndless.Maze.Lands
             water.MarkEligible();
             water.Flood();
             water.SinkLattice();
+            water.RaiseIslands();
             return water;
         }
 
@@ -411,6 +418,100 @@ namespace LabyrinthOfEndless.Maze.Lands
             }
 
             SunkPointCount = sunk;
+        }
+
+        // Large flooded chambers get a few small dry islands: a lattice point deep inside the
+        // water of a chamber rises back to the floor, sometimes with a neighbour, and the
+        // ground slopes up to it like any bank (reeds grow on it). Picked by a hash of the
+        // absolute position, so the same chamber always has the same islands.
+        private void RaiseIslands()
+        {
+            if (Profile.IslandChance <= 0f)
+            {
+                return;
+            }
+
+            int seed = MazeHash.Combine(_region.WorldSeed, IslandSalt);
+            Vector2 origin = _region.AbsoluteOrigin;
+            var islands = new List<Vector2Int>();
+            for (int row = IslandMoat; row < Rows - IslandMoat; row++)
+            {
+                for (int column = IslandMoat; column < Columns - IslandMoat; column++)
+                {
+                    int x = column * (int)Lattice;
+                    int z = row * (int)Lattice;
+                    if (_region.GetChamberIndex(MazeMetrics.WorldToNode(x), MazeMetrics.WorldToNode(z)) < 0
+                        || !SunkAround(column, row, IslandMoat) || NearIsland(islands, column, row))
+                    {
+                        continue;
+                    }
+
+                    uint hash = MazeHash.Hash(seed, Mathf.RoundToInt(origin.x) + x, Mathf.RoundToInt(origin.y) + z);
+                    if ((hash & 0xFFFF) * (1f / 65536f) >= Profile.IslandChance)
+                    {
+                        continue;
+                    }
+
+                    islands.Add(new Vector2Int(column, row));
+                    Raise(column, row);
+                    // Half of them are two points long, along x or z.
+                    if ((hash & 0x10000) != 0)
+                    {
+                        if ((hash & 0x20000) != 0)
+                        {
+                            Raise(column + 1, row);
+                        }
+                        else
+                        {
+                            Raise(column, row + 1);
+                        }
+                    }
+                }
+            }
+
+            IslandCount = islands.Count;
+        }
+
+        /// <summary>Dry islands raised in large flooded chambers.</summary>
+        public int IslandCount { get; private set; }
+
+        private bool SunkAround(int column, int row, int reach)
+        {
+            for (int r = row - reach; r <= row + reach; r++)
+            {
+                for (int c = column - reach; c <= column + reach; c++)
+                {
+                    if (c < 0 || r < 0 || c >= Columns || r >= Rows || _ground[r * Columns + c] >= 0f)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static bool NearIsland(List<Vector2Int> islands, int column, int row)
+        {
+            for (int i = 0; i < islands.Count; i++)
+            {
+                if (Mathf.Abs(islands[i].x - column) < IslandSpacing && Mathf.Abs(islands[i].y - row) < IslandSpacing)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void Raise(int column, int row)
+        {
+            int index = row * Columns + column;
+            if (_ground[index] < 0f)
+            {
+                _ground[index] = 0f;
+                SunkPointCount--;
+            }
         }
 
         private bool AllFlooded(int ax, int bx, int az, int bz)

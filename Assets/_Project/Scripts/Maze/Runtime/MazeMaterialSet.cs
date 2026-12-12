@@ -23,6 +23,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>The standing water of the lands that have it; null when the asset has none.</summary>
         public Material StandingWater { get; private set; }
 
+        /// <summary>The ground of the lands with standing water; null when the asset has none.</summary>
+        public Material WetGround { get; private set; }
+
+        /// <summary>The asset the materials came from; null when there is none.</summary>
+        public MazeVisualSettings Settings { get; private set; }
+
         /// <summary>True when at least one material is the grey stand-in.</summary>
         public bool UsesFallback => _owned.Count > 0;
 
@@ -35,6 +41,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 set.Wall = settings.WallMaterial;
                 set.Ground = settings.GroundMaterial;
                 set.StandingWater = settings.StandingWaterMaterial;
+                set.WetGround = settings.WetGroundMaterial;
+                set.Settings = settings;
             }
 
             if (set.Wall == null)

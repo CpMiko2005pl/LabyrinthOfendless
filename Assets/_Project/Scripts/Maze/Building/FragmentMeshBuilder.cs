@@ -242,8 +242,9 @@ namespace LabyrinthOfEndless.Maze.Building
 
         // One flat quad at the water level over every 2 m cell of the fragment that has a
         // sunk corner. Where the ground stands above the water, the ground hides it; the water
-        // shader fades its edge where it meets the slope of the bank. Vertex colour: r = sky
-        // openness of the ground below, a = 1 (as Labyrinth/Water expects).
+        // shader fades its edge where it meets the slope of the bank. Vertex colour (as
+        // Labyrinth/Water expects): r = sky openness of the ground below, g = nearness of a
+        // wall, b = how much floating debris gathers there (see WaterColor), a = 1.
         private void FillWater(int fragmentX, int fragmentY, MeshBuffer buffer)
         {
             if (_water == null)
@@ -273,13 +274,84 @@ namespace LabyrinthOfEndless.Maze.Building
                     {
                         int vx = x + (i & 1) * step;
                         int vz = z + (i >> 1) * step;
-                        var color = new Color32(ToByte(SampleOpenness(vx, vz)), 0, 0, 255);
-                        buffer.AddVertex(new Vector3(vx - origin.x, y, vz - origin.z), Vector3.up, s_tangentX, new Vector2(vx, vz), color);
+                        buffer.AddVertex(new Vector3(vx - origin.x, y, vz - origin.z), Vector3.up, s_tangentX, new Vector2(vx, vz), WaterColor(vx, vz));
                     }
 
                     buffer.AddGridQuads(first, 1, 1);
                 }
             }
+        }
+
+        /// <summary>Distance from a wall over which the water stops mirroring it, metres.</summary>
+        public const float WaterWallReach = 2.5f;
+
+        // The colour of a vertex of the water surface at a lattice point: the openness of the
+        // sky, the nearness of a wall (1 at its foot, 0 from WaterWallReach on) and where the
+        // water gathers floating duckweed and leaves: along the walls, in dead ends and among
+        // the reeds (the same patch noise that places the reed clumps), a little everywhere.
+        private Color32 WaterColor(int x, int z)
+        {
+            float nearWall;
+            if (Clearance(x, z) == 0)
+            {
+                nearWall = 1f;
+            }
+            else
+            {
+                float wallDistance = _field.WallDistance(x, z, out _);
+                nearWall = wallDistance < float.MaxValue ? 1f - Mathf.Clamp01(wallDistance / WaterWallReach) : 0f;
+            }
+
+            float gather = 0.12f + 0.78f * nearWall * nearWall;
+            if (IsDeadEnd(x, z))
+            {
+                gather = Mathf.Max(gather, 0.95f);
+            }
+
+            if (_water.Profile.ReedRate > 0f)
+            {
+                float reeds = VegetationField.Smooth01((_field.GrassPatch(x + 311f, z - 173f, 5f) - 0.35f) / 0.3f);
+                float shallow = _water.IsSunk(x, z) && !NextToDryPoint(x, z) ? 0.45f : 1f;
+                gather = Mathf.Max(gather, reeds * shallow * 0.85f);
+            }
+
+            return new Color32(ToByte(SampleOpenness(x, z)), ToByte(nearWall), ToByte(gather), 255);
+        }
+
+        // A corridor node with a single way out (not part of a chamber).
+        private bool IsDeadEnd(float x, float z)
+        {
+            int nx = MazeMetrics.WorldToNode(x);
+            int ny = MazeMetrics.WorldToNode(z);
+            if (!_region.ContainsNode(nx, ny) || _region.GetChamberIndex(nx, ny) >= 0)
+            {
+                return false;
+            }
+
+            int open = 0;
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                open += _region.IsOpen(nx, ny, (MazeDirection)side) ? 1 : 0;
+            }
+
+            return open == 1;
+        }
+
+        private bool NextToDryPoint(int x, int z)
+        {
+            const int step = (int)MaxQuadSize;
+            for (int dz = -step; dz <= step; dz += step)
+            {
+                for (int dx = -step; dx <= step; dx += step)
+                {
+                    if (!_water.IsSunk(x + dx, z + dz))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private void FillWalls(int fragmentX, int fragmentY, MeshBuffer buffer)

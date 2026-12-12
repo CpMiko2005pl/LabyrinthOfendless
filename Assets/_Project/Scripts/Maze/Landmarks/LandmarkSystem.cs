@@ -31,7 +31,7 @@ namespace LabyrinthOfEndless.Maze.Landmarks
 
         private readonly Transform _root;
         private readonly Transform _poolRoot;
-        private readonly Material _wallMaterial;
+        private readonly Func<LandKind, Material> _wallMaterial;
         private readonly Func<Material> _barkMaterial;
         private Material _bark;
         private readonly Dictionary<Vector2Int, RegionEntry> _regions = new Dictionary<Vector2Int, RegionEntry>();
@@ -43,8 +43,9 @@ namespace LabyrinthOfEndless.Maze.Landmarks
         private readonly TowerMeshBuilder _towers = new TowerMeshBuilder();
         private readonly DeadTreeMeshBuilder _trees = new DeadTreeMeshBuilder();
 
+        /// <param name="wallMaterial">The wall material of a land, for the towers; may be null (tests).</param>
         /// <param name="barkMaterial">Asked for the bark of the great trees when the first one is built.</param>
-        public LandmarkSystem(Transform parent, Material wallMaterial, Func<Material> barkMaterial)
+        public LandmarkSystem(Transform parent, Func<LandKind, Material> wallMaterial, Func<Material> barkMaterial)
         {
             _root = new GameObject("Landmarks").transform;
             _root.SetParent(parent, false);
@@ -223,6 +224,13 @@ namespace LabyrinthOfEndless.Maze.Landmarks
             {
                 Vector2 absolute = entry.Region.AbsoluteOrigin;
                 _towers.BuildInto(made.Mesh, landmark, entry.Region.WorldSeed, landmark.Position + new Vector3(absolute.x, 0f, absolute.y));
+                // A pooled tower may come from a region of another land: it wears this one's stone.
+                Material stone = _wallMaterial != null ? _wallMaterial(entry.Region.Land) : null;
+                if (made.Renderer.sharedMaterial != stone)
+                {
+                    made.Renderer.sharedMaterial = stone;
+                }
+
                 made.Triangles = _towers.TriangleCount;
                 var size = new Vector3(landmark.Width, landmark.Height, landmark.Width);
                 var centre = new Vector3(0f, landmark.Height * 0.5f, 0f);
@@ -276,7 +284,6 @@ namespace LabyrinthOfEndless.Maze.Landmarks
             mesh.MarkDynamic();
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = tower ? _wallMaterial : null;
             renderer.shadowCastingMode = ShadowCastingMode.On;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;

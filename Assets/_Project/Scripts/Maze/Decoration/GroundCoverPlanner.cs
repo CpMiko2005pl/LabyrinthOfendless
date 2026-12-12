@@ -316,7 +316,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     }
                     else if (ground < 0f)
                     {
-                        place = 0.3f; // out in the water
+                        place = 0.3f * (chamberIndex >= 0 ? _land.ChamberReeds : 1f); // out in the water, more of it in a flooded chamber
                     }
                     else if (NearWater(x, z, 1.6f))
                     {

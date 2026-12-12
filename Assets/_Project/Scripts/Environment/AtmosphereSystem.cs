@@ -453,7 +453,7 @@ namespace LabyrinthOfEndless.Environment
             Shader.SetGlobalVector(EnvironmentShaderIds.FogDensity,
                 new Vector4(_fog.DistanceDensity, _fog.HeightDensity, _fog.HeightFalloff, 0f));
             Shader.SetGlobalVector(EnvironmentShaderIds.FogShape,
-                new Vector4(_fog.SkyLayer, FogModel.BankStrength, 1f / FogModel.BankTileSize, 0f));
+                new Vector4(_fog.SkyLayer, FogModel.BankStrength, 1f / FogModel.BankTileSize, Mathf.Clamp01(_land.Current.FogGroundShade)));
 
             Vector2 carried = FogModel.Wind * (_elapsed / FogModel.BankTileSize);
             Shader.SetGlobalVector(EnvironmentShaderIds.FogOffset,

@@ -50,6 +50,9 @@ CBUFFER_START(UnityPerMaterial)
     half _SoilEdge;
     half _SoilMoss;
     half _SoilLeaves;
+    half _WaterLine;
+    half _WaterLineBand;
+    half _ShoreStones;
 CBUFFER_END
 
 TEXTURE2D(_SlabAlbedo);

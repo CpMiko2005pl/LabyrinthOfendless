@@ -110,6 +110,7 @@ Material:
     - _OcclusionStrength: 1
     - _PuddleLevel: 0.4
     - _PuddleSmoothness: 0.95
+    - _ShoreStones: 0
     - _SkyOcclusionFloor: 0.36
     - _SlabSaturation: 0.3
     - _SlabTile: 3
@@ -118,6 +119,8 @@ Material:
     - _SoilEdge: 0.6
     - _SoilLeaves: 0.45
     - _SoilMoss: 0.55
+    - _WaterLine: -10
+    - _WaterLineBand: 0.12
     - _WetDarkening: 0.6
     m_Colors:
     - _BasinTint: {r: 0.8, g: 0.9, b: 0.68, a: 1}

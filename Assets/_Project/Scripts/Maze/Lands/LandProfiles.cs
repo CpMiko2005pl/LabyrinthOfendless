@@ -23,6 +23,8 @@ namespace LabyrinthOfEndless.Maze.Lands
             FloodNoiseScale = 34f,
             FloodDepth = 0.3f,
             WaterSurface = -0.04f,
+            IslandChance = 0.09f,
+            ChamberReeds = 2.4f,
 
             StoneTint = new Color(0.80f, 0.86f, 0.78f, 1f),
             MossAmount = 1.35f,
@@ -35,17 +37,26 @@ namespace LabyrinthOfEndless.Maze.Lands
             PuddleLevel = 0.62f,
             LeavesAtWalls = 0.35f,
             SunkTint = new Color(0.62f, 0.70f, 0.46f, 1f),
+            ShoreStones = 0.85f,
+            WaterLineBand = 0.14f,
+            SoilEdge = 0.9f,
 
-            // Murky, nearly opaque even a hand deep, and dull: in the fog a bright sky
-            // reflection would turn the water the colour of the air.
-            WaterDeep = new Color(0.020f, 0.024f, 0.016f, 1f),
-            WaterShallow = new Color(0.050f, 0.055f, 0.035f, 1f),
-            WaterAbsorption = 18f,
-            WaterOpacity = 0.97f,
-            WaterRipples = 0.25f,
-            WaterReflection = 0.3f,
-            WaterGlint = 1.5f,
-            WaterSkyOcclusion = 0.15f,
+            // Murky green-brown below a hand's depth, the bottom showing through the first
+            // centimetres. The sky in it is kept a little dull (in the fog a bright one turns
+            // the water the colour of the air); near the walls they darken it.
+            WaterDeep = new Color(0.030f, 0.032f, 0.018f, 1f),
+            WaterShallow = new Color(0.070f, 0.068f, 0.040f, 1f),
+            WaterAbsorption = 11f,
+            WaterOpacity = 0.96f,
+            WaterRipples = 0.32f,
+            WaterRippleTile = 1.7f,
+            WaterReflection = 0.55f,
+            WaterGlint = 2.5f,
+            WaterSkyOcclusion = 0.2f,
+            WaterWallColor = new Color(0.10f, 0.11f, 0.085f, 1f),
+            WaterShoreLine = 0.9f,
+            WaterDuckweed = 1f,
+            WaterLeaves = 0.8f,
 
             GrassAmount = 0.25f,
             IvyThresholdShift = 0.05f,

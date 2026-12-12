@@ -37,6 +37,16 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
         }
 
         [Test]
+        public void InTheMarshes_TheFogOverTheGroundIsDarker_AndFadesWithTheLand()
+        {
+            LandAtmosphere walls = LandAtmospheres.Of(LandKind.OvergrownWalls);
+            LandAtmosphere marsh = LandAtmospheres.Of(LandKind.MistyMarshes);
+            Assert.That(walls.FogGroundShade, Is.Zero, "the walls keep the fog they had");
+            Assert.That(marsh.FogGroundShade, Is.InRange(0.2f, 0.7f));
+            Assert.That(LandAtmosphere.Lerp(walls, marsh, 0.5f).FogGroundShade, Is.EqualTo(marsh.FogGroundShade * 0.5f).Within(1e-5f));
+        }
+
+        [Test]
         public void InTheMarshes_OneSeesFifteenToTwentyFiveMetresByDay()
         {
             LandAtmosphere marsh = LandAtmospheres.Of(LandKind.MistyMarshes);

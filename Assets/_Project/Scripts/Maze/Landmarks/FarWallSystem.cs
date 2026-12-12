@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Building;
 using LabyrinthOfEndless.Maze.Generation;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace LabyrinthOfEndless.Maze.Landmarks
     /// labyrinth and would otherwise appear out of nowhere when their fragments load. So
     /// every known region shows a plain stand-in for each stretch of its south and west
     /// wall whose fragment is not loaded: a box of the wall's size, drawn with the wall
-    /// material, ten triangles, no collider. When the fragment arrives the stand-in is
+    /// stone of the region's land, ten triangles, no collider. When the fragment arrives the stand-in is
     /// hidden and the real wall, with its gateway and buttresses, is there instead.
     /// Two meshes serve every stretch of the world; the objects are pooled.
     /// </summary>
@@ -27,7 +28,7 @@ namespace LabyrinthOfEndless.Maze.Landmarks
 
         private readonly Transform _root;
         private readonly Transform _poolRoot;
-        private readonly Material _wallMaterial;
+        private readonly Func<LandKind, Material> _wallMaterial;
         private readonly Dictionary<Vector2Int, RegionEntry> _regions = new Dictionary<Vector2Int, RegionEntry>();
         private readonly Stack<GameObject> _southPool = new Stack<GameObject>();
         private readonly Stack<GameObject> _westPool = new Stack<GameObject>();
@@ -35,7 +36,8 @@ namespace LabyrinthOfEndless.Maze.Landmarks
         private Mesh _southMesh;
         private Mesh _westMesh;
 
-        public FarWallSystem(Transform parent, Material wallMaterial)
+        /// <param name="wallMaterial">The wall material of a land; null draws nothing useful (tests).</param>
+        public FarWallSystem(Transform parent, Func<LandKind, Material> wallMaterial)
         {
             _root = new GameObject("Far Walls").transform;
             _root.SetParent(parent, false);
@@ -78,14 +80,15 @@ namespace LabyrinthOfEndless.Maze.Landmarks
             root.localPosition = regionPosition;
 
             var entry = new RegionEntry { Root = root, South = new GameObject[region.FragmentsX], West = new GameObject[region.FragmentsY] };
+            Material material = _wallMaterial != null ? _wallMaterial(region.Land) : null;
             for (int i = 0; i < entry.South.Length; i++)
             {
-                entry.South[i] = Acquire(true, root, new Vector3(i * MazeMetrics.FragmentSize, 0f, 0f));
+                entry.South[i] = Acquire(true, root, new Vector3(i * MazeMetrics.FragmentSize, 0f, 0f), material);
             }
 
             for (int i = 0; i < entry.West.Length; i++)
             {
-                entry.West[i] = Acquire(false, root, new Vector3(0f, 0f, i * MazeMetrics.FragmentSize));
+                entry.West[i] = Acquire(false, root, new Vector3(0f, 0f, i * MazeMetrics.FragmentSize), material);
             }
 
             _regions.Add(region.Coordinates, entry);
@@ -155,24 +158,31 @@ namespace LabyrinthOfEndless.Maze.Landmarks
             }
         }
 
-        private GameObject Acquire(bool south, Transform root, Vector3 position)
+        private GameObject Acquire(bool south, Transform root, Vector3 position, Material material)
         {
             Stack<GameObject> pool = south ? _southPool : _westPool;
             GameObject go;
+            MeshRenderer renderer;
             if (pool.Count > 0)
             {
                 go = pool.Pop();
+                renderer = go.GetComponent<MeshRenderer>();
             }
             else
             {
                 go = new GameObject(south ? "Far Wall South" : "Far Wall West");
                 go.AddComponent<MeshFilter>().sharedMesh = south ? _southMesh : _westMesh;
-                MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = _wallMaterial;
+                renderer = go.AddComponent<MeshRenderer>();
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.lightProbeUsage = LightProbeUsage.Off;
                 renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 CreatedCount++;
+            }
+
+            // A pooled stand-in may come from a region of another land.
+            if (renderer.sharedMaterial != material)
+            {
+                renderer.sharedMaterial = material;
             }
 
             go.transform.SetParent(root, false);

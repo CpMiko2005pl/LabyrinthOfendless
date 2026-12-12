@@ -35,6 +35,7 @@ namespace LabyrinthOfEndless.Editor.World
         public const string GroundMaterialPath = MaterialFolder + "/M_LabyrinthGround.mat";
         public const string WaterShaderName = "Labyrinth/Water";
         public const string StandingWaterMaterialPath = MaterialFolder + "/M_StandingWater.mat";
+        public const string WetGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Wet.mat";
         public const string NoisePath = TextureFolder + "/" + WorldNoiseTexture.AssetName + ".png";
         public const string SettingsPath = SettingsFolder + "/" + MazeVisualSettings.ResourceName + ".asset";
 
@@ -57,6 +58,18 @@ namespace LabyrinthOfEndless.Editor.World
             ("Dirt", WorldScan.PolyHaven("Ground", "rocks_ground_02", 2.0f, "col", "height")),
             ("Leaves", WorldScan.PolyHaven("Ground", "forest_leaves_02", 2.0f, "diffuse")),
             ("Mud", WorldScan.PolyHaven("Ground", "brown_mud_03", 1.6f)),
+        };
+
+        // The ground of the lands with standing water: the same floors, but dark forest mud
+        // with leaf litter in the hollows and under the water, and riverbank mud with stones
+        // and weeds as the dirt (which also gathers at the waterline, see _ShoreStones).
+        private static readonly (string slot, WorldScan scan)[] s_wetGroundLayers =
+        {
+            ("Slab", WorldScan.PolyHaven("Ground", "large_grey_tiles", 3.0f)),
+            ("Cobble", WorldScan.PolyHaven("Ground", "cobblestone_floor_08", 3.0f)),
+            ("Dirt", WorldScan.PolyHaven("Ground", "brown_mud_rocks_01", 2.2f)),
+            ("Leaves", WorldScan.PolyHaven("Ground", "forest_leaves_02", 2.0f, "diffuse")),
+            ("Mud", WorldScan.PolyHaven("Ground", "mud_forest", 2.0f)),
         };
 
         [MenuItem(MenuPath, priority = 20)]
@@ -98,7 +111,13 @@ namespace LabyrinthOfEndless.Editor.World
                 written += WriteMask(scan) ? 1 : 0;
             }
 
+            foreach ((string _, WorldScan scan) in s_wetGroundLayers)
+            {
+                written += WriteMask(scan) ? 1 : 0;
+            }
+
             int reimported = WorldTextureImportRules.Apply(ScanRoot + "/Stone", ScanRoot + "/Ground", TextureFolder);
+            reimported += WaterTextureImportRules.Apply();
             report.Append($"Textures: {written} written, {reimported} import settings changed.\n");
 
             Texture2D noise = AssetDatabase.LoadAssetAtPath<Texture2D>(NoisePath);
@@ -122,6 +141,16 @@ namespace LabyrinthOfEndless.Editor.World
 
             ground.SetTexture("_NoiseMap", noise);
             EditorUtility.SetDirty(ground);
+
+            Material wetGround = LoadOrCreateMaterial(WetGroundMaterialPath, groundShader);
+            ResetToShaderDefaults(wetGround);
+            foreach ((string slot, WorldScan scan) in s_wetGroundLayers)
+            {
+                AssignLayer(wetGround, slot, scan, report);
+            }
+
+            wetGround.SetTexture("_NoiseMap", noise);
+            EditorUtility.SetDirty(wetGround);
 
             // The standing water of the lands: the shader's defaults; each land's profile
             // (Scripts/Maze/Lands/LandProfiles.cs) changes a copy of it at run time.
@@ -148,10 +177,17 @@ namespace LabyrinthOfEndless.Editor.World
             settings.WallMaterial = wall;
             settings.GroundMaterial = ground;
             settings.StandingWaterMaterial = water;
+            settings.WetGroundMaterial = wetGround;
+            // The water textures go to every water surface (cisterns too) as shader globals.
+            settings.WaterRipplesA = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RipplesAPath);
+            settings.WaterRipplesB = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RipplesBPath);
+            settings.WaterRainRings = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RainRingsPath);
+            settings.WaterDuckweed = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.DuckweedPath);
+            settings.WaterLeaves = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.LeavesPath);
             EditorUtility.SetDirty(settings);
 
             AssetDatabase.SaveAssets();
-            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
+            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {WetGroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
             return report.ToString();
         }
 
