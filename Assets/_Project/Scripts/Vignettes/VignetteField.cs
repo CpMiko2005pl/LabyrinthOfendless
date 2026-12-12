@@ -35,6 +35,7 @@ namespace LabyrinthOfEndless.Vignettes
         private static Func<string> s_previousPrompt;
         private static bool s_hooked;
         private static bool s_inPrompt;
+        private static long s_resumeAttempt;
 
         private readonly Dictionary<Vector2Int, List<VignetteSite>> _plans = new Dictionary<Vector2Int, List<VignetteSite>>();
         private readonly Dictionary<Vector2Int, VegetationField> _light = new Dictionary<Vector2Int, VegetationField>();
@@ -54,6 +55,16 @@ namespace LabyrinthOfEndless.Vignettes
         private bool _attemptBegun;
 
         public static VignetteField Instance { get; private set; }
+
+        /// <summary>The ammunition taken from vignettes this run, for the save.</summary>
+        public static void CopyTaken(List<long> into)
+        {
+            into.Clear();
+            into.AddRange(s_taken);
+        }
+
+        /// <summary>The attempt at the gates this run is, for the save; 0 before it has begun.</summary>
+        public static long CurrentAttempt => GateMemory.Ledger.Current;
 
         /// <summary>Vignettes standing in the loaded part of the world.</summary>
         public int Count => _placed.Count;
@@ -84,6 +95,7 @@ namespace LabyrinthOfEndless.Vignettes
         private static void ResetStatics()
         {
             s_taken.Clear();
+            s_resumeAttempt = 0;
             s_prompt = null;
             s_previousPrompt = null;
             s_hooked = false;
@@ -98,7 +110,8 @@ namespace LabyrinthOfEndless.Vignettes
                 return;
             }
 
-            s_taken.Clear();
+            // A continued run keeps what its save had taken and its attempt at the gates.
+            s_resumeAttempt = VignetteContinue.TakeFor(s_taken);
             HookPrompt();
             if (Instance != null)
             {
@@ -243,7 +256,8 @@ namespace LabyrinthOfEndless.Vignettes
         }
 
         // Through a gate toward the Beacon: the farthest this attempt has got is remembered at once,
-        // so quitting counts as much as dying.
+        // so quitting counts as much as dying. A jump of more than one region (the player put back
+        // on the saved spot after "Kontynuuj") is no gate; GateLedger.Reach turns it away.
         private void Crossed(RegionChange change)
         {
             MazeWorld world = MazeWorld.Instance;
@@ -267,7 +281,9 @@ namespace LabyrinthOfEndless.Vignettes
             }
 
             _attemptBegun = true;
-            GateMemory.Ledger.Begin(world.Seed, DateTime.UtcNow.Ticks);
+            long attempt = s_resumeAttempt != 0 ? s_resumeAttempt : DateTime.UtcNow.Ticks;
+            s_resumeAttempt = 0;
+            GateMemory.Ledger.Begin(world.Seed, attempt);
             ReloadGateMemory();
         }
 

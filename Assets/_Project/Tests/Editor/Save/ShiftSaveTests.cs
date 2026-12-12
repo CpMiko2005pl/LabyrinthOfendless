@@ -97,7 +97,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             GameSaveFile.Write(_path, save);
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 5";
-            lines.RemoveRange(lines.Count - 4, 3); // the two Shift lines and the sanity line (version 7)
+            lines.RemoveRange(lines.Count - 5, 4); // the two Shift lines, the sanity line (version 7) and the vignette line (version 8)
             File.WriteAllLines(_path, lines);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave old), Is.True);

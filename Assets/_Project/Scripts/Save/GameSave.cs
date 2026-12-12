@@ -25,11 +25,14 @@ namespace LabyrinthOfEndless.Save
     /// older files read with no deals made. Version 6 adds the Shift: how many times the
     /// labyrinth has rebuilt itself, the play left until the next time and the version of every
     /// region the run knows; older files read as a run in which it never has. Version 7 adds the
-    /// player's sanity (<see cref="Core.Sanity"/>); older files read with a clear head.
+    /// player's sanity (<see cref="Core.Sanity"/>); older files read with a clear head. Version 8
+    /// adds the attempt at the gates (<c>Vignettes.GateLedger</c>) and the vignette ammunition
+    /// taken, so "Kontynuuj" neither starts a new attempt nor lays the rounds out again; older files
+    /// read with no attempt (a new one begins) and nothing taken.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         /// <summary>More regions than this in one file is damage, not a save.</summary>
         public const int MaxRegionVersions = 100000;
@@ -82,6 +85,15 @@ namespace LabyrinthOfEndless.Save
         /// <summary>The player's sanity (<see cref="Core.Sanity.Value"/>, 0..1); older files than version 7 read as a clear head.</summary>
         public float Sanity = 1f;
 
+        /// <summary>The attempt at the gates this run is (<c>GateLedger.Current</c>); 0 when none (older than version 8).</summary>
+        public long GateAttempt;
+
+        /// <summary>Vignettes whose ammunition the run has taken.</summary>
+        public readonly List<long> VignetteAmmo = new List<long>();
+
+        /// <summary>More vignettes than this in one file is damage, not a save.</summary>
+        public const int MaxVignetteAmmo = 100000;
+
         public void Write(TextWriter writer)
         {
             CultureInfo culture = CultureInfo.InvariantCulture;
@@ -130,6 +142,14 @@ namespace LabyrinthOfEndless.Save
 
             writer.WriteLine(versions.ToString());
             writer.WriteLine(Sanity.ToString("R", culture));
+            var vignettes = new System.Text.StringBuilder(GateAttempt.ToString(culture));
+            vignettes.Append(' ').Append(VignetteAmmo.Count.ToString(culture));
+            for (int i = 0; i < VignetteAmmo.Count; i++)
+            {
+                vignettes.Append(' ').Append(VignetteAmmo[i].ToString(culture));
+            }
+
+            writer.WriteLine(vignettes.ToString());
             writer.WriteLine(Footer);
         }
 
@@ -232,6 +252,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 8 && !ReadVignettes(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -308,6 +333,29 @@ namespace LabyrinthOfEndless.Save
             }
 
             loaded.Sanity = sanity;
+            return true;
+        }
+
+        private static bool ReadVignettes(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] parts) || parts.Length < 2
+                || !long.TryParse(parts[0], NumberStyles.Integer, culture, out loaded.GateAttempt) || loaded.GateAttempt < 0
+                || !int.TryParse(parts[1], NumberStyles.Integer, culture, out int count)
+                || count < 0 || count > MaxVignetteAmmo || parts.Length != 2 + count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!long.TryParse(parts[2 + i], NumberStyles.Integer, culture, out long id))
+                {
+                    return false;
+                }
+
+                loaded.VignetteAmmo.Add(id);
+            }
+
             return true;
         }
 

@@ -8,6 +8,7 @@
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Vignettes",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

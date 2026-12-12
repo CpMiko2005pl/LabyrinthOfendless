@@ -10,7 +10,8 @@
         "LabyrinthOfEndless.Enemies",
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.UI",
-        "LabyrinthOfEndless.Trade"
+        "LabyrinthOfEndless.Trade",
+        "LabyrinthOfEndless.Vignettes"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

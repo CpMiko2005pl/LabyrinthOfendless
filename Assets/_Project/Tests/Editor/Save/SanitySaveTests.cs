@@ -45,7 +45,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             GameSaveFile.Write(_path, new GameSave { Seed = 8, Bandages = 2, Sanity = 0.2f });
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 6";
-            lines.RemoveAt(lines.Count - 2); // version 6 ends with the Shift lines
+            int sanity = lines.IndexOf("0.2");
+            lines.RemoveRange(sanity, lines.Count - 1 - sanity); // version 6 ends with the Shift lines
             File.WriteAllLines(_path, lines);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave old), Is.True);
@@ -58,11 +59,12 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
         {
             GameSaveFile.Write(_path, new GameSave { Seed = 8, Sanity = 0.5f });
             var lines = new List<string>(File.ReadAllLines(_path));
-            Assert.That(lines[lines.Count - 2], Is.EqualTo("0.5"));
+            int at = lines.IndexOf("0.5");
+            Assert.That(at, Is.GreaterThan(0));
 
             foreach (string broken in new[] { "1.5", "-0.1", "x", "NaN", "0.5 0.5", "" })
             {
-                lines[lines.Count - 2] = broken;
+                lines[at] = broken;
                 File.WriteAllLines(_path, lines);
                 Assert.That(GameSaveFile.TryRead(_path, out _), Is.False, "sanity line '" + broken + "'");
             }

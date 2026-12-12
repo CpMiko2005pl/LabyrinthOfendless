@@ -5,6 +5,7 @@ using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.Trade;
+using LabyrinthOfEndless.Vignettes;
 using LabyrinthOfEndless.Weapons;
 using UnityEngine;
 
@@ -95,6 +96,8 @@ namespace LabyrinthOfEndless.Save
             TradeLedger.CopyTo(save.Deals);
             CopyShift(MazeWorld.Instance != null ? MazeWorld.Instance.Shifts : null, save);
             save.Sanity = Core.Sanity.Value;
+            save.GateAttempt = VignetteField.CurrentAttempt;
+            VignetteField.CopyTaken(save.VignetteAmmo);
             return save;
         }
 

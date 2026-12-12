@@ -5,6 +5,7 @@ using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.UI;
+using LabyrinthOfEndless.Vignettes;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Save
@@ -59,6 +60,8 @@ namespace LabyrinthOfEndless.Save
             // The head comes back as shaken as it was (a file older than version 7 says clear).
             Core.Sanity.StartAt(save.Sanity);
             EnemyBootstrap.RememberKilled(save.Killed);
+            // The vignettes keep the rounds taken and the attempt at the gates (version 8).
+            VignetteContinue.Prepare(save.VignetteAmmo, save.GateAttempt);
             s_pending = save;
             s_continuing = true;
             return true;
