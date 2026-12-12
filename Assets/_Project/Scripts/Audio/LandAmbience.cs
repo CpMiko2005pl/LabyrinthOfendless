@@ -90,29 +90,30 @@ namespace LabyrinthOfEndless.Audio
         private void ApplyVolumes()
         {
             float wildlife = Dread.WildlifeVolume(Dread.Value);
+            float roomGain = AnomalyPresence.AmbienceGain;
             if (_marshWildlife != null)
             {
-                _marshWildlife.Volume = _weights.y * _config.MarshWildlifeVolume * wildlife;
+                _marshWildlife.Volume = _weights.y * roomGain * _config.MarshWildlifeVolume * wildlife;
             }
 
             if (_marshWater != null)
             {
-                _marshWater.Volume = _weights.y * _config.MarshWaterVolume;
+                _marshWater.Volume = _weights.y * roomGain * _config.MarshWaterVolume;
             }
 
             if (_deadForestWind != null)
             {
-                _deadForestWind.Volume = _weights.z * _config.DeadForestWindVolume;
+                _deadForestWind.Volume = _weights.z * roomGain * _config.DeadForestWindVolume;
             }
 
             if (_deadForestBranches != null)
             {
-                _deadForestBranches.Volume = _weights.z * _config.DeadForestBranchesVolume;
+                _deadForestBranches.Volume = _weights.z * roomGain * _config.DeadForestBranchesVolume;
             }
 
             if (_deadForestLeaves != null)
             {
-                _deadForestLeaves.Volume = _weights.z * _config.DeadForestLeavesVolume;
+                _deadForestLeaves.Volume = _weights.z * roomGain * _config.DeadForestLeavesVolume;
             }
         }
 

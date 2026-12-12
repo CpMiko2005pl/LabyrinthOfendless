@@ -123,6 +123,9 @@ namespace LabyrinthOfEndless.Audio
                 * Mathf.Lerp(1f, 0.58f, darkness) * Mathf.Lerp(1f, wildlife, 0.6f);
             _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness) * wildlife;
 
+            _wind.Volume *= AnomalyPresence.AmbienceGain;
+            _nightInsects.Volume *= AnomalyPresence.AmbienceGain;
+
             Vector2 thresholds = _config.ChamberOpenness;
             if (_inChamber ? Openness < thresholds.x : Openness > thresholds.y)
             {

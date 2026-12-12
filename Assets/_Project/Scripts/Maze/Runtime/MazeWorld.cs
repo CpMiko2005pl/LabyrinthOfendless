@@ -495,6 +495,15 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             long lap = Stopwatch.GetTimestamp();
             TrackViewer();
+            RegionData viewed = _streamer.GetBundle(PlayerRegion)?.Region;
+            bool anomaly = false;
+            if (viewed != null)
+            {
+                Vector2Int tile = viewed.WorldToTile(_viewerPosition);
+                int room = viewed.GetChamberIndexAtTile(tile.x, tile.y);
+                anomaly = room >= 0 && viewed.Chambers[room].Kind == ChamberKind.Anomaly;
+            }
+            AnomalyPresence.Step(anomaly, Time.deltaTime);
             LastPlanMilliseconds = Lap(ref lap);
 
             // A landmark is built on a frame the streamer leaves free, or after a short wait.
@@ -954,6 +963,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         {
             if (ReferenceEquals(WorldEvents.Current, this))
             {
+                AnomalyPresence.Step(false, 2f);
                 WorldEvents.RaiseUnloaded();
             }
 

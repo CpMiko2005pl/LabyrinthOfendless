@@ -19,7 +19,13 @@ namespace LabyrinthOfEndless.Core
         private static Action s_ended;
 
         /// <summary>Dread now, 0..1. Read it every frame; it changes smoothly.</summary>
-        public static float Value { get; private set; }
+        public static float Value
+        {
+            get => Mathf.Max(s_entityDread, 0.2f * AnomalyPresence.Strength);
+            private set => s_entityDread = value;
+        }
+
+        private static float s_entityDread;
 
         /// <summary>True from the first sign of an episode until Ono has withdrawn.</summary>
         public static bool EpisodeActive { get; private set; }

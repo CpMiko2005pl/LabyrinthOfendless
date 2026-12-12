@@ -1,4 +1,5 @@
 using System.Linq;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
 using NUnit.Framework;
@@ -8,13 +9,28 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 {
     public sealed class AnomalyTests
     {
+        private LandKind? _preview;
+
+        [SetUp]
+        public void UseDefaultHome()
+        {
+            _preview = LandMap.HomeOverride;
+            LandMap.HomeOverride = null;
+        }
+
+        [TearDown]
+        public void RestoreHomePreview() => LandMap.HomeOverride = _preview;
+
         // Captured from the generator before anomalies, including the last shallow row.
-        [TestCase(0, 17758007174888191709UL)]
+        [TestCase(0, 17758007174888191709UL, LandKind.DeadForest)]
+        [TestCase(0, 2131857076574597269UL, LandKind.OvergrownWalls)]
         [TestCase(1, 5567983515827087516UL)]
         [TestCase(7, 2840485117318275503UL)]
         [TestCase(15, 4417658792739315313UL)]
-        public void ShallowLayoutsAreUnchanged(int row, ulong checksum)
+        public void ShallowLayoutsAreUnchanged(int row, ulong checksum, LandKind home = LandKind.OvergrownWalls)
         {
+            // The first capture used the editor forest preview (extra enemy spots).
+            LandMap.HomeOverride = home;
             var region = RegionGenerator.Generate(42, new Vector2Int(0, row));
             Assert.That(region.Checksum, Is.EqualTo(checksum));
             Assert.That(region.Chambers.Any(c => c.Kind == ChamberKind.Anomaly), Is.False);
@@ -68,6 +84,34 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 }
             }
             Assert.That(seen, Is.EqualTo(14));
+        }
+
+        [Test]
+        public void EntryAndExitFadeWithoutStartingAnEpisode()
+        {
+            int crossings = 0;
+            void Count(bool inside) => crossings++;
+            AnomalyPresence.Changed += Count;
+            try
+            {
+                float initial = Dread.Value;
+                bool episode = Dread.EpisodeActive;
+                AnomalyPresence.Step(true, 0.3f);
+                Assert.That(AnomalyPresence.AmbienceGain, Is.InRange(0.2f, 0.9f));
+                AnomalyPresence.Step(true, 1f);
+                Assert.That(AnomalyPresence.AmbienceGain, Is.EqualTo(0.12f).Within(0.001f));
+                Assert.That(Dread.Value, Is.EqualTo(Mathf.Max(initial, 0.2f)));
+                Assert.That(Dread.EpisodeActive, Is.EqualTo(episode));
+                AnomalyPresence.Step(false, 2f);
+                Assert.That(Dread.Value, Is.EqualTo(initial));
+                Assert.That(AnomalyPresence.AmbienceGain, Is.EqualTo(1f));
+                Assert.That(crossings, Is.EqualTo(2));
+            }
+            finally
+            {
+                AnomalyPresence.Changed -= Count;
+                AnomalyPresence.Step(false, 2f);
+            }
         }
 
         [Test]
