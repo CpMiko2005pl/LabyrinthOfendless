@@ -32,6 +32,10 @@ namespace LabyrinthOfEndless.Trade
 
         internal Transform Hand { get; set; }
 
+        internal Light Glow { get; set; }
+
+        internal float GlowIntensity { get; set; }
+
         internal float HandOut { get; set; }
 
         /// <summary>How many gates toward the Beacon the trader's region lies: the prices follow it.</summary>
@@ -80,6 +84,8 @@ namespace LabyrinthOfEndless.Trade
         private static TraderField s_active;
         private static Func<string> s_prompt;
         private static Func<string> s_previousPrompt;
+        private static bool s_hooked;
+        private static bool s_inPrompt;
 
         private readonly Dictionary<Vector2Int, TraderSite?> _plans = new Dictionary<Vector2Int, TraderSite?>();
         private readonly Dictionary<long, TraderPost> _posts = new Dictionary<long, TraderPost>();
@@ -114,6 +120,8 @@ namespace LabyrinthOfEndless.Trade
             s_active = null;
             s_prompt = null;
             s_previousPrompt = null;
+            s_hooked = false;
+            s_inPrompt = false;
         }
 
         private static void Equip(PlayerCharacter player)
@@ -130,14 +138,20 @@ namespace LabyrinthOfEndless.Trade
         }
 
         // The supplies hint shows one extra prompt; chain in front of whoever set it before.
+        // Once per Play session: hooking again on every spawn, after the bell lines had chained in
+        // front of this one, made the two prompts each other's "previous" (endless recursion) and
+        // dropped the note prompt from the chain.
         private static void HookPrompt()
         {
-            s_prompt ??= CurrentPrompt;
-            if (PlayerSupplies.ExtraPrompt != s_prompt)
+            if (s_hooked)
             {
-                s_previousPrompt = PlayerSupplies.ExtraPrompt;
-                PlayerSupplies.ExtraPrompt = s_prompt;
+                return;
             }
+
+            s_hooked = true;
+            s_prompt ??= CurrentPrompt;
+            s_previousPrompt = PlayerSupplies.ExtraPrompt;
+            PlayerSupplies.ExtraPrompt = s_prompt;
         }
 
         private static string CurrentPrompt()
@@ -147,7 +161,21 @@ namespace LabyrinthOfEndless.Trade
                 return Prompt;
             }
 
-            return s_previousPrompt?.Invoke() ?? string.Empty;
+            // Cuts any cycle another chaining field may close.
+            if (s_inPrompt)
+            {
+                return string.Empty;
+            }
+
+            s_inPrompt = true;
+            try
+            {
+                return s_previousPrompt?.Invoke() ?? string.Empty;
+            }
+            finally
+            {
+                s_inPrompt = false;
+            }
         }
 
         private void Awake()
@@ -184,6 +212,11 @@ namespace LabyrinthOfEndless.Trade
         {
             foreach (TraderPost post in _posts.Values)
             {
+                if (post.Glow != null)
+                {
+                    FireLightBudget.Release(false);
+                }
+
                 if (post.Root != null)
                 {
                     Destroy(post.Root);
@@ -316,6 +349,13 @@ namespace LabyrinthOfEndless.Trade
                 }
             }
 
+            post.Glow = root.GetComponentInChildren<Light>(true);
+            if (post.Glow != null)
+            {
+                post.GlowIntensity = post.Glow.intensity;
+                FireLightBudget.Reserve(false);
+            }
+
             if (_handPrefab != null)
             {
                 GameObject hand = Instantiate(_handPrefab, root.transform);
@@ -345,6 +385,11 @@ namespace LabyrinthOfEndless.Trade
                 _looking = null;
             }
 
+            if (post.Glow != null)
+            {
+                FireLightBudget.Release(false);
+            }
+
             Destroy(post.Root);
             _posts.Remove(id);
         }
@@ -360,8 +405,16 @@ namespace LabyrinthOfEndless.Trade
 
             Vector3 player = _player.transform.position;
             float step = HandSpeed * Time.deltaTime;
+            float time = Time.time;
             foreach (TraderPost post in _posts.Values)
             {
+                // The fire behind the wall breathes; once the trader is done, it goes out.
+                if (post.Glow != null)
+                {
+                    float flicker = 0.78f + 0.22f * Mathf.PerlinNoise(time * 1.7f, post.Site.Id % 997 * 0.37f);
+                    post.Glow.intensity = post.DealsLeft > 0 ? post.GlowIntensity * flicker : 0f;
+                }
+
                 if (post.Hand == null)
                 {
                     continue;
