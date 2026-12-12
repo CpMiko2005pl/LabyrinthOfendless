@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using System.IO;
+using LabyrinthOfEndless.Editor.World;
+using UnityEditor;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Editor.Props
+{
+    /// <summary>
+    /// Blade Mury props (muse5): import settings and materials for the models in
+    /// Models/Props/BladeMury (Tools/blender/props/blade_mury.py). The integrator adds
+    /// PropKind entries and PropSet sources for these; until then the models only need
+    /// correct import and materials so a preview can place them. Does not touch PropSet.
+    /// </summary>
+    public static class BladeMuryBuilder
+    {
+        public const string Folder = PropSetBuilder.PropFolder + "/BladeMury";
+        private const string Materials = PropSetBuilder.MaterialFolder + "/M_Prop_";
+        private const string Tex = Folder + "/textures/";
+
+        [MenuItem("Tools/Labyrinth/Build Blade Mury Models")]
+        public static void Build()
+        {
+            var surfaces = new Dictionary<string, Material>
+            {
+                ["white_stone"] = Surface("white_stone", Tex + "white_stone_diff_1k.jpg",
+                    Tex + "white_stone_nor_gl_1k.jpg", Tex + "white_stone_arm_1k.jpg",
+                    new Color(.56f, .55f, .52f), .16f, .5f),
+                ["chalk"] = Surface("chalk", Tex + "chalk_diff_1k.jpg",
+                    Tex + "chalk_nor_gl_1k.jpg", Tex + "chalk_arm_1k.jpg",
+                    new Color(.72f, .71f, .68f), .07f, .38f),
+                ["pale_cloth"] = Surface("pale_cloth",
+                    PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_diff_1k.jpg",
+                    PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_nor_gl_1k.jpg",
+                    PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_arm_1k.jpg",
+                    new Color(.58f, .56f, .52f), .18f, .42f),
+                ["bone"] = AssetDatabase.LoadAssetAtPath<Material>(Materials + "bone.mat"),
+                ["flower"] = FlowerSurface(),
+            };
+
+            foreach (string file in Directory.GetFiles(Folder, "*.fbx"))
+            {
+                string path = file.Replace('\\', '/');
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                if (importer == null) continue;
+                string before = EditorJsonUtility.ToJson(importer);
+                importer.importAnimation = false;
+                importer.animationType = ModelImporterAnimationType.None;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.importNormals = ModelImporterNormals.Import;
+                importer.importTangents = ModelImporterTangents.CalculateMikk;
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                var mapped = importer.GetExternalObjectMap();
+                bool changed = false;
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (model == null) { if (EditorJsonUtility.ToJson(importer) != before) importer.SaveAndReimport(); continue; }
+                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+                foreach (var surface in renderer.sharedMaterials)
+                {
+                    if (surface == null || surfaces.ContainsValue(surface)) continue;
+                    var slot = new AssetImporter.SourceAssetIdentifier(typeof(Material), surface.name);
+                    string key = surface.name.Split('.')[0];
+                    if (!surfaces.TryGetValue(key, out Material mat) || !mat)
+                        throw new InvalidDataException(path + " missing surface " + surface.name);
+                    if (mapped.TryGetValue(slot, out Object old) && old == mat) continue;
+                    importer.AddRemap(slot, mat);
+                    changed = true;
+                }
+                if (changed || EditorJsonUtility.ToJson(importer) != before)
+                    importer.SaveAndReimport();
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[BladeMury] Models imported and materials mapped in " + Folder);
+        }
+
+        private static Material Surface(string name, string color, string normal, string mask,
+            Color tint, float saturation, float smoothness)
+        {
+            var mat = WorldMaterialBuilder.LoadOrCreateMaterial(Materials + "BM_" + name + ".mat",
+                Shader.Find(PropSetBuilder.PropShaderName));
+            WorldMaterialBuilder.ResetToShaderDefaults(mat);
+            mat.SetTexture("_BaseMap", Map(color, true));
+            mat.SetTexture("_NormalMap", Map(normal, false, true));
+            mat.SetTexture("_MaskMap", Map(mask, false));
+            mat.SetVector("_Calibration", new Vector4(WorldMaskPacker.AverageLinearLuminance(color), 0, 0, 0));
+            mat.SetColor("_Tint", tint);
+            mat.SetFloat("_Saturation", saturation);
+            mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_MossAmount", 0f);
+            mat.SetFloat("_Smoothness", smoothness);
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material FlowerSurface()
+        {
+            string path = Materials + "BM_flower.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = Shader.Find("Universal Render Pipeline/Lit");
+            var tex = Map(Tex + "flower_diff_1k.png", true, false, true);
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 1f);
+            if (mat.HasProperty("_Cutoff")) mat.SetFloat("_Cutoff", 0.32f);
+            if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.3f);
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 0f);
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Texture2D Map(string path, bool color, bool normal = false, bool alpha = false)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer != null)
+            {
+                string before = EditorJsonUtility.ToJson(importer);
+                importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                importer.sRGBTexture = color;
+                importer.maxTextureSize = 1024;
+                importer.anisoLevel = 4;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                if (alpha) importer.alphaSource = TextureImporterAlphaSource.FromInput;
+                if (EditorJsonUtility.ToJson(importer) != before) importer.SaveAndReimport();
+            }
+            return WorldMaterialBuilder.LoadTexture(path);
+        }
+    }
+}

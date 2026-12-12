@@ -303,3 +303,11 @@ Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trelli
 `Assets/_Project/Models/Props/HunterQuarter/` — własne modele CC0 z Blendera 5.1 (`Tools/blender/props/hunter_quarter.py`), trzy LOD w każdym FBX. Rusztowania `Scaffold`, `LowScaffold`, kładki `Walk`, `Bend`, `Break`. Skany CC0 z Poly Haven w `textures/` (diff, nor_gl, arm, 1K) to [rough_wood](https://polyhaven.com/a/rough_wood) na deskach, [hessian_230](https://polyhaven.com/a/hessian_230) na zwojach lin, [rusty_metal_02](https://polyhaven.com/a/rusty_metal_02) na okuciach i [rough_linen](https://polyhaven.com/a/rough_linen) na płótnie. `antlers.png` to własny znak poroża wypieczony w Blenderze na tym lnie, CC0.
 
 Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drape`, zapora `Stakes`, czatownia `Watch`, zapasy `Stores` i stojak `Trophies` (korzysta też z istniejącego materiału `bone` z `Models/Props/bones`).
+
+## Blade Mury (muse5)
+
+- `Assets/_Project/Models/Props/BladeMury/{BonePileSmall,BonePileMedium,BonePileLarge,OssuaryPanel,PaleFlowers,SarcophagusClosed,SarcophagusOpen,ShrineStele,DustDrift,ClothStrips}.fbx` — własne modele z Blendera 5.1 (`Tools/blender/props/blade_mury.py`), trzy LOD w każdym FBX. Kopce kości i czaszki w panelu ossuaryjnym przestawiają istniejące modele `Models/Props/bones/` i `Models/Props/skull/` (własne, skrypty `bones.py` i `skull.py`).
+- `Assets/_Project/Models/Props/BladeMury/textures/white_stone_{diff,nor_gl,arm}_1k.jpg` i `chalk_{diff,nor_gl,arm}_1k.jpg` — wybielone w skrypcie kopie skanu CC0 [Large Sandstone Blocks 01](https://polyhaven.com/a/large_sandstone_blocks_01) z Poly Haven (oryginał 2K w `Textures/Stone/large_sandstone_blocks_01/`).
+- `Assets/_Project/Models/Props/BladeMury/textures/flower_diff_1k.png` (oraz płaskie `flower_nor_gl_1k.png`, `flower_arm_1k.png`) — karta bladej rośliny z okazu `flower_source.png` wygenerowanego w tej sesji generatorem obrazów (muse5); czarne tło zamienione na alfę w skrypcie `blade_mury.py`. Własne.
+- Pasy tkaniny używają skanu CC0 [rough_linen](https://polyhaven.com/a/rough_linen) z `Models/Props/HunterQuarter/textures/`.
+- Materiały `M_Prop_BM_{white_stone,chalk,pale_cloth,flower}.mat` tworzy menu `Tools/Labyrinth/Build Blade Mury Models` (`Editor/Props/BladeMuryBuilder.cs`).
