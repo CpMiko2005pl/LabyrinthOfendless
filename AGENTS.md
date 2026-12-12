@@ -29,6 +29,7 @@ Nazwa sekcji została dla zgodności z odwołaniami, ale agentów jest więcej. 
 - Gdy edytor jest zajęty przez kogoś innego, `check`, `test`, `smoke`, `play` i `stop` odpowiadają `BUSY` i nic nie robią. To nie błąd: pisz dalej kod i spróbuj ponownie za minutę. Nie omijaj tego surowym `unity command`.
 - Nie zatrzymuj cudzego Play. `stop --force` jest tylko dla sesji wyraźnie porzuconej (blokada sama wygasa po 45 minutach).
 - Trzymaj Play krótko, zwykle do trzech minut. Dłuższy pomiar (np. marsz przez regiony) zapowiedz w „Wiadomościach”.
+- Marsz z pomiarem: `python Tools/unity.py march [regiony] [prędkość] --as <imię>` (domyślnie 2 regiony, 6 m/s). Bierze blokadę `march` na 30 minut (inni dostają `BUSY`), sam włącza i wyłącza Play, czeka na raport w `Logs/world-march-last.txt` (najwyżej 20 minut) i wypisuje jego podsumowanie.
 - Błąd kompilacji jednego agenta blokuje Play wszystkim. Po każdej porcji zmian uruchom `check` i popraw własne błędy od razu. Nie zostawiaj niekompilującego się kodu, nawet na chwilę przerwy.
 - Jeśli `check` pokazuje błędy w cudzych plikach, nie naprawiaj ich: poczekaj minutę i uruchom ponownie. Gdy błąd nie znika przez dziesięć minut, zostaw notatkę w „Wiadomościach”.
 - Gracz może też sam wcisnąć Play w edytorze. Wtedy wszyscy czekają.

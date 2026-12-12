@@ -7,8 +7,13 @@ Run from anywhere:  python Tools/unity.py <command>
   smoke              run the PlayMode tests (the game smoke test), print a summary
   play | stop        enter / leave Play Mode (play refuses if it is already on)
   shot <name> [w h]  save the Game view to Screenshots/<name>.png (960x540)
+  march [regions] [speed]
+                     march test through the regions (default 2) at the speed
+                     (default 6 m/s): enters Play if needed, starts
+                     WorldMarchMenu.Run, waits for Logs/world-march-last.txt
+                     (20 min at most), stops Play and prints the summary
   status             one line with the editor state
-  open               start the Editor on this project if it is not running
+  open              start the Editor on this project if it is not running
                      (for example after a crash) and turn auto tick on
 
 Several agents share one Editor. Add  --as <name>  to every call (for example
@@ -30,7 +35,11 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLI_DIR = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Unity", "bin")
 MAX_LINES = 25
 LOCK_FILE = os.path.join(PROJECT, "Logs", "agent-editor-lock.json")
-LOCK_LIFE = {"play": 45 * 60, "test": 15 * 60, "smoke": 10 * 60}
+LOCK_LIFE = {"play": 45 * 60, "test": 15 * 60, "smoke": 10 * 60, "march": 30 * 60}
+MARCH_REPORT = os.path.join(PROJECT, "Logs", "world-march-last.txt")
+MARCH_WAIT = 20 * 60
+MARCH_SUMMARY = ("[WorldMarch]", "ERROR", "frames ", "world work", "props:", "fragments:",
+                 "regions generated", "walker:", "managed memory")
 AGENT = os.environ.get("UNITY_AGENT", "anon")
 
 
@@ -338,6 +347,85 @@ def cmd_stop(force):
     return 1
 
 
+def report_stamp():
+    try:
+        return os.path.getmtime(MARCH_REPORT)
+    except OSError:
+        return None
+
+
+def cmd_march(regions, speed):
+    """Run WorldMarch in Play Mode under the 'march' lock and print the report's summary."""
+    state = status()
+    other = busy_with_other(state.get("playMode"))
+    if other:
+        print("BUSY: %s; the march was not started, try again in a minute" % other)
+        return 1
+    if state.get("status") not in ("ready", "playing") or state.get("compiling"):
+        print("BUSY: the editor is '%s' (compiling=%s); try again in a minute" % (
+            state.get("status"), state.get("compiling")))
+        return 1
+    write_lock("march")
+    before = report_stamp()
+    started = time.time()
+    try:
+        if state.get("playMode") != "playing":
+            run("editor.playmode", "start")
+            for _ in range(80):
+                time.sleep(1.5)
+                state = status()
+                if state.get("playMode") == "playing" and state.get("status") in ("ready", "playing"):
+                    break
+            else:
+                print("TIMEOUT: Play Mode did not start (playMode=%s)" % state.get("playMode"))
+                return 1
+        # Play is on, so WorldMarchMenu.Run only schedules the march and does not enter Play again.
+        answer = run("script", "eval", "--code",
+                     "return LabyrinthOfEndless.Editor.WorldMarchMenu.Run(%sf, %d);" % (speed, regions),
+                     timeout=120)
+        print("march: %s" % (answer.get("_raw") if isinstance(answer, dict) else answer))
+        last_check = time.time()
+        while time.time() - started < MARCH_WAIT:
+            time.sleep(5.0)
+            stamp = report_stamp()
+            if stamp is not None and stamp != before and stamp >= started:
+                time.sleep(1.0)  # let the writer finish the file
+                break
+            if time.time() - last_check > 60.0:
+                last_check = time.time()
+                if status().get("playMode") != "playing":
+                    print("ERROR: Play Mode ended before the report was written")
+                    return 1
+        else:
+            print("TIMEOUT: no report after %d min; asking the march to stop and report" % (MARCH_WAIT // 60))
+            run("script", "eval", "--code",
+                "LabyrinthOfEndless.Editor.WorldMarchMenu.Stop(); return 0;", timeout=120)
+            time.sleep(5.0)
+        stamp = report_stamp()
+        if stamp is None or stamp == before:
+            print("FAILED: Logs/world-march-last.txt was not rewritten")
+            return 1
+        with open(MARCH_REPORT, encoding="utf-8", errors="replace") as handle:
+            lines = handle.read().splitlines()
+        failed = False
+        for line in lines:
+            if line.startswith(MARCH_SUMMARY):
+                print(line[:400])
+                failed = failed or line.startswith("ERROR")
+        print("report: Logs/world-march-last.txt (%.1f min)" % ((time.time() - started) / 60.0))
+        return 1 if failed else 0
+    finally:
+        try:
+            if status().get("playMode") != "stopped":
+                run("editor.playmode", "stop")
+                for _ in range(40):
+                    time.sleep(1.0)
+                    if status().get("playMode") == "stopped":
+                        break
+        finally:
+            clear_lock()
+
+
 def cmd_shot(name, width, height):
     folder = os.path.join(PROJECT, "Screenshots")
     os.makedirs(folder, exist_ok=True)
@@ -402,6 +490,10 @@ def main(argv):
         width = int(rest[1]) if len(rest) > 2 else 960
         height = int(rest[2]) if len(rest) > 2 else 540
         return cmd_shot(rest[0], width, height)
+    if command == "march":
+        regions = int(rest[0]) if rest else 2
+        speed = float(rest[1]) if len(rest) > 1 else 6.0
+        return cmd_march(regions, speed)
     if command == "status":
         return cmd_status()
     if command == "open":
