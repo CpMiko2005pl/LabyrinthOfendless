@@ -19,6 +19,7 @@ namespace LabyrinthOfEndless.Legacy
         private Text _hint;
         private UnityEngine.AI.NavMeshPath _path;
         private float _nextSearch;
+        private bool _placed;
         private float _readingUntil;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -77,6 +78,8 @@ namespace LabyrinthOfEndless.Legacy
             Vector3 position = transform.position;
             if (_body == null)
             {
+                // The body is laid out once per run; after the player leaves it behind it is not laid again.
+                if (_placed) return;
                 if (Time.time < _nextSearch) return;
                 _nextSearch = Time.time + 0.5f;
                 float delta = _record.Depth - WorldEvents.Current.GetDepth(position);
@@ -84,6 +87,7 @@ namespace LabyrinthOfEndless.Legacy
                     return;
 
                 _body = PredecessorBody.Place(floor, WorldEvents.Current.Seed);
+                _placed = true;
                 if (_hint == null) CreateHint();
             }
 
