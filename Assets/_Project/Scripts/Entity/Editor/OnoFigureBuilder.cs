@@ -47,15 +47,15 @@ namespace LabyrinthOfEndless.Entity.Editor
 
             // Darker than any stone around it, almost colourless, dry and dull, with no moss:
             // it should read as a shape cut out of the night, not as a statue someone left.
-            SetColor(material, "_Tint", new Color(0.05f, 0.05f, 0.055f, 1f));
+            SetColor(material, "_Tint", new Color(0.0022f, 0.0025f, 0.0027f, 1f));
             SetFloat(material, "_Saturation", 0.08f);
             SetFloat(material, "_Variation", 0f);
             SetFloat(material, "_MossAmount", 0f);
-            SetFloat(material, "_Smoothness", 0.25f);
-            SetFloat(material, "_NormalStrength", 1.2f);
-            SetFloat(material, "_Porosity", 0.35f);
-            SetFloat(material, "_WetDarkening", 0.8f);
-            SetFloat(material, "_WetSmoothness", 0.3f);
+            SetFloat(material, "_Smoothness", 0.92f);
+            SetFloat(material, "_NormalStrength", 0.86f);
+            SetFloat(material, "_Porosity", 0.48f);
+            SetFloat(material, "_WetDarkening", 0.58f);
+            SetFloat(material, "_WetSmoothness", 0.54f);
             SetFloat(material, "_SkyOcclusionFloor", 0.2f);
             EditorUtility.SetDirty(material);
 
