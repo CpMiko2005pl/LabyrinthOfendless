@@ -8,5 +8,6 @@ namespace LabyrinthOfEndless.Audio
         Grass,
         Leaves,
         Mud,
+        Water,
     }
 }

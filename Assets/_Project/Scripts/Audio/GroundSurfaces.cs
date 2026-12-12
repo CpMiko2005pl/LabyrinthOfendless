@@ -33,6 +33,8 @@ namespace LabyrinthOfEndless.Audio
                 return GroundSurface.Stone;
             }
 
+            if (WorldWater.IsInWater(feet)) return GroundSurface.Water;
+
             MazeWorld world = MazeWorld.Instance;
             // An enemy across a gate can be standing in a different region from the player.
             RegionData region = world != null ? world.Streamer?.GetBundle(world.RegionAt(feet))?.Region : null;

@@ -84,6 +84,50 @@ namespace LabyrinthOfEndless.Audio
             return clip;
         }
 
+        private static AudioClip[] s_wetSources;
+        private static AudioClip[] s_wading;
+
+        // Keep the soft impact of a wet step, then add a short spray and individual drops.
+        public static AudioClip[] WadingSteps(AudioClip[] sources)
+        {
+            if (s_wetSources == sources && s_wading != null) return s_wading;
+            var clips = new List<AudioClip>();
+            var random = new System.Random(1977);
+            foreach (AudioClip source in sources)
+            {
+                if (source == null) continue;
+                float[] samples = ReadMono(source);
+                if (samples == null) continue;
+                int rate = source.frequency;
+                int length = Mathf.RoundToInt(rate * 0.48f);
+                System.Array.Resize(ref samples, length);
+                AudioSlicer.NormalizePeak(samples, 0.45f, MaxGain);
+                float low = 0f;
+                for (int i = 0; i < length; i++)
+                {
+                    float t = (float)i / rate;
+                    float noise = (float)random.NextDouble() * 2f - 1f;
+                    low += (noise - low) * 0.32f;
+                    samples[i] += low * Mathf.Min(1f, t * 70f) * Mathf.Exp(-14f * t);
+                }
+                for (int drop = 0; drop < 58; drop++)
+                {
+                    float delay = (float)random.NextDouble();
+                    int start = (int)(rate * (0.02f + 0.32f * delay * delay));
+                    float pitch = 450f + (float)random.NextDouble() * 2900f;
+                    for (int i = 0; i < rate * 0.035f; i++)
+                    {
+                        float t = (float)i / rate;
+                        samples[start + i] += 0.12f * Mathf.Exp(-165f * t)
+                            * Mathf.Sin(2f * Mathf.PI * pitch * t * (1f + 6f * t));
+                    }
+                }
+                clips.Add(Create(source.name + "#splash", samples, 0, length, rate));
+            }
+            s_wetSources = sources;
+            return s_wading = clips.ToArray();
+        }
+
         private static float[] ReadMono(AudioClip source)
         {
             if (source.loadType != AudioClipLoadType.DecompressOnLoad)
@@ -126,6 +170,8 @@ namespace LabyrinthOfEndless.Audio
                 }
             }
 
+            s_wetSources = null;
+            s_wading = null;
             s_created.Clear();
             s_cache.Clear();
             s_segments.Clear();

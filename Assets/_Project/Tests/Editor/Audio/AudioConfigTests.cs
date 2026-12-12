@@ -1,4 +1,5 @@
 using LabyrinthOfEndless.Audio;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
 using NUnit.Framework;
@@ -47,6 +48,22 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         }
 
         [Test]
+        public void Water_OnlyCoversTheSubmergedPartOfTheFloor()
+        {
+            float Depth(Vector3 p) => p.x > 0 ? 0.12f : 0f;
+            WorldWater.SetSource(Depth, null);
+            try
+            {
+                Assert.That(GroundSurfaces.At(Vector3.right, null), Is.EqualTo(GroundSurface.Water));
+                Assert.That(GroundSurfaces.At(Vector3.zero, null), Is.Not.EqualTo(GroundSurface.Water));
+            }
+            finally
+            {
+                WorldWater.ClearSource(Depth);
+            }
+        }
+
+        [Test]
         public void Chambers_MapToTheirFloors()
         {
             Assert.That(GroundSurfaces.ForChamber(ChamberKind.Garden), Is.EqualTo(GroundSurface.Grass));
@@ -72,6 +89,10 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
                 }
             }
 
+            AudioClip[] splashes = config.Steps(GroundSurface.Water);
+            Assert.That(splashes, Is.SameAs(config.Steps(GroundSurface.Water)));
+            Assert.That(splashes[0], Is.Not.SameAs(config.Steps(GroundSurface.Mud)[0]));
+            Assert.That(splashes[0].length, Is.EqualTo(0.48f).Within(0.001f));
             Assert.That(config.LandingClips, Is.Not.Empty);
             Assert.That(config.GroundImpacts, Is.Not.Empty);
             Assert.That(config.StoneImpacts, Is.Not.Empty);

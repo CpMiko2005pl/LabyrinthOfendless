@@ -89,6 +89,8 @@ namespace LabyrinthOfEndless.Audio
                     return _grassSteps;
                 case GroundSurface.Leaves:
                     return _leafSteps;
+                case GroundSurface.Water:
+                    return PreparedClips.WadingSteps(_mudSteps);
                 case GroundSurface.Mud:
                     return _mudSteps;
                 default:
@@ -106,6 +108,8 @@ namespace LabyrinthOfEndless.Audio
                     return _grassVolume;
                 case GroundSurface.Leaves:
                     return _leafVolume;
+                case GroundSurface.Water:
+                    return 1f;
                 case GroundSurface.Mud:
                     return _mudVolume;
                 default:

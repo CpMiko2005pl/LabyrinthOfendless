@@ -1,4 +1,5 @@
 using System;
+using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Player;
 using UnityEngine;
@@ -48,6 +49,11 @@ namespace LabyrinthOfEndless.Audio
             FirstPersonMotor motor = _player.Motor;
             float gait = motor.IsCrouching ? _config.CrouchVolume : motor.IsSprinting ? _config.SprintVolume : _config.WalkVolume;
             Step(gait);
+            if (LastSurface == GroundSurface.Water)
+            {
+                float radius = motor.IsCrouching ? 6f : motor.IsSprinting ? 24f : 14f;
+                Noise.Emit(transform.position, radius, gameObject);
+            }
         }
 
         private void OnLanded(float fallSpeed)
