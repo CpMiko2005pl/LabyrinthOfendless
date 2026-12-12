@@ -63,6 +63,7 @@ namespace LabyrinthOfEndless.Environment
         private readonly ColorAdjustments _colorAdjustments;
         private readonly TextureCurve _luminanceVsSaturation;
         private float _darkSaturation = -1f;
+        private Camera _ditheredCamera;
 
         public ImageGrade(Transform parent)
         {
@@ -146,6 +147,29 @@ namespace LabyrinthOfEndless.Environment
                 _darkSaturation = darkSaturation;
                 _luminanceVsSaturation.MoveKey(0, new Keyframe(0f, 0.5f * darkSaturation, 0f, 0f));
             }
+
+            DitherFinalImage();
+        }
+
+        // At night the walls in shadow end on 8-bit codes 1 to 8, where one code is a step of
+        // 15 to 50 % in brightness. A smooth gradient across a wall (the fog thickening along
+        // it) then breaks into flat bands, which on a wall seen at an angle read as regular
+        // vertical stripes. URP's dithering adds noise below one code in the final pass and
+        // dissolves the bands; it costs one small texture read per pixel.
+        private void DitherFinalImage()
+        {
+            Camera camera = Camera.main;
+            if (camera == null || camera == _ditheredCamera)
+            {
+                return;
+            }
+
+            if (camera.TryGetComponent(out UniversalAdditionalCameraData data))
+            {
+                data.dithering = true;
+            }
+
+            _ditheredCamera = camera;
         }
 
         public void Dispose()
