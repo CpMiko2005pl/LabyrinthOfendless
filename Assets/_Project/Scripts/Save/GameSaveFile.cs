@@ -3,7 +3,18 @@ using UnityEngine;
 
 namespace LabyrinthOfEndless.Save
 {
-    /// <summary>The single checkpoint file. One life: death removes it.</summary>
+    /// <summary>What lies at the save path.</summary>
+    public enum SaveFileState
+    {
+        None,
+        Readable,
+        Damaged,
+    }
+
+    /// <summary>
+    /// The single checkpoint file. One life: death removes it. Written to a temporary file first and
+    /// then swapped in, so a crash mid-write leaves the previous save whole.
+    /// </summary>
     public static class GameSaveFile
     {
         public const string FileName = "labyrinth-save.txt";
@@ -23,10 +34,40 @@ namespace LabyrinthOfEndless.Save
                 Directory.CreateDirectory(folder);
             }
 
-            using (var writer = new StreamWriter(path))
+            string temporary = path + ".tmp";
+            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var writer = new StreamWriter(stream))
             {
                 save.Write(writer);
+                writer.Flush();
+                stream.Flush(true);
             }
+
+            if (File.Exists(path))
+            {
+                try
+                {
+                    File.Replace(temporary, path, null);
+                    return;
+                }
+                catch (System.Exception exception) when (exception is IOException || exception is System.PlatformNotSupportedException)
+                {
+                    File.Delete(path);
+                }
+            }
+
+            File.Move(temporary, path);
+        }
+
+        /// <summary>Whether there is a save, and whether it can be read.</summary>
+        public static SaveFileState Probe(string path)
+        {
+            if (!Exists(path))
+            {
+                return SaveFileState.None;
+            }
+
+            return TryRead(path, out _) ? SaveFileState.Readable : SaveFileState.Damaged;
         }
 
         public static bool TryRead(string path, out GameSave save)
@@ -37,9 +78,20 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
-            using (var reader = new StreamReader(path))
+            try
             {
-                return GameSave.TryRead(reader, out save);
+                using (var reader = new StreamReader(path))
+                {
+                    return GameSave.TryRead(reader, out save);
+                }
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (System.UnauthorizedAccessException)
+            {
+                return false;
             }
         }
 

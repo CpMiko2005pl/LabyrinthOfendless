@@ -21,10 +21,21 @@ namespace LabyrinthOfEndless.Save
         /// <summary>Hideouts bars the saved door. Set before the world is ready.</summary>
         public static Action<long> BarSavedDoor;
 
+        private static long s_continuedHideout;
+
+        /// <summary>The hideout a run was just continued in (once), or 0. Its room counts as rested in.</summary>
+        public static long TakeContinuedHideout()
+        {
+            long id = s_continuedHideout;
+            s_continuedHideout = 0;
+            return id;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
-            MainMenu.HasSave = () => GameSaveFile.Exists(GameSaveFile.DefaultPath);
+            MainMenu.HasSave = () => GameSaveFile.Probe(GameSaveFile.DefaultPath) == SaveFileState.Readable;
+            MainMenu.SaveDamaged = () => GameSaveFile.Probe(GameSaveFile.DefaultPath) == SaveFileState.Damaged;
             MainMenu.ContinueGame = Continue;
             PlayerSupplies.FieldCreated -= HideoutCheckpoint.OnLootFieldCreated;
             PlayerSupplies.FieldCreated += HideoutCheckpoint.OnLootFieldCreated;
@@ -32,17 +43,20 @@ namespace LabyrinthOfEndless.Save
             WorldEvents.Subscribe(OnWorldReady);
         }
 
-        private static void Continue()
+        // The world starts only after the save has been read whole.
+        private static bool Continue()
         {
             if (!GameSaveFile.TryRead(GameSaveFile.DefaultPath, out GameSave save))
             {
-                return;
+                Debug.LogWarning("[Save] The save could not be read; nothing was started.");
+                return false;
             }
 
             MazeWorld.SeedOverride = save.Seed;
             EnemyBootstrap.RememberKilled(save.Killed);
             s_pending = save;
             s_continuing = true;
+            return true;
         }
 
         private static void OnWorldReady(IWorld world)
@@ -61,6 +75,7 @@ namespace LabyrinthOfEndless.Save
 
             var host = new GameObject("Continue");
             host.AddComponent<ContinuePlacement>().Begin(s_pending);
+            s_continuedHideout = s_pending.HideoutId;
             s_pending = null;
         }
     }

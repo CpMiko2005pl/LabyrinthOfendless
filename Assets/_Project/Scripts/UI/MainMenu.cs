@@ -8,8 +8,12 @@ namespace LabyrinthOfEndless.UI
 {
     public sealed class MainMenu : MonoBehaviour
     {
+        /// <summary>A readable save exists.</summary>
         public static Func<bool> HasSave { get; set; }
-        public static Action ContinueGame { get; set; }
+        /// <summary>A save file exists but cannot be read (for example cut short by a crash).</summary>
+        public static Func<bool> SaveDamaged { get; set; }
+        /// <summary>Prepares the saved run; false when the save could not be read, and nothing starts.</summary>
+        public static Func<bool> ContinueGame { get; set; }
 
         private MazeWorld _world;
         private RunMenu _view;
@@ -60,7 +64,19 @@ namespace LabyrinthOfEndless.UI
             _view.Open("Labirynt", false);
             Option("Nowa gra", 104, NewGame);
             bool saved = HasSave?.Invoke() == true && ContinueGame != null;
-            Option("Kontynuuj", 0, () => Begin(ContinueGame)).interactable = saved;
+            Text damaged = null;
+            if (!saved && SaveDamaged?.Invoke() == true)
+                damaged = Note("Zapis jest uszkodzony i nie da się go wczytać");
+            Option("Kontynuuj", 0, () =>
+            {
+                if (ContinueGame != null && ContinueGame())
+                {
+                    Begin(() => { });
+                    return;
+                }
+                // The file went bad since the menu opened: say so instead of starting a default world.
+                if (damaged == null) damaged = Note("Zapis jest uszkodzony i nie da się go wczytać");
+            }).interactable = saved;
             Option("Ustawienia", -104, () =>
             {
                 _view.Close();
@@ -86,6 +102,13 @@ namespace LabyrinthOfEndless.UI
             button.colors = colors;
             button.onClick.AddListener(action);
             return button;
+        }
+
+        private Text Note(string text)
+        {
+            var note = RunMenu.Label(_view.Panel, text, -50, 26, TextAnchor.MiddleLeft);
+            note.color = new Color(0.91f, 0.76f, 0.49f);
+            return note;
         }
 
         public static bool TrySeed(string text, out int seed)

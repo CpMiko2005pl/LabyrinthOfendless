@@ -6,12 +6,14 @@ namespace LabyrinthOfEndless.Save
 {
     /// <summary>
     /// One checkpoint written in a barred hideout. Death deletes the file; a newer format
-    /// version is refused rather than guessed.
+    /// version is refused rather than guessed. Version 2 ends with <see cref="Footer"/>, so a file
+    /// cut short (a crash while writing) is refused instead of read as a smaller save.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public const string Header = "LOE-SAVE";
+        public const string Footer = "END";
 
         public int Version = CurrentVersion;
         public int Seed;
@@ -48,6 +50,7 @@ namespace LabyrinthOfEndless.Save
             WriteIds(writer, LootSpots, culture);
             WriteIds(writer, Crates, culture);
             WriteIds(writer, Killed, culture);
+            writer.WriteLine(Footer);
         }
 
         public static bool TryRead(TextReader reader, out GameSave save)
@@ -59,7 +62,7 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
-            if (!int.TryParse(header[1], NumberStyles.Integer, culture, out int version) || version != CurrentVersion)
+            if (!int.TryParse(header[1], NumberStyles.Integer, culture, out int version) || version < 1 || version > CurrentVersion)
             {
                 return false;
             }
@@ -123,6 +126,13 @@ namespace LabyrinthOfEndless.Save
             {
                 return false;
             }
+
+            if (version >= 2 && reader.ReadLine() != Footer)
+            {
+                return false;
+            }
+
+            loaded.Version = CurrentVersion;
 
             save = loaded;
             return true;

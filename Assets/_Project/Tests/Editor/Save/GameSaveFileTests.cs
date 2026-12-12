@@ -21,6 +21,57 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             {
                 File.Delete(_path);
             }
+
+            if (File.Exists(_path + ".tmp"))
+            {
+                File.Delete(_path + ".tmp");
+            }
+        }
+
+        private static GameSave Sample()
+        {
+            var save = new GameSave { Seed = 5, Health = 77f };
+            save.LootSpots.Add(123456789);
+            save.Killed.Add(987654321);
+            return save;
+        }
+
+        [Test]
+        public void AFileCutShortAnywhere_IsDamaged_NeverReadAsASave()
+        {
+            GameSaveFile.Write(_path, Sample());
+            string whole = File.ReadAllText(_path);
+            // Every cut before the footer is complete; only the line break after it may go.
+            int end = whole.LastIndexOf(GameSave.Footer, System.StringComparison.Ordinal) + GameSave.Footer.Length;
+            for (int length = 0; length < end; length++)
+            {
+                File.WriteAllText(_path, whole.Substring(0, length));
+                Assert.That(GameSaveFile.TryRead(_path, out _), Is.False, $"cut at {length} of {whole.Length}");
+                Assert.That(GameSaveFile.Probe(_path), Is.EqualTo(SaveFileState.Damaged));
+            }
+        }
+
+        [Test]
+        public void Writing_ReplacesTheOldSaveWhole_AndLeavesNoTemporaryFile()
+        {
+            GameSaveFile.Write(_path, new GameSave { Seed = 1 });
+            GameSaveFile.Write(_path, Sample());
+
+            Assert.That(File.Exists(_path + ".tmp"), Is.False);
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);
+            Assert.That(loaded.Seed, Is.EqualTo(5));
+            Assert.That(GameSaveFile.Probe(_path), Is.EqualTo(SaveFileState.Readable));
+        }
+
+        [Test]
+        public void AVersionOneSave_WithoutTheFooter_StillReads()
+        {
+            GameSaveFile.Write(_path, Sample());
+            string text = File.ReadAllText(_path).Replace("LOE-SAVE 2", "LOE-SAVE 1").Replace("END", "");
+            File.WriteAllText(_path, text);
+
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);
+            Assert.That(loaded.Killed, Is.EqualTo(new[] { 987654321L }));
         }
 
         [Test]
@@ -98,6 +149,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
         {
             Assert.That(GameSaveFile.Exists(_path), Is.False);
             Assert.That(GameSaveFile.TryRead(_path, out _), Is.False);
+            Assert.That(GameSaveFile.Probe(_path), Is.EqualTo(SaveFileState.None));
         }
 
         [Test]

@@ -8,12 +8,12 @@ namespace LabyrinthOfEndless.Hideouts
 {
     /// <summary>
     /// Inside a barred hideout, holding E while looking away from the door rests:
-    /// a little health, dawn, and a checkpoint.
+    /// a little health, dawn, and a checkpoint. Once per visit (<see cref="HideoutRestGate"/>).
     /// </summary>
     public sealed class HideoutRest : MonoBehaviour
     {
         private static HideoutRest s_instance;
-        private float _held;
+        private readonly HideoutRestGate _gate = new HideoutRestGate();
 
         // One host for the whole session: "Nowa próba" reloads the scene, which would destroy a
         // scene object, and nothing runs AfterSceneLoad again.
@@ -32,30 +32,31 @@ namespace LabyrinthOfEndless.Hideouts
 
         private void Update()
         {
+            long continued = SaveContinue.TakeContinuedHideout();
+            if (continued != 0)
+            {
+                _gate.MarkSpent(continued);
+            }
+
             PlayerCharacter player = PlayerCharacter.Instance;
-            HideoutDoor door = FindRestDoor(player);
-            if (door == null || !InteractKey.IsPressed)
-            {
-                _held = 0f;
-                return;
-            }
-
-            _held += Time.deltaTime;
-            if (_held < HideoutRestRules.HoldSeconds)
+            HideoutDoor door = FindRoomDoor(player);
+            bool canRest = door != null && door.State == HideoutDoorState.Barred && !door.PlayerIsLooking
+                && player.ControlEnabled && !player.Health.IsDead;
+            if (!_gate.Tick(door != null ? door.HideoutId : 0, canRest, InteractKey.WasPressed, InteractKey.IsPressed, Time.deltaTime))
             {
                 return;
             }
 
-            _held = 0f;
             player.Health.Heal(HideoutRestRules.HealAmount);
             Atmosphere.RequestTime(Atmosphere.TimePreset.Dawn);
             GameSave save = HideoutCheckpoint.Capture(player, door.HideoutId);
             GameSaveFile.Write(GameSaveFile.DefaultPath, save);
         }
 
-        private static HideoutDoor FindRestDoor(PlayerCharacter player)
+        // The door of the room the player stands in, whatever its state (a pause must not end the visit).
+        private static HideoutDoor FindRoomDoor(PlayerCharacter player)
         {
-            if (player == null || !player.ControlEnabled || player.Health.IsDead)
+            if (player == null)
             {
                 return null;
             }
@@ -65,12 +66,7 @@ namespace LabyrinthOfEndless.Hideouts
             for (int i = 0; i < doors.Count; i++)
             {
                 HideoutDoor door = doors[i];
-                if (door == null || door.State != HideoutDoorState.Barred || door.PlayerIsLooking)
-                {
-                    continue;
-                }
-
-                if (HideoutRestRules.IsInside(door.transform.position, door.transform.forward, feet))
+                if (door != null && HideoutRestRules.IsInside(door.transform.position, door.transform.forward, feet))
                 {
                     return door;
                 }
