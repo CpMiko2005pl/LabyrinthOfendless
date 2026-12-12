@@ -26,6 +26,7 @@ struct LabyrinthSurfaceInput
     float3 positionWS;
     half3 normalWS;       // geometric normal, normalised
     half4 color;          // vertex colour, see FragmentMeshBuilder
+    half2 extra;          // uv1 of the ground mesh (soil weight, wear); zero on walls
     float viewDistance;   // metres from the camera
 };
 

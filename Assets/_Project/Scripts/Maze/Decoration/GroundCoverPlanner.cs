@@ -135,7 +135,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         }
                         else
                         {
-                            float patch = VegetationField.Smooth01((_field.GrassPatch(x, z, 8f) - 0.52f) / 0.12f) * ChamberGrass(kind);
+                            float patch = VegetationField.Smooth01((_field.GrassPatch(x, z, 8f) - 0.52f) / 0.12f) * VegetationField.ChamberGrass(kind);
                             float fringe = wallDistance < 1.3f
                                 ? (1f - VegetationField.Smooth01((wallDistance - 0.15f) / 1.15f))
                                     * VegetationField.Smooth01((_field.GrassPatch(x, z, 5f) - 0.42f) / 0.2f) * 0.6f
@@ -160,19 +160,6 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         _field.GroundOpenness(x, z), away, wallDistance, chamberIndex));
                     plan.GrassCards += cards;
                 }
-            }
-        }
-
-        // How readily grass breaks through the paving of a chamber.
-        private static float ChamberGrass(ChamberKind kind)
-        {
-            switch (kind)
-            {
-                case ChamberKind.Courtyard: return 0.75f;
-                case ChamberKind.Rubble: return 0.85f;
-                case ChamberKind.Cistern: return 0.8f;
-                case ChamberKind.Camp: return 0.45f;
-                default: return 0.35f;
             }
         }
 

@@ -123,12 +123,34 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half paveJoint = lerp(slabJoint, cobbleJoint, cobbleWeight);
 
     // ---------------------------------------------------------------------------------
+    // Soil: where grass grows the paving has gone under dark, wet earth. It is made of the
+    // mud and the stony dirt read above, so it costs no texture read. It fills the joints
+    // first and never quite closes over the tallest stones; its edge wanders with the noise,
+    // and where the weight is zero nothing of it shows.
+    // ---------------------------------------------------------------------------------
+    half soil = input.extra.x;
+    // The noise only works on the edge of a patch: none where there is no soil, little
+    // where the soil is whole.
+    half soilEdge = (4.0 * soil * (1.0 - soil) + 0.1 * saturate(soil * 4.0)) * _SoilEdge;
+    half soilAmount = saturate(soil * _SoilCover + ((macro.a - 0.5) * 0.9 + (detail.r - 0.5) * 0.6) * soilEdge);
+    soilAmount = min(soilAmount, _SoilCover);
+    half soilWeight = LabyrinthHeightBlend(soilAmount, ground.height * 0.75 + detail.g * 0.25, 0.22);
+
+    GroundLayer earth = mud;
+    BlendGroundLayer(earth, dirt, smoothstep(0.42, 0.68, detail.b * 0.6 + macro.b * 0.4) * 0.7);
+    half soilMoss = smoothstep(0.45, 0.75, macro.g * 0.5 + detail.a * 0.5) * _SoilMoss;
+    earth.albedo = lerp(earth.albedo * _SoilColor.rgb, _JointMossColor.rgb * (0.5 + 0.7 * detail.b), soilMoss);
+    earth.height = 0.3 + 0.3 * earth.height;
+    BlendGroundLayer(ground, earth, soilWeight);
+    paveJoint *= 1.0 - soilWeight;
+
+    // ---------------------------------------------------------------------------------
     // Packed dirt: in patches, more of it in the open chambers. It buries the joints first
     // and the crowns of the stones last.
     // ---------------------------------------------------------------------------------
     half dirtAmount = saturate(_DirtAmount + (patchNoise - 0.5) * 1.1 + (macro.r - 0.5) * 0.7
         + (openness - 0.5) * _DirtInOpen + nearWall * 0.15) * step(0.001, _DirtAmount);
-    half dirtWeight = LabyrinthHeightBlend(dirtAmount, ground.height * 0.8 + detail.b * 0.2, 0.25);
+    half dirtWeight = LabyrinthHeightBlend(dirtAmount, ground.height * 0.8 + detail.b * 0.2, 0.25) * (1.0 - soilWeight);
 
     BlendGroundLayer(ground, dirt, dirtWeight);
 
@@ -136,7 +158,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     // Mud: in the hollows of the terrain, where the puddles will stand.
     // ---------------------------------------------------------------------------------
     half mudAmount = saturate((_MudAmount - terrain) * 4.0 + 0.5 + (shade - 0.5) * 0.2 + (wetness - 0.5) * 0.2) * step(0.001, _MudAmount);
-    half mudWeight = LabyrinthHeightBlend(mudAmount, ground.height, 0.3);
+    half mudWeight = LabyrinthHeightBlend(mudAmount, ground.height, 0.3) * (1.0 - soilWeight);
     BlendGroundLayer(ground, mud, mudWeight);
 
     // ---------------------------------------------------------------------------------
@@ -154,7 +176,8 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     // The wind leaves them in drifts along some stretches of wall and sweeps others bare.
     half drifts = smoothstep(0.3, 0.7, patchNoise * 0.5 + macro.a * 0.5);
     half leafAmount = saturate(nearWall * nearWall * _LeavesAtWalls * (0.4 + 1.2 * detail.a) * drifts
-        + _LeavesScatter * smoothstep(0.45, 0.9, macro.a) * (0.5 + detail.r));
+        + _LeavesScatter * smoothstep(0.45, 0.9, macro.a) * (0.5 + detail.r)
+        + soilWeight * _SoilLeaves * smoothstep(0.3, 0.75, detail.a * 0.6 + macro.r * 0.4));
     half leafWeight = LabyrinthHeightBlend(leafAmount, lerp(1.0 - leaves.height, detail.g, 0.4), 0.2);
     leaves.height = ground.height + 0.1 * leaves.height;
     BlendGroundLayer(ground, leaves, leafWeight);
@@ -177,6 +200,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half wetSmoothness = lerp(_SlabWetSmoothness, _WetSmoothness.x, cobbleWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, dirtWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.z, mudWeight);
+    wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, soilWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.w, leafWeight);
 
     half3 albedo = ground.albedo;

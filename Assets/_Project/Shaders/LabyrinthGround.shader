@@ -8,6 +8,8 @@
 // Vertex colour (see FragmentMeshBuilder): r = sky openness, g = chamber weight (0 in a
 // corridor, 1 in a chamber), b = low-frequency noise, a = clearance from the walls (0 at a
 // wall foot, 1 two metres away or more).
+// uv1: x = soil weight (0 paving, 1 the paving has gone under soil: where the grass grows),
+// y = wear (1 on the threshold stone of a gateway).
 // Global: _LabyrinthWetness (0 dry .. 1 soaked), set by WorldWetness.
 //
 // The pass list and keywords follow URP 17.3 Lit.shader. Textures, tile sizes and the
@@ -68,6 +70,13 @@ Shader "Labyrinth/Ground"
         _MudSaturation("Saturation kept", Range(0, 1)) = 0.7
         [HideInInspector] _MudCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
         _MudAmount("Amount", Range(0, 1)) = 0.25
+
+        [Header(Soil under the grass)]
+        _SoilColor("Tint over the mud and dirt it is made of", Color) = (0.80, 0.72, 0.62, 1)
+        _SoilCover("Cover at full weight (below 1 the tallest stones break through)", Range(0, 1.5)) = 0.9
+        _SoilEdge("Ragged edge", Range(0, 1)) = 0.6
+        _SoilMoss("Moss on it", Range(0, 1)) = 0.55
+        _SoilLeaves("Leaf litter on it", Range(0, 1)) = 0.45
 
         [Header(Moss in the joints)]
         _JointMossColor("Colour", Color) = (0.30, 0.37, 0.18, 1)
@@ -148,6 +157,7 @@ Shader "Labyrinth/Ground"
             #pragma instancing_options renderinglayer
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
+            #define LABYRINTH_VERTEX_EXTRA
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Include/LabyrinthCommon.hlsl"
             #include "Include/LabyrinthGroundInput.hlsl"

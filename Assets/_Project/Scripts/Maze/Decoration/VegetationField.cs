@@ -404,6 +404,135 @@ namespace LabyrinthOfEndless.Maze.Decoration
             return best;
         }
 
+        // ---- Soil ----
+
+        /// <summary>Soil weight at a wall foot of a corridor where its grass is thickest.</summary>
+        public const float CorridorSoil = 0.5f;
+
+        /// <summary>
+        /// How much of the paving has gone under soil at a point of the 2 m lattice, 0..1: the
+        /// value the ground mesh stores per vertex (uv1.x) and the ground shader turns into
+        /// earth. It follows the rules by which <see cref="GroundCoverPlanner"/> plants grass,
+        /// taken a little wider, so the grass stands on soil: all of a garden, the patches of
+        /// the other chambers and, thinly, the wall feet of the corridors where tufts grow.
+        /// It fades to nothing toward a doorway and is zero in the middle of a corridor, in a
+        /// gateway and in the basin of a cistern.
+        /// </summary>
+        public float SoilWeight(int xMetres, int zMetres)
+        {
+            AxisTiles(xMetres, out int ax, out int bx);
+            AxisTiles(zMetres, out int az, out int bz);
+
+            int floor = 0;
+            int inChamber = 0;
+            int chamber = -1;
+            bool wall = false;
+            bool gate = false;
+            VisitForSoil(ax, az, ref floor, ref inChamber, ref chamber, ref wall, ref gate);
+            VisitForSoil(bx, az, ref floor, ref inChamber, ref chamber, ref wall, ref gate);
+            VisitForSoil(ax, bz, ref floor, ref inChamber, ref chamber, ref wall, ref gate);
+            VisitForSoil(bx, bz, ref floor, ref inChamber, ref chamber, ref wall, ref gate);
+            if (floor == 0 || gate)
+            {
+                return 0f;
+            }
+
+            float x = xMetres;
+            float z = zMetres;
+            if (chamber < 0)
+            {
+                // A corridor: only the wall foot, where the tufts stand.
+                if (!wall)
+                {
+                    return 0f;
+                }
+
+                float noise = GrassPatch(x, z, 6f) + (LatticeOpenness(xMetres, zMetres) - 0.25f) * 0.35f;
+                return CorridorSoil * Smooth01((noise - 0.46f) / 0.18f);
+            }
+
+            Props.WaterPool pool = _pools[chamber];
+            if (pool != null && pool.ShoreDistance(new Vector2(x, z)) > -0.01f)
+            {
+                return 0f;
+            }
+
+            ChamberKind kind = _region.Chambers[chamber].Kind;
+            float weight;
+            if (kind == ChamberKind.Garden)
+            {
+                weight = Mathf.Lerp(0.8f, 1f, Smooth01((GrassPatch(x, z, 7f) - 0.3f) / 0.25f));
+                if (wall)
+                {
+                    weight *= 0.8f;
+                }
+            }
+            else
+            {
+                // The patches of grass are narrower than the lattice in places: the soil takes
+                // the thickest grass within a metre of the point.
+                float patch = 0f;
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        patch = Mathf.Max(patch, GrassPatch(x + dx, z + dz, 8f));
+                    }
+                }
+
+                weight = Smooth01((patch - 0.49f) / 0.12f) * ChamberGrass(kind) * 0.85f;
+                if (wall)
+                {
+                    weight = Mathf.Max(weight, Smooth01((GrassPatch(x, z, 5f) - 0.38f) / 0.2f) * 0.45f);
+                }
+            }
+
+            // Toward a doorway the soil thins out; the doorway itself is paved.
+            return weight * inChamber / floor;
+        }
+
+        private void VisitForSoil(int tx, int ty, ref int floor, ref int inChamber, ref int chamber, ref bool wall, ref bool gate)
+        {
+            if (tx == int.MinValue || ty == int.MinValue)
+            {
+                return;
+            }
+
+            if (!_region.IsFloorTile(tx, ty))
+            {
+                wall = true;
+                return;
+            }
+
+            floor++;
+            gate |= _region.IsBoundaryTile(tx, ty);
+            int index = _region.GetChamberIndexAtTile(tx, ty);
+            if (index >= 0)
+            {
+                inChamber++;
+                chamber = index;
+            }
+        }
+
+        /// <summary>How readily grass breaks through the paving of a chamber that is not a garden.</summary>
+        public static float ChamberGrass(ChamberKind kind)
+        {
+            switch (kind)
+            {
+                case ChamberKind.Courtyard: return 0.75f;
+                case ChamberKind.Rubble: return 0.85f;
+                case ChamberKind.Cistern: return 0.8f;
+                case ChamberKind.Camp: return 0.45f;
+                default: return 0.35f;
+            }
+        }
+
+        /// <summary>The pool of a chamber, or null when it has none.</summary>
+        public Props.WaterPool PoolOf(int chamberIndex)
+        {
+            return chamberIndex >= 0 && chamberIndex < _pools.Length ? _pools[chamberIndex] : null;
+        }
+
         /// <summary>Slow noise for the height of the grass, 0..1; independent of <see cref="GrassPatch"/>.</summary>
         public float GrassHeightNoise(float x, float z)
         {

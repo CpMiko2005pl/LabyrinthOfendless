@@ -17,6 +17,7 @@ namespace LabyrinthOfEndless.Maze.Building
         private readonly List<Vector4> _tangents = new List<Vector4>(8192);
         private readonly List<Vector2> _uvs = new List<Vector2>(8192);
         private readonly List<Color32> _colors = new List<Color32>(8192);
+        private readonly List<Vector2> _extras = new List<Vector2>();
         private readonly List<int> _indices = new List<int>(32768);
 
         public int VertexCount => _positions.Count;
@@ -30,6 +31,7 @@ namespace LabyrinthOfEndless.Maze.Building
             _tangents.Clear();
             _uvs.Clear();
             _colors.Clear();
+            _extras.Clear();
             _indices.Clear();
         }
 
@@ -41,6 +43,23 @@ namespace LabyrinthOfEndless.Maze.Building
             _uvs.Add(uv);
             _colors.Add(color);
             return _positions.Count - 1;
+        }
+
+        /// <summary>
+        /// Adds a vertex that carries two more numbers in uv1 (the ground: soil weight and
+        /// wear). A buffer holds either only such vertices or none: the stream is uploaded
+        /// when every vertex has it.
+        /// </summary>
+        public int AddVertex(Vector3 position, Vector3 normal, Vector4 tangent, Vector2 uv, Color32 color, Vector2 extra)
+        {
+            _extras.Add(extra);
+            return AddVertex(position, normal, tangent, uv, color);
+        }
+
+        /// <summary>Vertex alpha of a vertex added earlier.</summary>
+        public byte AlphaOf(int vertex)
+        {
+            return _colors[vertex].a;
         }
 
         /// <summary>
@@ -123,6 +142,11 @@ namespace LabyrinthOfEndless.Maze.Building
             mesh.SetTangents(_tangents);
             mesh.SetUVs(0, _uvs);
             mesh.SetColors(_colors);
+            if (_extras.Count == _positions.Count)
+            {
+                mesh.SetUVs(1, _extras);
+            }
+
             mesh.SetTriangles(_indices, 0, true);
         }
     }

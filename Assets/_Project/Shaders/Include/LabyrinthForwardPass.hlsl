@@ -4,6 +4,8 @@
 // The lit pass of the world shaders. The shader that includes this file must already have
 // included its input file and defined
 //     LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
+// A shader whose mesh carries two more numbers per vertex in uv1 defines
+// LABYRINTH_VERTEX_EXTRA first; they arrive as LabyrinthSurfaceInput.extra.
 // Modelled on URP 17.3 LitForwardPass.hlsl, without lightmaps (the world is generated at
 // run time, nothing is baked) and without URP's fog: RenderSettings.fog stays off, so no fog
 // keyword is ever set and MixFog returned the colour unchanged. The fog of the labyrinth is
@@ -16,6 +18,9 @@ struct Attributes
     float4 positionOS : POSITION;
     float3 normalOS   : NORMAL;
     half4 color       : COLOR;
+#if defined(LABYRINTH_VERTEX_EXTRA)
+    float2 extra      : TEXCOORD1;
+#endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -34,6 +39,10 @@ struct Varyings
 #endif
 
     DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 5);
+
+#if defined(LABYRINTH_VERTEX_EXTRA)
+    half2 extra       : TEXCOORD6;
+#endif
 
     float4 positionCS : SV_POSITION;
     UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -54,6 +63,9 @@ Varyings LabyrinthForwardVertex(Attributes input)
     output.positionWS = vertexInput.positionWS;
     output.normalWS = normalWS;
     output.color = input.color;
+#if defined(LABYRINTH_VERTEX_EXTRA)
+    output.extra = input.extra;
+#endif
 
     // The last argument is only read with Adaptive Probe Volumes, which these shaders do not compile.
     OUTPUT_SH4(vertexInput.positionWS, normalWS, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);
@@ -85,6 +97,11 @@ void LabyrinthForwardFragment(
     surfaceInput.positionWS = input.positionWS;
     surfaceInput.normalWS = normalize(input.normalWS);
     surfaceInput.color = input.color;
+#if defined(LABYRINTH_VERTEX_EXTRA)
+    surfaceInput.extra = input.extra;
+#else
+    surfaceInput.extra = half2(0.0, 0.0);
+#endif
     surfaceInput.viewDistance = distance(GetCameraPositionWS(), input.positionWS);
 
     LabyrinthSurfaceOutput surface = LabyrinthEvaluateSurface(surfaceInput);

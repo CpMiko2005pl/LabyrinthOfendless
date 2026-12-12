@@ -114,6 +114,10 @@ Material:
     - _SlabSaturation: 0.3
     - _SlabTile: 3
     - _SlabWetSmoothness: 0.8
+    - _SoilCover: 0.9
+    - _SoilEdge: 0.6
+    - _SoilLeaves: 0.45
+    - _SoilMoss: 0.55
     - _WetDarkening: 0.6
     m_Colors:
     - _CobbleCalibration: {r: 0.037085444, g: 0.035057258, b: 0.27891982, a: 0}
@@ -128,6 +132,7 @@ Material:
     - _PuddleColor: {r: 0.1, g: 0.11, b: 0.1, a: 1}
     - _SlabCalibration: {r: -0.00027328928, g: 0.0010031079, b: 0.22145663, a: 0}
     - _SlabColor: {r: 0.4, g: 0.41, b: 0.41, a: 1}
+    - _SoilColor: {r: 0.8, g: 0.72, b: 0.62, a: 1}
     - _WetSmoothness: {r: 0.7, g: 0.4, b: 0.75, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

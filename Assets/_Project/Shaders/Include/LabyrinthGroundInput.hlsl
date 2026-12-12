@@ -18,6 +18,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _JointMossColor;
     half4 _PuddleColor;
     half4 _WetSmoothness;       // x: cobbles, y: dirt, z: mud, w: leaves
+    half4 _SoilColor;
     half _SlabTile;
     half _SlabSaturation;
     half _SlabWetSmoothness;
@@ -44,6 +45,10 @@ CBUFFER_START(UnityPerMaterial)
     half _SkyOcclusionFloor;
     half _OcclusionStrength;
     half _EdgeOcclusion;
+    half _SoilCover;
+    half _SoilEdge;
+    half _SoilMoss;
+    half _SoilLeaves;
 CBUFFER_END
 
 TEXTURE2D(_SlabAlbedo);

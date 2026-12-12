@@ -1,3 +1,4 @@
+using LabyrinthOfEndless.Maze.Decoration;
 using LabyrinthOfEndless.Maze.Generation;
 using UnityEngine;
 
@@ -30,6 +31,11 @@ namespace LabyrinthOfEndless.Maze.Building
     /// and 0 on wall tops. On the ground it is the clearance from the walls: 0 where a vertex
     /// touches a wall and 1 elsewhere, which between the vertices of the 2 m lattice comes out
     /// as the distance to the nearest wall divided by two metres.
+    /// </para>
+    /// <para>
+    /// The ground also carries uv1, because its four colour channels are taken: x is the soil
+    /// weight (<see cref="VegetationField.SoilWeight"/>: the paving has gone under earth where
+    /// the grass grows), y the wear (1 on the threshold stone of a gateway).
     /// </para>
     /// </summary>
     public sealed class FragmentMeshBuilder
@@ -83,9 +89,18 @@ namespace LabyrinthOfEndless.Maze.Building
         private readonly int _tintSeed;
         private readonly int _mossSeed;
 
+        // The soil weight of every lattice point of the fragment being filled, so that the
+        // tiles that share a point work it out once. Negative: not asked yet.
+        private const int SoilCacheSide = 28;
+        private readonly VegetationField _field;
+        private readonly float[] _soilCache = new float[SoilCacheSide * SoilCacheSide];
+        private int _soilCacheX;
+        private int _soilCacheZ;
+
         public FragmentMeshBuilder(RegionData region)
         {
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
+            _field = new VegetationField(region, VegetationSettings.Default);
             _tintSeed = MazeHash.Combine(region.Seed, TintSalt);
             _mossSeed = MossSeed(region.WorldSeed);
             _noiseOffset = region.AbsoluteOrigin;
@@ -203,6 +218,13 @@ namespace LabyrinthOfEndless.Maze.Building
             _buffer = buffer;
             RectInt tiles = _region.GetFragmentTileRange(fragmentX, fragmentY);
             Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
+
+            _soilCacheX = Mathf.RoundToInt(origin.x / MaxQuadSize);
+            _soilCacheZ = Mathf.RoundToInt(origin.z / MaxQuadSize);
+            for (int i = 0; i < _soilCache.Length; i++)
+            {
+                _soilCache[i] = -1f;
+            }
 
             for (int ty = tiles.yMin; ty < tiles.yMax; ty++)
             {
@@ -420,7 +442,8 @@ namespace LabyrinthOfEndless.Maze.Building
                     float x = x0 + column * stepX;
                     float z = z0 + row * stepZ;
                     var color = new Color32(ToByte(SampleOpenness(x, z)), ToByte(SampleChamber(x, z)), Moss(x, 0f, z), Clearance(x, z));
-                    _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color);
+                    _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color,
+                        new Vector2(Soil(x, z), 0f));
                 }
             }
 
@@ -685,6 +708,27 @@ namespace LabyrinthOfEndless.Maze.Building
 
             sum += _region.GetSkyOpenness(tx, ty);
             count++;
+        }
+
+        // Soil weight at a point of the 2 m lattice, see VegetationField.SoilWeight.
+        private float Soil(float x, float z)
+        {
+            int xMetres = Mathf.RoundToInt(x);
+            int zMetres = Mathf.RoundToInt(z);
+            int column = xMetres / (int)MaxQuadSize - _soilCacheX;
+            int row = zMetres / (int)MaxQuadSize - _soilCacheZ;
+            if (column < 0 || row < 0 || column >= SoilCacheSide || row >= SoilCacheSide)
+            {
+                return _field.SoilWeight(xMetres, zMetres);
+            }
+
+            int index = row * SoilCacheSide + column;
+            if (_soilCache[index] < 0f)
+            {
+                _soilCache[index] = _field.SoilWeight(xMetres, zMetres);
+            }
+
+            return _soilCache[index];
         }
 
         // Clearance of a point of the 2 m lattice from the walls: 0 when a wall tile touches it.
