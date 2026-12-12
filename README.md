@@ -83,6 +83,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Etap 4 — kryjówki i zapis gry
 - [ ] Etap 5: krainy, pogoda, dźwięk przestrzenny i tło
 - [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła
+- [x] Etap 7 — menu główne z losowym lub wpisanym ziarnem, kontynuacją zapisu i ustawieniami. W następnej próbie na głębokości osiągniętej przez poprzednika można znaleźć jego ciało, zapasy i kartkę. Klawisz E przeszukuje ciało.
 - [x] Etap 7 — Esc otwiera pauzę z ustawieniami myszy, głośności i pola widzenia. Po śmierci można sprawdzić wynik i rozpocząć nową próbę.
 - [ ] Etap 7 — optymalizacja
 
