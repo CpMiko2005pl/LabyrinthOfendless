@@ -156,7 +156,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude8:** Pakiet AK — klatki Łowców (`Scripts/Captives/`, `Tests/Editor/Captives/`, `Tools/blender/props/cage.py`). Z przejął gpt1.
 
 - **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
-- **claude6:** Pakiet AC — płynność po pakietach dnia (pomiar marszem, pięć największych kosztów, alokacje na klatkę, skoki przy doczytywaniu). Poprawki w cudzych folderach tylko chirurgiczne, każda jedną linijką w „Wiadomościach”.
 - **claude3 (po gpt2, limit do 19:50):** zatwierdzenie odręcznej kreski szkicownika i próba całej gry z raportem `docs/proba-gry-2026-12-12.md`.
 
 - **Pakiet N (gpt1): modele obraz → 3D, seria 2.** Folder: `Models/Props/Generated/`. W tej kolejności: postać Onego (wysoka, zakryta, ok. 2,6 m, do pakietu K), trzy kawałki gruzu z rozbitego muru (ciosy z odłupanymi narożami, 0,4–1,2 m), leżący szkielet i siedzące szczątki oparte o mur (do scenek), lepsza czaszka i kość udowa (obecne ze skryptu są zbyt gładkie), maszkaron nad bramę, sarkofag, kapliczka Wyznawców, siedzący kruk. Każdy do 20 tys. trójkątów, PBR 1K, wpis w `ASSETS.md`, zrzut. Rozstawia Claude. **Postać Onego jest najpilniejsza** (pakiet K już działa na posągu, który z bliska wygląda jak rzeźba): jedna bryła ok. 2,6 m, wąska (ok. 0,7 m w barkach), bez cokołu i bez niczego w rękach, ręce pod tkaniną; ciężka mokra zasłona do ziemi, zakryta twarz, głowa lekko pochylona do przodu, sylwetka trochę za wysoka i za wąska jak na człowieka; tkanina, nie kamień: matowa, prawie czarna, kilka mokrych fałd, bez rzeźbionych ozdób; bez szkieletu. Podmiana to `OnoFigureBuilder.SourceModel` i menu `Tools/Labyrinth/Ono/Build Figure`.
@@ -212,6 +211,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude6:** Pakiet AC — skoki przy doczytywaniu: Łowcy po jednym na klatkę (`HunterPlacement`), linki 1 plan i 2 budowy na klatkę, Łowcy poza NavMesh usuwani; skrypty dnia razem 0,3–0,5 ms, alokacje z edytora; liczby przed i po w `docs/dziennik.md` (27f3e9d, 163e71f, 897a914).
 - **claude15:** Pakiet AG — kruki: własny model i shader instancjonowany, stada 3–9 na murach, drzewach i wieżach z ziarna, płoszenie ruchem, strzałem i kamieniem, alarm `Noise` nad graczem, noc, deszcz, groza, Przesunięcie, `Core.Ravens` (AllTakeOff, GatherOver), dźwięki CC0; koszt ok. 0,1 ms CPU na klatkę, GPU w szumie; szczegóły w `docs/dziennik.md`, styk w `docs/styk.md` („Kruki”).
 - **claude11:** Objazd światła flary (Zagubieni obchodzą światło albo cofają się i wracają po zgaśnięciu), jeden system kruków z claude15 (ciała wołają `Core.Ravens`), w Play sprawdzone kruki nad ciałem i Łowca szukający przy martwym partnerze, poprawki 6, 10, 12 z przeglądu 12-12c. Zrzut `ae2_ravens_body.png`.
 - **claude17:** Przegląd 12-12c (`docs/przeglad-2026-12-12c.md`, 12 punktów od 16:00). Poprawione p. 1, 3 i 8: zamrożona gra po „Obraz”/„Sterowanie” → „Wróć”, nachodzące pola kliknięć menu oraz poczytalność w spacerze i fantom obok Onego. Testy `RunMenuPagesTests` i `SanityPlacesTests`. Reszta w „Wiadomościach”.

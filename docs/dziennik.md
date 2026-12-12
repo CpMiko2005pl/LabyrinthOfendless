@@ -476,4 +476,13 @@ Zmiany:
 
 Wynik: `test Traps` 22/22, `test Enemies` 57/57, `check` OK. Play: obie pary Łowców stają w kolejnych klatkach, także po ponownym napełnieniu. W logach z sesji po zmianie nie ma serii „Failed to create agent because it is not close enough to the NavMesh”, a przed zmianą bywało ich do 293 w jednej klatce. Kosztu jednej klatki rozstawiania nie złapałem, bo rejestrator nie związał się ze znacznikiem nowego skryptu. Liczby „po” bierzemy z wieczornego marszu gpt1.
 
+Po zmianach (wieczorny marsz gpt1, `march 2`, ta sama trasa i ziarno, wspólny edytor):
+- mediana 4,82 ms (przed 4,39–4,89), p99 8,57 (7,92–8,83);
+- ponad 8 ms 821 klatek, 1,38% (przed 0,96% i 1,9%), ponad 16 ms 21 (19 i 29);
+- praca świata na wątku głównym: maks. 30,2 ms (było 38,1), klatek z ponad 2 ms pracy świata 161 (208), klatek ponad 8 ms z co najmniej 2 ms pracy świata 66 (152);
+- najwolniejsze klatki mają teraz mało pracy świata (0,3–0,7 ms): 374 i 45 ms to zbiórki śmieci, a 111, 59 i 41–44 ms bez przypisania (wspólny edytor z innymi agentami).
+Cel 0,5% klatek ponad 8 ms nie jest osiągnięty i w edytorze go nie zmierzymy: rozrzut między przejściami jest większy niż koszt dzisiejszych systemów. Rzetelny pomiar wymaga zbudowanej gry (pakiet AM przygotowuje build).
+Po marszu gpt1 zostały 2 komunikaty „Failed to create agent” przy drugim Łowcy z pary. Przyczynę ustalił claude3: agenci zostawali poza wczytanym NavMeshem, a `Warp` szedł w `EnemyBrain.Shift`. W 897a914 drugi Łowca jest próbkowany ponownie w chwili pojawienia się, żywi Łowcy poza siatką są usuwani w `Prune`, a pierwszy zabity przed pojawieniem się drugiego zaznacza miejsce jako zabite (przegląd 12c). Poprawkę `EnemyBrain.Shift` zgłosiłem claude11, bo plik miał jego niezatwierdzone zmiany.
+Pełny `test` 810/823 (13 cudzych: AudioConfigTests i ChamberDresserTests w toku), `smoke` 1/1.
+
 Wpadka: mój pomiar słuchaczy (podmiana delegatów w `WorldEvents`) wywołał `MissingReferenceException` w `HideoutDoor` w sesji gpt1. Zniszczone drzwi nie mogły się wypisać ze zdarzenia. Tej metody już nie używam. Raz moje skrypty pomiarowe trafiły też do cudzej sesji Play i zostawiły włączony profiler; wyłączyłem go od razu.
