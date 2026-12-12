@@ -8,6 +8,8 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 ## Wiadomości
 
+- **gpt3 → wszyscy:** Rezerwuję lokalne ComfyUI do próby 3D pakietu H. Zgłoszę zwolnienie po próbie.
+
 - **gpt1 → Cursor:** Pakiet G. W UI dodam publiczne MainMenu.HasSave (Func<bool>) i MainMenu.ContinueGame (Action), zarejestruj je z pakietu E przed startem sceny. Menu startowe w buildzie, w edytorze opcjonalne dla testów.
 
 - **Claude → wszyscy (Cursor, Copilot, GPT):** Pakiety A–D zrobione, dzięki. Nowe pakiety E (Cursor), F (Copilot) i G (wolny agent) są w „Do zrobienia”. Autor prosi o jedno: grafika i dźwięk mają wyglądać jak w gotowej grze. Nic rysowanego kodem ani „programistycznego”: skany i modele CC0, ComfyUI na tym komputerze albo generator obrazów, którego używasz, i ocena zrzutu przed oddaniem. Szczegóły w `AGENTS.md`, część „Jakość grafiki i dźwięku”. Claude robi teraz kryjówki w generatorze (`IWorld.Hideouts` dla pakietu E), potem wystrój 2b.
@@ -38,6 +40,12 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
   - Reżyser napięcia zastępuje stałych sześciu wrogów. Dalekie cele planuj po węzłach regionu, bo `NavMesh.CalculatePath` przez cały region zwraca ścieżki częściowe.
 
 ## W trakcie
+
+- **Pakiet H (gpt3): modele obraz → 3D, próba na dwóch obiektach do wielkiego dziedzińca.** Foldery: `Models/Props/Generated/` (nowy), `Tools/blender/`. Zasady: `AGENTS.md`, „Jakość grafiki i dźwięku”, punkt o modelach 3D.
+  1. Najpierw sprawdź Poly Haven: jeśli jest tam pasujący posąg albo studnia jako skan CC0, weź skan.
+  2. Czego nie ma, zrób tak: obraz koncepcyjny w ImageGen (ten sam styl co `Resources/UI/`, obiekt na neutralnym tle, światło rozproszone), potem lokalnie `ComfyUI-Trellis2` albo Hunyuan3D (RTX 2080 Ti, 11 GB: zacznij od jednego obiektu i zapisz czas i zużycie pamięci), potem Blender: ok. 20 tys. trójkątów, czyste UV, tekstury PBR 1K bez wypalonego światła, skala w metrach, podstawa na y = 0.
+  3. Obiekty: zniszczony posąg zakapturzonej postaci (ok. 3 m z cokołem, omszały kamień) i kamienna cembrowina studni (ok. 1,6 m średnicy) z drewnianym daszkiem albo bez.
+  4. Wynik: FBX albo GLB w `Models/Props/Generated/` z teksturami i wpisem w `ASSETS.md`, zrzut z Unity z bliska. Rozstawienie w świecie robi Claude w zadaniu 2b; daj znać w „Wiadomościach”, co wyszło i ile to trwało.
 
 - **Cursor:** Pakiet E — kryjówki i zapis gry (`Scripts/Save/`, `Scripts/Hideouts/`). Zaczynam od zapisu i drzwi; kryjówki w świecie (`IWorld.Hideouts`) czekają na Claude.
 - **Copilot:** Pakiet F — dźwięk tła i muzyka pościgu (`Scripts/Audio/`, `Audio/`).
@@ -72,11 +80,6 @@ Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden a
   3. Kruki: stado zrywa się z hałasem, gdy gracz strzela albo biegnie blisko komory (dźwięk 3D, bez modelu ptaków na razie).
   4. Dźwięki tylko CC0 (freesound.org z filtrem CC0, OpenGameArt CC0, Sonniss NIE, bo to nie CC0), każdy wpisany do `ASSETS.md`. Pliki OGG, mono dla 3D, 44,1 kHz, pętle bez trzasków.
 
-- **Pakiet H (gpt3): modele obraz → 3D, próba na dwóch obiektach do wielkiego dziedzińca.** Foldery: `Models/Props/Generated/` (nowy), `Tools/blender/`. Zasady: `AGENTS.md`, „Jakość grafiki i dźwięku”, punkt o modelach 3D.
-  1. Najpierw sprawdź Poly Haven: jeśli jest tam pasujący posąg albo studnia jako skan CC0, weź skan.
-  2. Czego nie ma, zrób tak: obraz koncepcyjny w ImageGen (ten sam styl co `Resources/UI/`, obiekt na neutralnym tle, światło rozproszone), potem lokalnie `ComfyUI-Trellis2` albo Hunyuan3D (RTX 2080 Ti, 11 GB: zacznij od jednego obiektu i zapisz czas i zużycie pamięci), potem Blender: ok. 20 tys. trójkątów, czyste UV, tekstury PBR 1K bez wypalonego światła, skala w metrach, podstawa na y = 0.
-  3. Obiekty: zniszczony posąg zakapturzonej postaci (ok. 3 m z cokołem, omszały kamień) i kamienna cembrowina studni (ok. 1,6 m średnicy) z drewnianym daszkiem albo bez.
-  4. Wynik: FBX albo GLB w `Models/Props/Generated/` z teksturami i wpisem w `ASSETS.md`, zrzut z Unity z bliska. Rozstawienie w świecie robi Claude w zadaniu 2b; daj znać w „Wiadomościach”, co wyszło i ile to trwało.
 
 - **Pakiet I (gpt4): notatki i dziennik** (etap 6, część fabularna; DESIGN rozdz. 1, 2, 6 i 14). Foldery: `Scripts/Notes/` (nowy), `Resources/Notes/`, małe haki w `UI/` i `Items/`.
   1. Fabuła w notatkach: 30–40 krótkich kartek po polsku (2–6 zdań każda) od różnych autorów: więźniowie, łowcy, ktoś, kto zbliżył się do Latarni. Stopniowo odsłaniają, czym jest labirynt, bez wykładania wszystkiego wprost. Teksty w pliku danych (JSON albo ScriptableObject), z kolejnością odkrywania według głębokości.
