@@ -73,8 +73,25 @@ namespace LabyrinthOfEndless.Maze.Building
         private const int ButtressEveryTiles = 4;
         private const float GatePierWidth = 1f;
         private const float GatePierDepth = 0.6f;
-        private const float GateFrameHeight = 2.5f;
         private const float OutsideBaseOpenness = 0.25f;
+
+        // The arch of a gatehouse (see AddGateway): how far its frame rises above the crown,
+        // the ring of voussoirs, the keystone and the imposts it springs from, metres.
+        private const float GateFrameHeight = 1.8f;
+        private const int ArchSegments = 12;
+        private const int MaxArchAngles = ArchSegments + 3;
+        private const float ArchAngleSnap = 0.02f;
+        private const float ArchRingWidth = 0.5f;
+        private const float ArchRingDepth = 0.12f;
+        private const float KeystoneWidth = 0.7f;
+        private const float KeystoneDepth = 0.24f;
+        private const float KeystoneDrop = 0.15f;
+        private const float KeystoneRise = 0.2f;
+        private const float ImpostHeight = 0.35f;
+        private const float ImpostDepth = 0.2f;
+        private const int ArchFlat = 0;
+        private const int ArchIntrados = 1;
+        private const int ArchExtrados = 2;
 
         private const int FaceEast = 1;
         private const int FaceWest = 2;
@@ -113,6 +130,23 @@ namespace LabyrinthOfEndless.Maze.Building
         private Vector3 _basinU;
         private Vector3 _basinV;
         private Vector3 _basinOrigin;
+
+        // The arch being built: the angles of its joints from the springing on the a0 side (pi)
+        // to the one on the a1 side (0), two rows of vertices along them with their positions,
+        // and the frame of the gateway (see AddGateway).
+        private readonly float[] _archAngles = new float[MaxArchAngles];
+        private readonly int[] _archRowA = new int[MaxArchAngles];
+        private readonly int[] _archRowB = new int[MaxArchAngles];
+        private readonly Vector3[] _archPointA = new Vector3[MaxArchAngles];
+        private readonly Vector3[] _archPointB = new Vector3[MaxArchAngles];
+        private int _archCount;
+        private float _archCentre;
+        private float _archSpring;
+        private float _archRadius;
+        private bool _gateAlongX;
+        private float _gateTop;
+        private byte _gateTint;
+        private Vector3 _gateOrigin;
 
         public FragmentMeshBuilder(RegionData region)
         {
@@ -311,38 +345,275 @@ namespace LabyrinthOfEndless.Maze.Building
             return alongX ? _region.IsFloorTile(tile, 0) : _region.IsFloorTile(0, tile);
         }
 
-        // A gatehouse: two piers flanking the opening and a lintel block across it, all proud
-        // of the wall on both faces, and above them the wall itself carried over the opening.
+        // A gatehouse: two piers flanking the opening, proud of the wall on both faces, and a
+        // round arch between them that springs from imposts on the piers at the height of the
+        // opening (GateWallHeight), so nothing over the passage comes lower than before. On each
+        // face a ring of voussoirs and a keystone stand proud of the spandrels; a barrel vault
+        // carries the arch through the wall, and above the frame the wall itself is carried
+        // over the opening.
         private void AddGateway(float a0, float a1, bool alongX, byte tint, Vector3 origin)
         {
             RegionSettings settings = _region.Settings;
             float wallTop = settings.BoundaryWallHeight;
-            float opening = Mathf.Min(settings.GateWallHeight, wallTop - 1f);
-            float frameTop = Mathf.Min(opening + GateFrameHeight, wallTop);
+            float halfSpan = (a1 - a0) * 0.5f;
+            float spring = Mathf.Min(settings.GateWallHeight, wallTop - halfSpan - ArchRingWidth - KeystoneRise - 1f);
+            float crown = spring + halfSpan;
+            float frameTop = Mathf.Min(crown + GateFrameHeight, wallTop);
             float near = -GatePierDepth;
             float far = MazeMetrics.WallThickness + GatePierDepth;
             float inner = MazeMetrics.WallThickness;
             float dark = TileRasterizer.GateOpenness;
 
-            // Piers: the parts that stand proud of the wall, on both faces.
-            const int pier = FaceEast | FaceWest | FaceTop;
-            AddStripBox(a0 - GatePierWidth, a0, near, 0f, 0f, frameTop, alongX, pier | FaceSouth, frameTop, dark, tint, origin);
-            AddStripBox(a0 - GatePierWidth, a0, inner, far, 0f, frameTop, alongX, pier | FaceNorth, frameTop, dark, tint, origin);
-            AddStripBox(a1, a1 + GatePierWidth, near, 0f, 0f, frameTop, alongX, pier | FaceSouth, frameTop, dark, tint, origin);
-            AddStripBox(a1, a1 + GatePierWidth, inner, far, 0f, frameTop, alongX, pier | FaceNorth, frameTop, dark, tint, origin);
+            // Piers: the parts that stand proud of the wall, on both faces. Their sides toward
+            // the passage stop at the springing, where the arch takes over.
+            AddStripBox(a0 - GatePierWidth, a0, near, 0f, 0f, frameTop, alongX, FaceWest | FaceTop | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(a0 - GatePierWidth, a0, near, 0f, 0f, spring, alongX, FaceEast, frameTop, dark, tint, origin);
+            AddStripBox(a0 - GatePierWidth, a0, inner, far, 0f, frameTop, alongX, FaceWest | FaceTop | FaceNorth, frameTop, dark, tint, origin);
+            AddStripBox(a0 - GatePierWidth, a0, inner, far, 0f, spring, alongX, FaceEast, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, near, 0f, 0f, frameTop, alongX, FaceEast | FaceTop | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, near, 0f, 0f, spring, alongX, FaceWest, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, inner, far, 0f, frameTop, alongX, FaceEast | FaceTop | FaceNorth, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, inner, far, 0f, spring, alongX, FaceWest, frameTop, dark, tint, origin);
 
-            // The lintel block: its soffit runs through the whole passage.
-            if (frameTop > opening)
-            {
-                AddStripBox(a0, a1, near, 0f, opening, frameTop, alongX, FaceSouth | FaceTop | FaceBottom, frameTop, dark, tint, origin);
-                AddStripBox(a0, a1, 0f, inner, opening, frameTop, alongX, FaceBottom, frameTop, dark, tint, origin);
-                AddStripBox(a0, a1, inner, far, opening, frameTop, alongX, FaceNorth | FaceTop | FaceBottom, frameTop, dark, tint, origin);
-            }
+            // The tops of the frame over the arch.
+            AddStripBox(a0, a1, near, 0f, spring, frameTop, alongX, FaceTop, frameTop, dark, tint, origin);
+            AddStripBox(a0, a1, inner, far, spring, frameTop, alongX, FaceTop, frameTop, dark, tint, origin);
+
+            // Imposts: a moulded block on each pier under the ends of the ring.
+            const int impost = FaceEast | FaceWest | FaceTop | FaceBottom;
+            float impostBottom = spring - ImpostHeight;
+            AddStripBox(a0 - GatePierWidth, a0, near - ImpostDepth, near, impostBottom, spring, alongX, impost | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, near - ImpostDepth, near, impostBottom, spring, alongX, impost | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(a0 - GatePierWidth, a0, far, far + ImpostDepth, impostBottom, spring, alongX, impost | FaceNorth, frameTop, dark, tint, origin);
+            AddStripBox(a1, a1 + GatePierWidth, far, far + ImpostDepth, impostBottom, spring, alongX, impost | FaceNorth, frameTop, dark, tint, origin);
+
+            // The arch: the barrel vault through the whole depth, then the spandrels, the ring
+            // and its outer edge on each face.
+            _gateAlongX = alongX;
+            _gateTop = frameTop;
+            _gateTint = tint;
+            _gateOrigin = origin;
+            _archCentre = (a0 + a1) * 0.5f;
+            _archSpring = spring;
+            _archRadius = halfSpan;
+            PrepareArchAngles(halfSpan, frameTop - spring);
+            AddArchBarrel(near - ArchRingDepth, far + ArchRingDepth);
+            AddArchFace(near, -1f, frameTop);
+            AddArchFace(far, 1f, frameTop);
+
+            // The keystone at the crown, standing out of the ring and dropping below it.
+            const int key = FaceEast | FaceWest | FaceTop | FaceBottom;
+            float k0 = _archCentre - KeystoneWidth * 0.5f;
+            float k1 = _archCentre + KeystoneWidth * 0.5f;
+            float keyBottom = crown - KeystoneDrop;
+            float keyTop = crown + ArchRingWidth + KeystoneRise;
+            AddStripBox(k0, k1, near - KeystoneDepth, near, keyBottom, keyTop, alongX, key | FaceSouth, frameTop, dark, tint, origin);
+            AddStripBox(k0, k1, far, far + KeystoneDepth, keyBottom, keyTop, alongX, key | FaceNorth, frameTop, dark, tint, origin);
 
             // The wall above the gatehouse.
             if (wallTop > frameTop)
             {
                 AddStripBox(a0, a1, 0f, inner, frameTop, wallTop, alongX, FaceSouth | FaceNorth | FaceTop, wallTop, 1f, tint, origin);
+            }
+        }
+
+        // ---- The arch of a gatehouse ----
+
+        // A point or a direction given in the frame of the boundary strip being built
+        // (see AddStripBox), in region space.
+        private Vector3 GatePoint(float a, float y, float c)
+        {
+            return _gateAlongX ? new Vector3(a, y, c) : new Vector3(c, y, a);
+        }
+
+        // The angles of the joints of the arch: evenly spaced from pi down to 0, with the two
+        // directions that point at the upper corners of the frame put in, so that the
+        // spandrels, which are fanned from the centre of the arch, reach the corners exactly.
+        private void PrepareArchAngles(float halfSpan, float height)
+        {
+            float right = Mathf.Atan2(height, halfSpan);
+            float left = Mathf.PI - right;
+            int corner = 0;
+            _archCount = 0;
+            for (int i = 0; i <= ArchSegments; i++)
+            {
+                float angle = Mathf.PI * (1f - (float)i / ArchSegments);
+                while (corner < 2)
+                {
+                    float cornerAngle = corner == 0 ? left : right;
+                    if (cornerAngle > angle + ArchAngleSnap)
+                    {
+                        _archAngles[_archCount++] = cornerAngle;
+                        corner++;
+                    }
+                    else if (cornerAngle > angle - ArchAngleSnap)
+                    {
+                        angle = cornerAngle;
+                        corner++;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                _archAngles[_archCount++] = angle;
+            }
+        }
+
+        // The underside of the arch, a half cylinder from c0 to c1 across the wall. uv: (across,
+        // length along the arch from the a0 springing), so the courses run through the passage.
+        private void AddArchBarrel(float c0, float c1)
+        {
+            float r = _archRadius;
+            for (int k = 0; k < _archCount; k++)
+            {
+                float angle = _archAngles[k];
+                float cos = Mathf.Cos(angle);
+                float sin = Mathf.Sin(angle);
+                float a = _archCentre + r * cos;
+                float y = _archSpring + r * sin;
+                Vector3 normal = GatePoint(-cos, -sin, 0f);
+                Vector3 tangent = GatePoint(0f, 0f, 1f);
+                Vector3 bitangent = GatePoint(sin, -cos, 0f);
+                float length = (Mathf.PI - angle) * r;
+                _archPointA[k] = GatePoint(a, y, c0);
+                _archPointB[k] = GatePoint(a, y, c1);
+                _archRowA[k] = AddGateVertex(_archPointA[k], normal, tangent, bitangent, new Vector2(c0, length), TileRasterizer.GateOpenness);
+                _archRowB[k] = AddGateVertex(_archPointB[k], normal, tangent, bitangent, new Vector2(c1, length), TileRasterizer.GateOpenness);
+            }
+
+            EmitArchRows(ArchIntrados, Vector3.zero);
+        }
+
+        // One face of the arch: `face` is the across coordinate of the piers' face and
+        // `outward` the side it looks to (-1 or +1). The spandrels fill the frame from the arch
+        // to its edges on the plane of the piers; the ring of voussoirs stands ArchRingDepth
+        // proud of them, with its stone courses following the arch.
+        private void AddArchFace(float face, float outward, float top)
+        {
+            float r = _archRadius;
+            float ringOuter = r + ArchRingWidth;
+            float ringMiddle = r + ArchRingWidth * 0.5f;
+            float ring = face + outward * ArchRingDepth;
+            float height = top - _archSpring;
+            float dark = TileRasterizer.GateOpenness;
+            Vector3 normal = GatePoint(0f, 0f, outward);
+            Vector3 right = Vector3.Cross(normal, Vector3.up);
+
+            // Spandrels, with the uv of the wall faces around them (along, height).
+            for (int k = 0; k < _archCount; k++)
+            {
+                float angle = _archAngles[k];
+                float cos = Mathf.Cos(angle);
+                float sin = Mathf.Sin(angle);
+                float reach = float.MaxValue;
+                if (Mathf.Abs(cos) > 1e-4f)
+                {
+                    reach = Mathf.Min(reach, r / Mathf.Abs(cos));
+                }
+
+                if (sin > 1e-4f)
+                {
+                    reach = Mathf.Min(reach, height / sin);
+                }
+
+                Vector3 arc = GatePoint(_archCentre + r * cos, _archSpring + r * sin, face);
+                Vector3 edge = GatePoint(_archCentre + reach * cos, _archSpring + reach * sin, face);
+                _archPointA[k] = arc;
+                _archPointB[k] = edge;
+                _archRowA[k] = AddGateVertex(arc, normal, right, Vector3.up, new Vector2(Vector3.Dot(arc, right), arc.y), Mathf.Lerp(dark, 1f, arc.y / top));
+                _archRowB[k] = AddGateVertex(edge, normal, right, Vector3.up, new Vector2(Vector3.Dot(edge, right), edge.y), Mathf.Lerp(dark, 1f, edge.y / top));
+            }
+
+            EmitArchRows(ArchFlat, normal);
+
+            // The face of the ring: uv (length along the arch, distance out from its inner edge).
+            for (int k = 0; k < _archCount; k++)
+            {
+                float angle = _archAngles[k];
+                float cos = Mathf.Cos(angle);
+                float sin = Mathf.Sin(angle);
+                Vector3 tangent = GatePoint(sin, -cos, 0f);
+                Vector3 bitangent = GatePoint(cos, sin, 0f);
+                float length = (Mathf.PI - angle) * ringMiddle;
+                Vector3 innerPoint = GatePoint(_archCentre + r * cos, _archSpring + r * sin, ring);
+                Vector3 outerPoint = GatePoint(_archCentre + ringOuter * cos, _archSpring + ringOuter * sin, ring);
+                _archPointA[k] = innerPoint;
+                _archPointB[k] = outerPoint;
+                _archRowA[k] = AddGateVertex(innerPoint, normal, tangent, bitangent, new Vector2(length, 0f), Mathf.Lerp(dark, 1f, innerPoint.y / top));
+                _archRowB[k] = AddGateVertex(outerPoint, normal, tangent, bitangent, new Vector2(length, ArchRingWidth), Mathf.Lerp(dark, 1f, outerPoint.y / top));
+            }
+
+            EmitArchRows(ArchFlat, normal);
+
+            // The outer edge of the ring, back to the spandrels.
+            for (int k = 0; k < _archCount; k++)
+            {
+                float angle = _archAngles[k];
+                float cos = Mathf.Cos(angle);
+                float sin = Mathf.Sin(angle);
+                Vector3 radial = GatePoint(cos, sin, 0f);
+                Vector3 tangent = GatePoint(sin, -cos, 0f);
+                float length = (Mathf.PI - angle) * ringOuter;
+                Vector3 backPoint = GatePoint(_archCentre + ringOuter * cos, _archSpring + ringOuter * sin, face);
+                Vector3 frontPoint = GatePoint(_archCentre + ringOuter * cos, _archSpring + ringOuter * sin, ring);
+                float openness = Mathf.Lerp(dark, 1f, backPoint.y / top);
+                _archPointA[k] = backPoint;
+                _archPointB[k] = frontPoint;
+                _archRowA[k] = AddGateVertex(backPoint, radial, tangent, normal, new Vector2(length, 0f), openness);
+                _archRowB[k] = AddGateVertex(frontPoint, radial, tangent, normal, new Vector2(length, ArchRingDepth), openness);
+            }
+
+            EmitArchRows(ArchExtrados, Vector3.zero);
+        }
+
+        // The quads between the two rows of the arch, facing `flatNormal` (ArchFlat) or the axis
+        // of the arch (ArchIntrados) or away from it (ArchExtrados).
+        private void EmitArchRows(int kind, Vector3 flatNormal)
+        {
+            for (int k = 0; k + 1 < _archCount; k++)
+            {
+                Vector3 normal = flatNormal;
+                if (kind != ArchFlat)
+                {
+                    float middle = (_archAngles[k] + _archAngles[k + 1]) * 0.5f;
+                    float sign = kind == ArchIntrados ? -1f : 1f;
+                    normal = GatePoint(Mathf.Cos(middle) * sign, Mathf.Sin(middle) * sign, 0f);
+                }
+
+                EmitGateTriangle(_archRowA[k], _archRowB[k], _archRowB[k + 1], _archPointA[k], _archPointB[k], _archPointB[k + 1], normal);
+                EmitGateTriangle(_archRowA[k], _archRowB[k + 1], _archRowA[k + 1], _archPointA[k], _archPointB[k + 1], _archPointA[k + 1], normal);
+            }
+        }
+
+        // A vertex of the arch, in region space, with the colours of the gatehouse: openness as
+        // given, the tint of its tile and the depth below the top of the frame.
+        private int AddGateVertex(Vector3 position, Vector3 normal, Vector3 tangent, Vector3 bitangent, Vector2 uv, float openness)
+        {
+            float sign = Vector3.Dot(Vector3.Cross(normal, tangent), bitangent) >= 0f ? 1f : -1f;
+            byte depth = ToByte((_gateTop - position.y) / TopDepthRange);
+            var color = new Color32(ToByte(openness), _gateTint, Moss(position.x, position.y, position.z), depth);
+            return _buffer.AddVertex(position - _gateOrigin, normal, new Vector4(tangent.x, tangent.y, tangent.z, sign), uv, color);
+        }
+
+        // One triangle wound to face `normal`; slivers with no area (where the spandrels meet
+        // the springing) are left out.
+        private void EmitGateTriangle(int a, int b, int c, Vector3 pa, Vector3 pb, Vector3 pc, Vector3 normal)
+        {
+            Vector3 cross = Vector3.Cross(pb - pa, pc - pa);
+            if (cross.sqrMagnitude < 1e-8f)
+            {
+                return;
+            }
+
+            if (Vector3.Dot(cross, normal) >= 0f)
+            {
+                _buffer.AddTriangle(a, b, c);
+            }
+            else
+            {
+                _buffer.AddTriangle(a, c, b);
             }
         }
 

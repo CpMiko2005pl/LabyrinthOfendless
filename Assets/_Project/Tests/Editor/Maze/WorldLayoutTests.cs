@@ -255,7 +255,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         }
 
         [Test]
-        public void AGateway_IsARealOpeningUnderALintel([Values(MazeDirection.South, MazeDirection.West)] MazeDirection side)
+        public void AGateway_IsARealOpeningUnderAnArch([Values(MazeDirection.South, MazeDirection.West)] MazeDirection side)
         {
             RegionData region = Small(WorldSeed, new Vector2Int(2, 3));
             RegionSettings settings = region.Settings;
@@ -288,8 +288,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 Vector3[] positions = walls.vertices;
                 Vector3[] normals = walls.normals;
                 int[] indices = walls.triangles;
+                // The arch springs at the height of the opening and rises by half the span.
+                float crown = settings.GateWallHeight + MazeMetrics.CellSize * 0.5f;
                 int soffit = 0;
                 float highest = 0f;
+                float highestSoffit = 0f;
                 for (int i = 0; i < indices.Length; i += 3)
                 {
                     Vector3 centre = (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3f + origin;
@@ -303,12 +306,18 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     highest = Mathf.Max(highest, centre.y);
                     if (normals[indices[i]].y < -0.5f)
                     {
-                        Assert.That(centre.y, Is.EqualTo(settings.GateWallHeight).Within(Tolerance));
+                        Assert.That(centre.y, Is.InRange(settings.GateWallHeight, crown + Tolerance), "the vault stays between the springing and the crown");
+                        for (int v = 0; v < 3; v++)
+                        {
+                            highestSoffit = Mathf.Max(highestSoffit, positions[indices[i + v]].y + origin.y);
+                        }
+
                         soffit++;
                     }
                 }
 
                 Assert.That(soffit, Is.GreaterThan(0), "the passage has a ceiling");
+                Assert.That(highestSoffit, Is.EqualTo(crown).Within(Tolerance), "the vault is a round arch");
                 Assert.That(highest, Is.EqualTo(settings.BoundaryWallHeight).Within(Tolerance), "the wall carries on over the gateway");
                 Assert.That(settings.BoundaryWallHeight, Is.GreaterThan(settings.MaxWallHeight + 3f), "boundary walls tower over ordinary ones");
 
