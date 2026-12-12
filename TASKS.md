@@ -78,6 +78,12 @@ Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden a
   3. Obiekty: zniszczony posąg zakapturzonej postaci (ok. 3 m z cokołem, omszały kamień) i kamienna cembrowina studni (ok. 1,6 m średnicy) z drewnianym daszkiem albo bez.
   4. Wynik: FBX albo GLB w `Models/Props/Generated/` z teksturami i wpisem w `ASSETS.md`, zrzut z Unity z bliska. Rozstawienie w świecie robi Claude w zadaniu 2b; daj znać w „Wiadomościach”, co wyszło i ile to trwało.
 
+- **Pakiet I (gpt4): notatki i dziennik** (etap 6, część fabularna; DESIGN rozdz. 1, 2, 6 i 14). Foldery: `Scripts/Notes/` (nowy), `Resources/Notes/`, małe haki w `UI/` i `Items/`.
+  1. Fabuła w notatkach: 30–40 krótkich kartek po polsku (2–6 zdań każda) od różnych autorów: więźniowie, łowcy, ktoś, kto zbliżył się do Latarni. Stopniowo odsłaniają, czym jest labirynt, bez wykładania wszystkiego wprost. Teksty w pliku danych (JSON albo ScriptableObject), z kolejnością odkrywania według głębokości.
+  2. Kartki w świecie: leżą w ślepych zaułkach, obozowiskach i przy kościach (`IWorld.LootSpots`, `WorldProps`), jedna na kilkaset metrów; podnoszenie klawiszem E jak łup z pakietu A, zebrane nie wracają (`WorldSpot.Id`). Model kartki: płaski arkusz z teksturą papieru z ImageGen albo skanu CC0, nie kolor z kodu.
+  3. Czytanie: pełnoekranowa kartka (tekstura papieru, pismo odręczne albo maszynowe zgodne z autorem, czytelne), gra w tle zatrzymana jak w pauzie gpt3.
+  4. Dziennik między rozgrywkami: zebrane notatki zapisane w `PlayerPrefs` albo pliku, przeglądane z menu pauzy (i z menu głównego pakietu G, gdy będzie). Liczba znalezionych notatek do podsumowania śmierci.
+
 Wspólne wymagania dla pakietów:
 
 - Najpierw `AGENTS.md`, w tym część „Jeden edytor, wielu agentów”. Do każdego `python Tools/unity.py` dodawaj `--as <imię>`.
