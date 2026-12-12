@@ -52,6 +52,7 @@ namespace LabyrinthOfEndless.Weapons
         private MuzzleFlashPool _flashes;
         private MuzzleSmokePool _smoke;
         private ShellCasingPool _shells;
+        private ShotImpacts _impacts;
         private float _flashTimer;
         private int _shotFrame = -1;
         private float _sinceShot = 10f;
@@ -142,6 +143,7 @@ namespace LabyrinthOfEndless.Weapons
             _flashes = MuzzleFlashPool.Create(Muzzle);
             _smoke = MuzzleSmokePool.Create(transform);
             _shells = ShellCasingPool.Create(transform);
+            _impacts = ShotImpacts.Create(_view);
 
             AudioSource = gameObject.AddComponent<AudioSource>();
             AudioSource.playOnAwake = false;
@@ -331,6 +333,7 @@ namespace LabyrinthOfEndless.Weapons
             _kickAngles += new Vector3(-8f, Random.Range(-1.5f, 1.5f), Random.Range(-3f, 3f)) * strength;
             _sinceShot = 0f;
             _slideLocked = _pistol.Ammo.Loaded == 0;
+            _impacts.Play(shot);
             _shotFrame = Time.frameCount;
             _flashTimer = FlashDuration;
             _flash.enabled = true;
@@ -407,6 +410,7 @@ namespace LabyrinthOfEndless.Weapons
 
         private void OnDestroy()
         {
+            if (_impacts) Destroy(_impacts.gameObject);
             if (_pistol != null)
             {
                 _pistol.Fired -= OnFired;
