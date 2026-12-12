@@ -61,6 +61,7 @@ namespace LabyrinthOfEndless.Environment
             Weather = new WeatherBias(2.0f, 1.7f, 0.55f, 0.45f, 0.3f, 0.35f),
             WindScale = 1.55f,
             WetnessScale = 0.45f,
+            FallingLeaves = 1f,
         };
 
         /// <summary>The atmosphere of a land.</summary>

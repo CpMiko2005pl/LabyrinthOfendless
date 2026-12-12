@@ -40,6 +40,7 @@ namespace LabyrinthOfEndless.Environment
 
         private RainOcclusion _occlusion;
         private RainRenderer _rain;
+        private LeafFallRenderer _leaves;
         private SmokeSystem _smoke;
         private WeatherAudio _audio;
 
@@ -58,6 +59,12 @@ namespace LabyrinthOfEndless.Environment
 
         /// <summary>The land's multiplier of the wetness (LandAtmosphere.WetnessScale), set by the atmosphere every frame.</summary>
         public float LandWetness { get; set; } = 1f;
+
+        /// <summary>Share of the dry leaves that fall in the land the camera is in (AtmosphereSystem fades it with the land).</summary>
+        public float LandLeaves { get; set; }
+
+        /// <summary>Falling leaves drawn in the last frame.</summary>
+        public int VisibleLeaves => _leaves != null ? _leaves.VisibleLeaves : 0;
 
         public WeatherBias Bias
         {
@@ -145,6 +152,7 @@ namespace LabyrinthOfEndless.Environment
             WeatherResources resources = WeatherResources.Load();
             _occlusion = new RainOcclusion();
             _rain = new RainRenderer(transform, resources, _occlusion);
+            _leaves = new LeafFallRenderer(transform, resources, _occlusion);
             _smoke = new SmokeSystem(transform, resources);
             _audio = new WeatherAudio(transform, resources);
             WorldEvents.Subscribe(OnWorldReady);
@@ -162,6 +170,7 @@ namespace LabyrinthOfEndless.Environment
             WorldEvents.Unsubscribe(OnWorldReady);
             WorldEvents.OriginShifted -= OnOriginShifted;
             _rain?.Dispose();
+            _leaves?.Dispose();
             _occlusion?.Dispose();
             _smoke?.Dispose();
             _audio?.Dispose();
@@ -214,10 +223,13 @@ namespace LabyrinthOfEndless.Environment
 
             WeatherLook look = _schedule.Look;
             float windHere = WorldWind.SampleStrength(camera.transform.position);
-            if (look.Rain > 0.005f)
+            float leaves = LeafFallRenderer.AmountFor(LandLeaves, look.Rain, windHere);
+            if (look.Rain > 0.005f || leaves > 0f)
             {
                 _occlusion.Update(camera.transform.position);
             }
+
+            _leaves.Draw(camera, leaves, LeafFallRenderer.WindVelocity(WorldWind.Direction, windHere), Time.deltaTime);
 
             _rain.Draw(camera, look.Rain, RainRenderer.WindVelocity(WorldWind.Direction, windHere), Time.deltaTime);
             _smoke.Draw(camera, WorldWind.Direction * WorldWind.Strength, Atmosphere.Darkness, look.Rain);

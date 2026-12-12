@@ -18,12 +18,15 @@ namespace LabyrinthOfEndless.Environment
 
         public const string RainShaderName = "Labyrinth/Rain";
         public const string SmokeShaderName = "Labyrinth/Smoke";
+        public const string LeafShaderName = "Labyrinth/FallingLeaves";
 
         [SerializeField] private Shader _rainShader;
         [SerializeField] private Shader _smokeShader;
         [SerializeField] private Texture2D _rainStreaks;
         [SerializeField] private Texture2D _smokeFlipbook;
         [SerializeField] private Texture2D _smokePuffs;
+        [SerializeField] private Shader _leafShader;
+        [SerializeField] private Texture2D _fallingLeaves;
         [SerializeField] private AudioClip _rainLight;
         [SerializeField] private AudioClip _rainHeavy;
         [SerializeField] private AudioClip[] _thunderClose = new AudioClip[0];
@@ -40,6 +43,11 @@ namespace LabyrinthOfEndless.Environment
 
         /// <summary>Four big soft puffs, 2 x 2, for the plumes of far fires (T_SmokePuffs_2x2).</summary>
         public Texture2D SmokePuffs { get => _smokePuffs; set => _smokePuffs = value; }
+
+        public Shader LeafShader { get => _leafShader; set => _leafShader = value; }
+
+        /// <summary>Sixteen dry oak leaves, 4 x 4, colour and opacity (T_FallingLeaves_4x4, ambientCG Leaf Set 030).</summary>
+        public Texture2D FallingLeaves { get => _fallingLeaves; set => _fallingLeaves = value; }
 
         /// <summary>Loop of light rain.</summary>
         public AudioClip RainLight { get => _rainLight; set => _rainLight = value; }
@@ -90,6 +98,11 @@ namespace LabyrinthOfEndless.Environment
             if (resources._smokeShader == null)
             {
                 resources._smokeShader = Shader.Find(SmokeShaderName);
+            }
+
+            if (resources._leafShader == null)
+            {
+                resources._leafShader = Shader.Find(LeafShaderName);
             }
 
             return resources;

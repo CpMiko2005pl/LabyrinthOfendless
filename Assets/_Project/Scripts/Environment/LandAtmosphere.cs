@@ -55,6 +55,9 @@ namespace LabyrinthOfEndless.Environment
         /// </summary>
         public float WetnessScale;
 
+        /// <summary>Share of the dry leaves that fall and blow around the camera (0 none, 1 all); faded in with the land.</summary>
+        public float FallingLeaves;
+
         /// <summary>
         /// The blend of two lands, <paramref name="t"/> 0..1. Fog scale and light intensity are
         /// blended in the logarithm, so a fade takes as long to thin as to thicken. The weather
@@ -75,6 +78,7 @@ namespace LabyrinthOfEndless.Environment
                 Weather = t < 0.5f ? a.Weather : b.Weather,
                 WindScale = Mathf.Lerp(a.WindScale, b.WindScale, t),
                 WetnessScale = Mathf.Lerp(a.WetnessScale, b.WetnessScale, t),
+                FallingLeaves = Mathf.Lerp(a.FallingLeaves, b.FallingLeaves, t),
             };
         }
 

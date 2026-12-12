@@ -22,6 +22,7 @@ namespace LabyrinthOfEndless.Environment.Editor
         public const string RainStreaksPath = TextureFolder + "T_RainStreaks.png";
         public const string SmokeFlipbookPath = TextureFolder + "T_SmokeWisp_8x8.png";
         public const string SmokePuffsPath = TextureFolder + "T_SmokePuffs_2x2.png";
+        public const string FallingLeavesPath = TextureFolder + "T_FallingLeaves_4x4.png";
         public const string RainLightPath = AudioFolder + "rain_light_loop_01.ogg";
         public const string RainHeavyPath = AudioFolder + "rain_heavy_loop_01.ogg";
 
@@ -53,6 +54,7 @@ namespace LabyrinthOfEndless.Environment.Editor
             Texture2D streaks = ImportTexture(RainStreaksPath, 512, report);
             Texture2D flipbook = ImportTexture(SmokeFlipbookPath, 1024, report);
             Texture2D puffs = ImportTexture(SmokePuffsPath, 1024, report);
+            Texture2D leaves = ImportTexture(FallingLeavesPath, 512, report);
 
             AudioClip rainLight = ImportAudio(RainLightPath, true, report);
             AudioClip rainHeavy = ImportAudio(RainHeavyPath, true, report);
@@ -77,6 +79,8 @@ namespace LabyrinthOfEndless.Environment.Editor
             resources.RainStreaks = streaks;
             resources.SmokeFlipbook = flipbook;
             resources.SmokePuffs = puffs;
+            resources.LeafShader = Shader.Find(WeatherResources.LeafShaderName);
+            resources.FallingLeaves = leaves;
             resources.RainLight = rainLight;
             resources.RainHeavy = rainHeavy;
             resources.ThunderClose = close;
@@ -86,6 +90,7 @@ namespace LabyrinthOfEndless.Environment.Editor
 
             report.Append("resources: rain shader=").Append(Name(resources.RainShader))
                 .Append(" smoke shader=").Append(Name(resources.SmokeShader))
+                .Append(" leaf shader=").Append(Name(resources.LeafShader))
                 .Append(" thunder close=").Append(close.Length).Append(" far=").Append(far.Length);
             return report.ToString();
         }
