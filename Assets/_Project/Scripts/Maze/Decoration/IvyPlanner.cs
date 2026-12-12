@@ -78,6 +78,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
                 return;
             }
 
+            // Nor under the roof of a hideout or in its doorway, which is walled up.
+            if (_region.IsHideoutRoomTile(frontX, frontY) || _region.IsHideoutDoorTile(frontX, frontY))
+            {
+                return;
+            }
+
             float x0 = MazeMetrics.TileMin(tx);
             float z0 = MazeMetrics.TileMin(ty);
             float x1 = MazeMetrics.TileMax(tx);

@@ -45,6 +45,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         private void PlanGrass(int tx, int ty, FragmentVegetationPlan plan)
         {
+            // Nothing grows under the roof of a hideout or in its doorway.
+            if (_region.IsHideoutRoomTile(tx, ty) || _region.IsHideoutDoorTile(tx, ty))
+            {
+                return;
+            }
+
             int chamberIndex = _region.GetChamberIndexAtTile(tx, ty);
             ChamberKind kind = chamberIndex >= 0 ? _region.Chambers[chamberIndex].Kind : ChamberKind.Start;
             bool corridor = chamberIndex < 0;
@@ -165,6 +171,11 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         private void PlanFerns(int tx, int ty, FragmentVegetationPlan plan)
         {
+            if (_region.IsHideoutRoomTile(tx, ty) || _region.IsHideoutDoorTile(tx, ty))
+            {
+                return;
+            }
+
             int chamberIndex = _region.GetChamberIndexAtTile(tx, ty);
             ChamberKind? kind = chamberIndex >= 0 ? _region.Chambers[chamberIndex].Kind : (ChamberKind?)null;
             bool cistern = kind == ChamberKind.Cistern;

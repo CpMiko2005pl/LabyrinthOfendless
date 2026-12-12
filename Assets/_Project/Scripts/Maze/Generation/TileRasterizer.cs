@@ -17,6 +17,9 @@ namespace LabyrinthOfEndless.Maze.Generation
         /// <summary>Sky openness of the floor under a gateway: the same in both regions that share it.</summary>
         public const float GateOpenness = 0.1f;
 
+        /// <summary>Sky openness of the floor of a hideout and its doorway, under the roof.</summary>
+        public const float HideoutOpenness = 0.12f;
+
         // Eight directions around a floor tile, unit length.
         private static readonly float[] s_rayX = { 1f, 0.70710678f, 0f, -0.70710678f, -1f, -0.70710678f, 0f, 0.70710678f };
         private static readonly float[] s_rayZ = { 0f, 0.70710678f, 1f, 0.70710678f, 0f, -0.70710678f, -1f, -0.70710678f };
@@ -122,6 +125,29 @@ namespace LabyrinthOfEndless.Maze.Generation
             draft.WallHeight = heights;
         }
 
+        // The room of a hideout (a cell tile) or its doorway (the edge tile toward the open side).
+        private static bool IsHideoutTile(RegionDraft draft, bool[] hideout, int tx, int ty)
+        {
+            bool oddX = (tx & 1) == 1;
+            bool oddY = (ty & 1) == 1;
+            if (oddX && oddY)
+            {
+                return hideout[draft.NodeIndex(tx >> 1, ty >> 1)];
+            }
+
+            if (oddX == oddY)
+            {
+                return false;
+            }
+
+            int ax = oddX ? tx >> 1 : (tx >> 1) - 1;
+            int ay = oddX ? (ty >> 1) - 1 : ty >> 1;
+            int bx = tx >> 1;
+            int by = ty >> 1;
+            return (draft.InBounds(ax, ay) && hideout[draft.NodeIndex(ax, ay)])
+                || (draft.InBounds(bx, by) && hideout[draft.NodeIndex(bx, by)]);
+        }
+
         // For every floor tile, look in eight directions for the nearest wall. A wall of
         // height h at distance d hides the sky up to the angle atan(h / d); the visible share
         // of a cosine-weighted sky in that direction is d^2 / (d^2 + h^2).
@@ -149,6 +175,16 @@ namespace LabyrinthOfEndless.Maze.Generation
 
             int steps = Mathf.CeilToInt(settings.SkyOpennessRange / OpennessStep);
 
+            bool[] hideout = null;
+            if (draft.Hideouts.Count > 0)
+            {
+                hideout = new bool[draft.NodeCount];
+                foreach (Vector2Int node in draft.Hideouts)
+                {
+                    hideout[draft.NodeIndex(node.x, node.y)] = true;
+                }
+            }
+
             for (int ty = 0; ty < tilesY; ty++)
             {
                 for (int tx = 0; tx < tilesX; tx++)
@@ -163,6 +199,13 @@ namespace LabyrinthOfEndless.Maze.Generation
                     if (tx == 0 || ty == 0 || tx == tilesX - 1 || ty == tilesY - 1)
                     {
                         openness[index] = GateOpenness;
+                        continue;
+                    }
+
+                    // A hideout is roofed: its room and doorway see no sky.
+                    if (hideout != null && IsHideoutTile(draft, hideout, tx, ty))
+                    {
+                        openness[index] = HideoutOpenness;
                         continue;
                     }
 

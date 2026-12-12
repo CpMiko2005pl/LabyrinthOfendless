@@ -98,14 +98,21 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             for (int i = 0; i < positions.Length; i++)
             {
-                Assert.That(normals[i].y, Is.GreaterThanOrEqualTo(0f), "no face looks down");
+                // Only the ceiling of a hideout and the head of its doorway look down.
+                bool hideoutUnderside = Mathf.Abs(positions[i].y - FragmentMeshBuilder.HideoutRoofHeight) < Tolerance
+                    || Mathf.Abs(positions[i].y - FragmentMeshBuilder.HideoutDoorHeight) < Tolerance;
+                if (!hideoutUnderside)
+                {
+                    Assert.That(normals[i].y, Is.GreaterThanOrEqualTo(0f), "no face looks down");
+                }
+
                 Assert.That(positions[i].y, Is.InRange(0f, _region.Settings.BoundaryWallHeight + Tolerance));
                 if (normals[i].y > 0.5f)
                 {
                     Assert.That(colors[i].r, Is.EqualTo(255), "wall tops are fully open to the sky");
                     Assert.That(colors[i].a, Is.Zero, "wall tops lie at depth zero below the top");
                 }
-                else
+                else if (normals[i].y > -0.5f)
                 {
                     Assert.That(uvs[i].y, Is.EqualTo(positions[i].y).Within(Tolerance), "uv0.y of a side face is the height");
                 }
@@ -126,7 +133,15 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 }
 
                 Vector3 inside = (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3f + origin - normal * 0.5f;
-                float wallHeight = _region.GetWallHeight(MazeMetrics.WorldToTile(inside.x), MazeMetrics.WorldToTile(inside.z));
+                int insideX = MazeMetrics.WorldToTile(inside.x);
+                int insideY = MazeMetrics.WorldToTile(inside.z);
+                if (_region.IsHideoutRoomTile(insideX, insideY) || _region.IsHideoutDoorTile(insideX, insideY))
+                {
+                    // The ceiling and the doorway of a hideout stand on floor (HideoutTests).
+                    continue;
+                }
+
+                float wallHeight = _region.GetWallHeight(insideX, insideY);
                 Assert.That(wallHeight, Is.GreaterThan(0f), "a side face has its wall behind it");
 
                 for (int corner = 0; corner < 3; corner++)

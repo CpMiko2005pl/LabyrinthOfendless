@@ -17,10 +17,68 @@ namespace LabyrinthOfEndless.Maze.Generation
         private const int LootSalt = 0x4C4F4F54;
         private const int JitterSalt = 0x454E454D;
 
+        // Hideouts: a few per region, a fair walk from the start and from each other.
+        private const int HideoutSalt = 0x48494445;
+        private const int MaxHideouts = 4;
+        private const float HideoutSpacing = 110f;
+        private const float HideoutMinStartDistance = 40f;
+
         public static void Plan(RegionDraft draft)
         {
             PlanEnemies(draft);
+            PlanHideouts(draft);
             PlanLoot(draft);
+        }
+
+        // Hideouts are dead ends that no enemy starts in, picked in a seeded order, each at
+        // least HideoutSpacing from the others; the edge to the one open neighbour becomes
+        // the doorway, so every hideout has exactly one door.
+        private static void PlanHideouts(RegionDraft draft)
+        {
+            draft.Hideouts.Clear();
+            int seed = MazeHash.Combine(draft.Seed, HideoutSalt);
+            int minSteps = Mathf.CeilToInt(HideoutMinStartDistance / MazeMetrics.NodePitch);
+            var candidates = new List<Vector2Int>(draft.DeadEnds.Count);
+            foreach (Vector2Int node in draft.DeadEnds)
+            {
+                int index = draft.NodeIndex(node.x, node.y);
+                if (draft.EnemySpawnNodes.Contains(node) || node == draft.StartNode || draft.PathSteps[index] < minSteps)
+                {
+                    continue;
+                }
+
+                candidates.Add(node);
+            }
+
+            candidates.Sort((a, b) =>
+            {
+                int order = MazeHash.Value01(seed, a.x, a.y).CompareTo(MazeHash.Value01(seed, b.x, b.y));
+                return order != 0 ? order : (a.y * draft.NodesX + a.x).CompareTo(b.y * draft.NodesX + b.x);
+            });
+
+            float spacing = HideoutSpacing / MazeMetrics.NodePitch;
+            foreach (Vector2Int node in candidates)
+            {
+                if (draft.Hideouts.Count >= MaxHideouts)
+                {
+                    break;
+                }
+
+                bool clear = true;
+                foreach (Vector2Int taken in draft.Hideouts)
+                {
+                    if ((taken - node).sqrMagnitude < spacing * spacing)
+                    {
+                        clear = false;
+                        break;
+                    }
+                }
+
+                if (clear)
+                {
+                    draft.Hideouts.Add(node);
+                }
+            }
         }
 
         private static void PlanEnemies(RegionDraft draft)
@@ -186,7 +244,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             for (int i = 0; i < draft.DeadEnds.Count; i++)
             {
                 Vector2Int node = draft.DeadEnds[i];
-                if (draft.EnemySpawnNodes.Contains(node))
+                if (draft.EnemySpawnNodes.Contains(node) || draft.Hideouts.Contains(node))
                 {
                     continue;
                 }

@@ -89,6 +89,20 @@ namespace LabyrinthOfEndless.Maze.Building
         private const float KeystoneRise = 0.2f;
         private const float ImpostHeight = 0.35f;
         private const float ImpostDepth = 0.2f;
+        // Hideouts (see AddHideoutDoorway), metres.
+        public const float HideoutDoorWidth = 1.3f;
+        public const float HideoutDoorHeight = 2.4f;
+        public const float HideoutRoofHeight = 3.1f;
+
+        // How far the infill of a doorway is set back from each face of the wall, so the
+        // passage through it is this much shorter than the wall is thick.
+        public const float HideoutDoorRecess = 0.04f;
+        public const float HideoutDoorDepth = MazeMetrics.WallThickness - 2f * HideoutDoorRecess;
+        private const float HideoutRoofThickness = 0.35f;
+        private const float HideoutRoofOverlap = 0.15f;
+        private const float HideoutInfillOverlap = 0.1f;
+        private const float HideoutInfillStep = 0.5f;
+
         private const int ArchFlat = 0;
         private const int ArchIntrados = 1;
         private const int ArchExtrados = 2;
@@ -147,6 +161,13 @@ namespace LabyrinthOfEndless.Maze.Building
         private float _gateTop;
         private byte _gateTint;
         private Vector3 _gateOrigin;
+
+        // The doorway of a hideout being built (see AddHideoutDoorway).
+        private readonly float[] _doorLevels = new float[16];
+        private bool _doorAlongX;
+        private float _doorTop;
+        private byte _doorTint;
+        private Vector3 _doorOrigin;
 
         public FragmentMeshBuilder(RegionData region)
         {
@@ -215,6 +236,15 @@ namespace LabyrinthOfEndless.Maze.Building
                 {
                     if (!_region.IsWallTile(tx, ty))
                     {
+                        if (_region.IsHideoutRoomTile(tx, ty))
+                        {
+                            AddHideoutRoof(tx, ty, origin);
+                        }
+                        else if (_region.HideoutOfDoorTile(tx, ty, out Vector2Int hideout))
+                        {
+                            AddHideoutDoorway(tx, ty, hideout, origin);
+                        }
+
                         continue;
                     }
 
@@ -415,6 +445,147 @@ namespace LabyrinthOfEndless.Maze.Building
             {
                 AddStripBox(a0, a1, 0f, inner, frameTop, wallTop, alongX, FaceSouth | FaceNorth | FaceTop, wallTop, 1f, tint, origin);
             }
+        }
+
+        // ---- Hideouts ----
+
+        // The edge tile in front of a hideout, walled up around a doorway. The infill is set a
+        // little back from both faces of the wall and runs a little into the pillars at its
+        // ends, and its top stays a step below the lower of them, so it shares no edge with
+        // the walls or the ground and leaves no T-junction. Its two faces are one row of
+        // quads each, broken at the same levels as the reveals and the soffit of the opening.
+        // The door leaf itself is gameplay's (IWorld.Hideouts).
+        private void AddHideoutDoorway(int tx, int ty, Vector2Int hideout, Vector3 origin)
+        {
+            // Odd x: the tile lies between two nodes along y and runs along x; else the reverse.
+            bool alongX = (tx & 1) == 1;
+            float a0 = MazeMetrics.TileMin(alongX ? tx : ty) - HideoutInfillOverlap;
+            float a1 = MazeMetrics.TileMax(alongX ? tx : ty) + HideoutInfillOverlap;
+            float c0 = MazeMetrics.TileMin(alongX ? ty : tx) + HideoutDoorRecess;
+            float c1 = MazeMetrics.TileMax(alongX ? ty : tx) - HideoutDoorRecess;
+            float middle = MazeMetrics.TileCenter(alongX ? tx : ty);
+            float o0 = middle - HideoutDoorWidth * 0.5f;
+            float o1 = middle + HideoutDoorWidth * 0.5f;
+            const float door = HideoutDoorHeight;
+
+            float left = alongX ? _region.GetWallHeight(tx - 1, ty) : _region.GetWallHeight(tx, ty - 1);
+            float right = alongX ? _region.GetWallHeight(tx + 1, ty) : _region.GetWallHeight(tx, ty + 1);
+            float top = Mathf.Max(Mathf.Min(left, right) - HideoutInfillStep, HideoutRoofHeight + HideoutRoofThickness + 0.5f);
+
+            // The room lies on the side of smaller c when the hideout is the first of the two nodes.
+            bool roomFirst = alongX ? hideout.y == (ty >> 1) - 1 : hideout.x == (tx >> 1) - 1;
+            Vector2Int front = MazeDirections.Step(hideout, _region.GetHideoutDoor(hideout.x, hideout.y));
+            float outsideOpenness = _region.GetSkyOpenness(MazeMetrics.NodeToTile(front.x), MazeMetrics.NodeToTile(front.y));
+            float dark = TileRasterizer.HideoutOpenness;
+            byte tint = Tint(tx, ty);
+
+            _doorAlongX = alongX;
+            _doorTint = tint;
+            _doorOrigin = origin;
+            _doorTop = top;
+
+            // Every 2 m, the head of the opening and the top: all the faces break at these.
+            _doorLevels[0] = 0f;
+            _doorLevels[1] = top;
+            int count = 2;
+            for (float level = MaxQuadSize; level < top - LevelEpsilon; level += MaxQuadSize)
+            {
+                count = InsertLevel(_doorLevels, count, level);
+            }
+
+            count = InsertLevel(_doorLevels, count, door);
+
+            Vector3 across = alongX ? Vector3.forward : Vector3.right;
+            Vector3 along = alongX ? Vector3.right : Vector3.forward;
+            float outsideC = roomFirst ? c1 : c0;
+            float insideC = roomFirst ? c0 : c1;
+            Vector3 outward = roomFirst ? across : -across;
+
+            for (int i = 0; i + 1 < count; i++)
+            {
+                float y0 = _doorLevels[i];
+                float y1 = _doorLevels[i + 1];
+                bool aboveDoor = y0 >= door - LevelEpsilon;
+
+                // Both faces of the infill, beside the opening and, above its head, over it.
+                AddDoorwayStrip(a0, o0, outsideC, y0, y1, outward, outsideOpenness);
+                AddDoorwayStrip(o1, a1, outsideC, y0, y1, outward, outsideOpenness);
+                AddDoorwayStrip(a0, o0, insideC, y0, y1, -outward, dark);
+                AddDoorwayStrip(o1, a1, insideC, y0, y1, -outward, dark);
+                if (aboveDoor)
+                {
+                    AddDoorwayStrip(o0, o1, outsideC, y0, y1, outward, outsideOpenness);
+                    AddDoorwayStrip(o0, o1, insideC, y0, y1, -outward, dark);
+                }
+                else
+                {
+                    // The reveals: the sides of the opening.
+                    AddDoorwayReveal(o0, c0, c1, y0, y1, along, dark);
+                    AddDoorwayReveal(o1, c0, c1, y0, y1, -along, dark);
+                }
+            }
+
+            // The soffit under the head and the top, split where the faces break.
+            AddDoorwayCap(o0, o1, c0, c1, door, false, dark);
+            AddDoorwayCap(a0, o0, c0, c1, top, true, 1f);
+            AddDoorwayCap(o0, o1, c0, c1, top, true, 1f);
+            AddDoorwayCap(o1, a1, c0, c1, top, true, 1f);
+        }
+
+        private Vector3 DoorPoint(float a, float y, float c)
+        {
+            return _doorAlongX ? new Vector3(a, y, c) : new Vector3(c, y, a);
+        }
+
+        // One quad of a face of the infill, in the plane at `c`, looking along `normal`.
+        private void AddDoorwayStrip(float aFrom, float aTo, float c, float y0, float y1, Vector3 normal, float baseOpenness)
+        {
+            AddVerticalQuad(DoorPoint(aFrom, y0, c), DoorPoint(aTo, y0, c), y1 - y0, normal, baseOpenness);
+        }
+
+        // One quad of a side of the opening, in the plane at `a`, looking along `normal`.
+        private void AddDoorwayReveal(float a, float c0, float c1, float y0, float y1, Vector3 normal, float baseOpenness)
+        {
+            AddVerticalQuad(DoorPoint(a, y0, c0), DoorPoint(a, y0, c1), y1 - y0, normal, baseOpenness);
+        }
+
+        // A vertical quad standing on the segment from p to q.
+        private void AddVerticalQuad(Vector3 p, Vector3 q, float height, Vector3 normal, float baseOpenness)
+        {
+            Vector3 right = Vector3.Cross(normal, Vector3.up);
+            if (Vector3.Dot(q - p, right) < 0f)
+            {
+                (p, q) = (q, p);
+            }
+
+            AddFace(p, right, Vector3.Distance(p, q), Vector3.up, height, normal, _doorTop, baseOpenness, _doorTint, _doorOrigin);
+        }
+
+        // A horizontal quad over a × c at height y, looking up or down.
+        private void AddDoorwayCap(float a0, float a1, float c0, float c1, float y, bool up, float baseOpenness)
+        {
+            Vector3 min = DoorPoint(a0, y, c0);
+            Vector3 max = DoorPoint(a1, y, c1);
+            float width = max.x - min.x;
+            float depth = max.z - min.z;
+            if (up)
+            {
+                AddFace(min, Vector3.right, width, Vector3.forward, depth, Vector3.up, _doorTop, baseOpenness, _doorTint, _doorOrigin);
+            }
+            else
+            {
+                AddFace(new Vector3(min.x, y, max.z), Vector3.right, width, Vector3.back, depth, Vector3.down, _doorTop, baseOpenness, _doorTint, _doorOrigin);
+            }
+        }
+
+        // A stone slab over the room of a hideout. It runs a little into the walls around it
+        // and into the infill of the doorway, so it shares no edge with them.
+        private void AddHideoutRoof(int tx, int ty, Vector3 origin)
+        {
+            const float overlap = HideoutRoofOverlap;
+            var min = new Vector3(MazeMetrics.TileMin(tx) - overlap, HideoutRoofHeight, MazeMetrics.TileMin(ty) - overlap);
+            var max = new Vector3(MazeMetrics.TileMax(tx) + overlap, HideoutRoofHeight + HideoutRoofThickness, MazeMetrics.TileMax(ty) + overlap);
+            AddBox(min, max, FaceTop | FaceBottom, max.y, TileRasterizer.HideoutOpenness, Tint(tx, ty), origin);
         }
 
         // ---- The arch of a gatehouse ----

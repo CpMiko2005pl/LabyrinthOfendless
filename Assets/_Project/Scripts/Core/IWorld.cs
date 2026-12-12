@@ -41,6 +41,12 @@ namespace LabyrinthOfEndless.Core
         /// <summary>Dead ends meant to hold loot, in the loaded part of the world, nearest to the player first.</summary>
         IReadOnlyList<WorldSpot> LootSpots { get; }
 
+        /// <summary>
+        /// Hideouts in the loaded part of the world, nearest to the player first (as of the last
+        /// <see cref="WorldEvents.AreaChanged"/>): a few per region, at least about 110 m apart.
+        /// </summary>
+        IReadOnlyList<WorldHideout> Hideouts { get; }
+
         /// <summary>Coordinates of the region the player is in; (0, 0) is where they woke, +Y is toward the Beacon.</summary>
         Vector2Int PlayerRegion { get; }
 

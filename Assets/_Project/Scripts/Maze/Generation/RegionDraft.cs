@@ -47,6 +47,7 @@ namespace LabyrinthOfEndless.Maze.Generation
         public List<Vector2Int> DeadEnds = new List<Vector2Int>();
         public List<Vector2Int> EnemySpawnNodes = new List<Vector2Int>();
         public List<Vector2Int> LootNodes = new List<Vector2Int>();
+        public List<Vector2Int> Hideouts = new List<Vector2Int>();
 
         public bool[] Floor;
         public float[] WallHeight;

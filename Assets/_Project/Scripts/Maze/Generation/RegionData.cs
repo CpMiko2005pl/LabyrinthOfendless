@@ -24,6 +24,7 @@ namespace LabyrinthOfEndless.Maze.Generation
     {
         private const byte DeadEndFlag = 1;
         private const byte MainRouteFlag = 2;
+        private const byte HideoutFlag = 4;
 
         private readonly byte[] _openMask;
         private readonly short[] _chamberIndex;
@@ -70,11 +71,17 @@ namespace LabyrinthOfEndless.Maze.Generation
                 _nodeFlags[i] = flags;
             }
 
+            foreach (Vector2Int node in draft.Hideouts)
+            {
+                _nodeFlags[node.y * NodesX + node.x] |= HideoutFlag;
+            }
+
             Chambers = Array.AsReadOnly(draft.Chambers.ToArray());
             MainRoute = Array.AsReadOnly(draft.MainRoute.ToArray());
             DeadEnds = Array.AsReadOnly(draft.DeadEnds.ToArray());
             EnemySpawnNodes = Array.AsReadOnly(draft.EnemySpawnNodes.ToArray());
             LootNodes = Array.AsReadOnly(draft.LootNodes.ToArray());
+            Hideouts = Array.AsReadOnly(draft.Hideouts.ToArray());
 
             StartNode = draft.StartNode;
             StartFacing = draft.StartFacing;
@@ -237,6 +244,74 @@ namespace LabyrinthOfEndless.Maze.Generation
 
         /// <summary>Dead ends that hold loot. Data only for now.</summary>
         public IReadOnlyList<Vector2Int> LootNodes { get; }
+
+        /// <summary>
+        /// Dead ends built as hideouts: a roofed room whose only way out, the edge toward its
+        /// one open neighbour, is walled up to a doorway (<see cref="GetHideoutDoor"/>).
+        /// </summary>
+        public IReadOnlyList<Vector2Int> Hideouts { get; }
+
+        public bool IsHideout(int x, int y)
+        {
+            return ContainsNode(x, y) && (_nodeFlags[y * NodesX + x] & HideoutFlag) != 0;
+        }
+
+        /// <summary>The side of a hideout node its doorway is on: its only open edge.</summary>
+        public MazeDirection GetHideoutDoor(int x, int y)
+        {
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                if (IsOpen(x, y, (MazeDirection)side))
+                {
+                    return (MazeDirection)side;
+                }
+            }
+
+            return MazeDirection.North;
+        }
+
+        /// <summary>True for the floor tile of a hideout room (not its doorway).</summary>
+        public bool IsHideoutRoomTile(int tileX, int tileY)
+        {
+            return (tileX & 1) == 1 && (tileY & 1) == 1 && IsHideout(tileX >> 1, tileY >> 1);
+        }
+
+        /// <summary>True for the edge tile between a hideout and its neighbour, where the doorway is.</summary>
+        public bool IsHideoutDoorTile(int tileX, int tileY)
+        {
+            return HideoutOfDoorTile(tileX, tileY, out _);
+        }
+
+        /// <summary>The hideout node whose doorway is in an edge tile, if any.</summary>
+        public bool HideoutOfDoorTile(int tileX, int tileY, out Vector2Int hideout)
+        {
+            hideout = default;
+            bool oddX = (tileX & 1) == 1;
+            bool oddY = (tileY & 1) == 1;
+            if (oddX == oddY)
+            {
+                return false;
+            }
+
+            // An edge tile lies between two nodes, along x (odd x, even y) or along y.
+            int ax = oddX ? tileX >> 1 : (tileX >> 1) - 1;
+            int ay = oddX ? (tileY >> 1) - 1 : tileY >> 1;
+            int bx = tileX >> 1;
+            int by = tileY >> 1;
+            if (IsHideout(ax, ay) && IsOpen(ax, ay, oddX ? MazeDirection.North : MazeDirection.East))
+            {
+                hideout = new Vector2Int(ax, ay);
+                return true;
+            }
+
+            if (IsHideout(bx, by) && IsOpen(bx, by, oddX ? MazeDirection.South : MazeDirection.West))
+            {
+                hideout = new Vector2Int(bx, by);
+                return true;
+            }
+
+            return false;
+        }
 
         /// <summary>Hash of the whole content; equal regions have equal checksums.</summary>
         public ulong Checksum { get; }
@@ -507,7 +582,8 @@ namespace LabyrinthOfEndless.Maze.Generation
                 && ListsEqual(MainRoute, other.MainRoute)
                 && ListsEqual(DeadEnds, other.DeadEnds)
                 && ListsEqual(EnemySpawnNodes, other.EnemySpawnNodes)
-                && ListsEqual(LootNodes, other.LootNodes);
+                && ListsEqual(LootNodes, other.LootNodes)
+                && ListsEqual(Hideouts, other.Hideouts);
         }
 
         private static bool ArraysEqual<T>(T[] a, T[] b) where T : struct, IEquatable<T>
@@ -570,6 +646,7 @@ namespace LabyrinthOfEndless.Maze.Generation
             hash = MixList(hash, DeadEnds);
             hash = MixList(hash, EnemySpawnNodes);
             hash = MixList(hash, LootNodes);
+            hash = MixList(hash, Hideouts);
 
             for (int i = 0; i < Chambers.Count; i++)
             {

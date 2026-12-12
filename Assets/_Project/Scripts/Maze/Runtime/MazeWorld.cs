@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Building;
 using LabyrinthOfEndless.Maze.Decoration;
 using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
@@ -54,6 +55,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private readonly List<Vector3> _enemySpawnPoints = new List<Vector3>(64);
         private readonly List<WorldSpot> _enemySpots = new List<WorldSpot>(64);
         private readonly List<WorldSpot> _lootSpots = new List<WorldSpot>(64);
+        private readonly List<WorldHideout> _hideouts = new List<WorldHideout>(32);
         private readonly List<float> _spotDistances = new List<float>(64);
         private MazeMaterialSet _materials;
         private WorldStreamer _streamer;
@@ -136,6 +138,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
         public IReadOnlyList<WorldSpot> EnemySpots => _enemySpots;
 
         public IReadOnlyList<WorldSpot> LootSpots => _lootSpots;
+
+        public IReadOnlyList<WorldHideout> Hideouts => _hideouts;
 
         /// <summary>
         /// The object the world is streamed around. Null (the default) means the main camera;
@@ -563,6 +567,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _lastPlannedPosition += offset;
             ShiftSpots(_enemySpots, offset);
             ShiftSpots(_lootSpots, offset);
+            for (int i = 0; i < _hideouts.Count; i++)
+            {
+                _hideouts[i] = _hideouts[i].Shifted(offset);
+            }
             for (int i = 0; i < _enemySpawnPoints.Count; i++)
             {
                 _enemySpawnPoints[i] += offset;
@@ -648,6 +656,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         {
             _enemySpots.Clear();
             _lootSpots.Clear();
+            _hideouts.Clear();
             _enemySpawnPoints.Clear();
 
             foreach (RegionBundle bundle in _streamer.Bundles)
@@ -689,13 +698,52 @@ namespace LabyrinthOfEndless.Maze.Runtime
                         _lootSpots.Add(new WorldSpot(SpotId(region, 1, node), region.Coordinates, region.RegionToWorld(region.GetNodeCenter(node))));
                     }
                 }
+
+                IReadOnlyList<Vector2Int> hideouts = region.Hideouts;
+                for (int i = 0; i < hideouts.Count; i++)
+                {
+                    Vector2Int node = hideouts[i];
+                    if (IsNodeLoaded(region, node))
+                    {
+                        _hideouts.Add(MakeHideout(region, node));
+                    }
+                }
             }
 
             SortByDistance(_enemySpots);
             SortByDistance(_lootSpots);
+            SortHideoutsByDistance();
             for (int i = 0; i < _enemySpots.Count; i++)
             {
                 _enemySpawnPoints.Add(_enemySpots[i].Position);
+            }
+        }
+
+        private static WorldHideout MakeHideout(RegionData region, Vector2Int node)
+        {
+            MazeDirection side = region.GetHideoutDoor(node.x, node.y);
+            Vector3 outward = MazeDirections.ToVector3(side);
+            Vector3 room = region.GetNodeCenter(node);
+            Vector3 door = room + outward * ((MazeMetrics.CellSize + MazeMetrics.WallThickness) * 0.5f);
+            var spot = new WorldSpot(SpotId(region, 2, node), region.Coordinates, region.RegionToWorld(room));
+            return new WorldHideout(spot, region.RegionToWorld(door), outward, FragmentMeshBuilder.HideoutDoorWidth,
+                FragmentMeshBuilder.HideoutDoorHeight, FragmentMeshBuilder.HideoutDoorDepth);
+        }
+
+        private void SortHideoutsByDistance()
+        {
+            for (int i = 1; i < _hideouts.Count; i++)
+            {
+                WorldHideout item = _hideouts[i];
+                float distance = (item.Spot.Position - _viewerPosition).sqrMagnitude;
+                int j = i - 1;
+                while (j >= 0 && (_hideouts[j].Spot.Position - _viewerPosition).sqrMagnitude > distance)
+                {
+                    _hideouts[j + 1] = _hideouts[j];
+                    j--;
+                }
+
+                _hideouts[j + 1] = item;
             }
         }
 
