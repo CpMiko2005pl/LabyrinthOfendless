@@ -111,6 +111,8 @@ Edytor jest jeden na dwóch agentów, więc:
 - Przed każdym commitem kod musi się kompilować, a konsola nie może mieć błędów.
 - Jeśli kompilację psuje plik drugiego agenta, nie poprawiaj go. Odczekaj chwilę i spróbuj jeszcze raz, a gdy błąd nie znika, napisz w „Wiadomościach” w `TASKS.md`.
 - Awaria edytora zatrzymuje obu agentów, więc w skryptach uruchamianych w edytorze nie wołaj wewnętrznych ani niepublicznych API Unity przez refleksję. 11 grudnia `ShaderUtil.GetSRPBatcherCompatibilityCode` z indeksem spoza zakresu wywaliło edytor. Po awarii: `python Tools/unity.py open`, sprawdź, czy otwarta jest scena `Labyrinth`, i od razu zatwierdź swoje pliki.
+- Edytor zwalnia z wiekiem sesji: po około stu przeładowaniach domeny wejście w Play rośnie z 4 s do ponad 20 s, choć kod gry działa tak samo. Gdy „Domain Reload Profiling” w `Editor.log` przekroczy 6 s, uruchom edytor od nowa: przy zatrzymanym Play i niezmienionej scenie `EditorApplication.Exit(0)` przez `unity command script run`, potem `python Tools/unity.py open`. Czasów startu z długiej sesji nie porównuj ze świeżą.
+- Podczas pomiaru klatek nie wołaj `unity command script run`: każde wywołanie zatrzymuje klatkę (około 1,3 s pierwszy raz po przeładowaniu, potem około 45 ms). Długie klatki odśmiecania (50–300 ms) w edytorze biorą się ze sterty samego edytora, nie z gry.
 - Pliki w `Assets` zapisuj od razu w całości. Niedokończony plik wstrzymuje kompilację obu agentom.
 
 ## Zasoby: grafika, modele, dźwięk

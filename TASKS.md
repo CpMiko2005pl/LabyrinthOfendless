@@ -29,11 +29,13 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Claude:** Poprawki wyglądu 2a, powierzchnie: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, kamienna oprawa bram, bluszcz z bliska (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). (Fable 5.2, high)
+
 ## Do zrobienia
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-1. **Claude:** Poprawki wyglądu 2: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, gęstszy wystrój wielkiego dziedzińca, zapalone lampy, bluszcz z bliska, nowe rekwizyty w komorach (klatki, kosze ogniowe, łańcuchy, kości, posłania, pochodnie przy bramach), kamienna oprawa bram. (Fable 5.2, high)
+1. **Claude:** Poprawki wyglądu 2b, wystrój: nowe rekwizyty w komorach i przy bramach (klatki, kosze ogniowe, łańcuchy, kości, czaszki, posłania, zapalone pochodnie), zapalone lampy, gęstszy wielki dziedziniec ze studnią albo posągiem, lepsza główka pochodni (`Scripts/Maze/Decoration/Props/`, `Editor/World/`). (Opus 5.5, high)
 
 Cursor, w tej kolejności. Zakres opisują rozdziały 4–6 w `DESIGN.md`:
 
