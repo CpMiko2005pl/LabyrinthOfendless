@@ -33,6 +33,30 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
             finally { Object.DestroyImmediate(go); }
         }
 
+        [TestCase(SupplyKind.Ammo)]
+        [TestCase(SupplyKind.Bandage)]
+        [TestCase(SupplyKind.Battery)]
+        public void ModelRestsOnSurfaceInsideInteractionVolume(SupplyKind kind)
+        {
+            var go = new GameObject();
+            try
+            {
+                var pickup = Pickup.Create(go.transform, kind);
+                var trigger = pickup.GetComponent<BoxCollider>();
+                var bounds = new Bounds(trigger.center, trigger.size + Vector3.one * .001f);
+                var renderers = pickup.GetComponentsInChildren<Renderer>();
+                Assert.IsNotEmpty(renderers);
+                var model = renderers[0].bounds;
+                foreach (var renderer in renderers) model.Encapsulate(renderer.bounds);
+                Assert.That(model.min.y, Is.EqualTo(0).Within(.001f));
+                Assert.IsTrue(bounds.Contains(model.min) && bounds.Contains(model.max));
+                Assert.IsTrue(trigger.isTrigger);
+                foreach (var collider in pickup.GetComponentsInChildren<Collider>())
+                    Assert.IsTrue(collider == trigger || !collider.enabled);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void StackIdentitySurvivesOriginShift()
         {

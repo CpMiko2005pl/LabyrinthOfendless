@@ -13,7 +13,7 @@ namespace LabyrinthOfEndless.Items
         private readonly HashSet<Key> _taken = new();
         private readonly HashSet<Key> _wanted = new();
         private readonly List<Key> _removed = new();
-        private readonly Stack<Pickup> _pool = new();
+        private readonly Stack<Pickup>[] _pools = { new(), new(), new() };
         private bool _dirty = true;
         private float _retry;
 
@@ -95,8 +95,10 @@ namespace LabyrinthOfEndless.Items
                 uint hash = (uint)(key.Item2 ^ (key.Item2 >> 32) ^ seed);
                 hash = unchecked((hash ^ (hash >> 16)) * 0x9E3779B9u);
                 var kind = (SupplyKind)((hash >> 16) % 3);
-                item = _pool.Count > 0 ? _pool.Pop() : Pickup.Create(transform);
-                item.Configure(key, kind);
+                var pool = _pools[(int)kind];
+                item = pool.Count > 0 ? pool.Pop() : Pickup.Create(transform, kind);
+                item.Key = key;
+                item.transform.rotation = Quaternion.Euler(0, hash % 180, 0);
                 _active.Add(key, item);
             }
             item.transform.position = position;
@@ -114,7 +116,7 @@ namespace LabyrinthOfEndless.Items
             var item = _active[key];
             _active.Remove(key);
             item.gameObject.SetActive(false);
-            _pool.Push(item);
+            _pools[(int)item.Kind].Push(item);
         }
     }
 }
