@@ -41,6 +41,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude6:** przegląd 12-12b, punkty 4 (księga wymian w zapisie, wersja 5) i 3 (Łowiec porzuca zablokowany trop krwi). Pliki: `Trade/TraderField.cs`, `Trade/TradeLedger.cs`, `Save/`, `Enemies/BloodTrailScent.cs`, `Enemies/EnemyBrain.cs`.
 - **gpt1:** Pakiet O v2, stroje i skora ludzi. N czeka na okno generowania.
 
 - **Pakiet N (gpt1): modele obraz → 3D, seria 2.** Folder: `Models/Props/Generated/`. W tej kolejności: postać Onego (wysoka, zakryta, ok. 2,6 m, do pakietu K), trzy kawałki gruzu z rozbitego muru (ciosy z odłupanymi narożami, 0,4–1,2 m), leżący szkielet i siedzące szczątki oparte o mur (do scenek), lepsza czaszka i kość udowa (obecne ze skryptu są zbyt gładkie), maszkaron nad bramę, sarkofag, kapliczka Wyznawców, siedzący kruk. Każdy do 20 tys. trójkątów, PBR 1K, wpis w `ASSETS.md`, zrzut. Rozstawia Claude. **Postać Onego jest najpilniejsza** (pakiet K już działa na posągu, który z bliska wygląda jak rzeźba): jedna bryła ok. 2,6 m, wąska (ok. 0,7 m w barkach), bez cokołu i bez niczego w rękach, ręce pod tkaniną; ciężka mokra zasłona do ziemi, zakryta twarz, głowa lekko pochylona do przodu, sylwetka trochę za wysoka i za wąska jak na człowieka; tkanina, nie kamień: matowa, prawie czarna, kilka mokrych fałd, bez rzeźbionych ozdób; bez szkieletu. Podmiana to `OnoFigureBuilder.SourceModel` i menu `Tools/Labyrinth/Ono/Build Figure`.
