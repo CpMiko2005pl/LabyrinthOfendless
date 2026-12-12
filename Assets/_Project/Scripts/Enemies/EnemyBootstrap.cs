@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace LabyrinthOfEndless.Enemies
 {
-    /// <summary>
-    /// Places enemies on the world's spawn points whenever a world becomes ready in the Labyrinth
-    /// scene, spread from the nearest point to the farthest, and removes them when it is torn down.
-    /// </summary>
     public static class EnemyBootstrap
     {
         private static EnemyConfig s_defaults;
@@ -15,6 +11,8 @@ namespace LabyrinthOfEndless.Enemies
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
         {
+            WorldEvents.AreaChanged -= Refresh;
+            WorldEvents.AreaChanged += Refresh;
             WorldEvents.Unsubscribe(OnWorldReady);
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.Unloaded -= OnWorldUnloaded;
@@ -78,40 +76,84 @@ namespace LabyrinthOfEndless.Enemies
             }
 
             DespawnAll();
-            EnemyConfig config = LoadConfig();
-            IReadOnlyList<Vector3> points = world.EnemySpawnPoints;
-            var random = new System.Random(world.Seed);
-            List<int> indices = SpreadIndices(config.Count, points.Count);
-            foreach (int index in indices)
+            Refresh();
+        }
+
+        private static readonly List<(long id, EnemyCharacter enemy)> Residents = new();
+        private static readonly LostPopulation Population = new();
+
+        private static void Refresh()
+        {
+            IWorld world = WorldEvents.Current;
+            if (world == null || !GameScenes.IsLabyrinthActive)
             {
-                Quaternion facing = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
-                EnemyCharacter.Spawn(config, points[index], facing, random.Next());
+                return;
             }
 
-            Debug.Log($"[Enemies] Placed {indices.Count} of {config.Count} on {points.Count} spawn points.");
-        }
-
-        private static void OnWorldUnloaded()
-        {
-            DespawnAll();
-        }
-
-        private static void DespawnAll()
-        {
-            for (int i = EnemyCharacter.All.Count - 1; i >= 0; i--)
+            // Nearby spawn spots disappear from the list even while their occupants are fighting.
+            int alive = 0;
+            for (int i = Residents.Count - 1; i >= 0; i--)
             {
-                EnemyCharacter enemy = EnemyCharacter.All[i];
+                var (id, enemy) = Residents[i];
+                if (enemy != null && UnityEngine.AI.NavMesh.SamplePosition(enemy.transform.position,
+                    out _, 1.5f, UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    if (!enemy.IsDead)
+                    {
+                        alive++;
+                    }
+                    continue;
+                }
+
+                Population.Release(id);
+                Residents.RemoveAt(i);
                 if (enemy != null)
                 {
                     Object.Destroy(enemy.gameObject);
                 }
             }
+
+            EnemyConfig config = LoadConfig();
+            int target = LostPopulation.Target(config.Count, world.RegionDepth);
+            for (int i = 0; i < world.EnemySpots.Count && alive < target; i++)
+            {
+                WorldSpot spot = world.EnemySpots[i];
+                if (!Population.TryReserve(spot.Id))
+                {
+                    continue;
+                }
+
+                int seed = world.Seed ^ spot.Id.GetHashCode();
+                var facing = Quaternion.Euler(0f, (uint)seed % 360, 0f);
+                EnemyCharacter enemy = EnemyCharacter.Spawn(config, spot.Position, facing, seed);
+                enemy.Health.Initialize(config.MaxHealth * LostPopulation.Strength(world.RegionDepth));
+                enemy.Health.Died += _ => Population.Kill(spot.Id);
+                Residents.Add((spot.Id, enemy));
+                alive++;
+            }
+        }
+
+        private static void OnWorldUnloaded() => DespawnAll();
+
+        private static void DespawnAll()
+        {
+            foreach (var resident in Residents)
+            {
+                if (resident.enemy != null)
+                {
+                    Object.Destroy(resident.enemy.gameObject);
+                }
+            }
+            Residents.Clear();
+            Population.Clear();
         }
 
         // Statics survive between Play sessions when domain reload is disabled.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            Residents.Clear();
+            Population.Clear();
             s_defaults = null;
         }
     }
