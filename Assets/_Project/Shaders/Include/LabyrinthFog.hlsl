@@ -37,7 +37,8 @@
 //   _LabyrinthFogShape     x: thickness of the fog layer above the camera, m (sky rays only)
 //                          y: strength of the noise in the height fog, 0..1
 //                          z: 1 / size of one noise tile, 1/m
-//                          w: how much darker the fog is looking down at the ground, 0..1
+//                          w: how much darker the fog is over the ground (looking down, and
+//                             the low, near fog), 0..1
 //   _LabyrinthFogOffset    xy: how far the wind has carried the noise, in tiles
 //   _LabyrinthFogColor     rgb: colour of the fog looking away from the light
 //   _LabyrinthFogSunColor  rgb: added looking toward the light, a: tightness of that lobe
@@ -62,23 +63,40 @@ half4 _LabyrinthLightningColor;
 // Sampled with sampler_LinearRepeat, which Core.hlsl declares (GlobalSamplers.hlsl).
 TEXTURE2D(_LabyrinthNoise);
 
-// Colour of the fog seen along a view direction (unit vector from the camera into the scene).
-half3 LabyrinthFogColor(float3 viewDirWS)
+// Colour of the fog seen along a view direction, darkened by `shade` (0..1) where it lies
+// over the ground.
+half3 LabyrinthFogColorShaded(float3 viewDirWS, half shade)
 {
     half toward = saturate(dot(viewDirWS, _LabyrinthFogLightDir.xyz) * 0.5 + 0.5);
     toward = pow(toward, _LabyrinthFogSunColor.a);
     half3 color = _LabyrinthFogColor.rgb + _LabyrinthFogSunColor.rgb * toward;
-
-    // Fog lying over the ground is lit less than the air at the horizon (a land's own
-    // setting, 0 in most): the ground a few metres ahead keeps its contrast, the walls and
-    // the sky meet the horizon in the same colour as before.
-    color *= 1.0 - _LabyrinthFogShape.w * saturate(-viewDirWS.y * 2.5);
+    color *= 1.0 - shade;
 
     // A lightning flash lights the whole fog for an instant, most on the side of the flash,
     // so whatever stands in the fog shows as a dark shape against it.
     half flashToward = saturate(dot(viewDirWS, _LabyrinthLightning.xyz) * 0.5 + 0.5);
     color += _LabyrinthLightningColor.rgb * (_LabyrinthLightning.w * (0.25 + 0.75 * flashToward * flashToward * flashToward));
     return color;
+}
+
+// Colour of the fog seen along a view direction (unit vector from the camera into the scene).
+// Fog lying over the ground is lit less than the air at the horizon (a land's own setting,
+// 0 in most), so looking down it is darker; walls and sky meet the horizon as before.
+half3 LabyrinthFogColor(float3 viewDirWS)
+{
+    return LabyrinthFogColorShaded(viewDirWS, _LabyrinthFogShape.w * saturate(-viewDirWS.y * 2.5));
+}
+
+// Colour of the fog in front of a surface. On top of the darker fog looking down, the first
+// metre and a half over the ground within about 20 m is darker too: a flooded chamber keeps
+// its contrast in the first ten metres, while far away everything still ends in the colour
+// of the horizon (and of the sky behind it).
+half3 LabyrinthFogColorAt(float3 viewDirWS, float3 positionWS)
+{
+    half look = saturate(-viewDirWS.y * 2.5);
+    half low = 1.0 - saturate((positionWS.y - _LabyrinthFogDensity.w) / 1.5);
+    half near = 1.0 - smoothstep(8.0, 24.0, distance(positionWS, _WorldSpaceCameraPos));
+    return LabyrinthFogColorShaded(viewDirWS, _LabyrinthFogShape.w * max(look, low * near * 0.85));
 }
 
 // Optical depth of the height fog along a ray that starts at the camera, climbs rayY metres
@@ -134,7 +152,7 @@ half LabyrinthSkyFogAmount(float3 viewDirWS)
 half3 LabyrinthApplyFog(half3 color, float3 positionWS)
 {
     float3 viewDirWS = normalize(positionWS - _WorldSpaceCameraPos);
-    return lerp(color, LabyrinthFogColor(viewDirWS), LabyrinthFogAmount(positionWS));
+    return lerp(color, LabyrinthFogColorAt(viewDirWS, positionWS), LabyrinthFogAmount(positionWS));
 }
 
 #endif

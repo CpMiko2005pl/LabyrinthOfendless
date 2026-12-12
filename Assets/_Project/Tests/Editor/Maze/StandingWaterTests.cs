@@ -342,6 +342,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             float gatherInOpen = 0f;
             int atWalls = 0;
             int inOpen = 0;
+            int alongX = 0;
+            int alongZ = 0;
+            int noAxis = 0;
             for (int fy = 0; fy < region.FragmentsY; fy++)
             {
                 for (int fx = 0; fx < region.FragmentsX; fx++)
@@ -350,6 +353,25 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     if (surface == null)
                     {
                         continue;
+                    }
+
+                    foreach (Vector4 tangent in surface.tangents)
+                    {
+                        // Along a corridor, or nothing in junctions and chambers.
+                        Assert.That(tangent.y, Is.EqualTo(0f));
+                        if (tangent.x == 1f && tangent.z == 0f)
+                        {
+                            alongX++;
+                        }
+                        else if (tangent.x == 0f && tangent.z == 1f)
+                        {
+                            alongZ++;
+                        }
+                        else
+                        {
+                            Assert.That(tangent.x == 0f && tangent.z == 0f, "tangent " + tangent);
+                            noAxis++;
+                        }
                     }
 
                     foreach (Color32 color in surface.colors32)
@@ -374,6 +396,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(atWalls, Is.GreaterThan(100), "water reaches the foot of the walls");
             Assert.That(inOpen, Is.GreaterThan(100), "and lies in the open");
             Assert.That(gatherAtWalls / atWalls, Is.GreaterThan(gatherInOpen / inOpen + 0.2f), "duckweed and leaves gather along the walls");
+            Assert.That(alongX, Is.GreaterThan(20), "the water knows corridors along x");
+            Assert.That(alongZ, Is.GreaterThan(20), "and along z");
+            Assert.That(noAxis, Is.GreaterThan(20), "and the junctions and chambers");
         }
 
         private static void AssertTileDry(RegionData region, int tx, int ty)

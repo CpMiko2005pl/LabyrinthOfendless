@@ -135,6 +135,7 @@ Shader "Labyrinth/Water"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 tangentOS  : TANGENT;
                 half4 color       : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -145,6 +146,7 @@ Shader "Labyrinth/Water"
                 float3 positionWS : TEXCOORD0;
                 half4 color       : TEXCOORD1;
                 float eyeDepth    : TEXCOORD2;
+                half2 axis        : TEXCOORD3;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -159,6 +161,9 @@ Shader "Labyrinth/Water"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.eyeDepth = -TransformWorldToView(positionWS).z;
                 output.color = input.color;
+                // The marsh water's tangent lies along its corridor (zero in a junction or a
+                // chamber); other meshes give whatever they have, which only matters near walls.
+                output.axis = TransformObjectToWorldDir(input.tangentOS.xyz, false).xz;
                 return output;
             }
 
@@ -255,8 +260,12 @@ Shader "Labyrinth/Water"
                 half3 sky = GlossyEnvironmentReflection(reflectVector, 1.0 - _Smoothness, 1.0) * (_ReflectionStrength * skyShare);
                 half3 skyLight = SampleSH(half3(0.0, 1.0, 0.0));
                 half3 wall = _WallColor.rgb * SampleSH(half3(-reflectVector.x, 0.0, -reflectVector.z)) * skyShare;
+                // A ray along a corridor runs on between its walls into the fog, so only rays
+                // across it meet the walls close by.
+                half2 acrossXZ = reflectVector.xz * rsqrt(max(dot(reflectVector.xz, reflectVector.xz), 1e-4));
+                half along = saturate(abs(dot(acrossXZ, input.axis)));
                 half horizon = saturate(0.6 - openness) * 0.55;
-                horizon = lerp(horizon, 0.85, smoothstep(0.15, 1.0, nearWall) * _WallReflection);
+                horizon = lerp(horizon, 0.85, smoothstep(0.15, 1.0, nearWall) * _WallReflection * (1.0 - 0.85 * along * along));
                 half wallShare = 1.0 - smoothstep(horizon - 0.06, horizon + 0.06, reflectVector.y);
                 half3 reflection = lerp(sky, wall, wallShare);
 

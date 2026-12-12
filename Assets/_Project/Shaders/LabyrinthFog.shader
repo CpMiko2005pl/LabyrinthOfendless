@@ -52,7 +52,7 @@ Shader "Hidden/Labyrinth/Fog"
                 float3 viewDirWS = normalize(positionWS - _WorldSpaceCameraPos);
 
                 half amount = isSky ? 0.0 : LabyrinthFogAmount(positionWS);
-                return half4(LabyrinthFogColor(viewDirWS), amount);
+                return half4(LabyrinthFogColorAt(viewDirWS, positionWS), amount);
             }
             ENDHLSL
         }

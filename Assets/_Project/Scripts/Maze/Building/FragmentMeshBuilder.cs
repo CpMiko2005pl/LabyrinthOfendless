@@ -244,7 +244,8 @@ namespace LabyrinthOfEndless.Maze.Building
         // sunk corner. Where the ground stands above the water, the ground hides it; the water
         // shader fades its edge where it meets the slope of the bank. Vertex colour (as
         // Labyrinth/Water expects): r = sky openness of the ground below, g = nearness of a
-        // wall, b = how much floating debris gathers there (see WaterColor), a = 1.
+        // wall, b = how much floating debris gathers there (see WaterColor), a = 1. The tangent
+        // lies along the corridor (zero in junctions and chambers), see WaterAxis.
         private void FillWater(int fragmentX, int fragmentY, MeshBuffer buffer)
         {
             if (_water == null)
@@ -274,7 +275,7 @@ namespace LabyrinthOfEndless.Maze.Building
                     {
                         int vx = x + (i & 1) * step;
                         int vz = z + (i >> 1) * step;
-                        buffer.AddVertex(new Vector3(vx - origin.x, y, vz - origin.z), Vector3.up, s_tangentX, new Vector2(vx, vz), WaterColor(vx, vz));
+                        buffer.AddVertex(new Vector3(vx - origin.x, y, vz - origin.z), Vector3.up, WaterAxis(vx, vz), new Vector2(vx, vz), WaterColor(vx, vz));
                     }
 
                     buffer.AddGridQuads(first, 1, 1);
@@ -316,6 +317,36 @@ namespace LabyrinthOfEndless.Maze.Building
             }
 
             return new Color32(ToByte(SampleOpenness(x, z)), ToByte(nearWall), ToByte(gather), 255);
+        }
+
+        // The way a corridor runs at a lattice point: (1, 0, 0) along x, (0, 0, 1) along z, zero
+        // in a junction, a bend or a chamber. The water mirrors the walls only across it.
+        private Vector4 WaterAxis(int x, int z)
+        {
+            int nx = MazeMetrics.WorldToNode(x);
+            int ny = MazeMetrics.WorldToNode(z);
+            if (!_region.ContainsNode(nx, ny) || _region.GetChamberIndex(nx, ny) >= 0)
+            {
+                return new Vector4(0f, 0f, 0f, -1f);
+            }
+
+            bool alongX = false, alongZ = false;
+            for (int side = 0; side < MazeDirections.Count; side++)
+            {
+                var direction = (MazeDirection)side;
+                if (_region.IsOpen(nx, ny, direction))
+                {
+                    alongX |= MazeDirections.Dx(direction) != 0;
+                    alongZ |= MazeDirections.Dy(direction) != 0;
+                }
+            }
+
+            if (alongX == alongZ)
+            {
+                return new Vector4(0f, 0f, 0f, -1f);
+            }
+
+            return alongX ? new Vector4(1f, 0f, 0f, -1f) : new Vector4(0f, 0f, 1f, -1f);
         }
 
         // A corridor node with a single way out (not part of a chamber).
