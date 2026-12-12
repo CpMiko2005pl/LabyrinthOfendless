@@ -19,7 +19,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
-- **Claude:** Materiały murów i podłoża: shadery kamienia z mchem i wilgocią, ustawienia wyglądu (`Shaders/`, `Materials/`, `Editor/`). (Fable 5.2, high) Stan na 11 grudnia 22:20: shadery są w repo (commit `6fbf72d`), kompilują się, ale nikt ich nie widział w grze. Zostało: zasady importu tekstur, spakowane maski 1K i tekstura szumu, materiały, `MazeVisualSettings.asset`, menu `Tools/Labyrinth/`, `_LabyrinthWetness` = 0,55 ustawiane z C#, zrzuty i strojenie. Uwaga: shadery oczekują w kanale alfa wierzchołków odległości od szczytu muru (metry / 16) na murach i odstępu od muru na podłożu, a `FragmentMeshBuilder` wciąż zapisuje tam 255 i ma na to test.
 
 ## Do zrobienia
 
@@ -65,3 +64,4 @@ Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 - **Cursor:** Pierwszy przeciwnik (`Scripts/Enemies/`): Zagubiony ze wzrokiem i słuchem, pościg, ciosy, szukanie, 6 sztuk na `EnemySpawnPoints`
 - **Cursor:** Dźwięk w grze (`Scripts/Audio/`): kroki zależne od podłoża, trafienia, wiatr, kruki, pogłos, `CrossfadeLoop` do pętli bez szwu
 - **Cursor:** Test dymny w PlayMode (`Tests/PlayMode/`), uruchamiany przez `python Tools/unity.py smoke`
+- **Claude:** Materiały murów i podłoża (`Shaders/`, `Editor/World/`, `Materials/World/`, `Resources/World/`): mury i bruk to mokry, omszały kamień z porostami, zaciekami i kałużami, a wszystko (reguły importu, maski 1K, szum, oba materiały i `MazeVisualSettings`) odtwarza menu `Tools/Labyrinth/Build World Materials`, które przywraca materiałom wartości domyślne z bloku `Properties` shaderów, więc wygląd stroi się tam, a nie w Inspektorze. Dla następnych: wilgotność ustawia `WorldWetness.Value` (globalna `_LabyrinthWetness`, na starcie 0,55), półmrok korytarzy reguluje `_SkyOcclusionFloor` w obu materiałach, a siatka niesie w kolorze wierzchołków r = widoczne niebo, b = szum mchu, a = głębokość pod szczytem muru / 16 m na ścianach i odstęp od muru (0–1 na 2 m) na podłożu.
