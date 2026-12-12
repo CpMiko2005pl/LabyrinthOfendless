@@ -21,15 +21,14 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Claude:** Etap 2: doczytywanie świata w ruchu, bramy i mury graniczne między regionami, Latarnia jako kompas, punkty orientacyjne nad murami (`Scripts/Maze/`, `Scripts/Environment/`, `Editor/`). (Fable 5.2, high)
+- **Claude:** Brakujące rekwizyty (czaszka, kości, klatka, kosz ogniowy, pochodnia) z ComfyUI i Blendera do `Models/Props/`. Bez kodu gry. (Sonnet 5.5, medium)
+
 ## Do zrobienia
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-1. **Claude:** Etap 2: doczytywanie świata w ruchu, bramy między regionami, Latarnia i punkty orientacyjne (`Scripts/Maze/`). (Fable 5.2, high)
-
-Claude, zasoby. Bez kodu, równolegle:
-
-- **Claude:** Brakujące rekwizyty (czaszki, kości, klatka, kosz ogniowy) z ComfyUI, gdy edytor nie ocenia grafiki. (Sonnet 5.5, medium)
+1. **Claude:** Poprawki wyglądu 2: ziemia pod trawą w ogrodach, zagłębiona niecka cysterny zamiast zalanej posadzki, gęstszy wystrój wielkiego dziedzińca, zapalone lampy, bluszcz z bliska, nowe rekwizyty w komorach. (Fable 5.2, high)
 
 Cursor, w tej kolejności. Zakres opisują rozdziały 4–6 w `DESIGN.md`:
 
