@@ -31,6 +31,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Hideouts
         }
 
         [Test]
+        public void OnlyABarredDoor_CutsTheNavMesh()
+        {
+            Assert.That(HideoutLatch.CutsNavMesh(HideoutDoorState.Barred), Is.True);
+            Assert.That(HideoutLatch.CutsNavMesh(HideoutDoorState.Closed), Is.False);
+            Assert.That(HideoutLatch.CutsNavMesh(HideoutDoorState.Open), Is.False);
+        }
+
+        [Test]
         public void Rest_IsOnlyInsideTheRoom()
         {
             Vector3 door = Vector3.zero;
@@ -38,6 +46,12 @@ namespace LabyrinthOfEndless.Tests.Editor.Hideouts
             Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, -2f)), Is.True);
             Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, 2f)), Is.False);
             Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, -8f)), Is.False);
+            // The back corners of the 4 x 4 m room count; the corridor beside the wall does not.
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(1.9f, 0f, -4.9f)), Is.True);
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(-1.9f, 0f, -4.9f)), Is.True);
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(4.5f, 0f, -3f)), Is.False);
+            // Standing in the doorway is not inside yet.
+            Assert.That(HideoutRestRules.IsInside(door, outward, new Vector3(0f, 0f, 0.1f)), Is.False);
         }
     }
 }

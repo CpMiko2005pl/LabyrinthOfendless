@@ -12,9 +12,19 @@ namespace LabyrinthOfEndless.Hideouts
     {
         public const float HoldSeconds = 0.55f;
 
+        /// <summary>The leaf is solid for the player: closed or barred.</summary>
         public static bool BlocksPassage(HideoutDoorState state)
         {
             return state != HideoutDoorState.Open;
+        }
+
+        /// <summary>
+        /// Only a barred door cuts the NavMesh. Enemies path through a closed one and push it open;
+        /// Lost who reach a barred one pound on it.
+        /// </summary>
+        public static bool CutsNavMesh(HideoutDoorState state)
+        {
+            return state == HideoutDoorState.Barred;
         }
 
         /// <summary>A short press. A barred door stays barred.</summary>

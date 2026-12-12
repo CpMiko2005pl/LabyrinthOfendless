@@ -3,6 +3,7 @@ using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Player;
+using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -10,15 +11,21 @@ namespace LabyrinthOfEndless.Hideouts
 {
     /// <summary>
     /// A hideout door. A short E opens and closes it. Holding E bars it, or lifts the bar.
-    /// While it blocks the way it cuts the NavMesh, so enemies cannot walk through.
-    /// Lost humans who reach it bang on it and make noise.
+    /// Closed, it stops the player but enemies push it open; barred, it cuts the NavMesh, so
+    /// enemies cannot walk through, and Lost humans who reach it bang on it and make noise.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HideoutDoor : MonoBehaviour
     {
         private const float UseRange = 2.4f;
-        private const float SwingDegrees = 100f;
         private const float SwingSpeed = 4f;
+        private const float PushRange = 1.4f;
+        private const float EnemyCheckGap = 0.25f;
+
+        // The world's NavMesh does not pass a 1.3 m opening for 0.5 m agents, so a link carries
+        // enemies through the doorway while the door is not barred.
+        private const float LinkReach = 1.25f;
+        private const float LinkWidth = 0.4f;
         private const float PoundRange = 1.7f;
         private const float PoundGap = 0.85f;
         private const float PoundRadius = 14f;
@@ -26,9 +33,13 @@ namespace LabyrinthOfEndless.Hideouts
         private static readonly List<HideoutDoor> s_all = new List<HideoutDoor>();
 
         private Transform _panel;
+        private Transform _hinge;
         private Transform _bar;
         private BoxCollider _block;
         private NavMeshObstacle _obstacle;
+        private NavMeshLink _link;
+        private float _width = 1.3f;
+        private float _height = 2.4f;
         private AudioSource _audio;
         private AudioClip _openClip;
         private AudioClip _closeClip;
@@ -38,6 +49,7 @@ namespace LabyrinthOfEndless.Hideouts
         private float _held;
         private bool _pressing;
         private float _poundTimer;
+        private float _enemyTimer;
 
         public HideoutDoorState State { get; private set; } = HideoutDoorState.Closed;
 
@@ -48,7 +60,11 @@ namespace LabyrinthOfEndless.Hideouts
         /// <summary>True while the player is looking at this door, so a hold lifts the bar instead of resting.</summary>
         public bool PlayerIsLooking { get; private set; }
 
-        public static HideoutDoor Create(Vector3 position, Quaternion rotation, long hideoutId)
+        /// <summary>
+        /// Hangs a door in an opening. <paramref name="position"/> is the floor in the middle of the
+        /// opening, halfway through the wall; <paramref name="rotation"/> faces out of the room.
+        /// </summary>
+        public static HideoutDoor Create(Vector3 position, Quaternion rotation, long hideoutId, float width, float height)
         {
             GameObject prefab = Resources.Load<GameObject>("Hideouts/HideoutDoor");
             GameObject root = prefab != null ? Object.Instantiate(prefab) : new GameObject("HideoutDoor");
@@ -61,7 +77,7 @@ namespace LabyrinthOfEndless.Hideouts
 
             door.HideoutId = hideoutId;
             root.transform.SetPositionAndRotation(position, rotation);
-            door.Bind();
+            door.Bind(width, height);
             return door;
         }
 
@@ -83,7 +99,12 @@ namespace LabyrinthOfEndless.Hideouts
 
             if (_obstacle != null)
             {
-                _obstacle.enabled = blocks;
+                _obstacle.enabled = HideoutLatch.CutsNavMesh(state);
+            }
+
+            if (_link != null)
+            {
+                _link.enabled = !HideoutLatch.CutsNavMesh(state);
             }
 
             if (previous != state && _audio != null)
@@ -98,13 +119,19 @@ namespace LabyrinthOfEndless.Hideouts
             }
         }
 
-        private void Bind()
+        private void Bind(float width, float height)
         {
+            _width = width;
+            _height = height;
             _panel = FindNamed("Door");
             _bar = FindNamed("Bar");
             if (_panel == null)
             {
                 _panel = transform;
+            }
+            else
+            {
+                HangOnHinge(width, height);
             }
 
             _block = _panel.GetComponent<BoxCollider>();
@@ -124,6 +151,12 @@ namespace LabyrinthOfEndless.Hideouts
             _obstacle.carveOnlyStationary = true;
             _obstacle.shape = NavMeshObstacleShape.Box;
             FitBlockToPanel();
+            _link = gameObject.AddComponent<NavMeshLink>();
+            _link.startPoint = new Vector3(0f, 0f, LinkReach);
+            _link.endPoint = new Vector3(0f, 0f, -LinkReach);
+            _link.width = LinkWidth;
+            _link.bidirectional = true;
+            _link.autoUpdate = true;
             _audio = GetComponent<AudioSource>();
             if (_audio == null)
             {
@@ -138,6 +171,42 @@ namespace LabyrinthOfEndless.Hideouts
             _barClip = Resources.Load<AudioClip>("Hideouts/door_bar");
             _bangClip = Resources.Load<AudioClip>("Hideouts/door_bang");
             Apply(State);
+        }
+
+        // The model's pivot is its hinge; a separate hinge node on the right jamb carries the leaf
+        // and the bar, stretched to the opening, so the leaf turns about the jamb edge.
+        private void HangOnHinge(float width, float height)
+        {
+            var filter = _panel.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+            {
+                return;
+            }
+
+            Bounds leaf = filter.sharedMesh.bounds;
+            if (leaf.center.x > 0f)
+            {
+                Debug.LogWarning("[Hideouts] The door leaf extends toward +X; it is expected toward -X from the hinge.");
+            }
+
+            _hinge = new GameObject("Hinge").transform;
+            _hinge.SetParent(transform, false);
+            _hinge.localPosition = HideoutDoorFit.HingeLocal(width);
+            _hinge.localRotation = Quaternion.identity;
+            HideoutDoorFit.FitLeaf(width, height, leaf, out Vector3 position, out Vector3 scale);
+            Place(_panel, position, scale);
+            if (_bar != null)
+            {
+                Place(_bar, position, scale);
+            }
+        }
+
+        private void Place(Transform part, Vector3 position, Vector3 scale)
+        {
+            part.SetParent(_hinge, false);
+            part.localPosition = position;
+            part.localRotation = Quaternion.identity;
+            part.localScale = scale;
         }
 
         private void FitBlockToPanel()
@@ -181,13 +250,41 @@ namespace LabyrinthOfEndless.Hideouts
         {
             float target = State == HideoutDoorState.Open ? 1f : 0f;
             _swing = Mathf.MoveTowards(_swing, target, SwingSpeed * Time.deltaTime);
-            if (_panel != null && _panel != transform)
+            if (_hinge != null)
             {
-                _panel.localRotation = Quaternion.Euler(0f, -SwingDegrees * _swing, 0f);
+                _hinge.localRotation = HideoutDoorFit.Swing(_swing);
             }
 
             ReadUse();
+            _enemyTimer -= Time.deltaTime;
+            if (_enemyTimer <= 0f)
+            {
+                _enemyTimer = EnemyCheckGap;
+                PushOpen();
+            }
+
             Pound();
+        }
+
+        // Enemies walk through a closed (unbarred) door; it swings open in front of them.
+        private void PushOpen()
+        {
+            if (State != HideoutDoorState.Closed)
+            {
+                return;
+            }
+
+            Vector3 leaf = transform.position + transform.forward * HideoutDoorFit.LeafDepth;
+            IReadOnlyList<EnemyCharacter> enemies = EnemyCharacter.All;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyCharacter enemy = enemies[i];
+                if (enemy != null && !enemy.IsDead && (enemy.transform.position - leaf).sqrMagnitude < PushRange * PushRange)
+                {
+                    Apply(HideoutDoorState.Open);
+                    return;
+                }
+            }
         }
 
         private void ReadUse()
@@ -228,17 +325,26 @@ namespace LabyrinthOfEndless.Hideouts
             }
         }
 
+        // The leaf itself, or (open, it lies along the jamb) the doorway in front of the player.
         private bool LookingAt(PlayerCharacter player)
         {
             Transform eye = player.Camera.transform;
-            return Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, UseRange, GameLayers.WallMask | GameLayers.InteractableMask, QueryTriggerInteraction.Collide)
-                && hit.transform != null
-                && (hit.transform == transform || hit.transform.IsChildOf(transform));
+            bool hitSomething = Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, UseRange,
+                GameLayers.WallMask | GameLayers.InteractableMask, QueryTriggerInteraction.Collide);
+            if (hitSomething && hit.transform != null && (hit.transform == transform || hit.transform.IsChildOf(transform)))
+            {
+                return true;
+            }
+
+            Vector3 origin = transform.InverseTransformPoint(eye.position);
+            Vector3 direction = transform.InverseTransformDirection(eye.forward);
+            return HideoutDoorFit.AimsAtOpening(origin, direction, _width, _height, UseRange, out float distance)
+                && (!hitSomething || hit.distance >= distance);
         }
 
         private void Pound()
         {
-            if (!HideoutLatch.BlocksPassage(State))
+            if (!HideoutLatch.CutsNavMesh(State))
             {
                 return;
             }
@@ -249,7 +355,7 @@ namespace LabyrinthOfEndless.Hideouts
                 return;
             }
 
-            Vector3 face = transform.position + transform.forward * 0.8f;
+            Vector3 face = transform.position + transform.forward * (HideoutDoorFit.LeafDepth + 0.6f);
             IReadOnlyList<EnemyCharacter> enemies = EnemyCharacter.All;
             for (int i = 0; i < enemies.Count; i++)
             {
