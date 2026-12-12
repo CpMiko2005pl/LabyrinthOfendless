@@ -92,6 +92,10 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- gpt1: druga próba całej gry
+
+- gpt2: Pakiet AL ? anomalie
+
 - **claude8:** Pakiet AK — klatki Łowców (`Scripts/Captives/`, `Tests/Editor/Captives/`, `Tools/blender/props/cage.py`). Z przejął gpt1.
 
 - **claude15:** Pakiet AG — kruki (stada na murach, zrywają się przy ruchu, zdradzają gracza i wrogów), `Scripts/Wildlife/`.
