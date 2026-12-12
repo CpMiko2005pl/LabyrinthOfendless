@@ -55,7 +55,7 @@ namespace LabyrinthOfEndless.Sanity
             if (Shown)
             {
                 _shownSeconds += deltaTime;
-                string reason = VanishReason(camera);
+                string reason = RealOnoAbout() ? "ono" : VanishReason(camera);
                 if (reason != null)
                 {
                     Hide(reason);
@@ -65,7 +65,7 @@ namespace LabyrinthOfEndless.Sanity
             }
 
             float strength = SanityRules.Figure(sanity);
-            if (strength <= 0f || Dread.EpisodeActive || Dread.FigurePresent)
+            if (strength <= 0f || RealOnoAbout())
             {
                 _next = float.PositiveInfinity;
                 return;
@@ -91,6 +91,15 @@ namespace LabyrinthOfEndless.Sanity
         public bool ShowNow(Camera camera)
         {
             return !Shown && TryShow(camera);
+        }
+
+        /// <summary>
+        /// True while the real Ono is about (an episode, or its figure in the scene): then no
+        /// phantom is shown, and one already standing goes at once rather than beside the real one.
+        /// </summary>
+        public static bool RealOnoAbout()
+        {
+            return Dread.EpisodeActive || Dread.FigurePresent;
         }
 
         /// <summary>Takes the figure away at once.</summary>

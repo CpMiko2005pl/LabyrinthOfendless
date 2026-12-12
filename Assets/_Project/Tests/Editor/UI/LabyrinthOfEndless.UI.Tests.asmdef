@@ -4,6 +4,8 @@
     "references": [
         "LabyrinthOfEndless.UI",
         "LabyrinthOfEndless.Core",
+        "UnityEngine.UI",
+        "LabyrinthOfEndless.Player",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -130,11 +130,12 @@ namespace LabyrinthOfEndless.UI
                 Close();
                 SceneManager.LoadScene(GameScenes.Labyrinth);
             });
-            var menu = Label(_panel, "Menu główne", -262, 36, TextAnchor.MiddleCenter);
-            menu.rectTransform.sizeDelta = new Vector2(280, 48);
+            var menu = Label(_panel, "Menu główne", LinkRowY, 36, TextAnchor.MiddleCenter);
+            menu.rectTransform.sizeDelta = new Vector2(280, ClickHeight);
             menu.font = _display;
             menu.color = Color.white;
             menu.raycastTarget = true;
+            menu.verticalOverflow = VerticalWrapMode.Overflow;
             var toMenu = menu.gameObject.AddComponent<Button>();
             toMenu.targetGraphic = menu;
             var menuColors = toMenu.colors;
@@ -159,14 +160,21 @@ namespace LabyrinthOfEndless.UI
         private void Pause()
         {
             UiSounds.Play(UiSound.PauseOpen);
-            Settings("Pauza", "Wznów grę", Resume);
+            PausePage();
+        }
+
+        // The pause screen; "Wróć" on the display and controls pages comes back here, links included.
+        private void PausePage()
+        {
+            Settings("Pauza", "Wznów grę", Resume, PausePage);
             // The journal of pages found (package I), styled like the main menu's entries.
             var link = Label(_panel, $"Dziennik   <size=26><color=#b3ab99>{Notes.NoteJournal.Count} z {Notes.NoteJournal.Total}</color></size>",
-                -262, 40, TextAnchor.MiddleLeft);
+                LinkRowY, 40, TextAnchor.MiddleLeft);
             link.font = _display;
             link.supportRichText = true;
-            link.rectTransform.sizeDelta = new Vector2(560, 48);
+            link.rectTransform.sizeDelta = new Vector2(560, ClickHeight);
             link.raycastTarget = true;
+            link.verticalOverflow = VerticalWrapMode.Overflow;
             link.color = Color.white;
             var button = link.gameObject.AddComponent<Button>();
             button.targetGraphic = link;
@@ -176,14 +184,15 @@ namespace LabyrinthOfEndless.UI
             button.colors = colors;
             button.onClick.AddListener(Notes.JournalReader.OpenArchive);
             BindButtonAudio(button);
-            link.rectTransform.sizeDelta = new Vector2(280, 48);
+            link.rectTransform.sizeDelta = new Vector2(280, ClickHeight);
             link.rectTransform.anchoredPosition += Vector2.left * 140;
-            var back = Label(_panel, "Menu główne", -262, 36, TextAnchor.MiddleRight);
-            back.rectTransform.sizeDelta = new Vector2(270, 48);
+            var back = Label(_panel, "Menu główne", LinkRowY, 36, TextAnchor.MiddleRight);
+            back.rectTransform.sizeDelta = new Vector2(270, ClickHeight);
             back.rectTransform.anchoredPosition += Vector2.right * 145;
             back.font = _display;
             back.color = Color.white;
             back.raycastTarget = true;
+            back.verticalOverflow = VerticalWrapMode.Overflow;
             var exit = back.gameObject.AddComponent<Button>();
             exit.targetGraphic = back;
             exit.colors = colors;
@@ -194,9 +203,14 @@ namespace LabyrinthOfEndless.UI
                 if (!confirm.Click(Time.unscaledTime))
                 {
                     // Leaving does not touch the save: "Kontynuuj" resumes from the last rest.
-                    warning = Label(_panel, "Postęp od ostatniego odpoczynku przepadnie. Kliknij jeszcze raz", -408, 22, TextAnchor.MiddleCenter);
-                    warning.rectTransform.sizeDelta = new Vector2(600, 56);
-                    warning.color = Copper;
+                    // A click after the window runs out arms it again; the warning stays one.
+                    if (warning == null)
+                    {
+                        warning = Label(_panel, "Postęp od ostatniego odpoczynku przepadnie. Kliknij jeszcze raz", -408, 22, TextAnchor.MiddleCenter);
+                        warning.rectTransform.sizeDelta = new Vector2(600, 56);
+                        warning.color = Copper;
+                    }
+
                     back.text = "Na pewno?";
                     return;
                 }
@@ -206,14 +220,14 @@ namespace LabyrinthOfEndless.UI
             BindButtonAudio(exit);
         }
 
-        internal void Settings(string title, string button, UnityEngine.Events.UnityAction done)
+        internal void Settings(string title, string button, UnityEngine.Events.UnityAction done, System.Action reopen = null)
         {
             _editingSettings = true;
             Open(title, false);
             Setting("Czułość myszy", 156, 10, 300, _mouse, "%", value => _mouse = value);
             Setting("Głośność", 76, 0, 100, _volume, "%", value => _volume = value);
             Setting("Pole widzenia", -4, 55, 100, _fov, "°", value => _fov = value);
-            AddSettingsExtras(() => Settings(title, button, done));
+            AddSettingsExtras(reopen ?? (() => Settings(title, button, done)));
             ActionButton(button, done);
         }
 
@@ -222,8 +236,21 @@ namespace LabyrinthOfEndless.UI
         internal void Open(string title, bool summary)
         {
             _back = null;
-            _speed = Time.timeScale;
-            _audioPaused = AudioListener.pause;
+            if (_panel != null)
+            {
+                // A page opened over another replaces it ("Wróć" from the display and controls
+                // pages). The game stays paused as it was before the first page: saving the speed
+                // again would save the 0 of the open page and freeze the game after "Wznów grę".
+                _panel.parent.gameObject.SetActive(false);
+                Discard(_panel.parent.gameObject);
+                _panel = null;
+            }
+            else
+            {
+                _speed = Time.timeScale;
+                _audioPaused = AudioListener.pause;
+            }
+
             Time.timeScale = 0f;
             AudioListener.pause = true;
             FirstPersonLook.ReleaseCursor();
@@ -324,6 +351,12 @@ namespace LabyrinthOfEndless.UI
             });
         }
 
+        /// <summary>Height of the click area of a link or switch; rows are further apart than this, so no two overlap.</summary>
+        public const int ClickHeight = 44;
+
+        /// <summary>The row of links above the big button ("Dziennik", "Menu główne"); clear of its top edge at -281.</summary>
+        public const int LinkRowY = -256;
+
         internal void ActionButton(string caption, UnityEngine.Events.UnityAction action)
         {
             var face = Block(_panel, caption, 0, -330, 560, 98, Color.white);
@@ -405,13 +438,20 @@ namespace LabyrinthOfEndless.UI
             Time.timeScale = _speed;
             AudioListener.pause = _audioPaused;
             _panel.parent.gameObject.SetActive(false);
-            Destroy(_panel.parent.gameObject);
+            Discard(_panel.parent.gameObject);
             _panel = null;
+        }
+
+        // Edit Mode tests build the menu too, and there Destroy is not allowed.
+        private static void Discard(Object target)
+        {
+            if (Application.isPlaying) Destroy(target);
+            else DestroyImmediate(target);
         }
 
         private void OnDestroy()
         {
-            if (_display != null) Destroy(_display);
+            if (_display != null) Discard(_display);
         }
 
         private void OnDisable()

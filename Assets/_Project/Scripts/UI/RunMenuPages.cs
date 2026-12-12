@@ -57,6 +57,11 @@ namespace LabyrinthOfEndless.UI
         // Makes a label clickable, in the colours of the pause screen's links.
         private void MakeButton(Text label, Action<Text> click, float width)
         {
+            // A label's box is 80 high by default; rows on these pages are 46 to 74 apart, so a
+            // full-height box would take clicks meant for the row above or below it.
+            Vector2 box = label.rectTransform.sizeDelta;
+            label.rectTransform.sizeDelta = new Vector2(box.x, Mathf.Min(box.y, ClickHeight));
+            label.verticalOverflow = VerticalWrapMode.Overflow;
             label.raycastTarget = true;
             label.color = label.color == Ivory || label.color == Color.white ? Color.white : label.color;
             var button = label.gameObject.AddComponent<Button>();
