@@ -132,6 +132,17 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         }
 
         [Test]
+        public void PreviewIsOptInAndLeavesNormalHomeUntouched()
+        {
+            var settings = new RegionSettings { PreviewAnomalies = true };
+            var home = RegionGenerator.Generate(42, settings);
+            var variants = home.Chambers.Where(c => c.Kind == ChamberKind.Anomaly).Select(c => c.Anomaly);
+            Assert.That(variants, Is.EquivalentTo(new[] { AnomalyKind.Twin, AnomalyKind.Untouched, AnomalyKind.Mirrored }));
+            Assert.That(RegionGenerator.Generate(42).Chambers.Any(c => c.Kind == ChamberKind.Anomaly), Is.False);
+            Assert.That(settings.PreviewAnomalies, Is.True);
+        }
+
+        [Test]
         public void RareAndOptional()
         {
             int count = 0;

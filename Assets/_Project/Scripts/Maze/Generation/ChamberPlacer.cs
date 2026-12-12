@@ -60,6 +60,17 @@ namespace LabyrinthOfEndless.Maze.Generation
                 TryPlace(draft, ref rng, kinds[i % kinds.Length], sizes[i].x, sizes[i].y, settings.MinChamberSize);
             }
 
+#if UNITY_EDITOR
+            if (draft.IsHome && draft.Settings.PreviewAnomalies)
+            {
+                // Consume only the draft copy. Replaying the original home must never recurse.
+                draft.Settings.PreviewAnomalies = false;
+                var preview = new MazeRandom(draft.Seed, 0x414C);
+                PlaceAnomaly(draft, ref preview, AnomalyKind.Twin);
+                PlaceAnomaly(draft, ref preview, AnomalyKind.Untouched);
+                PlaceAnomaly(draft, ref preview, AnomalyKind.Mirrored);
+            }
+#endif
             if (draft.Coordinates.y >= FirstAnomalyRow)
             {
                 var anomaly = new MazeRandom(draft.Seed, 0x414C);

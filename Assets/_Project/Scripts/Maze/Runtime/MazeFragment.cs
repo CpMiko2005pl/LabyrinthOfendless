@@ -201,9 +201,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private void ApplyPristineBounds(RegionData region, Vector2Int fragment)
         {
             MaterialPropertyBlock block = null;
+            // The wall face can belong to the neighbouring fragment at a seam.
+            RectInt padded = new RectInt(NodeRange.min - Vector2Int.one, NodeRange.size + 2 * Vector2Int.one);
             foreach (Chamber room in region.Chambers)
             {
-                if (room.Anomaly != AnomalyKind.Untouched || !room.Nodes.Overlaps(NodeRange)) continue;
+                if (room.Anomaly != AnomalyKind.Untouched || !room.Nodes.Overlaps(padded)) continue;
                 Vector3 centre = room.WorldCenter - region.GetFragmentOrigin(fragment.x, fragment.y);
                 block = new MaterialPropertyBlock();
                 block.SetVector("_PristineRoom", new Vector4(centre.x, centre.z,

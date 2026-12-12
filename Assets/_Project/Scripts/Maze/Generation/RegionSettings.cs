@@ -10,6 +10,9 @@ namespace LabyrinthOfEndless.Maze.Generation
     [Serializable]
     public sealed class RegionSettings
     {
+#if UNITY_EDITOR
+        public bool PreviewAnomalies { get; set; }
+#endif
         [Header("Region")]
         [SerializeField, Min(8)] private int _nodesX = 64;
         [SerializeField, Min(8)] private int _nodesY = 64;

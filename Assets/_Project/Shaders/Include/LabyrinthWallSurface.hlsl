@@ -107,7 +107,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
         + shade * shade * _MossShadeBoost * 0.8 * smoothstep(0.55, 0.85, patches)
         + grime * shade * 0.25;
     mossPotential *= (0.35 + 1.3 * patches) * (0.55 + 0.9 * clumps) * _MossAmount * lerp(0.85, 1.2, wetness);
-    mossPotential = saturate(mossPotential);
+    mossPotential = pristine ? 0.0 : saturate(mossPotential);
 
     // A film stains the stone well before the moss itself closes over it: green where it is
     // damp, a dull brown in a dry land (_StainColor).

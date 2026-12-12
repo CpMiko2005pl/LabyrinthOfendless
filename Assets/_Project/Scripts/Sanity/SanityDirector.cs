@@ -21,6 +21,7 @@ namespace LabyrinthOfEndless.Sanity
         private SanitySway _sway;
         private float _value = 1f;
         private float _swayTime;
+        private float _lastAnomalyStrength;
         private float? _forced;
 
         public static SanityDirector Instance { get; private set; }
@@ -123,6 +124,10 @@ namespace LabyrinthOfEndless.Sanity
             Last = inputs;
             int newBodies = _senses.TakeNewBodies();
             BodiesSeen += newBodies;
+            // A brief jolt on crossing the threshold. Lingering does not stack it,
+            // and stepping back and forth during the fade only pays the rising part.
+            float rise = Mathf.Max(0f, AnomalyPresence.Strength - _lastAnomalyStrength);
+            _lastAnomalyStrength = AnomalyPresence.Strength;
             if (_forced.HasValue)
             {
                 _value = _forced.Value;
@@ -130,7 +135,7 @@ namespace LabyrinthOfEndless.Sanity
             else
             {
                 _value = SanityRules.Step(_value, inputs, deltaTime);
-                _value = Mathf.Clamp01(_value - SanityRules.CorpseShock * newBodies);
+                _value = Mathf.Clamp01(_value - SanityRules.CorpseShock * newBodies - 0.02f * rise);
             }
 
             Core.Sanity.Publish(_value);
