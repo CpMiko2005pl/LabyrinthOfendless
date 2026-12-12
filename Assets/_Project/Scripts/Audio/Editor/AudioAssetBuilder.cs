@@ -71,6 +71,7 @@ namespace LabyrinthOfEndless.Audio.Editor
             config.SetDreadAudioContent(
                 Find("drone_dark_01", log),
                 Find("heartbeat_dread_loop_01", log));
+            config.SetWorldEventContent(Find("dusk_bell_01", log));
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 

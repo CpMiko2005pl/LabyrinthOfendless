@@ -88,6 +88,10 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Range(0f, 1f)] private float _dreadDroneVolume = 0.28f;
         [SerializeField, Range(0f, 1f)] private float _heartbeatVolume = 0.42f;
 
+        [Header("World events")]
+        [SerializeField] private AudioClip _duskBell;
+        [SerializeField, Range(0f, 1f)] private float _duskBellVolume = 0.46f;
+
         [Header("Crows (s, m)")]
         [SerializeField] private AudioClip[] _crowCalls = new AudioClip[0];
         [SerializeField, Min(1f)] private float _minCrowInterval = 9f;
@@ -207,6 +211,8 @@ namespace LabyrinthOfEndless.Audio
         public AudioClip HeartbeatLoop => _heartbeatLoop;
         public float DreadDroneVolume => _dreadDroneVolume;
         public float HeartbeatVolume => _heartbeatVolume;
+        public AudioClip DuskBell => _duskBell;
+        public float DuskBellVolume => _duskBellVolume;
 
         public AudioClip[] CrowCalls => _crowCalls;
         public float MinCrowInterval => _minCrowInterval;
@@ -293,6 +299,11 @@ namespace LabyrinthOfEndless.Audio
         {
             _dreadDroneLoop = drone;
             _heartbeatLoop = heartbeat;
+        }
+
+        public void SetWorldEventContent(AudioClip duskBell)
+        {
+            _duskBell = duskBell;
         }
 #endif
     }
