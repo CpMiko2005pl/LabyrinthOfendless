@@ -223,3 +223,23 @@ Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G 
 - `Resources/Sketchbook/FieldBook.png` - ImageGen, original field notebook paper, graphite stroke and five hand-drawn map symbols.
 
 - `Assets/_Project/Textures/Items/T_ChalkMarks.png` — sześć znaków kredy, własny atlas RGBA 2048 × 1024, wygenerowane w OpenAI ImageGen.
+
+## Obrazy wejściowe pakietu N
+
+Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trellis/inputs/` służy do rekonstrukcji jednego modelu.
+
+- `dead_ash.png`
+- `dead_oak.png`
+- `femur.png`
+- `grotesque.png`
+- `ono.png`
+- `raven.png`
+- `rubble_large.png`
+- `rubble_medium.png`
+- `rubble_small.png`
+- `sarcophagus.png`
+- `seated.png`
+- `shrine.png`
+- `skeleton.png`
+- `skull.png`
+- `trader_hand.png`
