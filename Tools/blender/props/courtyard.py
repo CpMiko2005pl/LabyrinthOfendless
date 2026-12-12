@@ -1,6 +1,6 @@
 """Blender 5.1, from project root: blender -b -P Tools/blender/props/courtyard.py -- statue|well
-Inputs in Temp/gpt3H: Poly Haven gothic_statue_1k.gltf with bin and textures,
-rock_pitted_mossy 1K JPGs in textures, and Well_raw.ply from TRELLIS.2.
+Inputs in AgentScripts/gpt3H: Poly Haven gothic_statue_1k.gltf with bin and textures,
+rock_pitted_mossy and mossy_rock 1K JPGs in textures, and Well_ring.ply from well_ring.py.
 Only finished FBX and 1K maps go into Assets. One mesh and material per prop.
 """
 import math
@@ -14,7 +14,7 @@ import numpy as np
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
-SRC = ROOT / "Temp/gpt3H"
+SRC = ROOT / "AgentScripts/gpt3H"
 OUT = ROOT / "Assets/_Project/Models/Props/Generated"
 MAPS = ("diff", "nor_gl", "arm")
 STONE = "rock_pitted_mossy"
@@ -133,5 +133,67 @@ def statue():
         pack_map(dest, channel)
 
 
+def well():
+    dest = OUT / "stone_well/textures"
+    dest.mkdir(exist_ok=True, parents=True)
+    bpy.ops.wm.ply_import(filepath=str(SRC / "Well_ring.ply"))
+    obj = bpy.context.object
+    mesh = obj.data
+    # The ring has one column per angle; unwrap by profile length before
+    # reduction to keep the stone grain continuous over the coping.
+    rows = 232
+    assert len(mesh.vertices) == 560 * rows
+    uv = mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        face.use_smooth = True
+        cols = [i // rows for i in face.vertices]
+        levels = [i % rows for i in face.vertices]
+        for loop, col, row in zip(face.loop_indices, cols, levels):
+            if col == 0 and max(cols) == 559:
+                col = 560
+            if row == 0 and max(levels) == rows - 1:
+                row = rows
+            u = col / 560 * 3
+            # Tile the 1K scan three times, with the UV seam along the underside.
+            v = row / (rows - 1) if row < rows else 1.17
+            uv.data[loop].uv = (u, v)
+    reduce_mesh(obj, 19700)
+    center(obj, .8)
+    bpy.context.view_layer.update()
+    w = max(obj.dimensions.x, obj.dimensions.y)
+    for vertex in mesh.vertices:
+        vertex.co.x *= 1.6 / w
+        vertex.co.y *= 1.6 / w
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    assert all(e.is_manifold for e in bm.edges)
+    bm.free()
+    bpy.context.view_layer.update()
+    # Reproject the round shoulder in cross-section. Row numbers alone stretch
+    # the material where the surface turns from vertical wall to coping.
+    for loop in mesh.loops:
+        p = mesh.vertices[loop.vertex_index].co
+        uv = mesh.uv_layers.active.data[loop.index].uv
+        if uv.y > 1.05:
+            uv.y = 1.22
+            continue
+        angle = math.atan2(max(0, p.z - .64), math.hypot(p.x, p.y) - .635)
+        distance = .64 + .155 * angle
+        if p.z < .64:
+            distance = p.z if uv.y < .5 else 1.28 + .155 * math.pi - p.z
+        uv.y = .65 * distance
+        uv.x *= 4 / 3
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    export(obj, "stone_well")
+    for channel in MAPS:
+        shutil.copyfile(SRC / "textures" / f"mossy_rock_{channel}_1k.jpg",
+                        dest / f"stone_well_{channel}_1k.jpg")
+
+
 if sys.argv[-1] == "statue":
     statue()
+elif sys.argv[-1] == "well":
+    well()
+else:
+    raise ValueError("Choose statue or well")
