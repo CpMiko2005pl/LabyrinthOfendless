@@ -32,6 +32,22 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
         }
 
         [Test]
+        public void AshFalls_OnlyInPopielisko_AndFadesWithTheLand()
+        {
+            Assert.That(LandAtmospheres.Of(LandKind.Popielisko).FallingAsh, Is.EqualTo(1f));
+            Assert.That(LandAtmospheres.Of(LandKind.Popielisko).FallingLeaves, Is.EqualTo(0f), "ash instead of leaves");
+            Assert.That(LandAtmospheres.Of(LandKind.OvergrownWalls).FallingAsh, Is.EqualTo(0f));
+            Assert.That(LandAtmospheres.Of(LandKind.MistyMarshes).FallingAsh, Is.EqualTo(0f));
+            Assert.That(LandAtmospheres.Of(LandKind.DeadForest).FallingAsh, Is.EqualTo(0f));
+            Assert.That(LandAtmospheres.Of(LandKind.HunterQuarter).FallingAsh, Is.EqualTo(0f));
+
+            LandAtmosphere half = LandAtmosphere.Lerp(LandAtmospheres.Of(LandKind.HunterQuarter), LandAtmospheres.Of(LandKind.Popielisko), 0.5f);
+            Assert.That(half.FallingAsh, Is.EqualTo(0.5f).Within(1e-4f));
+
+            Assert.That(LandAtmospheres.Of(LandKind.Popielisko).FogScale, Is.EqualTo(3.4f).Within(1e-6f), "sheet §3: 35-60 m by day");
+        }
+
+        [Test]
         public void TheMesh_HoldsEveryLeafOnceInTheBox()
         {
             Mesh mesh = LeafFallRenderer.BuildMesh(100, 3u);
