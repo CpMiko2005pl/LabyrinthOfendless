@@ -1,0 +1,15 @@
+{
+    "name": "LabyrinthOfEndless.Items.Tests",
+    "references": [
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Weapons",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
