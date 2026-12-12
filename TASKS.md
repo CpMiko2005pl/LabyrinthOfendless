@@ -51,6 +51,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude2:** Pakiet J, część 2 — Martwy Las (`Scripts/Maze/` z `Decoration/Props/` bez plików ognia, `Editor/World/`, `Models/Props/`, `Scripts/Environment/`, typy krain w `Scripts/Core/`, shadery świata).
 - **Copilot:** Pakiet P — tło krain i dźwięki zdarzeń (`Scripts/Audio/`, `Audio/`).
 - **claude7:** Pakiet R — krwawienie i trop (`Scripts/Combat/` tylko pliki tropu, `Scripts/Enemies/` tylko pościg po tropie; Cursor ma `Combat/` w pakiecie M, więc nowe pliki, nie jego).
+- **Claude:** Pakiet X — handlarz zza muru (`Scripts/Trade/` z własnym asmdef, okno w `Scripts/UI/TradeWindow.cs`, rama szczeliny w `Tools/blender/props/wall_slot.py`, testy w `Tests/Editor/Trade/`). Plików `Scripts/Maze/` i `Scripts/Items/` nie zmieniam.
 - **claude8:** Pakiet S — kamień, flara i kreda (`Scripts/Items/`, nowe modele i tekstury w `Models/Props/` i `Textures/`).
 
 ## Do zrobienia
@@ -75,7 +76,7 @@ Następne wolne pakiety (rozgrywka, etapy 4–6). Bierze je każdy, kto skończy
 - ~~**Pakiet U (Claude): nazwa krainy i komunikaty**~~ → zrobiony (0dd377e). Folder: `Scripts/UI/`. Po `WorldEvents.LandChanged` nazwa krainy (`LandKind` ma polskie nazwy w `Core`) wchodzi i znika w stylu ekranu pauzy (te same czcionki i złote linie), bez zatrzymywania gry. To samo dla „Brama się zatrzasnęła” (zdarzenie doda pakiet świata) i pierwszego zmierzchu. Zrzut z własną oceną.
 - **Pakiet W (claude5): poczytalność** (DESIGN 4.3, etap 6). Folder: `Scripts/Sanity/` (nowy). Wartość 0–1 w `Core`: spada w ciemności bez światła, przy Onym (`Core.Dread`) i przy trupach, wraca przy ogniu, w dzień i w kryjówce. Poniżej progów: kroki i szepty, których nie ma (istniejące dźwięki z losowego kierunku), postać na skraju widzenia, która znika po spojrzeniu, lekkie falowanie obrazu. Nigdy fałszywych obrażeń. Testy EditMode krzywej.
 
-- **Pakiet X (wolny): handlarz zza muru** (DESIGN 14.2, etap 4). Folder: `Scripts/Trade/` (nowy). W wybranych ślepych zaułkach (powtarzalnie z ziarna, najwyżej jeden na region, nie w pierwszym regionie) w murze jest szczelina, z której wysuwa się ręka. E otwiera wymianę: łup za naboje i bandaże, ceny rosną z głębokością. Twarzy nie widać nigdy. Model ręki z obrazu → 3D albo CC0, okno wymiany w stylu pauzy. Bez animowanej postaci.
+- **Pakiet X (Claude): handlarz zza muru** (DESIGN 14.2, etap 4). Folder: `Scripts/Trade/` (nowy). W wybranych ślepych zaułkach (powtarzalnie z ziarna, najwyżej jeden na region, nie w pierwszym regionie) w murze jest szczelina, z której wysuwa się ręka. E otwiera wymianę: łup za naboje i bandaże, ceny rosną z głębokością. Twarzy nie widać nigdy. Model ręki z obrazu → 3D albo CC0, okno wymiany w stylu pauzy. Bez animowanej postaci.
 
 Wspólne wymagania dla pakietów:
 
