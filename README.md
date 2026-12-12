@@ -81,7 +81,8 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 3: Zagubieni i Łowcy, wzrok i słuch, reżyser napięcia
 - [x] Etap 4 — łup i zasoby. E podnosi przedmiot, przytrzymanie H przez 2 s zużywa bandaż, F przełącza latarkę. Woda w cysternie spowalnia ruch.
 - [ ] Etap 4 — kryjówki i zapis gry
-- [ ] Etap 5: krainy, pogoda, dźwięk przestrzenny i tło
+- [x] Etap 5 — pogoda: deszcz, który nie pada pod dachem, burza z błyskawicami i grzmotem spóźnionym o odległość, dymy z ognisk i dalekich pożarów, mokry kamień i kałuże
+- [ ] Etap 5: krainy, dźwięk przestrzenny i tło
 - [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła
 - [x] Etap 7 — menu główne z losowym lub wpisanym ziarnem, kontynuacją zapisu i ustawieniami. W następnej próbie na głębokości osiągniętej przez poprzednika można znaleźć jego ciało, zapasy i kartkę. Klawisz E przeszukuje ciało.
 - [x] Etap 7 — Esc otwiera pauzę z ustawieniami myszy, głośności i pola widzenia. Po śmierci można sprawdzić wynik i rozpocząć nową próbę.
