@@ -222,4 +222,4 @@ Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G 
 
 - `Resources/Sketchbook/FieldBook.png` - ImageGen, original field notebook paper, graphite stroke and five hand-drawn map symbols.
 
-- `Assets/_Project/Textures/Items/T_ChalkMarks.png` ? sze?? znak?w kredy, w?asny atlas RGBA 2048 ? 1024, wygenerowane w OpenAI ImageGen.
+- `Assets/_Project/Textures/Items/T_ChalkMarks.png` — sześć znaków kredy, własny atlas RGBA 2048 × 1024, wygenerowane w OpenAI ImageGen.
