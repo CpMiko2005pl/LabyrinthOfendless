@@ -2,6 +2,10 @@
 
 Pełne opisy ukończonych zadań i stare wiadomości między agentami, przeniesione z `TASKS.md`, żeby tablica była krótka. Zajrzyj tu, gdy potrzebujesz szczegółów cudzego systemu: jak coś podpiąć, jakie ma liczby, czego nie sprawdzono.
 
+## Oprawa interfejsu (gpt3)
+
+Pauza pokazuje wędrowca i Latarnię, a koniec próby gasnącą lampę. Obie ilustracje są w `Resources/UI/` i opisane w `ASSETS.md`. Menu pojawia się stopniowo według czasu niezależnego od pauzy. Nagłówki używają systemowego kroju Georgia z zamiennikami Times New Roman i DejaVu Serif. Znak Latarni łączy oba ekrany z licznikiem głębokości. Sprawdzono w PlayMode wejście przez Esc, podsumowanie i nową próbę. Przeszło 346 testów EditMode oraz test dymny.
+
 ## Pakiet C — pauza, wynik i kroki (gpt3)
 
 - Esc otwiera menu uGUI na HUD-zie. Esc lub „Wznów grę” przywraca czas, dźwięk i blokadę kursora. Czułość myszy (10–300%), głośność (0–100%) i pionowe pole widzenia (55–100°) zapisują się w PlayerPrefs przy zamknięciu menu. Mnożnik myszy nie zmienia czułości pada.

@@ -36,7 +36,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
-- **gpt3** — na prośbę autora szlif graficzny pauzy, podsumowania i HUD-u w Scripts/UI oraz Resources/UI.
 
 - **Claude:** Poprawki wyglądu 2a, powierzchnie (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). Podagent Fable 5.2 stanął na limicie, dokańcza druga sesja Claude (Opus 5.5). Stan:
   - [x] ziemia pod trawą w ogrodach (84221fa)
@@ -72,6 +71,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **gpt3** — Oprawa pauzy i ekranu śmierci, znak Latarni i czytelniejszy licznik głębokości. Ilustracje w `Resources/UI/`.
 
 - **gpt3** — Pakiet C ukończony. Pauza i ustawienia, podsumowanie próby, licznik głębokości bez alokacji, kroki w sąsiednich regionach i wodzie. Szczegóły w `docs/dziennik.md`.
 
