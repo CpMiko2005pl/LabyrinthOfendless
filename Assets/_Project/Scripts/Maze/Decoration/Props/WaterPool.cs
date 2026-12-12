@@ -24,6 +24,32 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             Seed = seed;
         }
 
+        /// <summary>
+        /// The pool of a cistern, decided by the chamber alone so the vegetation can keep out
+        /// of it without the rest of the dressing; null for any other chamber or one too small.
+        /// </summary>
+        public static WaterPool ForChamber(Generation.RegionData region, Generation.Chamber chamber)
+        {
+            if (chamber.Kind != Generation.ChamberKind.Cistern)
+            {
+                return null;
+            }
+
+            var min = new Vector2(chamber.WorldMin.x, chamber.WorldMin.z);
+            var max = new Vector2(chamber.WorldMax.x, chamber.WorldMax.z);
+            Vector2 size = max - min;
+            float inset = Mathf.Min(size.x, size.y) > 14f ? 2.4f : 1.6f;
+            min += new Vector2(inset, inset);
+            max -= new Vector2(inset, inset);
+            if (max.x - min.x <= 3f || max.y - min.y <= 3f)
+            {
+                return null;
+            }
+
+            float corner = Mathf.Min(4f, Mathf.Min(max.x - min.x, max.y - min.y) * 0.35f);
+            return new WaterPool(chamber.Index, min, max, corner, Generation.MazeHash.Combine(region.Seed, 0x504F4F4C + chamber.Index));
+        }
+
         public int Chamber { get; }
 
         /// <summary>Lower corner of the rectangle the pool is drawn in.</summary>

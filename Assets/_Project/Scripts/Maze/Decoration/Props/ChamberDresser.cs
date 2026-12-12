@@ -214,14 +214,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // stones along the shore.
         private void DressCistern()
         {
-            Vector2 size = _layout.Size;
-            float inset = Mathf.Min(size.x, size.y) > 14f ? 2.4f : 1.6f;
-            var poolMin = _layout.Min + new Vector2(inset, inset);
-            var poolMax = _layout.Max - new Vector2(inset, inset);
-            if (poolMax.x - poolMin.x > 3f && poolMax.y - poolMin.y > 3f)
+            _pool = WaterPool.ForChamber(_region, _layout.Chamber);
+            if (_pool != null)
             {
-                float corner = Mathf.Min(4f, Mathf.Min(poolMax.x - poolMin.x, poolMax.y - poolMin.y) * 0.35f);
-                _pool = new WaterPool(_layout.Chamber.Index, poolMin, poolMax, corner, unchecked((int)_rng.NextUInt()));
                 _pools.Add(_pool);
             }
 

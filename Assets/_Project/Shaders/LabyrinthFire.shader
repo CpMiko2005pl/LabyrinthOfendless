@@ -12,8 +12,8 @@ Shader "Labyrinth/Fire"
     Properties
     {
         _Mode("Mode (0 flames, 1 embers)", Float) = 0
-        [HDR] _OuterColor("Outer colour", Color) = (2.2, 0.55, 0.12, 1)
-        [HDR] _InnerColor("Inner colour", Color) = (4.0, 2.2, 0.8, 1)
+        [HDR] _OuterColor("Outer colour", Color) = (1.7, 0.36, 0.06, 1)
+        [HDR] _InnerColor("Inner colour", Color) = (3.0, 1.25, 0.32, 1)
         _Intensity("Intensity", Range(0, 4)) = 1.0
         _Speed("Rise speed", Range(0, 4)) = 1.4
         _Erosion("How much the noise eats the shape", Range(0, 1)) = 0.6

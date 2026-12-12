@@ -14,8 +14,8 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Light colour of the fire.</summary>
         public static readonly Color LightColor = new Color(1f, 0.55f, 0.26f);
 
-        public const float LightIntensity = 3.2f;
-        public const float LightRange = 9f;
+        public const float LightIntensity = 10f;
+        public const float LightRange = 11f;
 
         /// <summary>How far the crackle carries, metres.</summary>
         public const float SoundRange = 25f;

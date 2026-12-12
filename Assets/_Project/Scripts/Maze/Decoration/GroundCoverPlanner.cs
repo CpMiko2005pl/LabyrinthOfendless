@@ -71,6 +71,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         continue;
                     }
 
+                    // Nothing grows in a cistern's pool but a few blades along its shore.
+                    if (_field.IsUnderWater(x, z, chamberIndex, 0.25f))
+                    {
+                        continue;
+                    }
+
                     // The paved middle of a corridor is never planted, whatever the noise says.
                     if (corridor && wallDistance > _settings.GrassWallBand)
                     {
@@ -197,6 +203,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                     float wallDistance = _field.WallDistance(x, z, out Vector2 away);
                     if (wallDistance < _settings.FernWallMargin)
+                    {
+                        continue;
+                    }
+
+                    // Nothing grows in a cistern's pool but a few blades along its shore.
+                    if (_field.IsUnderWater(x, z, chamberIndex, -0.3f))
                     {
                         continue;
                     }

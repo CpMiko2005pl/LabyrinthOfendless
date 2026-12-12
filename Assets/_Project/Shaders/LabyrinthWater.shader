@@ -14,7 +14,7 @@ Shader "Labyrinth/Water"
         _DeepColor("Colour seen from above", Color) = (0.035, 0.045, 0.04, 1)
         _Opacity("Opacity seen from above", Range(0, 1)) = 0.78
         _Smoothness("Smoothness", Range(0, 1)) = 0.93
-        _ReflectionStrength("Sky reflection", Range(0, 2)) = 1.0
+        _ReflectionStrength("Sky reflection", Range(0, 2)) = 0.6
         _RippleScale("Ripple size (m)", Range(0.2, 10)) = 2.2
         _RippleStrength("Ripple strength", Range(0, 2)) = 0.35
         _SpecularStrength("Sun glint", Range(0, 8)) = 3.0

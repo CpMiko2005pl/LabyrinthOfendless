@@ -42,6 +42,28 @@ namespace LabyrinthOfEndless.Maze.Decoration
             _grassSeed = MazeHash.Combine(region.Seed, GrassSalt);
             _fernSeed = MazeHash.Combine(region.Seed, FernSalt);
             _dampSeed = MazeHash.Combine(region.Seed, DampSalt);
+
+            _pools = new Props.WaterPool[region.Chambers.Count];
+            for (int i = 0; i < _pools.Length; i++)
+            {
+                _pools[i] = Props.WaterPool.ForChamber(region, region.Chambers[i]);
+            }
+        }
+
+        private readonly Props.WaterPool[] _pools;
+
+        /// <summary>
+        /// True where the pool of a cistern covers the floor at least <paramref name="depth"/>
+        /// metres in from its shore; plants do not grow there.
+        /// </summary>
+        public bool IsUnderWater(float x, float z, int chamberIndex, float depth)
+        {
+            if (chamberIndex < 0 || chamberIndex >= _pools.Length || _pools[chamberIndex] == null)
+            {
+                return false;
+            }
+
+            return _pools[chamberIndex].ShoreDistance(new Vector2(x, z)) > depth;
         }
 
         public RegionData Region => _region;
