@@ -31,6 +31,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Vignettes
                 File.Delete(_path);
             }
 
+            if (File.Exists(_path + ".tmp"))
+            {
+                File.Delete(_path + ".tmp");
+            }
+
             GateMemory.Path = null;
         }
 
@@ -50,6 +55,27 @@ namespace LabyrinthOfEndless.Tests.Editor.Vignettes
         }
 
         [Test]
+        public void AJumpOnToTheSavedSpot_IsNoGate_AndAContinuedAttemptCountsOnce()
+        {
+            var ledger = new GateLedger();
+            ledger.Begin(Seed, 30);
+            Assert.That(ledger.Reach(Home, new Vector2Int(2, 5), 5), Is.False, "(0,0) to the saved region after Kontynuuj");
+            Assert.That(ledger.Reach(Home, Second, 2), Is.False, "two regions at once is no gate either");
+            Assert.That(GateLedger.IsGate(First, Second), Is.True);
+
+            Assert.That(ledger.Reach(Home, First, 1), Is.True);
+            Assert.That(ledger.Reach(First, Second, 2), Is.True);
+
+            // Quit to the menu and "Kontynuuj": the same attempt goes on.
+            ledger.Begin(Seed, 30);
+            Assert.That(ledger.Reach(First, Second, 2), Is.False, "already this far");
+            Assert.That(ledger.Attempts.Count, Is.EqualTo(1), "one attempt, not two");
+
+            ledger.Begin(Seed, 31);
+            Assert.That(ledger.CountAt(Seed, First, Second), Is.EqualTo(1));
+        }
+
+        [Test]
         public void TheAttemptBeingPlayedIsNotCounted()
         {
             var ledger = new GateLedger();
@@ -64,6 +90,23 @@ namespace LabyrinthOfEndless.Tests.Editor.Vignettes
             ledger.Begin(Seed, 3);
             Assert.That(ledger.CountAt(Seed, Home, First), Is.EqualTo(2), "a stroke for each earlier attempt");
             Assert.That(ledger.CountAt(Seed + 1, Home, First), Is.EqualTo(0), "another world remembers nothing of it");
+        }
+
+        [Test]
+        public void TheLedgerIsSwappedIn_AndAWholeTemporaryFileIsReadWhenTheMainIsGone()
+        {
+            GateMemory.Ledger.Begin(Seed, 20);
+            GateMemory.Ledger.Reach(Home, First, 1);
+            GateMemory.Save();
+            GateMemory.Ledger.Reach(First, Second, 2);
+            GateMemory.Save();
+            Assert.That(File.Exists(_path + ".tmp"), Is.False, "the temporary file is swapped in, not left behind");
+
+            // A crash after the old file went and before the new one came.
+            File.Move(_path, _path + ".tmp");
+            GateMemory.Path = _path;
+            GateMemory.Ledger.Begin(Seed, 21);
+            Assert.That(GateMemory.Ledger.CountAt(Seed, First, Second), Is.EqualTo(1));
         }
 
         [Test]

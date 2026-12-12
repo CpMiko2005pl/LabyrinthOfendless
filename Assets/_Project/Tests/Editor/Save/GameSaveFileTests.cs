@@ -153,6 +153,37 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
         }
 
         [Test]
+        public void ACrashBetweenDeleteAndMove_LeavesTheWholeTemporaryFile_WhichIsRead()
+        {
+            GameSaveFile.Write(_path, Sample());
+            File.Move(_path, GameSaveFile.TemporaryOf(_path));
+
+            Assert.That(GameSaveFile.Probe(_path), Is.EqualTo(SaveFileState.Readable));
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave save), Is.True);
+            Assert.That(save.Health, Is.EqualTo(77f));
+        }
+
+        [Test]
+        public void AWriteCutShort_LeavesThePreviousSaveRead()
+        {
+            GameSaveFile.Write(_path, Sample());
+            File.WriteAllText(GameSaveFile.TemporaryOf(_path), "LOE-SAVE 7\n5\n");
+
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave save), Is.True);
+            Assert.That(save.Health, Is.EqualTo(77f));
+        }
+
+        [Test]
+        public void Delete_RemovesTheTemporaryFileToo_SoNothingComesBackAfterDeath()
+        {
+            GameSaveFile.Write(_path, Sample());
+            File.Copy(_path, GameSaveFile.TemporaryOf(_path));
+            GameSaveFile.Delete(_path);
+
+            Assert.That(GameSaveFile.Probe(_path), Is.EqualTo(SaveFileState.None));
+        }
+
+        [Test]
         public void Delete_RemovesTheFile()
         {
             GameSaveFile.Write(_path, new GameSave());

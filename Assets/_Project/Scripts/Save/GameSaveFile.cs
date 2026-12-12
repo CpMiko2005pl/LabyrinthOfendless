@@ -13,7 +13,9 @@ namespace LabyrinthOfEndless.Save
 
     /// <summary>
     /// The single checkpoint file. One life: death removes it. Written to a temporary file first and
-    /// then swapped in, so a crash mid-write leaves the previous save whole.
+    /// then swapped in, so a crash mid-write leaves the previous save whole. Where the swap cannot
+    /// replace (the fallback deletes and moves), a crash between the two leaves only the whole
+    /// <c>.tmp</c>, and reading falls back to it; death removes both.
     /// </summary>
     public static class GameSaveFile
     {
@@ -23,8 +25,11 @@ namespace LabyrinthOfEndless.Save
 
         public static bool Exists(string path)
         {
-            return !string.IsNullOrEmpty(path) && File.Exists(path);
+            return !string.IsNullOrEmpty(path) && (File.Exists(path) || File.Exists(TemporaryOf(path)));
         }
+
+        /// <summary>The file a save is written to before it is swapped in.</summary>
+        public static string TemporaryOf(string path) => path + ".tmp";
 
         public static event System.Action CheckpointWritten;
 
@@ -46,7 +51,7 @@ namespace LabyrinthOfEndless.Save
                 Directory.CreateDirectory(folder);
             }
 
-            string temporary = path + ".tmp";
+            string temporary = TemporaryOf(path);
             using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
             using (var writer = new StreamWriter(stream))
             {
@@ -85,7 +90,19 @@ namespace LabyrinthOfEndless.Save
         public static bool TryRead(string path, out GameSave save)
         {
             save = null;
-            if (!Exists(path))
+            if (string.IsNullOrEmpty(path))
+            {
+                return false;
+            }
+
+            // The main file first; a whole temporary one only when the main is gone or cut short.
+            return TryReadOne(path, out save) || TryReadOne(TemporaryOf(path), out save);
+        }
+
+        private static bool TryReadOne(string path, out GameSave save)
+        {
+            save = null;
+            if (!File.Exists(path))
             {
                 return false;
             }
@@ -107,11 +124,22 @@ namespace LabyrinthOfEndless.Save
             }
         }
 
+        /// <summary>Removes the save and any temporary copy, so nothing can come back after a death.</summary>
         public static void Delete(string path)
         {
-            if (Exists(path))
+            if (string.IsNullOrEmpty(path))
+            {
+                return;
+            }
+
+            if (File.Exists(path))
             {
                 File.Delete(path);
+            }
+
+            if (File.Exists(TemporaryOf(path)))
+            {
+                File.Delete(TemporaryOf(path));
             }
         }
     }

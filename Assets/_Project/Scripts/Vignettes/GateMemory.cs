@@ -7,7 +7,9 @@ namespace LabyrinthOfEndless.Vignettes
     /// <summary>
     /// The <see cref="GateLedger"/> of this machine, in its own small file (<c>gates.json</c> in
     /// <see cref="Application.persistentDataPath"/>), not in the game save: a new game does not
-    /// wipe what the gates remember.
+    /// wipe what the gates remember. Written to <c>gates.json.tmp</c> and swapped in with
+    /// <see cref="File.Replace(string, string, string)"/>; a whole <c>.tmp</c> is read when the main
+    /// file is missing or cut short, so a crash between the two never loses the ledger.
     /// </summary>
     public static class GateMemory
     {
@@ -54,13 +56,22 @@ namespace LabyrinthOfEndless.Vignettes
             string temporary = path + ".tmp";
             try
             {
-                File.WriteAllText(temporary, JsonUtility.ToJson(s_ledger));
-                if (File.Exists(path))
+                using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(stream))
                 {
-                    File.Delete(path);
+                    writer.Write(JsonUtility.ToJson(s_ledger));
+                    writer.Flush();
+                    stream.Flush(true);
                 }
 
-                File.Move(temporary, path);
+                if (File.Exists(path))
+                {
+                    File.Replace(temporary, path, null);
+                }
+                else
+                {
+                    File.Move(temporary, path);
+                }
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
@@ -76,11 +87,17 @@ namespace LabyrinthOfEndless.Vignettes
             }
 
             string path = Path;
+            s_ledger = Read(path) ?? Read(path + ".tmp") ?? new GateLedger();
+        }
+
+        private static GateLedger Read(string path)
+        {
             try
             {
                 if (File.Exists(path))
                 {
-                    s_ledger = JsonUtility.FromJson<GateLedger>(File.ReadAllText(path));
+                    string text = File.ReadAllText(path);
+                    return string.IsNullOrWhiteSpace(text) ? null : JsonUtility.FromJson<GateLedger>(text);
                 }
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is ArgumentException)
@@ -88,7 +105,7 @@ namespace LabyrinthOfEndless.Vignettes
                 Debug.LogWarning("[Vignettes] Could not read " + path + ": " + exception.Message);
             }
 
-            s_ledger ??= new GateLedger();
+            return null;
         }
     }
 }

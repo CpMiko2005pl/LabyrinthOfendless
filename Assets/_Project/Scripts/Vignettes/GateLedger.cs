@@ -37,11 +37,12 @@ namespace LabyrinthOfEndless.Vignettes
 
         /// <summary>
         /// The player walked through a gate. True when it is the farthest gate of this attempt so
-        /// far, so the ledger changed and wants saving.
+        /// far, so the ledger changed and wants saving. Only a step into the next region toward the
+        /// Beacon is a gate; a jump (the player put back on a saved spot) is not.
         /// </summary>
         public bool Reach(Vector2Int from, Vector2Int to, int depth)
         {
-            if (!_running || to.y <= from.y)
+            if (!_running || !IsGate(from, to))
             {
                 return false;
             }
@@ -99,6 +100,9 @@ namespace LabyrinthOfEndless.Vignettes
                 into[attempt.To] = count + 1;
             }
         }
+
+        /// <summary>Whether a step from one region into another goes through a gate toward the Beacon.</summary>
+        public static bool IsGate(Vector2Int from, Vector2Int to) => to - from == Vector2Int.up;
 
         private GateAttempt Find(long id)
         {
