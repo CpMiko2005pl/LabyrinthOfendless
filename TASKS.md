@@ -63,6 +63,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
 - **claude13:** modele szkieletu, szczątków i ręki handlarza z siatek TRELLIS.2 (`Tools/blender/props/remains.py`, `Models/Props/Generated/remains/` i `trader_hand/`; bez rozstawiania).
 - **claude12:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
 - **claude11:** Pakiet AE — przejęcie S (kreda), X (zrzuty szczeliny), AA (strach przed flarą, trupy) i punktu 8 przeglądu po user-21.
