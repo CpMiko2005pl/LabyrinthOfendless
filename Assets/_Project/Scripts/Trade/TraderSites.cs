@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Landmarks;
+using LabyrinthOfEndless.Maze.Runtime;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Trade
@@ -48,7 +51,61 @@ namespace LabyrinthOfEndless.Trade
 
         private const int Salt = 0x54524144; // "TRAD"
 
+        /// <summary>
+        /// As <see cref="TryPick(RegionData, out TraderSite)"/>, and also passes over dead ends
+        /// where the region's dressing or a landmark stands, so nothing hides the slot.
+        /// </summary>
+        public static bool TryPick(RegionBundle bundle, out TraderSite site)
+        {
+            if (bundle == null)
+            {
+                site = default;
+                return false;
+            }
+
+            return TryPick(bundle.Region, node => IsCluttered(bundle, node), out site);
+        }
+
         public static bool TryPick(RegionData region, out TraderSite site)
+        {
+            return TryPick(region, null, out site);
+        }
+
+        // Something of the dressing within the cell of the dead end, or reaching into it.
+        private static bool IsCluttered(RegionBundle bundle, Vector2Int node)
+        {
+            Vector3 centre = bundle.Region.GetNodeCenter(node);
+            const float half = MazeMetrics.CellSize * 0.5f;
+            if (bundle.Dressing != null)
+            {
+                IReadOnlyList<PropPlacement> props = bundle.Dressing.Props;
+                for (int i = 0; i < props.Count; i++)
+                {
+                    if (Reaches(props[i].Position, Mathf.Max(props[i].Size.x, props[i].Size.z) * 0.5f, centre, half))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            IReadOnlyList<Landmark> landmarks = bundle.Landmarks;
+            for (int i = 0; landmarks != null && i < landmarks.Count; i++)
+            {
+                if (Reaches(landmarks[i].Position, landmarks[i].Width * 0.5f, centre, half))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool Reaches(Vector3 position, float radius, Vector3 centre, float half)
+        {
+            return Mathf.Abs(position.x - centre.x) < half + radius && Mathf.Abs(position.z - centre.z) < half + radius;
+        }
+
+        private static bool TryPick(RegionData region, System.Func<Vector2Int, bool> cluttered, out TraderSite site)
         {
             site = default;
             if (region == null || region.IsHome)
@@ -69,7 +126,8 @@ namespace LabyrinthOfEndless.Trade
             for (int i = 0; i < deadEnds.Count; i++)
             {
                 Vector2Int node = deadEnds[i];
-                if (!IsFree(region, node) || !TryBackWall(region, node, out MazeDirection wall))
+                if (!IsFree(region, node) || !TryBackWall(region, node, out MazeDirection wall)
+                    || (cluttered != null && cluttered(node)))
                 {
                     continue;
                 }

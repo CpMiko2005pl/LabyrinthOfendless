@@ -8,6 +8,8 @@
         "LabyrinthOfEndless.Combat",
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Weapons",
+        "LabyrinthOfEndless.Trade",
+        "LabyrinthOfEndless.Items",
         "Unity.InputSystem",
         "UnityEngine.UI"
     ],
