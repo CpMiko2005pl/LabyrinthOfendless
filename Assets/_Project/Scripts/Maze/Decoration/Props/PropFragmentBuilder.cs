@@ -42,7 +42,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // it has copied about this many vertices, and the upload of a finished mesh is a step
         // of its own.
         public const int RubbleBlocksPerMesh = 24;
-        public const int RubbleVerticesPerStep = 6000;
+        public const int RubbleVerticesPerStep = 3500;
 
         // The merged rubble shows its detailed level up to this far beyond its middle and its
         // coarse level up to the second distance, metres.

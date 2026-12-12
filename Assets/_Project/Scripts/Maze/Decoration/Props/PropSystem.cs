@@ -42,6 +42,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         public const int MaxShadowLights = 2;
 
         private const double BuildBudgetMilliseconds = 1.5;
+
+        // A step is not started when the cost expected of it would take the frame past the
+        // budget: the running average of the last steps of the same kind, with this margin.
+        private const double StepMargin = 1.15;
+        private const double StepAverageWeight = 0.3;
+
+        // While a march measures the world, the slowest frames of the props are kept with what
+        // each part of them took, and written to the log when Play ends.
+        private const int SlowFramesKept = 12;
+        private const double SlowFrameMilliseconds = 1.5;
         private const float CullInterval = 0.2f;
         private const float WaterSoundRange = 16f;
         private const float WaterVolume = 0.35f;
@@ -79,6 +89,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private readonly float[] _chosenDistance = new float[MaxLights];
         private readonly PropFire[] _shadowed = new PropFire[MaxShadowLights];
         private int _worldSeed;
+        private readonly Dictionary<string, double> _stepAverage = new Dictionary<string, double>(64);
+        private readonly List<KeyValuePair<double, string>> _slowFrames = new List<KeyValuePair<double, string>>(SlowFramesKept + 1);
+        private readonly string[] _frameSteps = new string[32];
+        private readonly double[] _frameStepTimes = new double[32];
+        private int _frameStepCount;
+        private double _publishMilliseconds;
+        private double _buildMilliseconds;
+        private double _cullMilliseconds;
 
         private sealed class Entry
         {
@@ -379,15 +397,73 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void Update()
         {
             long started = Stopwatch.GetTimestamp();
+            _publishMilliseconds = 0d;
+            _buildMilliseconds = 0d;
+            _cullMilliseconds = 0d;
+            _frameStepCount = 0;
             Tick();
             LastFrameMilliseconds = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+            if (LastFrameMilliseconds > SlowFrameMilliseconds && WorldMarch.Active != null)
+            {
+                RecordSlowFrame();
+            }
+        }
+
+        /// <summary>Frames over the budget recorded during the current march, slowest first, with their parts.</summary>
+        public IReadOnlyList<KeyValuePair<double, string>> SlowFrames => _slowFrames;
+
+        private void RecordSlowFrame()
+        {
+            if (_slowFrames.Count == SlowFramesKept && _slowFrames[SlowFramesKept - 1].Key >= LastFrameMilliseconds)
+            {
+                return;
+            }
+
+            var text = new System.Text.StringBuilder(160);
+            text.AppendFormat(CultureInfo.InvariantCulture, "{0:F2} ms (frame {1}): publish {2:F2}, build {3:F2}, cull {4:F2}; steps",
+                LastFrameMilliseconds, Time.frameCount, _publishMilliseconds, _buildMilliseconds, _cullMilliseconds);
+            for (int i = 0; i < _frameStepCount; i++)
+            {
+                text.AppendFormat(CultureInfo.InvariantCulture, " {0} {1:F2}", _frameSteps[i], _frameStepTimes[i]);
+            }
+
+            int slot = _slowFrames.Count;
+            while (slot > 0 && _slowFrames[slot - 1].Key < LastFrameMilliseconds)
+            {
+                slot--;
+            }
+
+            _slowFrames.Insert(slot, new KeyValuePair<double, string>(LastFrameMilliseconds, text.ToString()));
+            if (_slowFrames.Count > SlowFramesKept)
+            {
+                _slowFrames.RemoveAt(SlowFramesKept);
+            }
+        }
+
+        private void LogSlowFrames()
+        {
+            if (_slowFrames.Count == 0)
+            {
+                return;
+            }
+
+            var text = new System.Text.StringBuilder("[Props] Slowest prop frames of the march:\n");
+            foreach (KeyValuePair<double, string> frame in _slowFrames)
+            {
+                text.Append("  ").Append(frame.Value).Append('\n');
+            }
+
+            Debug.Log(text.ToString());
+            _slowFrames.Clear();
         }
 
         private void Tick()
         {
             if (_listsDirty)
             {
+                long publishStarted = Stopwatch.GetTimestamp();
                 PublishWorldProps();
+                _publishMilliseconds = MillisecondsSince(publishStarted);
             }
 
             if (_unavailable || (_world != null && !_world.IsReady) || !EnsureBuilder(false))
@@ -405,7 +481,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 _focus = _world.ViewerPosition;
             }
 
-            if (_pending.Count > 0 || _builder.IsBuilding)
+            // Publishing the lists of a new region can take a millisecond or two: then the
+            // building waits for the next frame.
+            if ((_pending.Count > 0 || _builder.IsBuilding) && _publishMilliseconds < BuildBudgetMilliseconds * 0.3)
             {
                 // When the world has had its share of this frame already (a NavMesh build
                 // started, the origin moved), the props wait for a quieter one, but not for long.
@@ -420,10 +498,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 }
             }
 
-            if (Time.unscaledTime >= _nextCull)
+            // The lights and sounds are sorted out in a frame the building left light.
+            if (Time.unscaledTime >= _nextCull && _buildMilliseconds < BuildBudgetMilliseconds * 0.5)
             {
                 _nextCull = Time.unscaledTime + CullInterval;
+                long cullStarted = Stopwatch.GetTimestamp();
                 CullByDistance(_focus);
+                _cullMilliseconds = MillisecondsSince(cullStarted);
             }
         }
 
@@ -485,8 +566,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void Build(Vector3 focus)
         {
             long started = Stopwatch.GetTimestamp(); // a Stopwatch object here would be garbage on every building frame
+            string previous = null;
             while (MillisecondsSince(started) < BuildBudgetMilliseconds)
             {
+                // The next step is most likely of the kind of the last one; leave it for the
+                // next frame if it would not fit in this one.
+                if (previous != null && _stepAverage.TryGetValue(previous, out double expected)
+                    && MillisecondsSince(started) + expected * StepMargin > BuildBudgetMilliseconds)
+                {
+                    break;
+                }
+
                 if (!_builder.IsBuilding)
                 {
                     if (_pending.Count == 0)
@@ -514,16 +604,37 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     }
 
                     _building = entry;
+                    double beginAt = MillisecondsSince(started);
                     entry.Part = _builder.Begin(entry.Dressing, FieldFor(entry.Dressing.Region), entry.Coordinates, entry.Root);
+                    if (_frameStepCount < _frameSteps.Length)
+                    {
+                        _frameSteps[_frameStepCount] = "Begin";
+                        _frameStepTimes[_frameStepCount] = MillisecondsSince(started) - beginAt;
+                        _frameStepCount++;
+                    }
+
+                    // A fragment starts with its rubble.
+                    previous = "Rubble";
                 }
 
                 double before = MillisecondsSince(started);
                 bool more = _builder.Step();
                 double step = MillisecondsSince(started) - before;
+                previous = _builder.LastStep;
                 if (step > LongestStepMilliseconds)
                 {
                     LongestStepMilliseconds = step;
-                    LongestStep = _builder.LastStep;
+                    LongestStep = previous;
+                }
+
+                _stepAverage[previous] = _stepAverage.TryGetValue(previous, out double average)
+                    ? average + (step - average) * StepAverageWeight
+                    : step;
+                if (_frameStepCount < _frameSteps.Length)
+                {
+                    _frameSteps[_frameStepCount] = previous;
+                    _frameStepTimes[_frameStepCount] = step;
+                    _frameStepCount++;
                 }
 
                 if (!more)
@@ -534,6 +645,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             double spent = MillisecondsSince(started);
+            _buildMilliseconds = spent;
             BuildMilliseconds += spent;
             LongestFrameMilliseconds = System.Math.Max(LongestFrameMilliseconds, spent);
             if (IsComplete && !_loggedComplete)
@@ -700,6 +812,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         private void OnDestroy()
         {
+            LogSlowFrames();
             _builder?.DestroyOwnedMeshes();
             if (Instance == this)
             {
