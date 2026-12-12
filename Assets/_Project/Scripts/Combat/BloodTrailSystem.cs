@@ -13,15 +13,15 @@ namespace LabyrinthOfEndless.Combat
     public sealed class BloodTrailSystem : MonoBehaviour
     {
         // A drop lies this far above the ground along its normal, so it does not flicker with it.
-        private const float Lift = 0.012f;
+        private const float Lift = 0.02f;
         private const float RayStart = 0.4f;
         private const float RayLength = 1.1f;
 
         // A step longer than this in one frame is a teleport (placement, origin shift), not a walk.
         private const float TeleportDistance = 4f;
 
-        private const float SmallDrop = 0.13f;
-        private const float LargeDrop = 0.32f;
+        private const float SmallDrop = 0.24f;
+        private const float LargeDrop = 0.5f;
 
         private static BloodTrailSystem s_instance;
 
