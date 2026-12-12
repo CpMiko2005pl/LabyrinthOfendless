@@ -41,7 +41,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
   3. Oglądanie: klawisz M, bohater trzyma szkicownik przed sobą w świecie gry (nie pełnoekranowe menu), gra się nie zatrzymuje, a strzelać i celować wtedy nie można. W ciemności bez latarki szkic jest nieczytelny.
   4. Szkic bieżącej próby zapisuj w osobnym pliku obok `journal.json`; śmierć go kasuje, „Kontynuuj” wczytuje.
   5. Testy EditMode (odwiedzone miejsca, nowa kartka po bramie, przesunięcie układu). Zrzuty `look_sketch_day.png` i `look_sketch_night.png` z własną oceną. Pełny `test` i `smoke` przed zamknięciem.
-- **Cursor:** Pakiet M — broń i trafienia (`Scripts/Weapons/`, `Scripts/Combat/`, `Assets/_Project/VFX/`). Kroki 1–6 po kolei.
+- **astra3 (za Cursora):** Pakiet M — broń i trafienia (`Scripts/Weapons/`, `Scripts/Combat/`, `Assets/_Project/VFX/`). Kroki 1–6 po kolei.
 - **claude2:** Pakiet J, część 2 — Martwy Las (`Scripts/Maze/` z `Decoration/Props/` bez plików ognia, `Editor/World/`, `Models/Props/`, `Scripts/Environment/`, typy krain w `Scripts/Core/`, shadery świata).
 - **Copilot:** Pakiet P — tło krain i dźwięki zdarzeń (`Scripts/Audio/`, `Audio/`).
 - **claude7:** Pakiet R — krwawienie i trop (`Scripts/Combat/` tylko pliki tropu, `Scripts/Enemies/` tylko pościg po tropie; Cursor ma `Combat/` w pakiecie M, więc nowe pliki, nie jego).
