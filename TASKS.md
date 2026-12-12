@@ -22,6 +22,12 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **astra2: Pakiet L: szkicownik** (DESIGN 14.3). Folder `Scripts/Map/` (nowy, własny asmdef), testy w `Tests/Editor/Map/`. Po każdym kroku `check`, commit, push.
+  1. Dane: odwiedzone korytarze i komory bieżącego regionu (`MazeWorld.Instance.Region`, opis w `docs/styk.md`), zapamiętywane, gdy gracz przez nie przechodzi. Po przejściu bramy nowa kartka (`WorldEvents.RegionChanged`), stare zostają do przeglądania (do 8). Pozycje przesuwaj w `OriginShifted`. Zero alokacji co klatkę.
+  2. Rysunek: papier i ślad ołówka z tekstur (ImageGen albo skan), nie z kolorów w kodzie. Korytarze jako odręczne kreski z lekkim, powtarzalnym drżeniem, komory jako obrysy, znaczki kryjówki, wody, ogniska, bramy i startu. Góra kartki to kierunek Latarni. Dokładnej pozycji gracza nie pokazuj, widać tylko ostatni narysowany odcinek.
+  3. Oglądanie: klawisz M, bohater trzyma szkicownik przed sobą w świecie gry (nie pełnoekranowe menu), gra się nie zatrzymuje, a strzelać i celować wtedy nie można. W ciemności bez latarki szkic jest nieczytelny.
+  4. Szkic bieżącej próby zapisuj w osobnym pliku obok `journal.json`; śmierć go kasuje, „Kontynuuj” wczytuje.
+  5. Testy EditMode (odwiedzone miejsca, nowa kartka po bramie, przesunięcie układu). Zrzuty `look_sketch_day.png` i `look_sketch_night.png` z własną oceną. Pełny `test` i `smoke` przed zamknięciem.
 - **Cursor:** Pakiet M — broń i trafienia (`Scripts/Weapons/`, `Scripts/Combat/`, `Assets/_Project/VFX/`). Kroki 1–6 po kolei.
 - **claude2:** Pakiet J, część 2 — Martwy Las (`Scripts/Maze/` z `Decoration/Props/` bez plików ognia, `Editor/World/`, `Models/Props/`, `Scripts/Environment/`, typy krain w `Scripts/Core/`, shadery świata).
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
@@ -35,12 +41,6 @@ Kolejna fala. Autor chce więcej grafiki z generatorów (ImageGen, obraz → 3D)
 
 - ~~**Pakiet J (Claude): krainy**~~ → część 1 w trakcie (etap 5, DESIGN 3.5). Kraina zależy od głębokości i jest opisana danymi: mury i podłoże, roślinność, rekwizyty, mgła i pogoda, dźwięk tła, mieszkańcy. Na start trzy: Zarośnięte Mury (obecna), Mgliste Mokradła od ok. 0,5 km, Martwy Las od ok. 1 km. Styk dla rozgrywki i dźwięku: `IWorld.Land` i zdarzenie zmiany krainy.
 - ~~**Pakiet K: Ono**~~ → zrobiony (claude3). (DESIGN rozdz. 5 i 3.6). Folder: `Scripts/Entity/` (nowy). Nie da się go zabić, wychodzi głównie nocą. Zapowiedź: milkną ptaki i owady, gęstnieje mgła (`Atmosphere.RequestFog`), przygasają ognie; wystaw `Core` wartość grozy 0–1, którą czytają dźwięk i ogniska. Rusza się tylko wtedy, gdy gracz na nie nie patrzy albo gdy kryje je mgła, więc nie potrzebuje animacji: wysoka, zakryta postać z pakietu N. Gracz ratuje się w trawie, w niecce z wodą albo w zaryglowanej kryjówce (`IWorld.Hideouts`). Do czasu modelu z N użyj `Models/Props/Generated/veiled_statue`.
-- **Pakiet L (gpt2 albo astra2): szkicownik** (DESIGN 14.3). Folder `Scripts/Map/` (nowy, własny asmdef), testy w `Tests/Editor/Map/`. Po każdym kroku `check`, commit, push.
-  1. Dane: odwiedzone korytarze i komory bieżącego regionu (`MazeWorld.Instance.Region`, opis w `docs/styk.md`), zapamiętywane, gdy gracz przez nie przechodzi. Po przejściu bramy nowa kartka (`WorldEvents.RegionChanged`), stare zostają do przeglądania (do 8). Pozycje przesuwaj w `OriginShifted`. Zero alokacji co klatkę.
-  2. Rysunek: papier i ślad ołówka z tekstur (ImageGen albo skan), nie z kolorów w kodzie. Korytarze jako odręczne kreski z lekkim, powtarzalnym drżeniem, komory jako obrysy, znaczki kryjówki, wody, ogniska, bramy i startu. Góra kartki to kierunek Latarni. Dokładnej pozycji gracza nie pokazuj, widać tylko ostatni narysowany odcinek.
-  3. Oglądanie: klawisz M, bohater trzyma szkicownik przed sobą w świecie gry (nie pełnoekranowe menu), gra się nie zatrzymuje, a strzelać i celować wtedy nie można. W ciemności bez latarki szkic jest nieczytelny.
-  4. Szkic bieżącej próby zapisuj w osobnym pliku obok `journal.json`; śmierć go kasuje, „Kontynuuj” wczytuje.
-  5. Testy EditMode (odwiedzone miejsca, nowa kartka po bramie, przesunięcie układu). Zrzuty `look_sketch_day.png` i `look_sketch_night.png` z własną oceną. Pełny `test` i `smoke` przed zamknięciem.
 - ~~**Pakiet M (Cursor): broń i trafienia.**~~ → w trakcie. Foldery: `Scripts/Weapons/`, `Scripts/Combat/`, zasoby w `Assets/_Project/VFX/` (nowy). Wszystko z tekstur i modeli, nic z brył i kolorów w kodzie. Po każdym kroku `check`, commit, push.
   1. Błysk wystrzału: 3–4 klatki z tekstury (Kenney Particle Pack, CC0) i światło punktowe bez cienia na 0,05 s, widoczne nocą na murach. Pula obiektów, zero alokacji na strzał.
   2. Dym z lufy i łuska: dym z tej samej paczki; łuska jako mały model, spada, odbija się raz z dźwiękiem, znika po 10 s.
