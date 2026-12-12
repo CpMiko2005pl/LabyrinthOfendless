@@ -195,9 +195,9 @@ def build_bone(g):
     base = g.mixc(g.math("MULTIPLY", fibre, 0.35), base, lin((138, 126, 98)))
     col = g.mixc(g.math("MULTIPLY", stain, 0.8), base, lin((92, 74, 48)))
     col = g.mixc(g.math("MULTIPLY", dirt, 0.75), col, lin((58, 50, 40)))
-    col = g.mixc(g.math("MULTIPLY", g.math("SUBTRACT", 1.0, cracks, clamp=True), 0.3), col, lin((70, 60, 45)))
+    col = g.mixc(g.math("MULTIPLY", g.math("SUBTRACT", 1.0, cracks, clamp=True), 0.15), col, lin((70, 60, 45)))
     height = g.math("ADD", g.math("MULTIPLY", pores, 0.25),
-                    g.math("ADD", g.math("MULTIPLY", fibre, 0.35), g.math("MULTIPLY", cracks, 0.12)))
+                    g.math("ADD", g.math("MULTIPLY", fibre, 0.35), g.math("MULTIPLY", cracks, 0.0)))
     rough = g.math("ADD", g.mixf(dirt, 0.62, 0.85), g.math("MULTIPLY", g.math("SUBTRACT", pores, 0.5), 0.15))
     ao = g.math("ADD", 0.7, g.math("MULTIPLY", cracks, 0.3))
     ao = g.math("SUBTRACT", ao, g.math("MULTIPLY", dirt, 0.12))
