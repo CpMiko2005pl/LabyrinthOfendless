@@ -74,7 +74,10 @@ namespace LabyrinthOfEndless.Audio.Editor
             config.SetDreadAudioContent(
                 Find("drone_dark_01", log),
                 Find("heartbeat_dread_loop_01", log));
-            config.SetWorldEventContent(Find("dusk_bell_01", log));
+            config.SetWorldEventContent(
+                Find("dusk_bell_01", log),
+                Find("gate_slam_01", log),
+                Find("shift_scrape_01", log));
             config.SetHunterSignalContent(
                 Find("hunter_whistle_01", log),
                 Find("hunter_horn_01", log));

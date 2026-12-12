@@ -110,6 +110,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             Assert.That(config.HunterHorn.channels, Is.EqualTo(1));
             Assert.That(config.HunterWhistle.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
             Assert.That(config.HunterHorn.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
+            Assert.That(config.GateSlam, Is.Not.Null);
+            Assert.That(config.ShiftScrape, Is.Not.Null);
+            Assert.That(config.GateSlam.frequency, Is.EqualTo(44100));
+            Assert.That(config.ShiftScrape.frequency, Is.EqualTo(44100));
+            Assert.That(config.GateSlam.channels, Is.EqualTo(1));
+            Assert.That(config.ShiftScrape.channels, Is.EqualTo(1));
+            Assert.That(config.GateSlam.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
+            Assert.That(config.ShiftScrape.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
             Assert.That(config.WindLoop, Is.Not.Null);
             Assert.That(config.WindLoop.loadType, Is.EqualTo(AudioClipLoadType.Streaming), "the long wind loop streams");
             Assert.That(config.NightInsectsLoop, Is.Not.Null);
