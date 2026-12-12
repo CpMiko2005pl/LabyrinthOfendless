@@ -17,6 +17,9 @@ namespace LabyrinthOfEndless.UI
         /// <summary>Prepares the saved run; false when the save could not be read, and nothing starts.</summary>
         public static Func<bool> ContinueGame { get; set; }
 
+        /// <summary>After <see cref="ContinueGame"/>: the day's seed when the saved run was a daily labyrinth.</summary>
+        public static Func<int?> ContinuedDailySeed { get; set; }
+
         private MazeWorld _world;
         private RunMenu _view;
         private bool _subpage;
@@ -97,7 +100,11 @@ namespace LabyrinthOfEndless.UI
             {
                 if (ContinueGame != null && ContinueGame())
                 {
-                    Begin(() => { });
+                    Begin(() =>
+                    {
+                        // Begin resets the run mode; a continued daily run stays a daily run.
+                        if (ContinuedDailySeed?.Invoke() is int daily) RunMode.StartDaily(daily);
+                    });
                     return;
                 }
                 // The file went bad since the menu opened: say so instead of starting a default world.
@@ -129,6 +136,8 @@ namespace LabyrinthOfEndless.UI
                 int seed = DailyMaze.Seed(DateTimeOffset.UtcNow);
                 RunMode.StartDaily(seed);
                 MazeWorld.SeedOverride = seed;
+                // A second try on the same day must not resume the first one's note pages.
+                Notes.NoteJournal.ForgetRun(seed);
             });
 
             // Survival uses the same checkpoint slot as a regular new game.
