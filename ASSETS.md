@@ -24,7 +24,7 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 
 | Ścieżka | Motyw | Źródło i prawa |
 | --- | --- | --- |
-| `Assets/_Project/Resources/Notes/leaf-01.jpg` … `leaf-21.jpg` | Zapisane kartki z `catalog.json` (883 × 585 px): tekst kartki po polsku pismem odręcznym albo maszynowym, zależnie od autora, z drobnymi rysunkami na marginesach | Własne grafiki wygenerowane dla gry w OpenAI ImageGen przez astra1, bez zewnętrznych materiałów |
+| `Assets/_Project/Resources/Notes/leaf-01.jpg` … `leaf-30.jpg` | Zapisane kartki z `catalog.json` (883 × 585 px): tekst kartki po polsku pismem odręcznym albo maszynowym, zależnie od autora, z drobnymi rysunkami na marginesach | Własne grafiki wygenerowane dla gry w OpenAI ImageGen przez astra1, bez zewnętrznych materiałów |
 
 # Modele dziedzińca
 
