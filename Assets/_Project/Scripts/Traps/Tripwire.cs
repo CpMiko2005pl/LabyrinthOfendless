@@ -21,6 +21,11 @@ namespace LabyrinthOfEndless.Traps
         /// <summary>Stakes stand this far out from the pillar faces.</summary>
         private const float StakeInset = 0.07f;
 
+        /// <summary>Bells are shepherd-sized (about 9 cm), the cord a finger thick, so they read at a few metres.</summary>
+        private const float BellScale = 1.5f;
+
+        private const float CordThickness = 1.7f;
+
         private static readonly float[] BellAt = { 0.31f, 0.5f, 0.68f };
 
         private Transform[] _bells;
@@ -121,7 +126,8 @@ namespace LabyrinthOfEndless.Traps
             Vector3 across = along / length;
             transform.SetPositionAndRotation(Centre, Quaternion.LookRotation(Vector3.Cross(across, Vector3.up), Vector3.up));
 
-            // Local +X runs along the line from A to B; y = 0 is the floor at the centre.
+            // Local +X runs along the line from A to B; y = 0 is the floor at the centre. The cord model
+            // runs one metre along an X axis (the FBX may export it toward -X), stretched to the length.
             float half = length * 0.5f - StakeInset;
             float lean = 4f + (float)_random.NextDouble() * 5f;
             uint seed = (uint)_random.Next();
@@ -136,8 +142,8 @@ namespace LabyrinthOfEndless.Traps
             Vector3 tieB = new Vector3(half - 0.02f, floorB + TrapCrossing.CordHeight, 0f);
             Vector3 cordAlong = tieB - tieA;
             AddPart("Cord", look.Cord, look.CordMaterials, tieA,
-                Quaternion.FromToRotation(Vector3.right, cordAlong.normalized) * Quaternion.Euler((float)_random.NextDouble() * 360f, 0f, 0f),
-                new Vector3(cordAlong.magnitude, 1f, 1f), seed + 31u);
+                Quaternion.FromToRotation(look.Cord.bounds.center.x < 0f ? Vector3.left : Vector3.right, cordAlong.normalized) * Quaternion.Euler((float)_random.NextDouble() * 360f, 0f, 0f),
+                new Vector3(cordAlong.magnitude, CordThickness, CordThickness), seed + 31u);
 
             _bells = new Transform[BellAt.Length];
             _bellPhase = new float[BellAt.Length];
@@ -148,7 +154,7 @@ namespace LabyrinthOfEndless.Traps
                 Vector3 at = Vector3.Lerp(tieA, tieB, t) + Vector3.down * 0.004f;
                 _bellYaw[i] = (float)_random.NextDouble() * 360f;
                 _bells[i] = AddPart($"Bell {i}", look.Bell, look.BellMaterials, at,
-                    Quaternion.Euler(0f, _bellYaw[i], 0f), Vector3.one, seed + 53u * (uint)(i + 1)).transform;
+                    Quaternion.Euler(0f, _bellYaw[i], 0f), Vector3.one * BellScale, seed + 53u * (uint)(i + 1)).transform;
                 _bellPhase[i] = (float)_random.NextDouble() * Mathf.PI * 2f;
             }
 
@@ -177,7 +183,7 @@ namespace LabyrinthOfEndless.Traps
             var renderer = part.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = materials;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.SetShaderUserValue(PropShading.Pack(0.45f, seed));
+            renderer.SetShaderUserValue(PropShading.Pack(0.85f, seed));
             return part;
         }
 
