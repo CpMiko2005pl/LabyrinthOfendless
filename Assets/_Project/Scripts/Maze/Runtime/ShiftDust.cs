@@ -13,14 +13,14 @@ namespace LabyrinthOfEndless.Maze.Runtime
     /// </summary>
     internal sealed class ShiftDust : MonoBehaviour
     {
-        private const int MaxParticles = 320;
-        private const float Reach = 9f;
+        private const int MaxParticles = 900;
+        private const float Reach = 14f;
         private const float MinStrength = 0.18f;
         private const string TextureName = "smoke_04";
         private const string LitShader = "Universal Render Pipeline/Particles/Simple Lit";
         private const string FallbackShader = "Universal Render Pipeline/Particles/Unlit";
 
-        private static readonly Color Tint = new Color(0.56f, 0.53f, 0.48f, 1f);
+        private static readonly Color Tint = new Color(0.74f, 0.70f, 0.62f, 1f);
 
         private ParticleSystem _particles;
         private Material _material;
@@ -44,9 +44,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 return;
             }
 
-            // From a puff every second or so in the first swell to a dozen a second at the last.
-            _due += deltaTime * Mathf.Lerp(1f, 12f, (strength - MinStrength) / (1f - MinStrength));
-            int budget = 4;
+            // From a few puffs a second in the first swell to two dozen a second at the last: a cloud
+            // that reads from ten metres in daylight, not a wisp seen only up close.
+            _due += deltaTime * Mathf.Lerp(3f, 24f, (strength - MinStrength) / (1f - MinStrength));
+            int budget = 6;
             while (_due >= 1f && budget-- > 0)
             {
                 _due -= 1f;
@@ -84,7 +85,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             var fade = new Gradient();
             fade.SetKeys(
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.55f, 0.55f), new GradientAlphaKey(0f, 1f) });
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.7f, 0.55f), new GradientAlphaKey(0f, 1f) });
             color.color = fade;
 
             ParticleSystem.VelocityOverLifetimeModule drag = _particles.velocityOverLifetime;
@@ -154,18 +155,18 @@ namespace LabyrinthOfEndless.Maze.Runtime
             Vector3 point = hit.point + normal * 0.12f + along * ((Next01() - 0.5f) * 1.6f);
             point.y = eye.y + Mathf.Lerp(-0.2f, 2.4f, Next01());
 
-            int count = 1 + (int)(strength * 3f);
+            int count = 2 + (int)(strength * 4f);
             for (int i = 0; i < count; i++)
             {
                 var emit = new ParticleSystem.EmitParams
                 {
-                    position = point - transform.position + Vector3.down * (i * 0.25f),
+                    position = point - transform.position + Vector3.down * (i * 0.35f) + along * ((Next01() - 0.5f) * 0.6f),
                     velocity = normal * Mathf.Lerp(0.05f, 0.25f, Next01()) + Vector3.down * Mathf.Lerp(0.15f, 0.45f, Next01())
                         + along * ((Next01() - 0.5f) * 0.12f),
-                    startSize = Mathf.Lerp(0.35f, 0.85f, Next01()) * Mathf.Lerp(0.8f, 1.3f, strength),
+                    startSize = Mathf.Lerp(0.9f, 1.7f, Next01()) * Mathf.Lerp(0.9f, 1.5f, strength),
                     startLifetime = Mathf.Lerp(2.6f, 4.2f, Next01()),
                     rotation = Next01() * 360f,
-                    startColor = new Color(1f, 1f, 1f, Mathf.Lerp(0.35f, 0.6f, strength)),
+                    startColor = new Color(1f, 1f, 1f, Mathf.Lerp(0.6f, 0.9f, strength)),
                 };
                 _particles.Emit(emit, 1);
             }
