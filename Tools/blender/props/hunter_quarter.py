@@ -211,6 +211,56 @@ def watch():
         rod([(-.29*cos(a),-.29*sin(a),1.78+i*.034),(.31*cos(a),.31*sin(a),1.84+i*.035)],.059,0)
 
 
+def skulls(ob):
+    # Carve the sockets and split nasal bones while the skulls are still implicit surfaces.
+    parts=[]
+    for x,z in [(-.55,1.48),(.35,1.26)]:
+        parts += [
+            p.ellipsoid((x,-.15,z+.035),.147,1.08,.94,.87),
+            p.capsule((x,-.17,z+.04),(x,-.29,z-.15),.091),
+            p.capsule((x,-.29,z-.15),(x,-.37,z-.29),.058),
+            p.ellipsoid((x,-.369,z-.301),.047,.62,1.35,1.47,neg=True)
+        ]
+        for s in (-1,1):
+            parts += [
+                p.capsule((x+s*.083,-.18,z+.07),(x+s*.167,-.195,z+.042),.044),
+                p.capsule((x+s*.153,-.18,z+.04),(x+s*.126,-.195,z-.081),.033),
+                p.capsule((x+s*.126,-.195,z-.078),(x+s*.073,-.269,z-.138),.033),
+                p.capsule((x+s*.061,-.27,z-.145),(x+s*.041,-.38,z-.324),.031),
+                p.ball((x+s*.135,-.243,z-.018),.071,neg=True,stiff=4.5),
+                p.ball((x+s*.135,-.149,z-.031),.055,neg=True),
+                p.ball((x+s*.063,-.343,z-.181),.037,neg=True)
+            ]
+    skull=p.metaball_mesh("Crania",parts,res=.009)
+    p.decimate(skull,[4600,1500,570][lod])
+    p.smart_uv(skull,angle=52,margin=.003)
+    # Smart Project occasionally folds a triangle at the rim of a socket.
+    # Isolate those faces in a small reserved strip, leaving the rest intact.
+    import bmesh
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="DESELECT")
+    bpy.ops.uv.select_overlap(extend=False)
+    bm=bmesh.from_edit_mesh(skull.data)
+    layer=bm.loops.layers.uv.active
+    folded=[f for f in bm.faces if all(l.uv_select_vert for l in f.loops)]
+    for f in bm.faces:
+        for loop in f.loops:
+            loop[layer].uv.y*=.95
+    for i,face in enumerate(folded):
+        for k,loop in enumerate(face.loops):
+            a=2*pi*k/len(face.loops)
+            loop[layer].uv=((i+.5+.42*cos(a))/max(24,len(folded)),.975+.019*sin(a))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    p.smooth(skull,60)
+    skull.data.materials.append(p.material("bone"))
+    for uv in skull.data.uv_layers.active.data:
+        uv.uv.x=.554+.445*uv.uv.x
+    p.select_only([ob,skull])
+    bpy.context.view_layer.objects.active=ob
+    bpy.ops.object.join()
+
+
 def trophies():
     for x in (-.94,.94):
         for y in (-.39,.39):
@@ -220,17 +270,13 @@ def trophies():
     bar((-1,.21,.65),(1,.21,.58),.046)
     for x,z in [(-.55,1.48),(.35,1.26)]:
         rod([(x,0,2.08),(x,-.13,z)],.017)
-        rod([(x,-.13,z+.16),(x,-.17,z+.02),(x,-.27,z-.14),(x,-.39,z-.36)],.18,5,
-            lambda k,n:[.55,1.,.66,.35][k],n=14)
         for s in (-1,1):
             rod([(x+s*r,-.12+v,z+h) for r,v,h in [(.1,0,.06),(.28,0,.16),(.38,.05,.38),(.31,.1,.56)]],
                 .063,5,lambda k,n:[1.,.8,.47,.03][k])
             rod([(x+s*.28,-.12,z+.16),(x+s*.22,-.23,z+.37)],.036,5,lambda k,n:1-.95*k)
-            rod([(x+s*.097,-.262,z+.02),(x+s*.097,-.304,z-.03)],.046,2)
-            rod([(x+.028*s,-.418,z-.28),(x+.018*s,-.451,z-.35)],.015,2)
-            for i in range(4):
-                rod([(x+.063*s,-.32-.023*i,z-.24-.023*i),(x+.062*s,-.31-.023*i,z-.28-.023*i)],.012,5)
-            rod([(x+s*.12,-.29,z-.03),(x+s*.12,-.27,z+.055),(x+s*.04,-.3,z+.08)],.025,5)
+            if not lod:
+                for i in range(5):
+                    rod([(x+.059*s,-.268-.014*i,z-.145-.021*i),(x+.063*s,-.244-.014*i,z-.179-.021*i)],.012,5)
     for x in (-.13,.77):
         rod([(x,0,2.06),(x,-.16,1.28)],.018)
         for k in range(2 if not lod else 1):
@@ -278,10 +324,12 @@ for name,build in models.items():
         j=random.Random(921).uniform
         mesh=p.MB()
         build()
-        width = .118 if name in ("Standard","Drape") else 1.
+        width = .118 if name in ("Standard","Drape") else (.55 if name=="Trophies" else 1.)
         density = mesh.pack(region=(0,0,width,1),margin=.002,rotate=False)
         assert density>0
         ob=mesh.obj(name+"_LOD"+str(lod),sets)
+        if name=="Trophies":
+            skulls(ob)
         p.select_only([ob])
         bpy.ops.object.material_slot_remove_unused()
         objects.append(ob)
@@ -289,5 +337,8 @@ for name,build in models.items():
     if proof:
         p.preview(objects,name,view=(.52,-1,.37),samples=4)
     else:
-        p.export(objects,folder,name)
+        # Export outside Assets so the importer only sees a complete file.
+        staging=os.path.join(p.ROOT,"Temp","HunterQuarterExport")
+        p.export(objects,staging,name)
+        os.replace(os.path.join(staging,name+".fbx"),os.path.join(p.PROPS,folder,name+".fbx"))
 
