@@ -52,6 +52,19 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>The weather the sky is in or moving toward.</summary>
         public Atmosphere.WeatherPreset Target => _schedule != null ? _schedule.Target : Atmosphere.WeatherPreset.Overcast;
 
+        /// <summary>Which weather tends to follow in the land the player is in; set by the atmosphere.</summary>
+        public WeatherBias Bias
+        {
+            get => _schedule != null ? _schedule.Bias : WeatherBias.None;
+            set
+            {
+                if (_schedule != null)
+                {
+                    _schedule.Bias = value;
+                }
+            }
+        }
+
         /// <summary>Wetness of the world, 0..1, as handed to <c>WorldWetness</c>.</summary>
         public float Wetness => _wetness;
 

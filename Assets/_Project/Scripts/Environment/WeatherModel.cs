@@ -94,18 +94,27 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>The weather that follows <paramref name="current"/> for a roll in 0..1. Never the same one.</summary>
         public static Atmosphere.WeatherPreset Next(Atmosphere.WeatherPreset current, float roll)
         {
+            return Next(current, roll, WeatherBias.None);
+        }
+
+        /// <summary>
+        /// The weather that follows <paramref name="current"/> for a roll in 0..1 in a land whose
+        /// <paramref name="bias"/> makes some kinds more or less likely. Never the same one.
+        /// </summary>
+        public static Atmosphere.WeatherPreset Next(Atmosphere.WeatherPreset current, float roll, in WeatherBias bias)
+        {
             int from = Mathf.Clamp((int)current, 0, PresetCount - 1);
             float total = 0f;
             for (int to = 0; to < PresetCount; to++)
             {
-                total += s_next[from, to];
+                total += s_next[from, to] * bias.Of((Atmosphere.WeatherPreset)to);
             }
 
             float pick = Mathf.Clamp01(roll) * total;
             int last = 0;
             for (int to = 0; to < PresetCount; to++)
             {
-                float weight = s_next[from, to];
+                float weight = s_next[from, to] * bias.Of((Atmosphere.WeatherPreset)to);
                 if (weight <= 0f)
                 {
                     continue;

@@ -30,6 +30,12 @@ namespace LabyrinthOfEndless.Environment
             _holdLeft = WeatherModel.HoldSeconds(start, _random.NextFloat()) * 0.6f;
         }
 
+        /// <summary>
+        /// Which weather tends to follow in the land the player is in (<see cref="LandAtmosphere.Weather"/>).
+        /// It steers the next change the schedule picks; requests ignore it.
+        /// </summary>
+        public WeatherBias Bias { get; set; } = WeatherBias.None;
+
         /// <summary>The weather the sky is in, or moving toward while <see cref="IsChanging"/>.</summary>
         public Atmosphere.WeatherPreset Target { get; private set; }
 
@@ -65,7 +71,7 @@ namespace LabyrinthOfEndless.Environment
             _holdLeft -= deltaTime;
             if (_holdLeft <= 0f)
             {
-                MoveTo(WeatherModel.Next(Target, _random.NextFloat()));
+                MoveTo(WeatherModel.Next(Target, _random.NextFloat(), Bias));
             }
         }
 

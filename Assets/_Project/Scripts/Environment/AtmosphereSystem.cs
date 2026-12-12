@@ -77,6 +77,7 @@ namespace LabyrinthOfEndless.Environment
         private WeatherSystem _weather;
         private SphericalHarmonicsL2 _ambient;
         private bool _flashShown;
+        private readonly LandFade _land = new LandFade(LandKind.OvergrownWalls);
 
         /// <summary>The running system, or null.</summary>
         public static AtmosphereSystem Instance { get; private set; }
@@ -121,6 +122,9 @@ namespace LabyrinthOfEndless.Environment
         /// <summary>The cubemap that wet surfaces reflect.</summary>
         public RenderTexture ReflectionCubemap => _reflection != null ? _reflection.Cubemap : null;
 
+        /// <summary>The atmosphere of the land the player is in, fading after a change of land.</summary>
+        public LandFade Land => _land;
+
         /// <summary>The weather, which lives on the same object.</summary>
         public WeatherSystem Weather => _weather;
 
@@ -129,11 +133,11 @@ namespace LabyrinthOfEndless.Environment
         {
             CultureInfo ci = CultureInfo.InvariantCulture;
             return string.Format(ci,
-                "time={0:F3} paused={1} darkness={2:F2} light={3} intensity={4:F3} elevation={5:F1} fogDistance={6:F4} fogHeight={7:F4} visibility={8:F0} m exposure={9:F2} horizon={10} fogColor={11}",
+                "time={0:F3} paused={1} darkness={2:F2} light={3} intensity={4:F3} elevation={5:F1} fogDistance={6:F4} fogHeight={7:F4} visibility={8:F0} m exposure={9:F2} horizon={10} fogColor={11} land={12} landFade={13:F2}",
                 _time, _clockPaused, _state.Darkness, _state.MoonIsLight ? "moon" : "sun", _state.LightIntensity,
                 Mathf.Asin(Mathf.Clamp(_state.LightDirection.y, -1f, 1f)) * Mathf.Rad2Deg,
                 _fog.DistanceDensity, _fog.HeightDensity, _fog.Visibility, _state.Exposure,
-                _state.SkyHorizon.ToString("F3"), _state.FogColor.ToString("F3"));
+                _state.SkyHorizon.ToString("F3"), _state.FogColor.ToString("F3"), _land.Land, _land.Progress);
         }
 
         private void Awake()
@@ -157,6 +161,7 @@ namespace LabyrinthOfEndless.Environment
 
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.OriginShifted += OnOriginShifted;
+            WorldEvents.LandChanged += OnLandChanged;
             Apply(true);
         }
 
@@ -170,6 +175,7 @@ namespace LabyrinthOfEndless.Environment
             Instance = null;
             WorldEvents.Unsubscribe(OnWorldReady);
             WorldEvents.OriginShifted -= OnOriginShifted;
+            WorldEvents.LandChanged -= OnLandChanged;
 
             if (_reflection != null)
             {
@@ -216,6 +222,7 @@ namespace LabyrinthOfEndless.Environment
                 _fogPreset = Mathf.Exp(Mathf.MoveTowards(Mathf.Log(_fogPreset), Mathf.Log(_fogPresetTarget), step));
             }
 
+            _land.Advance(delta);
             Apply(jumped);
             _reflection?.Tick();
         }
@@ -258,6 +265,22 @@ namespace LabyrinthOfEndless.Environment
             Vector3 direction = world.BeaconDirection;
             direction.y = 0f;
             _beaconDirection = direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector3.forward;
+
+            // A new world starts in its land at once; only walking into another one fades.
+            _land.Snap(world.Land);
+            if (_weather != null)
+            {
+                _weather.Bias = LandAtmospheres.Of(world.Land).Weather;
+            }
+        }
+
+        private void OnLandChanged(LandKind previous, LandKind now)
+        {
+            _land.MoveTo(now);
+            if (_weather != null)
+            {
+                _weather.Bias = LandAtmospheres.Of(now).Weather;
+            }
         }
 
         private void CreateLight()
@@ -316,7 +339,9 @@ namespace LabyrinthOfEndless.Environment
             _state = DayCycle.Evaluate(_time);
             WeatherLook look = _weather != null ? _weather.Look : WeatherModel.LookOf(Atmosphere.WeatherPreset.Overcast);
             WeatherSky.Apply(ref _state, look);
-            _fog = FogModel.Evaluate(_state.FogScale * _fogPreset * FogModel.Drift(_elapsed) * look.Fog);
+            LandAtmosphere land = _land.Current;
+            land.ApplyTo(ref _state);
+            _fog = FogModel.Evaluate(land.FogMultiplier(_state.FogScale * FogModel.Drift(_elapsed) * look.Fog, _fogPreset));
 
             float flash = _weather != null ? _weather.Flash : 0f;
             Vector3 flashDirection = _weather != null ? _weather.FlashDirection : Vector3.up;
