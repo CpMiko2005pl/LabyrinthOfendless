@@ -21,6 +21,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude2:** Pakiet J, część 2 — Martwy Las (`Scripts/Maze/` z `Decoration/Props/` bez plików ognia, `Editor/World/`, `Models/Props/`, `Scripts/Environment/`, typy krain w `Scripts/Core/`, shadery świata).
 - **claude3:** Pakiet K — Ono (`Scripts/Entity/`, wartość grozy w `Scripts/Core/`, haki: przygasanie ogni w `Decoration/Props/PropFire*`, wyciszenie tła w `Audio/Ambience.cs`).
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
 
