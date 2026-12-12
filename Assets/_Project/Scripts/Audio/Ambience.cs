@@ -48,18 +48,21 @@ namespace LabyrinthOfEndless.Audio
 
         public AudioReverbZone Reverb => _reverb;
 
-        public static Ambience Create(AudioConfig config, int seed)
+        public static Ambience Create(AudioConfig config, int seed, LandKind land)
         {
             var root = new GameObject(ObjectName);
             var ambience = root.AddComponent<Ambience>();
-            ambience.Initialize(config, seed);
+            ambience.Initialize(config, seed, land);
             return ambience;
         }
 
-        private void Initialize(AudioConfig config, int seed)
+        private void Initialize(AudioConfig config, int seed, LandKind land)
         {
             _config = config;
             _random = new System.Random(seed);
+
+            LandAmbience landAmbience = gameObject.AddComponent<LandAmbience>();
+            landAmbience.Initialize(config, seed, land);
 
             _wind = CreateLoop("WindLoop");
             _wind.Volume = config.WindCorridorVolume;

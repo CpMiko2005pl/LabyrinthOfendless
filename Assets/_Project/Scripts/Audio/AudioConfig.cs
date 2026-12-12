@@ -70,6 +70,18 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Min(1f)] private float _minNightBirdDistance = 14f;
         [SerializeField, Min(1f)] private float _maxNightBirdDistance = 30f;
 
+        [Header("Land ambience")]
+        [SerializeField] private AudioClip _marshWildlifeLoop;
+        [SerializeField] private AudioClip _marshWaterLoop;
+        [SerializeField] private AudioClip _deadForestWindLoop;
+        [SerializeField] private AudioClip _deadForestBranchesLoop;
+        [SerializeField] private AudioClip _deadForestLeavesLoop;
+        [SerializeField, Range(0f, 1f)] private float _marshWildlifeVolume = 0.24f;
+        [SerializeField, Range(0f, 1f)] private float _marshWaterVolume = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float _deadForestWindVolume = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float _deadForestBranchesVolume = 0.18f;
+        [SerializeField, Range(0f, 1f)] private float _deadForestLeavesVolume = 0.14f;
+
         [Header("Crows (s, m)")]
         [SerializeField] private AudioClip[] _crowCalls = new AudioClip[0];
         [SerializeField, Min(1f)] private float _minCrowInterval = 9f;
@@ -174,6 +186,17 @@ namespace LabyrinthOfEndless.Audio
         public float MinNightBirdDistance => _minNightBirdDistance > 0f ? _minNightBirdDistance : 14f;
         public float MaxNightBirdDistance => Mathf.Max(MinNightBirdDistance, _maxNightBirdDistance > 0f ? _maxNightBirdDistance : 30f);
 
+        public AudioClip MarshWildlifeLoop => _marshWildlifeLoop;
+        public AudioClip MarshWaterLoop => _marshWaterLoop;
+        public AudioClip DeadForestWindLoop => _deadForestWindLoop;
+        public AudioClip DeadForestBranchesLoop => _deadForestBranchesLoop;
+        public AudioClip DeadForestLeavesLoop => _deadForestLeavesLoop;
+        public float MarshWildlifeVolume => _marshWildlifeVolume;
+        public float MarshWaterVolume => _marshWaterVolume;
+        public float DeadForestWindVolume => _deadForestWindVolume;
+        public float DeadForestBranchesVolume => _deadForestBranchesVolume;
+        public float DeadForestLeavesVolume => _deadForestLeavesVolume;
+
         public AudioClip[] CrowCalls => _crowCalls;
         public float MinCrowInterval => _minCrowInterval;
         public float MaxCrowInterval => Mathf.Max(_minCrowInterval, _maxCrowInterval);
@@ -240,6 +263,18 @@ namespace LabyrinthOfEndless.Audio
             {
                 _maxNightBirdDistance = 30f;
             }
+        }
+
+        /// <summary>Assigns the land-specific loops found by the audio asset builder.</summary>
+        public void SetLandAmbienceContent(
+            AudioClip marshWildlife, AudioClip marshWater, AudioClip deadForestWind,
+            AudioClip deadForestBranches, AudioClip deadForestLeaves)
+        {
+            _marshWildlifeLoop = marshWildlife;
+            _marshWaterLoop = marshWater;
+            _deadForestWindLoop = deadForestWind;
+            _deadForestBranchesLoop = deadForestBranches;
+            _deadForestLeavesLoop = deadForestLeaves;
         }
 #endif
     }

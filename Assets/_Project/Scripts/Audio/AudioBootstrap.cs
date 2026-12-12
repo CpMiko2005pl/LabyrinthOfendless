@@ -90,7 +90,7 @@ namespace LabyrinthOfEndless.Audio
                 Object.Destroy(s_chaseMusic.gameObject);
             }
 
-            s_ambience = Ambience.Create(LoadConfig(), world.Seed);
+            s_ambience = Ambience.Create(LoadConfig(), world.Seed, world.Land);
             s_chaseMusic = ChaseMusic.Create(LoadConfig());
         }
 

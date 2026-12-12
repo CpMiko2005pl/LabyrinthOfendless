@@ -62,6 +62,12 @@ namespace LabyrinthOfEndless.Audio.Editor
                 Find("crow_flock_02", log),
                 Find("war_drum_loop_01", log),
                 Find("horde_war_drums_loop_01", log));
+            config.SetLandAmbienceContent(
+                Find("marsh_frogs_insects_01", log),
+                Find("water_drip_stone_loop_01", log),
+                Find("wind_strong_loop_01", log),
+                Find("forest_branch_creak_01", log),
+                Find("forest_leaves_rustle_01", log));
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 
