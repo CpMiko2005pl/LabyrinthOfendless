@@ -8,16 +8,16 @@ namespace LabyrinthOfEndless.Maze.Decoration
     /// crates (to hold loot) and burning fire pits (where people camp). Read-only for everyone
     /// but the dressing.
     /// <para>
-    /// The lists are filled as soon as the dressing is planned, which happens while the world
-    /// builds its first fragment, so they are complete by the time <c>WorldEvents</c> announces
-    /// the world; the props themselves appear a moment later. A new world clears and refills
-    /// them, and <see cref="Changed"/> fires each time.
+    /// The lists describe the part of the world that is loaded right now. They are refilled
+    /// when fragments are loaded or let go and when the origin of the world shifts, at most
+    /// once a frame, and <see cref="Changed"/> fires each time. A place is listed as soon as
+    /// its fragment is loaded; the prop itself appears a moment later.
     /// </para>
     /// </summary>
     public static class WorldProps
     {
-        private static readonly List<Vector3> s_crates = new List<Vector3>(32);
-        private static readonly List<Vector3> s_litFires = new List<Vector3>(16);
+        private static readonly List<Vector3> s_crates = new List<Vector3>(64);
+        private static readonly List<Vector3> s_litFires = new List<Vector3>(32);
 
         /// <summary>Middle of the base of every crate on the ground or on another crate, metres.</summary>
         public static IReadOnlyList<Vector3> Crates => s_crates;
@@ -28,7 +28,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         /// <summary>Seed of the world the lists describe, or null before any world was dressed.</summary>
         public static int? Seed { get; private set; }
 
-        /// <summary>Raised after the lists were refilled for a new world.</summary>
+        /// <summary>Raised after the lists were refilled.</summary>
         public static event System.Action Changed;
 
         internal static void Set(int seed, List<Vector3> crates, List<Vector3> litFires)

@@ -23,7 +23,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         private const float TopDepthRange = 16f;
 
-        private readonly VegetationField _field;
+        private VegetationField _field;
         private readonly List<Vector3> _vertices = new List<Vector3>(4096);
         private readonly List<Vector3> _normals = new List<Vector3>(4096);
         private readonly List<Color32> _colors = new List<Color32>(4096);
@@ -33,6 +33,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         public RubbleMeshBuilder(VegetationField field)
         {
             _field = field;
+        }
+
+        /// <summary>The field of the region the next blocks lie in; set it before <see cref="Add"/>.</summary>
+        public VegetationField Field
+        {
+            get => _field;
+            set => _field = value;
         }
 
         public int BlockCount { get; private set; }

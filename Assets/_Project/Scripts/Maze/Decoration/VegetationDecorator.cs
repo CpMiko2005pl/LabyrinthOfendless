@@ -5,7 +5,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
     /// <summary>
     /// The decorator that plants every fragment. It only hands the fragment to the
     /// <see cref="VegetationSystem"/> of the world, which plans and builds the plants in the
-    /// background, so decorating costs the world's start-up next to nothing.
+    /// background, so decorating costs the world next to nothing; and it takes the plants
+    /// back when the fragment is let go.
     /// </summary>
     public sealed class VegetationDecorator : IFragmentDecorator
     {
@@ -13,15 +14,33 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         public void Decorate(in FragmentContext context)
         {
-            if (!Application.isPlaying || context.Root == null || context.Root.parent == null)
+            if (context.Root == null || context.Root.parent == null)
             {
                 return;
             }
 
             VegetationSystem system = VegetationSystem.GetOrCreate(context.Root.parent.gameObject);
-            if (system != null)
+            if (system == null)
+            {
+                return;
+            }
+
+            if (context.Immediate)
+            {
+                system.BuildNow(context.Region, context.Coordinates, context.Root);
+            }
+            else
             {
                 system.Enqueue(context.Region, context.Coordinates, context.Root);
+            }
+        }
+
+        public void Release(in FragmentContext context)
+        {
+            VegetationSystem system = VegetationSystem.Instance;
+            if (system != null)
+            {
+                system.Release(context.Root);
             }
         }
 

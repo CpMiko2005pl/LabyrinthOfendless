@@ -7,10 +7,17 @@ namespace LabyrinthOfEndless.Maze.Decoration
     public interface IFragmentDecorator
     {
         /// <summary>
-        /// Called once per fragment on the main thread, after the fragment's wall and ground
-        /// meshes and colliders exist and before the NavMesh is built. Solid objects on the
-        /// Prop layer that are parented to the fragment root are carved out of the NavMesh.
+        /// Called on the main thread each time a fragment is loaded, after its wall and ground
+        /// meshes and colliders exist. Solid objects must carve themselves out of the NavMesh
+        /// with a <c>NavMeshObstacle</c>; the NavMesh itself is made of walls and ground only.
         /// </summary>
         void Decorate(in FragmentContext context);
+
+        /// <summary>
+        /// Called on the main thread when the world lets a fragment go, before its root object
+        /// is reused for another fragment. The decorator must take away (and should keep for
+        /// reuse) everything it put under the root, finished or not.
+        /// </summary>
+        void Release(in FragmentContext context);
     }
 }

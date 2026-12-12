@@ -11,81 +11,162 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
     /// caller can spread the work over frames: first the fallen wall blocks as one mesh, then
     /// each prop, then the pools. Every solid prop gets a simple collider on the Prop layer and
     /// a carving NavMeshObstacle; a burning fire pit gets its flames, embers, light and sound.
+    /// <para>
+    /// Nothing built here is destroyed while the world lives. <see cref="Release"/> takes the
+    /// dressing of a fragment apart and puts every piece into a pool by kind; the next
+    /// fragment that needs such a piece refits one from the pool instead of making it.
+    /// </para>
     /// </summary>
     public sealed class PropFragmentBuilder
     {
         public const string PartObjectName = "Props";
 
+        // Pool keys: the scanned models use their kind, the rest follow.
+        private const int TreeKey = 34;
+        private const int BlockKey = 35;
+        private const int RubbleKey = 36;
+        private const int FireKey = 37;
+        private const int ColdFireKey = 38;
+        private const int WaterKey = 39;
+        private const int DripKey = 40;
+        private const int KeyCount = 41;
+
         // Screen heights at which a scanned model drops to its next level of detail.
         private static readonly float[] s_lodHeights = { 0.2f, 0.07f, 0.03f };
 
-        private readonly RegionDressing _plan;
         private readonly PropSet _set;
-        private readonly VegetationField _field;
         private readonly Material _wallMaterial;
-        private readonly RubbleMeshBuilder _rubble;
+        private readonly Transform _poolRoot;
+        private readonly RubbleMeshBuilder _rubble = new RubbleMeshBuilder(null);
         private readonly DeadTreeMeshBuilder _trees = new DeadTreeMeshBuilder();
         private readonly List<Mesh> _ownedMeshes = new List<Mesh>();
         private readonly List<Renderer> _renderers = new List<Renderer>(16);
+        private readonly List<MeshRenderer> _shaded = new List<MeshRenderer>(16);
+        private readonly Stack<PropInstance>[] _pools = new Stack<PropInstance>[KeyCount];
+        private readonly Stack<PropFragment> _freeParts = new Stack<PropFragment>(16);
+        private readonly Material[] _oneMaterial = new Material[1];
         private Mesh _flameMesh;
         private Mesh _logMesh;
 
         // The fragment being built.
+        private RegionDressing _plan;
+        private VegetationField _field;
+        private PropFragment _current;
         private Transform _part;
         private Vector3 _origin;
         private IReadOnlyList<int> _props;
-        private IReadOnlyList<int> _pools;
+        private IReadOnlyList<int> _poolIndices;
         private int _step;
 
-        public PropFragmentBuilder(RegionDressing plan, PropSet set, VegetationField field, Material wallMaterial)
+        /// <param name="poolRoot">
+        /// An inactive object that holds the pieces nobody needs at the moment; null makes one
+        /// that belongs to no parent.
+        /// </param>
+        public PropFragmentBuilder(PropSet set, Material wallMaterial, Transform poolRoot = null)
         {
-            _plan = plan;
             _set = set;
-            _field = field;
             _wallMaterial = wallMaterial;
-            _rubble = new RubbleMeshBuilder(field);
+            if (poolRoot == null)
+            {
+                var pool = new GameObject("Prop Pool");
+                pool.SetActive(false);
+                poolRoot = pool.transform;
+                OwnsPoolRoot = true;
+            }
+
+            _poolRoot = poolRoot;
+            for (int i = 0; i < KeyCount; i++)
+            {
+                _pools[i] = new Stack<PropInstance>();
+            }
         }
 
-        /// <summary>Burning fires built so far.</summary>
+        /// <summary>Burning fires that stand in the world right now.</summary>
         public List<PropFire> Fires { get; } = new List<PropFire>();
 
-        /// <summary>Hosts of the dripping water sound, one per pool.</summary>
+        /// <summary>Hosts of the dripping water sound, one per pool that exists right now.</summary>
         public List<GameObject> WaterSounds { get; } = new List<GameObject>();
 
+        /// <summary>The object pooled pieces wait under.</summary>
+        public Transform PoolRoot => _poolRoot;
+
+        /// <summary>True when the builder made its own pool object and destroys it in <see cref="DestroyOwnedMeshes"/>.</summary>
+        public bool OwnsPoolRoot { get; }
+
+        /// <summary>Props that stand in the world right now.</summary>
         public int PropCount { get; private set; }
 
         public int ColliderCount { get; private set; }
 
-        public int ObstacleCount { get; private set; }
+        public int ObstacleCount => ColliderCount;
 
         public int RendererCount { get; private set; }
 
-        /// <summary>Triangles of everything built, each scanned model at its finest level.</summary>
+        /// <summary>Triangles of everything that stands right now, each scanned model at its finest level.</summary>
         public long Triangles { get; private set; }
 
         public int PoolCount { get; private set; }
 
-        public bool IsBuilding => _part != null;
+        /// <summary>Pieces in use in built fragments.</summary>
+        public int ActiveCount { get; private set; }
 
-        /// <summary>Meshes made at run time; the owner destroys them with the world.</summary>
+        /// <summary>Pieces waiting in the pools.</summary>
+        public int PooledCount { get; private set; }
+
+        /// <summary>Pieces ever made; stays flat once the pools have filled.</summary>
+        public int CreatedCount { get; private set; }
+
+        /// <summary>Props objects (one per dressed fragment) ever made.</summary>
+        public int CreatedPartCount { get; private set; }
+
+        /// <summary>Props objects waiting for a fragment.</summary>
+        public int PooledPartCount => _freeParts.Count;
+
+        public bool IsBuilding => _current != null;
+
+        /// <summary>The fragment being built, or null.</summary>
+        public PropFragment Current => _current;
+
+        /// <summary>Meshes shared by all fires; the owner destroys them with the world.</summary>
         public IReadOnlyList<Mesh> OwnedMeshes => _ownedMeshes;
 
-        /// <summary>Starts a fragment. <paramref name="root"/> is the fragment's object.</summary>
-        public void Begin(Vector2Int coordinates, Transform root)
+        /// <summary>
+        /// Starts a fragment. <paramref name="root"/> is the fragment's object; the dressing
+        /// and the field are those of the fragment's region.
+        /// </summary>
+        public PropFragment Begin(RegionDressing plan, VegetationField field, Vector2Int coordinates, Transform root)
         {
-            _origin = _plan.Region.GetFragmentOrigin(coordinates.x, coordinates.y);
-            _props = _plan.GetFragmentProps(coordinates.x, coordinates.y);
-            _pools = _plan.GetFragmentPools(coordinates.x, coordinates.y);
+            _plan = plan;
+            _field = field;
+            _rubble.Field = field;
+            _origin = plan.Region.GetFragmentOrigin(coordinates.x, coordinates.y);
+            _props = plan.GetFragmentProps(coordinates.x, coordinates.y);
+            _poolIndices = plan.GetFragmentPools(coordinates.x, coordinates.y);
             _step = -1;
-            var part = new GameObject(PartObjectName);
+
+            PropFragment part;
+            if (_freeParts.Count > 0)
+            {
+                part = _freeParts.Pop();
+            }
+            else
+            {
+                part = new GameObject(PartObjectName).AddComponent<PropFragment>();
+                CreatedPartCount++;
+            }
+
             part.transform.SetParent(root, false);
+            part.Coordinates = coordinates;
+            part.ResetCounts();
+            _current = part;
             _part = part.transform;
+            return part;
         }
 
         /// <summary>Builds the next piece of the fragment; false once the fragment is done.</summary>
         public bool Step()
         {
-            if (_part == null)
+            if (_current == null)
             {
                 return false;
             }
@@ -110,46 +191,192 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             int pool = _step - _props.Count;
-            if (pool < _pools.Count)
+            if (pool < _poolIndices.Count)
             {
-                BuildPool(_plan.Pools[_pools[pool]]);
+                BuildPool(_plan.Pools[_poolIndices[pool]]);
                 _step++;
                 return true;
             }
 
-            _part = null;
+            Finish();
             return false;
         }
 
         /// <summary>Builds a whole fragment at once.</summary>
-        public void BuildAll(Vector2Int coordinates, Transform root)
+        public PropFragment BuildAll(RegionDressing plan, VegetationField field, Vector2Int coordinates, Transform root)
         {
-            Begin(coordinates, root);
+            PropFragment part = Begin(plan, field, coordinates, root);
             while (Step())
             {
             }
+
+            return part;
         }
 
-        public void DestroyOwnedMeshes()
+        /// <summary>Gives up the fragment being built and returns what was made of it to the pools.</summary>
+        public void Cancel()
         {
-            foreach (Mesh mesh in _ownedMeshes)
+            if (_current != null)
             {
-                if (mesh == null)
+                PropFragment part = _current;
+                Finish();
+                Release(part);
+            }
+        }
+
+        /// <summary>
+        /// Takes the dressing of a fragment apart: every piece and the Props object itself go
+        /// back to the pools. Nothing is left under the fragment's root.
+        /// </summary>
+        public void Release(PropFragment part)
+        {
+            if (part == null)
+            {
+                return;
+            }
+
+            if (part == _current)
+            {
+                Finish();
+            }
+
+            List<PropInstance> instances = part.Instances;
+            for (int i = 0; i < instances.Count; i++)
+            {
+                PropInstance instance = instances[i];
+                if (instance == null)
                 {
                     continue;
                 }
 
-                if (Application.isPlaying)
+                if (instance.Fire != null)
                 {
-                    Object.Destroy(mesh);
+                    Fires.Remove(instance.Fire);
+                    instance.Fire.Rebind(0);
                 }
-                else
+                else if (instance.PoolKey == DripKey)
                 {
-                    Object.DestroyImmediate(mesh);
+                    WaterSounds.Remove(instance.gameObject);
                 }
+
+                instance.transform.SetParent(_poolRoot, false);
+                _pools[instance.PoolKey].Push(instance);
+            }
+
+            ActiveCount -= instances.Count;
+            PooledCount += instances.Count;
+            instances.Clear();
+
+            PropCount -= part.PropCount;
+            PoolCount -= part.PoolCount;
+            ColliderCount -= part.ColliderCount;
+            RendererCount -= part.RendererCount;
+            Triangles -= part.Triangles;
+            part.ResetCounts();
+
+            part.transform.SetParent(_poolRoot, false);
+            _freeParts.Push(part);
+        }
+
+        /// <summary>Destroys the meshes shared by all fires and, if the builder made it, the pool object with everything in it.</summary>
+        public void DestroyOwnedMeshes()
+        {
+            foreach (Mesh mesh in _ownedMeshes)
+            {
+                DestroyObject(mesh);
             }
 
             _ownedMeshes.Clear();
+
+            // Meshes of pooled pieces; in the Editor outside Play Mode nobody else lets them go.
+            for (int key = 0; key < _pools.Length; key++)
+            {
+                foreach (PropInstance instance in _pools[key])
+                {
+                    if (instance != null && instance.OwnedMesh != null)
+                    {
+                        DestroyObject(instance.OwnedMesh);
+                        instance.OwnedMesh = null;
+                    }
+                }
+            }
+
+            if (OwnsPoolRoot && _poolRoot != null)
+            {
+                DestroyObject(_poolRoot.gameObject);
+            }
+        }
+
+        private static void DestroyObject(Object target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (Application.isPlaying)
+            {
+                Object.Destroy(target);
+            }
+            else
+            {
+                Object.DestroyImmediate(target);
+            }
+        }
+
+        private void Finish()
+        {
+            _current = null;
+            _part = null;
+            _plan = null;
+            _field = null;
+            _props = null;
+            _poolIndices = null;
+        }
+
+        // Takes a piece from its pool or makes a new, empty one; either way it now stands on
+        // the fragment being built.
+        private PropInstance Acquire(int key, string name, Vector3 localPosition, Quaternion localRotation, out bool created)
+        {
+            Stack<PropInstance> pool = _pools[key];
+            PropInstance instance;
+            if (pool.Count > 0)
+            {
+                instance = pool.Pop();
+                PooledCount--;
+                created = false;
+            }
+            else
+            {
+                instance = new GameObject(name) { layer = GameLayers.Prop }.AddComponent<PropInstance>();
+                instance.PoolKey = key;
+                CreatedCount++;
+                created = true;
+            }
+
+            Transform transform = instance.transform;
+            transform.SetParent(_part, false);
+            transform.SetLocalPositionAndRotation(localPosition, localRotation);
+            _current.Instances.Add(instance);
+            ActiveCount++;
+            return instance;
+        }
+
+        // Adds what a piece that is now in use contributes to the counts.
+        private void Count(PropInstance instance)
+        {
+            _current.ColliderCount += instance.ColliderCount;
+            _current.RendererCount += instance.RendererCount;
+            _current.Triangles += instance.Triangles;
+            ColliderCount += instance.ColliderCount;
+            RendererCount += instance.RendererCount;
+            Triangles += instance.Triangles;
+        }
+
+        private void CountProp()
+        {
+            PropCount++;
+            _current.PropCount++;
         }
 
         // ---- Rubble ----
@@ -157,7 +384,6 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void BuildRubble()
         {
             _rubble.Clear();
-            GameObject colliders = null;
             foreach (int index in _props)
             {
                 PropPlacement block = _plan.Props[index];
@@ -167,20 +393,22 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 }
 
                 _rubble.Add(block, _origin);
-                PropCount++;
+                CountProp();
                 if (!block.Solid)
                 {
                     continue;
                 }
 
-                if (colliders == null)
+                PropInstance piece = Acquire(BlockKey, "Block", block.Position - _origin, block.Rotation, out bool created);
+                if (created)
                 {
-                    colliders = NewObject("Rubble Colliders", _part, Vector3.zero, Quaternion.identity);
+                    AddBox(piece, Vector3.zero, Vector3.one);
                 }
 
-                GameObject piece = NewObject("Block", colliders.transform, block.Position - _origin, block.Rotation);
                 var size = new Vector3(block.Size.x * 0.92f, block.Size.y * 0.92f, block.Size.z * 0.92f);
-                AddBox(piece, Vector3.zero, size);
+                piece.Box.size = size;
+                piece.Obstacle.size = size;
+                Count(piece);
             }
 
             if (_rubble.BlockCount == 0)
@@ -188,19 +416,23 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
-            var mesh = new Mesh { name = "Rubble" };
-            _rubble.ApplyTo(mesh);
-            _ownedMeshes.Add(mesh);
-            GameObject rubble = NewObject("Rubble", _part, Vector3.zero, Quaternion.identity);
-            AddRenderer(rubble, mesh, _wallMaterial, ShadowCastingMode.On);
-            Triangles += _rubble.TriangleCount;
+            PropInstance rubble = Acquire(RubbleKey, "Rubble", Vector3.zero, Quaternion.identity, out bool createdRubble);
+            if (createdRubble)
+            {
+                rubble.OwnedMesh = new Mesh { name = "Rubble" };
+                AddRenderer(rubble, rubble.gameObject, rubble.OwnedMesh, _wallMaterial, ShadowCastingMode.On);
+            }
+
+            _rubble.ApplyTo(rubble.OwnedMesh);
+            rubble.Triangles = _rubble.TriangleCount;
+            Count(rubble);
         }
 
         // ---- Props ----
 
         private void BuildProp(in PropPlacement prop)
         {
-            PropCount++;
+            CountProp();
             if (prop.Kind == PropKind.DeadTree)
             {
                 BuildTree(prop);
@@ -213,11 +445,31 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
-            PropCatalog.Entry entry = PropCatalog.Get(prop.Kind);
-            GameObject root = NewObject(prop.Kind.ToString(), _part, prop.Position - _origin, prop.Rotation);
+            PropInstance root = Acquire((int)prop.Kind, prop.Kind.ToString(), prop.Position - _origin, prop.Rotation, out bool created);
             root.transform.localScale = prop.Scale;
-            float openness = _field.GroundOpenness(prop.Position.x, prop.Position.z);
-            uint shading = PropShading.Pack(openness, prop.Seed);
+            if (created)
+            {
+                BuildModel(root, prop.Kind, model);
+            }
+
+            uint shading = PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed);
+            MeshRenderer[] renderers = root.Renderers;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                renderers[i].SetShaderUserValue(shading);
+            }
+
+            Count(root);
+            if (prop.Kind == PropKind.FirePit)
+            {
+                BuildFire(prop);
+            }
+        }
+
+        // The parts of a scanned model: made once per pooled piece, the same wherever it stands.
+        private void BuildModel(PropInstance root, PropKind kind, PropModel model)
+        {
+            PropCatalog.Entry entry = PropCatalog.Get(kind);
 
             // One renderer per part and level; the LOD group shows one level at a time.
             int levels = 0;
@@ -229,6 +481,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             // A part with fewer levels than the model keeps showing its coarsest one.
             var lods = new LOD[levels];
             var coarsest = new Renderer[model.Parts.Length];
+            _shaded.Clear();
             for (int level = 0; level < levels; level++)
             {
                 _renderers.Clear();
@@ -242,16 +495,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     }
 
                     Mesh mesh = part.Lods[level];
-                    GameObject child = NewObject(mesh.name, root.transform, part.Position, part.Rotation);
+                    GameObject child = NewChild(mesh.name, root.transform, part.Position, part.Rotation);
                     child.transform.localScale = part.Scale;
                     bool shadows = entry.CastsShadows && level < 2;
-                    MeshRenderer renderer = AddRenderer(child, mesh, part.Materials, shadows ? ShadowCastingMode.On : ShadowCastingMode.Off);
-                    renderer.SetShaderUserValue(shading);
+                    MeshRenderer renderer = AddRenderer(root, child, mesh, part.Materials, shadows ? ShadowCastingMode.On : ShadowCastingMode.Off);
                     _renderers.Add(renderer);
+                    _shaded.Add(renderer);
                     coarsest[p] = renderer;
                     if (level == 0)
                     {
-                        Triangles += TriangleCount(mesh);
+                        root.Triangles += TriangleCount(mesh);
                     }
                 }
 
@@ -259,23 +512,22 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 lods[level] = new LOD(height, _renderers.ToArray());
             }
 
-            LODGroup group = root.AddComponent<LODGroup>();
+            root.Renderers = _shaded.ToArray();
+            LODGroup group = root.gameObject.AddComponent<LODGroup>();
             group.fadeMode = LODFadeMode.None;
             group.SetLODs(lods);
             group.RecalculateBounds();
+            root.Lods = group;
 
-            if (prop.Solid)
+            // Only the kinds that are planned as solid get a collider; the plan is the same for
+            // every prop of a kind.
+            if (PropCatalog.Get(kind).Solid)
             {
-                AddSolid(root, prop.Kind, model.Bounds, entry.ColliderShrink);
-            }
-
-            if (prop.Kind == PropKind.FirePit)
-            {
-                BuildFire(root.transform, prop);
+                AddSolid(root, kind, model.Bounds, entry.ColliderShrink);
             }
         }
 
-        private void AddSolid(GameObject root, PropKind kind, Bounds bounds, Vector2 shrink)
+        private static void AddSolid(PropInstance root, PropKind kind, Bounds bounds, Vector2 shrink)
         {
             Vector3 size = bounds.size;
             float height = size.y * shrink.y;
@@ -303,25 +555,39 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void BuildTree(in PropPlacement prop)
         {
             float height = prop.Scale.y;
-            Mesh mesh = _trees.Build(prop.Seed, height);
-            _ownedMeshes.Add(mesh);
-            GameObject tree = NewObject("Dead Tree", _part, prop.Position - _origin, prop.Rotation);
-            MeshRenderer renderer = AddRenderer(tree, mesh, _set.BarkMaterial, ShadowCastingMode.On);
-            renderer.SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed));
-            Triangles += _trees.TriangleCount;
+            PropInstance tree = Acquire(TreeKey, "Dead Tree", prop.Position - _origin, prop.Rotation, out bool created);
+            if (created)
+            {
+                tree.OwnedMesh = new Mesh { name = "Dead Tree" };
+                MeshRenderer made = AddRenderer(tree, tree.gameObject, tree.OwnedMesh, _set.BarkMaterial, ShadowCastingMode.On);
+                tree.Renderers = new[] { made };
+                LODGroup group = tree.gameObject.AddComponent<LODGroup>();
+                group.fadeMode = LODFadeMode.None;
+                group.SetLODs(new[] { new LOD(0.004f, new Renderer[] { made }) });
+                tree.Lods = group;
+                AddCapsule(tree, Vector3.zero, 0.1f, 1f, 1);
+            }
 
-            LODGroup group = tree.AddComponent<LODGroup>();
-            group.fadeMode = LODFadeMode.None;
-            group.SetLODs(new[] { new LOD(0.004f, new Renderer[] { renderer }) });
-            group.RecalculateBounds();
+            _trees.BuildInto(tree.OwnedMesh, prop.Seed, height);
+            tree.Renderers[0].SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed));
+            tree.Triangles = _trees.TriangleCount;
+            tree.Lods.RecalculateBounds();
 
-            float radius = DeadTreeMeshBuilder.TrunkRadius(height);
-            AddCapsule(tree, new Vector3(0f, height * 0.25f, 0f), radius * 1.2f, height * 0.5f, 1);
+            float radius = DeadTreeMeshBuilder.TrunkRadius(height) * 1.2f;
+            float capsuleHeight = Mathf.Max(height * 0.5f, radius * 2f);
+            var centre = new Vector3(0f, height * 0.25f, 0f);
+            tree.Capsule.center = centre;
+            tree.Capsule.radius = radius;
+            tree.Capsule.height = capsuleHeight;
+            tree.Obstacle.center = centre;
+            tree.Obstacle.radius = radius;
+            tree.Obstacle.height = capsuleHeight;
+            Count(tree);
         }
 
         // ---- Fire ----
 
-        private void BuildFire(Transform pit, in PropPlacement prop)
+        private void BuildFire(in PropPlacement prop)
         {
             if (_logMesh == null)
             {
@@ -332,23 +598,44 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             // The fire is not scaled with the stones of the pit.
-            GameObject fire = NewObject(prop.Lit ? "Fire" : "Cold Fire", _part, prop.Position - _origin + Vector3.up * 0.02f, prop.Rotation);
-            fire.layer = 0;
-            MeshRenderer logs = AddRenderer(fire, _logMesh, _set.CharredMaterial, ShadowCastingMode.On);
-            logs.SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed >> 3));
-            Triangles += TriangleCount(_logMesh);
+            PropInstance fire = Acquire(prop.Lit ? FireKey : ColdFireKey, prop.Lit ? "Fire" : "Cold Fire",
+                prop.Position - _origin + Vector3.up * 0.02f, prop.Rotation, out bool created);
+            if (created)
+            {
+                fire.gameObject.layer = 0;
+                MeshRenderer logs = AddRenderer(fire, fire.gameObject, _logMesh, _set.CharredMaterial, ShadowCastingMode.On);
+                fire.Renderers = new[] { logs };
+                fire.Triangles = TriangleCount(_logMesh);
+                if (prop.Lit)
+                {
+                    BuildFlames(fire, prop.Seed);
+                }
+            }
+
+            fire.Renderers[0].SetShaderUserValue(PropShading.Pack(_field.GroundOpenness(prop.Position.x, prop.Position.z), prop.Seed >> 3));
+            Count(fire);
             if (!prop.Lit)
             {
                 return;
             }
 
-            GameObject flames = NewObject("Flames", fire.transform, Vector3.zero, Quaternion.identity);
+            // The embers drift in the space of the fragment, so they move with the world when
+            // its origin shifts.
+            ParticleSystem.MainModule main = fire.Embers.main;
+            main.customSimulationSpace = _part;
+            fire.Fire.Rebind(prop.Seed);
+            Fires.Add(fire.Fire);
+        }
+
+        private void BuildFlames(PropInstance fire, uint seed)
+        {
+            GameObject flames = NewChild("Flames", fire.transform, Vector3.zero, Quaternion.identity);
             flames.layer = 0;
-            MeshRenderer flameRenderer = AddRenderer(flames, _flameMesh, _set.FlameMaterial, ShadowCastingMode.Off);
+            MeshRenderer flameRenderer = AddRenderer(fire, flames, _flameMesh, _set.FlameMaterial, ShadowCastingMode.Off);
             flameRenderer.receiveShadows = false;
             flameRenderer.lightProbeUsage = LightProbeUsage.Off;
 
-            GameObject lightObject = NewObject("Light", fire.transform, new Vector3(0f, 0.7f, 0f), Quaternion.identity);
+            GameObject lightObject = NewChild("Light", fire.transform, new Vector3(0f, 0.7f, 0f), Quaternion.identity);
             lightObject.layer = 0;
             Light light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
@@ -360,21 +647,23 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             light.shadowStrength = 0.85f;
             light.renderMode = LightRenderMode.ForcePixel;
 
-            ParticleSystem embers = BuildEmbers(fire.transform, prop.Seed);
+            ParticleSystem embers = BuildEmbers(fire.transform, seed);
+            fire.RendererCount++;
+            fire.Embers = embers;
 
-            GameObject sound = NewObject("Crackle", fire.transform, new Vector3(0f, 0.4f, 0f), Quaternion.identity);
+            GameObject sound = NewChild("Crackle", fire.transform, new Vector3(0f, 0.4f, 0f), Quaternion.identity);
             sound.layer = 0;
             AudioClip[] loops = _set.FireLoops;
-            AudioClip clip = loops != null && loops.Length > 0 ? loops[(int)(prop.Seed % (uint)loops.Length)] : null;
+            AudioClip clip = loops != null && loops.Length > 0 ? loops[(int)(seed % (uint)loops.Length)] : null;
 
-            PropFire component = fire.AddComponent<PropFire>();
-            component.Initialize(light, embers, flameRenderer, sound, clip, prop.Seed);
-            Fires.Add(component);
+            PropFire component = fire.gameObject.AddComponent<PropFire>();
+            component.Initialize(light, embers, flameRenderer, sound, clip, seed);
+            fire.Fire = component;
         }
 
         private ParticleSystem BuildEmbers(Transform fire, uint seed)
         {
-            GameObject host = NewObject("Embers", fire, new Vector3(0f, 0.15f, 0f), Quaternion.Euler(-90f, 0f, 0f));
+            GameObject host = NewChild("Embers", fire, new Vector3(0f, 0.15f, 0f), Quaternion.Euler(-90f, 0f, 0f));
             host.layer = 0;
             ParticleSystem system = host.AddComponent<ParticleSystem>();
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -390,7 +679,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.03f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.18f), new Color(1f, 0.32f, 0.08f));
             main.gravityModifier = -0.04f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.simulationSpace = ParticleSystemSimulationSpace.Custom;
             main.maxParticles = 48;
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
@@ -425,7 +714,6 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            RendererCount++;
             return system;
         }
 
@@ -434,24 +722,34 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private void BuildPool(WaterPool pool)
         {
             PoolCount++;
-            Mesh mesh = WaterMeshBuilder.Build(pool, _field, _origin);
-            _ownedMeshes.Add(mesh);
-            GameObject water = NewObject("Water", _part, Vector3.zero, Quaternion.identity);
-            water.layer = 0;
-            MeshRenderer renderer = AddRenderer(water, mesh, _set.WaterMaterial, ShadowCastingMode.Off);
-            renderer.lightProbeUsage = LightProbeUsage.Off;
-            Triangles += TriangleCount(mesh);
+            _current.PoolCount++;
+            PropInstance water = Acquire(WaterKey, "Water", Vector3.zero, Quaternion.identity, out bool created);
+            if (created)
+            {
+                water.gameObject.layer = 0;
+                water.OwnedMesh = new Mesh { name = "Water" };
+                MeshRenderer renderer = AddRenderer(water, water.gameObject, water.OwnedMesh, _set.WaterMaterial, ShadowCastingMode.Off);
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+            }
+
+            WaterMeshBuilder.Build(pool, _field, _origin, water.OwnedMesh);
+            water.Triangles = TriangleCount(water.OwnedMesh);
+            Count(water);
 
             Vector2 centre = pool.Center;
-            GameObject sound = NewObject("Drip", _part, new Vector3(centre.x, 0.3f, centre.y) - _origin, Quaternion.identity);
-            sound.layer = 0;
-            sound.SetActive(false);
-            WaterSounds.Add(sound);
+            PropInstance sound = Acquire(DripKey, "Drip", new Vector3(centre.x, 0.3f, centre.y) - _origin, Quaternion.identity, out bool createdSound);
+            if (createdSound)
+            {
+                sound.gameObject.layer = 0;
+            }
+
+            sound.gameObject.SetActive(false);
+            WaterSounds.Add(sound.gameObject);
         }
 
         // ---- Helpers ----
 
-        private static GameObject NewObject(string name, Transform parent, Vector3 localPosition, Quaternion localRotation)
+        private static GameObject NewChild(string name, Transform parent, Vector3 localPosition, Quaternion localRotation)
         {
             var go = new GameObject(name) { layer = GameLayers.Prop };
             go.transform.SetParent(parent, false);
@@ -459,12 +757,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return go;
         }
 
-        private MeshRenderer AddRenderer(GameObject go, Mesh mesh, Material material, ShadowCastingMode shadows)
+        private MeshRenderer AddRenderer(PropInstance owner, GameObject go, Mesh mesh, Material material, ShadowCastingMode shadows)
         {
-            return AddRenderer(go, mesh, new[] { material }, shadows);
+            _oneMaterial[0] = material;
+            return AddRenderer(owner, go, mesh, _oneMaterial, shadows);
         }
 
-        private MeshRenderer AddRenderer(GameObject go, Mesh mesh, Material[] materials, ShadowCastingMode shadows)
+        private static MeshRenderer AddRenderer(PropInstance owner, GameObject go, Mesh mesh, Material[] materials, ShadowCastingMode shadows)
         {
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = go.AddComponent<MeshRenderer>();
@@ -473,37 +772,39 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             renderer.allowOcclusionWhenDynamic = true;
-            RendererCount++;
+            owner.RendererCount++;
             return renderer;
         }
 
-        private void AddBox(GameObject go, Vector3 centre, Vector3 size)
+        private static void AddBox(PropInstance owner, Vector3 centre, Vector3 size)
         {
-            BoxCollider box = go.AddComponent<BoxCollider>();
+            BoxCollider box = owner.gameObject.AddComponent<BoxCollider>();
             box.center = centre;
             box.size = size;
-            ColliderCount++;
+            owner.Box = box;
+            owner.ColliderCount++;
 
-            NavMeshObstacle obstacle = go.AddComponent<NavMeshObstacle>();
+            NavMeshObstacle obstacle = owner.gameObject.AddComponent<NavMeshObstacle>();
             obstacle.shape = NavMeshObstacleShape.Box;
             obstacle.center = centre;
             obstacle.size = size;
             obstacle.carving = true;
             obstacle.carveOnlyStationary = true;
-            ObstacleCount++;
+            owner.Obstacle = obstacle;
         }
 
-        private void AddCapsule(GameObject go, Vector3 centre, float radius, float height, int direction)
+        private static void AddCapsule(PropInstance owner, Vector3 centre, float radius, float height, int direction)
         {
-            CapsuleCollider capsule = go.AddComponent<CapsuleCollider>();
+            CapsuleCollider capsule = owner.gameObject.AddComponent<CapsuleCollider>();
             capsule.center = centre;
             capsule.radius = radius;
             capsule.height = Mathf.Max(height, radius * 2f);
             capsule.direction = direction;
-            ColliderCount++;
+            owner.Capsule = capsule;
+            owner.ColliderCount++;
 
             // The obstacle's capsule always stands upright, so a lying one becomes a box.
-            NavMeshObstacle obstacle = go.AddComponent<NavMeshObstacle>();
+            NavMeshObstacle obstacle = owner.gameObject.AddComponent<NavMeshObstacle>();
             if (direction == 1)
             {
                 obstacle.shape = NavMeshObstacleShape.Capsule;
@@ -521,7 +822,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             obstacle.carving = true;
             obstacle.carveOnlyStationary = true;
-            ObstacleCount++;
+            owner.Obstacle = obstacle;
         }
 
         private static long TriangleCount(Mesh mesh)

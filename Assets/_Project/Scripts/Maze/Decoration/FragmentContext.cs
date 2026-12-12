@@ -10,10 +10,17 @@ namespace LabyrinthOfEndless.Maze.Decoration
     public readonly struct FragmentContext
     {
         public FragmentContext(RegionData region, Vector2Int coordinates, Transform root)
+            : this(region, coordinates, root, null, false)
+        {
+        }
+
+        public FragmentContext(RegionData region, Vector2Int coordinates, Transform root, Props.RegionDressing dressing, bool immediate)
         {
             Region = region;
             Coordinates = coordinates;
             Root = root;
+            Dressing = dressing;
+            Immediate = immediate;
             NodeRange = region.GetFragmentNodeRange(coordinates.x, coordinates.y);
             TileRange = region.GetFragmentTileRange(coordinates.x, coordinates.y);
             Seed = region.GetFragmentSeed(coordinates.x, coordinates.y);
@@ -21,6 +28,15 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         /// <summary>The whole region; decorators may look across the fragment's borders.</summary>
         public RegionData Region { get; }
+
+        /// <summary>The planned chamber dressing of the region, or null when it was not planned ahead.</summary>
+        public Props.RegionDressing Dressing { get; }
+
+        /// <summary>
+        /// True when the decoration must be complete when <c>Decorate</c> returns (tests and
+        /// tools); otherwise decorators are expected to spread their work over frames.
+        /// </summary>
+        public bool Immediate { get; }
 
         /// <summary>Fragment coordinates inside the region.</summary>
         public Vector2Int Coordinates { get; }
@@ -33,7 +49,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         /// <summary>
         /// Parent for everything the decorator creates. Its origin is the fragment's minimum
-        /// corner, and the fragment's Walls and Ground objects are already its children.
+        /// corner, and the fragment's Walls and Ground objects are already its children. The
+        /// object is reused for another fragment after <c>Release</c>, so nothing may stay on it.
         /// </summary>
         public Transform Root { get; }
 

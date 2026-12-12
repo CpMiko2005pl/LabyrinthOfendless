@@ -45,6 +45,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Grows a tree of the given height into a new mesh.</summary>
         public Mesh Build(uint seed, float height)
         {
+            var mesh = new Mesh { name = "Dead Tree" };
+            BuildInto(mesh, seed, height);
+            return mesh;
+        }
+
+        /// <summary>Grows a tree of the given height into an existing mesh, replacing what it held.</summary>
+        public void BuildInto(Mesh mesh, uint seed, float height)
+        {
             _vertices.Clear();
             _normals.Clear();
             _uvs.Clear();
@@ -56,14 +64,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             Vector3 lean = new Vector3(RandomSigned() * 0.08f, 1f, RandomSigned() * 0.08f).normalized;
             Grow(0, new Vector3(0f, -0.15f, 0f), lean, height * RandomRange(0.42f, 0.55f), TrunkRadius(height), 0f);
 
-            var mesh = new Mesh { name = "Dead Tree" };
+            mesh.Clear();
             mesh.indexFormat = _vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.SetVertices(_vertices);
             mesh.SetNormals(_normals);
             mesh.SetUVs(0, _uvs);
             mesh.SetTriangles(_indices, 0, true);
             mesh.RecalculateTangents();
-            return mesh;
         }
 
         private void Grow(int level, Vector3 start, Vector3 direction, float length, float radius, float vOffset)

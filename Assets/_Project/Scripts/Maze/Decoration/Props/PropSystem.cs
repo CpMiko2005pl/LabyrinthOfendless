@@ -9,10 +9,15 @@ using Debug = UnityEngine.Debug;
 namespace LabyrinthOfEndless.Maze.Decoration.Props
 {
     /// <summary>
-    /// Dresses the chambers of a world. The dressing is planned for the whole region when the
-    /// first fragment is decorated (so <see cref="WorldProps"/> is complete when the world is
-    /// announced), but the props are only built once the world is ready, a few milliseconds a
-    /// frame, nearest fragments first. Solid props carve themselves out of the NavMesh.
+    /// Dresses the chambers of the world as it streams. Every loaded fragment is handed over
+    /// with the planned dressing of its region (planned on a worker thread together with the
+    /// region); its props are built once the world is ready, a millisecond or two a frame,
+    /// nearest fragments first. Solid props carve themselves out of the NavMesh. When a
+    /// fragment is let go, its props go back to the pools of the <see cref="PropFragmentBuilder"/>.
+    /// <para>
+    /// <see cref="WorldProps"/> follows: it lists the crates and fires of the fragments that
+    /// are loaded right now.
+    /// </para>
     /// <para>
     /// Burning fires and dripping water further than <see cref="FireRange"/> from the camera go
     /// quiet and dark; only the nearest fire casts shadows.
@@ -27,36 +32,71 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Only a fire this close may cast shadows, metres.</summary>
         public const float ShadowRange = 18f;
 
-        private const double BuildBudgetMilliseconds = 2.0;
+        private const double BuildBudgetMilliseconds = 1.5;
         private const float CullInterval = 0.2f;
         private const float WaterSoundRange = 16f;
         private const float WaterVolume = 0.35f;
+        private const int MaxFields = 8;
+        private const string PoolObjectName = "Prop Pool";
 
         private static bool s_missingSetLogged;
 
-        private readonly List<(Vector2Int coordinates, Transform root, Vector3 centre)> _pending = new List<(Vector2Int, Transform, Vector3)>();
+        private readonly Dictionary<Transform, Entry> _byRoot = new Dictionary<Transform, Entry>(64);
+        private readonly List<Entry> _entries = new List<Entry>(64);
+        private readonly List<Entry> _pending = new List<Entry>(64);
+        private readonly Dictionary<RegionData, VegetationField> _fields = new Dictionary<RegionData, VegetationField>(MaxFields);
+        private readonly Dictionary<RegionData, RegionDressing> _plans = new Dictionary<RegionData, RegionDressing>(MaxFields);
         private readonly HashSet<GameObject> _startedWater = new HashSet<GameObject>();
+        private readonly List<Vector3> _crates = new List<Vector3>(64);
+        private readonly List<Vector3> _litFires = new List<Vector3>(32);
         private MazeWorld _world;
-        private RegionData _region;
         private ResourceRequest _setRequest;
         private PropSet _set;
         private PropFragmentBuilder _builder;
+        private Entry _building;
+        private Transform _poolRoot;
+        private Vector3 _focus;
+        private bool _unavailable;
+        private bool _listsDirty;
+        private bool _loggedComplete;
         private double _startTime;
         private float _nextCull;
         private PropFire _shadowFire;
+        private int _worldSeed;
+
+        private sealed class Entry
+        {
+            public RegionDressing Dressing;
+            public Vector2Int Coordinates;
+            public Transform Root;
+            public Vector3 Centre;
+            public PropFragment Part;
+        }
 
         public static PropSystem Instance { get; private set; }
 
         /// <summary>Set to false (before the world starts) to leave the chambers bare.</summary>
         public static bool Enabled { get; set; } = true;
 
-        /// <summary>The planned dressing of the region; null before the first fragment.</summary>
+        /// <summary>The dressing of the region handed over most recently; null before the first fragment.</summary>
         public RegionDressing Plan { get; private set; }
 
+        /// <summary>True when every fragment handed over so far is dressed.</summary>
         public bool IsComplete => _builder != null && _pending.Count == 0 && !_builder.IsBuilding;
 
+        /// <summary>Fragments that are loaded as far as the dressing knows.</summary>
+        public int FragmentCount => _entries.Count;
+
+        /// <summary>Fragments waiting for their props.</summary>
+        public int PendingCount => _pending.Count + (_building != null ? 1 : 0);
+
+        /// <summary>Fragments dressed since the world started.</summary>
         public int FragmentsBuilt { get; private set; }
 
+        /// <summary>Fragments whose dressing was taken apart again.</summary>
+        public int FragmentsReleased { get; private set; }
+
+        /// <summary>Time spent planning on the main thread; zero when every plan came with its region.</summary>
         public double PlanMilliseconds { get; private set; }
 
         public double BuildMilliseconds { get; private set; }
@@ -65,7 +105,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         public double SecondsToComplete { get; private set; }
 
-        /// <summary>The builder, with the counts of what was built so far.</summary>
+        /// <summary>The builder, with the counts of what stands right now and its pools. Null until the prop set is loaded.</summary>
         public PropFragmentBuilder Builder => _builder;
 
         internal static PropSystem GetOrCreate(GameObject world)
@@ -82,80 +122,267 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             var system = world.AddComponent<PropSystem>();
             system._world = world.GetComponent<MazeWorld>();
-            system._setRequest = Resources.LoadAsync<PropSet>(PropSet.ResourcePath);
+            system._focus = world.transform.position;
+            if (Application.isPlaying)
+            {
+                system._setRequest = Resources.LoadAsync<PropSet>(PropSet.ResourcePath);
+            }
+
+            var pool = new GameObject(PoolObjectName);
+            pool.transform.SetParent(world.transform, false);
+            pool.SetActive(false);
+            system._poolRoot = pool.transform;
+
             Instance = system;
             return system;
         }
 
-        internal void Enqueue(RegionData region, Vector2Int coordinates, Transform root)
+        /// <summary>
+        /// The dressing of a region that came without one: planned here, on the calling
+        /// thread, and remembered while the region is in use.
+        /// </summary>
+        internal RegionDressing PlanFor(RegionData region)
         {
-            if (Plan == null)
+            if (!_plans.TryGetValue(region, out RegionDressing plan))
             {
+                if (_plans.Count >= MaxFields)
+                {
+                    _plans.Clear();
+                }
+
                 var watch = Stopwatch.StartNew();
-                _region = region;
-                Plan = ChamberDresser.Plan(region);
-                PlanMilliseconds = watch.Elapsed.TotalMilliseconds;
-                PublishWorldProps();
+                plan = ChamberDresser.Plan(region);
+                PlanMilliseconds += watch.Elapsed.TotalMilliseconds;
+                _plans.Add(region, plan);
             }
 
-            Vector3 centre = root.position + new Vector3(MazeMetrics.FragmentSize * 0.5f, 0f, MazeMetrics.FragmentSize * 0.5f);
-            _pending.Add((coordinates, root, centre));
+            return plan;
         }
 
-        private void PublishWorldProps()
+        /// <summary>Queues a loaded fragment for dressing. Main thread only.</summary>
+        internal void Enqueue(RegionDressing dressing, Vector2Int coordinates, Transform root)
         {
-            var crates = new List<Vector3>();
-            var fires = new List<Vector3>();
-            foreach (PropPlacement prop in Plan.Props)
+            Entry entry = Add(dressing, coordinates, root);
+            if (entry != null && HasAnything(entry))
             {
-                if (prop.Kind == PropKind.Crate || prop.Kind == PropKind.CrateLarge)
+                if (_pending.Count == 0 && FragmentsBuilt == 0)
                 {
-                    crates.Add(transform.TransformPoint(prop.Position));
+                    _startTime = Time.realtimeSinceStartupAsDouble;
                 }
-                else if (prop.Kind == PropKind.FirePit && prop.Lit)
-                {
-                    fires.Add(transform.TransformPoint(prop.Position));
-                }
-            }
 
-            WorldProps.Set(_region.Seed, crates, fires);
+                _pending.Add(entry);
+            }
         }
 
-        private void Update()
+        /// <summary>Dresses a fragment at once. For tests and tools; the game uses <see cref="Enqueue"/>.</summary>
+        internal PropFragment BuildNow(RegionDressing dressing, Vector2Int coordinates, Transform root)
         {
-            if (Plan == null || (_world != null && !_world.IsReady))
+            Entry entry = Add(dressing, coordinates, root);
+            if (entry == null || !HasAnything(entry) || !EnsureBuilder(true))
+            {
+                return null;
+            }
+
+            if (_builder.IsBuilding)
+            {
+                FinishCurrent();
+            }
+
+            entry.Part = _builder.BuildAll(entry.Dressing, FieldFor(entry.Dressing.Region), coordinates, root);
+            FragmentsBuilt++;
+            PublishWorldProps();
+            return entry.Part;
+        }
+
+        /// <summary>
+        /// Takes back the dressing of a fragment that is being let go, built or not. The props
+        /// return to the pools. Main thread only.
+        /// </summary>
+        internal void Release(Transform root)
+        {
+            if (root == null || !_byRoot.TryGetValue(root, out Entry entry))
             {
                 return;
             }
 
-            if (_builder == null && !CreateBuilder())
+            _byRoot.Remove(root);
+            _entries.Remove(entry);
+            _pending.Remove(entry);
+            if (_building == entry)
+            {
+                _builder.Cancel();
+                _building = null;
+                entry.Part = null;
+            }
+            else if (entry.Part != null)
+            {
+                _builder.Release(entry.Part);
+                entry.Part = null;
+                FragmentsReleased++;
+            }
+
+            _listsDirty = true;
+        }
+
+        /// <summary>The world has moved by <paramref name="offset"/>; queued work and the published places follow.</summary>
+        internal void Shift(Vector3 offset)
+        {
+            _focus += offset;
+            for (int i = 0; i < _entries.Count; i++)
+            {
+                _entries[i].Centre += offset;
+            }
+
+            PublishWorldProps();
+        }
+
+        /// <summary>Refills <see cref="WorldProps"/> now if the loaded fragments have changed since the last time.</summary>
+        public void PublishIfChanged()
+        {
+            if (_listsDirty)
+            {
+                PublishWorldProps();
+            }
+        }
+
+        private Entry Add(RegionDressing dressing, Vector2Int coordinates, Transform root)
+        {
+            if (dressing == null || root == null)
+            {
+                return null;
+            }
+
+            Release(root);
+            var entry = new Entry
+            {
+                Dressing = dressing,
+                Coordinates = coordinates,
+                Root = root,
+                Centre = root.position + new Vector3(MazeMetrics.FragmentSize * 0.5f, 0f, MazeMetrics.FragmentSize * 0.5f),
+            };
+
+            _byRoot.Add(root, entry);
+            _entries.Add(entry);
+            Plan = dressing;
+            _worldSeed = dressing.Region.WorldSeed;
+            _listsDirty = true;
+            return entry;
+        }
+
+        private static bool HasAnything(Entry entry)
+        {
+            return entry.Dressing.GetFragmentProps(entry.Coordinates.x, entry.Coordinates.y).Count > 0
+                || entry.Dressing.GetFragmentPools(entry.Coordinates.x, entry.Coordinates.y).Count > 0;
+        }
+
+        private VegetationField FieldFor(RegionData region)
+        {
+            if (!_fields.TryGetValue(region, out VegetationField field))
+            {
+                // Regions come and go as the player walks; keep only the recent ones.
+                if (_fields.Count >= MaxFields)
+                {
+                    _fields.Clear();
+                }
+
+                field = new VegetationField(region, VegetationSystem.SettingsOverride ?? VegetationSettings.Default);
+                _fields.Add(region, field);
+            }
+
+            return field;
+        }
+
+        private void PublishWorldProps()
+        {
+            _listsDirty = false;
+            _crates.Clear();
+            _litFires.Clear();
+            for (int i = 0; i < _entries.Count; i++)
+            {
+                Entry entry = _entries[i];
+                if (entry.Root == null)
+                {
+                    continue;
+                }
+
+                RegionDressing dressing = entry.Dressing;
+                IReadOnlyList<int> props = dressing.GetFragmentProps(entry.Coordinates.x, entry.Coordinates.y);
+                if (props.Count == 0)
+                {
+                    continue;
+                }
+
+                // Region space to the scene by way of the fragment's object.
+                Vector3 toScene = entry.Root.position - dressing.Region.GetFragmentOrigin(entry.Coordinates.x, entry.Coordinates.y);
+                for (int p = 0; p < props.Count; p++)
+                {
+                    PropPlacement prop = dressing.Props[props[p]];
+                    if (prop.Kind == PropKind.Crate || prop.Kind == PropKind.CrateLarge)
+                    {
+                        _crates.Add(prop.Position + toScene);
+                    }
+                    else if (prop.Kind == PropKind.FirePit && prop.Lit)
+                    {
+                        _litFires.Add(prop.Position + toScene);
+                    }
+                }
+            }
+
+            WorldProps.Set(_worldSeed, _crates, _litFires);
+        }
+
+        private void Update()
+        {
+            if (_listsDirty)
+            {
+                PublishWorldProps();
+            }
+
+            if (_unavailable || (_world != null && !_world.IsReady) || !EnsureBuilder(false))
             {
                 return;
             }
 
             Camera viewer = Camera.main;
-            Vector3 focus = viewer != null ? viewer.transform.position : transform.TransformPoint(_region.GetNodeCenter(_region.StartNode));
+            if (viewer != null)
+            {
+                _focus = viewer.transform.position;
+            }
+            else if (_world != null)
+            {
+                _focus = _world.ViewerPosition;
+            }
 
             if (_pending.Count > 0 || _builder.IsBuilding)
             {
-                Build(focus);
+                Build(_focus);
             }
 
             if (Time.unscaledTime >= _nextCull)
             {
                 _nextCull = Time.unscaledTime + CullInterval;
-                CullByDistance(focus);
+                CullByDistance(_focus);
             }
         }
 
-        private bool CreateBuilder()
+        private bool EnsureBuilder(bool now)
         {
-            if (_setRequest != null && !_setRequest.isDone)
+            if (_builder != null)
+            {
+                return true;
+            }
+
+            if (_unavailable)
             {
                 return false;
             }
 
-            _set = _setRequest != null ? _setRequest.asset as PropSet : null;
+            if (_setRequest != null && !_setRequest.isDone && !now)
+            {
+                return false;
+            }
+
+            _set = _setRequest != null && _setRequest.isDone ? _setRequest.asset as PropSet : Resources.Load<PropSet>(PropSet.ResourcePath);
             _setRequest = null;
             if (_set == null || !_set.IsComplete)
             {
@@ -165,16 +392,24 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     Debug.Log($"[Props] No complete '{PropSet.ResourcePath}' asset in Resources: the chambers stay bare. Run Tools/Labyrinth/Build Prop Set.");
                 }
 
-                enabled = false;
+                _unavailable = true;
                 return false;
             }
 
             MazeVisualSettings visuals = Resources.Load<MazeVisualSettings>(MazeVisualSettings.ResourcePath);
             Material wall = visuals != null ? visuals.WallMaterial : null;
-            var field = new VegetationField(_region, VegetationSystem.SettingsOverride ?? VegetationSettings.Default);
-            _builder = new PropFragmentBuilder(Plan, _set, field, wall);
-            _startTime = Time.realtimeSinceStartupAsDouble;
+            _builder = new PropFragmentBuilder(_set, wall, _poolRoot);
             return true;
+        }
+
+        private void FinishCurrent()
+        {
+            while (_builder.Step())
+            {
+            }
+
+            _building = null;
+            FragmentsBuilt++;
         }
 
         private void Build(Vector3 focus)
@@ -193,7 +428,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     float best = float.MaxValue;
                     for (int i = 0; i < _pending.Count; i++)
                     {
-                        float distance = (_pending[i].centre - focus).sqrMagnitude;
+                        float distance = (_pending[i].Centre - focus).sqrMagnitude;
                         if (distance < best)
                         {
                             best = distance;
@@ -201,18 +436,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                         }
                     }
 
-                    (Vector2Int coordinates, Transform root, Vector3 _) = _pending[nearest];
+                    Entry entry = _pending[nearest];
                     _pending.RemoveAt(nearest);
-                    if (root == null)
+                    if (entry.Root == null)
                     {
                         continue;
                     }
 
-                    _builder.Begin(coordinates, root);
+                    _building = entry;
+                    entry.Part = _builder.Begin(entry.Dressing, FieldFor(entry.Dressing.Region), entry.Coordinates, entry.Root);
                 }
 
                 if (!_builder.Step())
                 {
+                    _building = null;
                     FragmentsBuilt++;
                 }
             }
@@ -220,13 +457,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             double spent = watch.Elapsed.TotalMilliseconds;
             BuildMilliseconds += spent;
             LongestFrameMilliseconds = System.Math.Max(LongestFrameMilliseconds, spent);
-            if (IsComplete)
+            if (IsComplete && !_loggedComplete)
             {
+                _loggedComplete = true;
                 SecondsToComplete = Time.realtimeSinceStartupAsDouble - _startTime;
                 Debug.Log(string.Format(
                     CultureInfo.InvariantCulture,
-                    "[Props] {0} fragments dressed {1:F2} s after the world was ready: {2} props ({3} pools), {4} colliders, {5} NavMesh obstacles, {6} renderers, {7} lit fires, {8} triangles at full detail; plan {9:F0} ms, building {10:F0} ms in all, at most {11:F1} ms in one frame.",
-                    FragmentsBuilt, SecondsToComplete, _builder.PropCount, _builder.PoolCount, _builder.ColliderCount, _builder.ObstacleCount,
+                    "[Props] The first {0} fragments were dressed {1:F2} s after the first was queued: {2} props ({3} pools), {4} colliders and NavMesh obstacles, {5} renderers, {6} lit fires, {7} triangles at full detail; planning on the main thread {8:F0} ms, building {9:F0} ms in all, at most {10:F1} ms in one frame.",
+                    FragmentsBuilt, SecondsToComplete, _builder.PropCount, _builder.PoolCount, _builder.ColliderCount,
                     _builder.RendererCount, _builder.Fires.Count, _builder.Triangles, PlanMilliseconds, BuildMilliseconds, LongestFrameMilliseconds));
             }
         }

@@ -1,0 +1,53 @@
+using System.Diagnostics;
+using LabyrinthOfEndless.Maze.Building;
+using LabyrinthOfEndless.Maze.Decoration.Props;
+using LabyrinthOfEndless.Maze.Generation;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Maze.Runtime
+{
+    /// <summary>
+    /// Everything the world knows about one region before any of it is built: the generated
+    /// data and the planned chamber dressing. Made in one go, usually on a worker thread,
+    /// from the world seed and the region's coordinates alone.
+    /// </summary>
+    public sealed class RegionBundle
+    {
+        private FragmentMeshBuilder _mainBuilder;
+
+        private RegionBundle(RegionData region, RegionDressing dressing, double milliseconds)
+        {
+            Region = region;
+            Dressing = dressing;
+            GenerationMilliseconds = milliseconds;
+            WorkerBuilder = new FragmentMeshBuilder(region);
+        }
+
+        public RegionData Region { get; }
+
+        public RegionDressing Dressing { get; }
+
+        public Vector2Int Coordinates => Region.Coordinates;
+
+        /// <summary>Time it took to generate the region and plan its dressing.</summary>
+        public double GenerationMilliseconds { get; }
+
+        /// <summary>Fragments of the region the world holds or is making right now.</summary>
+        public int FragmentCount { get; internal set; }
+
+        /// <summary>Fills fragment meshes on the streaming thread; never used elsewhere.</summary>
+        internal FragmentMeshBuilder WorkerBuilder { get; }
+
+        /// <summary>Fills fragment meshes on the main thread, for fragments that cannot wait.</summary>
+        internal FragmentMeshBuilder MainBuilder => _mainBuilder ??= new FragmentMeshBuilder(Region);
+
+        /// <summary>Generates a region and plans its dressing. Safe to call from any thread.</summary>
+        public static RegionBundle Generate(int worldSeed, Vector2Int coordinates, RegionSettings settings)
+        {
+            var watch = Stopwatch.StartNew();
+            RegionData region = RegionGenerator.Generate(worldSeed, coordinates, settings);
+            RegionDressing dressing = ChamberDresser.Plan(region);
+            return new RegionBundle(region, dressing, watch.Elapsed.TotalMilliseconds);
+        }
+    }
+}

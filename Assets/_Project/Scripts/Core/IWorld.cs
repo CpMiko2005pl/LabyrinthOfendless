@@ -6,7 +6,12 @@ namespace LabyrinthOfEndless.Core
     /// <summary>
     /// What the rest of the game may ask the generated world. The maze generator implements it
     /// and announces it through <see cref="WorldEvents"/> once geometry, colliders and the
-    /// NavMesh are in place.
+    /// NavMesh are in place around the player.
+    /// <para>
+    /// The world has no end: it is made of regions that are loaded around the player and
+    /// released behind them. Everything listed here describes the part that is loaded right
+    /// now; <see cref="WorldEvents.AreaChanged"/> tells when the lists have changed.
+    /// </para>
     /// </summary>
     public interface IWorld
     {
@@ -23,14 +28,32 @@ namespace LabyrinthOfEndless.Core
         Vector3 BeaconDirection { get; }
 
         /// <summary>
-        /// Ground positions on the NavMesh where enemies may be placed, ordered from the
-        /// nearest to the player spawn to the farthest. None is closer than a short walk.
+        /// Ground positions on the NavMesh where enemies may be placed, in the loaded part of
+        /// the world, ordered from the nearest to the player to the farthest (as of the last
+        /// <see cref="WorldEvents.AreaChanged"/>). None is closer to where the player entered
+        /// its region than a short walk. The positions of <see cref="EnemySpots"/>.
         /// </summary>
         IReadOnlyList<Vector3> EnemySpawnPoints { get; }
+
+        /// <summary>The same places as <see cref="EnemySpawnPoints"/>, in the same order, with their identities.</summary>
+        IReadOnlyList<WorldSpot> EnemySpots { get; }
+
+        /// <summary>Dead ends meant to hold loot, in the loaded part of the world, nearest to the player first.</summary>
+        IReadOnlyList<WorldSpot> LootSpots { get; }
+
+        /// <summary>Coordinates of the region the player is in; (0, 0) is where they woke, +Y is toward the Beacon.</summary>
+        Vector2Int PlayerRegion { get; }
+
+        /// <summary>
+        /// How many regions deep the player is: 0 in the region where they woke, +1 for every
+        /// gate passed toward the Beacon. Grows as the player advances; danger should grow with it.
+        /// </summary>
+        int RegionDepth { get; }
 
         /// <summary>
         /// Distance travelled toward the Beacon, in metres, for a world position.
         /// Zero at the player spawn, negative behind it. The HUD shows the best value reached.
+        /// The value does not jump when the origin shifts.
         /// </summary>
         float GetDepth(Vector3 worldPosition);
     }

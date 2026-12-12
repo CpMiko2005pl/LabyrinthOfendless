@@ -3,8 +3,9 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Maze.Decoration.Props
 {
     /// <summary>
-    /// Hands every fragment to the <see cref="PropSystem"/> of its world, which plans the
-    /// dressing of the whole region at once and builds the props after the world is ready.
+    /// Hands every loaded fragment to the <see cref="PropSystem"/> of its world, which builds
+    /// the chamber dressing a little each frame, and takes the dressing back when the fragment
+    /// is let go.
     /// </summary>
     public sealed class PropDecorator : IFragmentDecorator
     {
@@ -12,15 +13,34 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         public void Decorate(in FragmentContext context)
         {
-            if (!Application.isPlaying || context.Root == null || context.Root.parent == null)
+            if (context.Root == null || context.Root.parent == null)
             {
                 return;
             }
 
             PropSystem system = PropSystem.GetOrCreate(context.Root.parent.gameObject);
+            if (system == null)
+            {
+                return;
+            }
+
+            RegionDressing dressing = context.Dressing ?? system.PlanFor(context.Region);
+            if (context.Immediate)
+            {
+                system.BuildNow(dressing, context.Coordinates, context.Root);
+            }
+            else
+            {
+                system.Enqueue(dressing, context.Coordinates, context.Root);
+            }
+        }
+
+        public void Release(in FragmentContext context)
+        {
+            PropSystem system = PropSystem.Instance;
             if (system != null)
             {
-                system.Enqueue(context.Region, context.Coordinates, context.Root);
+                system.Release(context.Root);
             }
         }
 

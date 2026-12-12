@@ -4,10 +4,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using LabyrinthOfEndless.Core;
-using LabyrinthOfEndless.Maze.Building;
 using LabyrinthOfEndless.Maze.Decoration;
+using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
-using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
 using Debug = UnityEngine.Debug;
@@ -15,9 +14,15 @@ using Debug = UnityEngine.Debug;
 namespace LabyrinthOfEndless.Maze.Runtime
 {
     /// <summary>
-    /// The generated world of stage 1: one region. Generates the data, builds the fragments
-    /// over several frames, lets the decorators dress them, builds the NavMesh and only then
-    /// announces itself through <see cref="WorldEvents"/>.
+    /// The generated world: an endless grid of regions that is built around the player and
+    /// let go behind them. At the start it generates the home region, builds what surrounds
+    /// the spawn point, builds the NavMesh for it and announces itself through
+    /// <see cref="WorldEvents"/>; from then on the <see cref="WorldStreamer"/> keeps loading
+    /// ahead of the player and the NavMesh follows in the background.
+    /// <para>
+    /// The world object must sit at the scene's origin, unrotated: scene positions and the
+    /// positions under it are the same thing.
+    /// </para>
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MazeWorld : MonoBehaviour, IWorld
@@ -25,14 +30,36 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Seed used when nothing overrides it.</summary>
         public const int DefaultSeed = 1977;
 
-        private const double FrameBudgetMilliseconds = 8d;
-        private const float SpawnSampleRadius = 2f;
+        /// <summary>Everything this close to the spawn point is built before the world is announced, metres.</summary>
+        public const float ReadyRadius = 120f;
 
-        private readonly List<MazeFragment> _fragments = new List<MazeFragment>(64);
-        private readonly List<Vector3> _enemySpawnPoints = new List<Vector3>(16);
-        private MazeFragment[] _fragmentGrid;
+        private const double StartBudgetMilliseconds = 8d;
+        private const double StartSliceMilliseconds = 40d;
+        private const double StreamBudgetMilliseconds = 1.2d;
+        private const float SpotSampleRadius = 2f;
+        private const float ViewerStep = 2f;
+        private const float ViewerTurnCosine = 0.966f;
+        private const float ViewerInterval = 0.5f;
+
+        // The player counts as inside the next region once they have cleared its boundary wall.
+        private const float BorderBefore = 1.5f;
+        private const float BorderAfter = 3.5f;
+
+        private readonly List<Vector3> _enemySpawnPoints = new List<Vector3>(64);
+        private readonly List<WorldSpot> _enemySpots = new List<WorldSpot>(64);
+        private readonly List<WorldSpot> _lootSpots = new List<WorldSpot>(64);
+        private readonly List<float> _spotDistances = new List<float>(64);
         private MazeMaterialSet _materials;
-        private NavMeshData _navMeshData;
+        private WorldStreamer _streamer;
+        private WorldNavMesh _navMesh;
+        private RegionSettings _settings;
+        private Vector3 _spawnLocal;
+        private Vector3 _viewerPosition;
+        private Vector3 _viewerForward = Vector3.forward;
+        private Vector3 _lastPlannedPosition;
+        private Vector3 _lastPlannedForward;
+        private float _nextPlanTime;
+        private bool _planned;
 
         /// <summary>
         /// Set before the world starts to generate a particular seed, for tests and tools.
@@ -43,66 +70,110 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Set before the world starts to generate with other settings. Null means the defaults.</summary>
         public static RegionSettings SettingsOverride { get; set; }
 
+        /// <summary>
+        /// Whether the world re-centres itself on the player's region when they pass a gate
+        /// (see <see cref="WorldEvents.OriginShifted"/>).
+        /// </summary>
+        public static bool OriginShiftEnabled { get; set; }
+
         /// <summary>The world that exists right now (ready or still building), or null.</summary>
         public static MazeWorld Instance { get; private set; }
 
+        /// <summary>Seed of the whole world.</summary>
         public int Seed { get; private set; }
 
-        /// <summary>The generated data. Available from the first frame, before the world is ready.</summary>
+        /// <summary>
+        /// The region the player is in. Available from the first frame, before the world is
+        /// ready. Its <see cref="RegionData.WorldOrigin"/> says where it lies in the scene.
+        /// </summary>
         public RegionData Region { get; private set; }
 
-        /// <summary>The fragments built so far; each sits on its fragment root object.</summary>
-        public IReadOnlyList<MazeFragment> Fragments => _fragments;
+        /// <summary>Coordinates of the region the player is in; (0, 0) is where they woke, +Y is toward the Beacon.</summary>
+        public Vector2Int PlayerRegion { get; private set; }
 
-        /// <summary>True once geometry and NavMesh exist and <see cref="WorldEvents"/> has announced the world.</summary>
+        /// <summary>How many regions deep the player is: 0 at home, +1 for every gate passed toward the Beacon.</summary>
+        public int RegionDepth => PlayerRegion.y;
+
+        /// <summary>The region whose corner lies at the scene's origin right now.</summary>
+        public Vector2Int OriginRegion => _streamer != null ? _streamer.OriginRegion : Vector2Int.zero;
+
+        /// <summary>The fragments that are complete right now; each sits on its fragment root object.</summary>
+        public IReadOnlyList<MazeFragment> Fragments => _streamer != null ? _streamer.LoadedFragments : Array.Empty<MazeFragment>();
+
+        /// <summary>What loads and releases the fragments; its counters tell how the streaming fares.</summary>
+        public WorldStreamer Streamer => _streamer;
+
+        /// <summary>The NavMesh of the loaded area. Null until the world starts building.</summary>
+        public WorldNavMesh Navigation => _navMesh;
+
+        /// <summary>True once the surroundings of the spawn point and their NavMesh exist and <see cref="WorldEvents"/> has announced the world.</summary>
         public bool IsReady { get; private set; }
 
-        public Vector3 PlayerSpawnPosition { get; private set; }
+        public Vector3 PlayerSpawnPosition => _streamer != null ? _streamer.RegionPosition(WorldLayout.Home) + _spawnLocal : _spawnLocal;
 
         public Quaternion PlayerSpawnRotation { get; private set; } = Quaternion.identity;
 
-        /// <summary>The Beacon lies to the north: +Z.</summary>
+        /// <summary>The Beacon lies to the north: +Z, from everywhere and for ever.</summary>
         public Vector3 BeaconDirection => Vector3.forward;
 
-        /// <summary>
-        /// Points on the NavMesh where enemies may be placed, ordered by walking distance from
-        /// the player spawn, nearest first. Empty until the world is ready.
-        /// </summary>
         public IReadOnlyList<Vector3> EnemySpawnPoints => _enemySpawnPoints;
 
-        /// <summary>The surface that owns the runtime NavMesh. Null until the NavMesh build starts.</summary>
-        public NavMeshSurface NavMeshSurface { get; private set; }
+        public IReadOnlyList<WorldSpot> EnemySpots => _enemySpots;
 
-        /// <summary>Time spent generating the region data.</summary>
+        public IReadOnlyList<WorldSpot> LootSpots => _lootSpots;
+
+        /// <summary>
+        /// The object the world is streamed around. Null (the default) means the main camera;
+        /// tools that walk the world without a player set their own.
+        /// </summary>
+        public Transform ViewerOverride { get; set; }
+
+        /// <summary>Where the world thinks the viewer is, in the scene.</summary>
+        public Vector3 ViewerPosition => _viewerPosition;
+
+        /// <summary>How many times the origin has been moved.</summary>
+        public int OriginShiftCount { get; private set; }
+
+        /// <summary>The furthest from the scene's origin the viewer has been, metres.</summary>
+        public float MaxViewerDistanceFromOrigin { get; private set; }
+
+        /// <summary>Time spent generating the home region and planning its dressing.</summary>
         public double GenerationMilliseconds { get; private set; }
 
-        /// <summary>Time spent building meshes, colliders and fragment objects, without the waits between frames.</summary>
+        /// <summary>Main-thread time spent on fragments until the world was ready.</summary>
         public double MeshBuildMilliseconds { get; private set; }
 
-        /// <summary>Time spent inside fragment decorators.</summary>
-        public double DecorationMilliseconds { get; private set; }
-
-        /// <summary>Wall-clock time of the asynchronous NavMesh build.</summary>
+        /// <summary>Wall-clock time of the first NavMesh build.</summary>
         public double NavMeshBuildMilliseconds { get; private set; }
 
-        public int TriangleCount { get; private set; }
+        /// <summary>Time from the start of the world until it was announced.</summary>
+        public double ReadyMilliseconds { get; private set; }
 
-        public int VertexCount { get; private set; }
+        /// <summary>Triangles of the walls and ground that are loaded right now.</summary>
+        public int TriangleCount => _streamer != null ? _streamer.TriangleCount : 0;
 
-        /// <summary>The fragment at the given fragment coordinates, or null if it is not built or out of range.</summary>
+        public int VertexCount => _streamer != null ? _streamer.VertexCount : 0;
+
+        /// <summary>
+        /// The fragment of the player's region at the given fragment coordinates, or null if
+        /// it is not loaded or out of range.
+        /// </summary>
         public MazeFragment GetFragment(int fragmentX, int fragmentY)
         {
-            if (Region == null || _fragmentGrid == null || fragmentX < 0 || fragmentY < 0 || fragmentX >= Region.FragmentsX || fragmentY >= Region.FragmentsY)
-            {
-                return null;
-            }
-
-            return _fragmentGrid[fragmentY * Region.FragmentsX + fragmentX];
+            return _streamer?.GetFragment(new FragmentKey(PlayerRegion, new Vector2Int(fragmentX, fragmentY)));
         }
 
         public float GetDepth(Vector3 worldPosition)
         {
             return Vector3.Dot(worldPosition - PlayerSpawnPosition, BeaconDirection);
+        }
+
+        /// <summary>Coordinates of the region a scene position lies in.</summary>
+        public Vector2Int RegionAt(Vector3 worldPosition)
+        {
+            StreamingPlanner.Grid grid = _streamer.Grid;
+            Vector2Int origin = _streamer.OriginRegion;
+            return new Vector2Int(origin.x + Mathf.FloorToInt(worldPosition.x / grid.PitchX), origin.y + Mathf.FloorToInt(worldPosition.z / grid.PitchZ));
         }
 
         private void Awake()
@@ -118,29 +189,82 @@ namespace LabyrinthOfEndless.Maze.Runtime
             WorldWetness.ResetToDefault();
 
             Seed = SeedOverride ?? DefaultSeed;
-            var watch = Stopwatch.StartNew();
-            Region = RegionGenerator.Generate(Seed, SettingsOverride);
-            GenerationMilliseconds = watch.Elapsed.TotalMilliseconds;
+            _settings = SettingsOverride;
+            _materials = MazeMaterialSet.Resolve();
+            if (_materials.UsesFallback)
+            {
+                Debug.Log($"[MazeWorld] No complete '{MazeVisualSettings.ResourcePath}' asset in Resources: using plain grey materials. Run Tools/Labyrinth/Build World Materials.");
+            }
 
-            PlayerSpawnPosition = transform.TransformPoint(Region.GetNodeCenter(Region.StartNode));
-            PlayerSpawnRotation = Quaternion.LookRotation(transform.TransformDirection(MazeDirections.ToVector3(Region.StartFacing)), Vector3.up);
+            _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
+            _streamer.Loaded += OnFragmentLoaded;
+            _streamer.Unloading += OnFragmentUnloading;
+            _navMesh = new WorldNavMesh();
+
+            var watch = Stopwatch.StartNew();
+            RegionBundle home = _streamer.GetBundleNow(WorldLayout.Home);
+            GenerationMilliseconds = watch.Elapsed.TotalMilliseconds;
+            Region = home.Region;
+            PlayerRegion = WorldLayout.Home;
+
+            _spawnLocal = Region.GetNodeCenter(Region.StartNode);
+            PlayerSpawnRotation = Quaternion.LookRotation(MazeDirections.ToVector3(Region.StartFacing), Vector3.up);
+            _viewerPosition = PlayerSpawnPosition;
+            _viewerForward = MazeDirections.ToVector3(Region.StartFacing);
 
             Debug.Log(string.Format(
                 CultureInfo.InvariantCulture,
-                "[MazeWorld] Seed {0}: generated {1} x {2} nodes in {3:F1} ms ({4} chambers, {5} dead ends, main route {6} m).",
+                "[MazeWorld] World seed {0}: home region of {1} x {2} nodes generated and dressed in {3:F1} ms ({4} chambers, {5} dead ends, main route {6} m).",
                 Seed, Region.NodesX, Region.NodesY, GenerationMilliseconds, Region.Chambers.Count, Region.DeadEnds.Count,
                 (Region.MainRoute.Count - 1) * MazeMetrics.NodePitch));
 
-            yield return BuildFragments();
-            yield return BuildNavMesh();
-            CollectEnemySpawnPoints();
+            // The surroundings of the spawn point come first; the rest streams in afterwards.
+            PlanStreaming(false);
+            // This is loading time, so the main thread waits on the worker instead of idling
+            // through whole frames, and only comes up for air now and then.
+            var slice = Stopwatch.StartNew();
+            while (!_streamer.IsCompleteWithin(ReadyRadius))
+            {
+                if (_streamer.Pump(StartBudgetMilliseconds) == 0)
+                {
+                    _streamer.WaitForWork(5);
+                }
+
+                if (slice.Elapsed.TotalMilliseconds >= StartSliceMilliseconds)
+                {
+                    yield return null;
+                    slice.Restart();
+                }
+            }
+
+            MeshBuildMilliseconds = _streamer.PumpMilliseconds;
+            double surroundingsAt = total.Elapsed.TotalMilliseconds;
+            int startFragments = _streamer.LoadedFragments.Count;
+
+            watch.Restart();
+            _navMesh.MarkDirty();
+            _streamer.HoldReleased = true;
+            while (!_navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, true))
+            {
+                yield return null;
+            }
+
+            _streamer.HoldReleased = false;
+            _streamer.ReleaseHeld();
+            NavMeshBuildMilliseconds = watch.Elapsed.TotalMilliseconds;
+
+            // Fragments that arrived while the NavMesh was being built get theirs in the next round.
+            RefreshSpots();
+            PropSystem.Instance?.PublishIfChanged();
 
             IsReady = true;
+            ReadyMilliseconds = total.Elapsed.TotalMilliseconds;
+            _streamer.ResetStatistics();
             Debug.Log(string.Format(
                 CultureInfo.InvariantCulture,
-                "[MazeWorld] Ready in {0:F0} ms. Seed {1}: generation {2:F1} ms, meshes {3:F0} ms ({4} fragments, {5} triangles, {6} vertices), decoration {7:F0} ms, NavMesh {8:F0} ms, enemy spawn points {9}/{10}.",
-                total.Elapsed.TotalMilliseconds, Seed, GenerationMilliseconds, MeshBuildMilliseconds, _fragments.Count, TriangleCount, VertexCount,
-                DecorationMilliseconds, NavMeshBuildMilliseconds, _enemySpawnPoints.Count, Region.EnemySpawnNodes.Count));
+                "[MazeWorld] Ready in {0:F0} ms. World seed {1}: home region {2:F1} ms, {3} fragments within {4:F0} m standing after {5:F0} ms (main thread {6:F0} ms of that), NavMesh {7:F0} ms, enemy spots {8}, loot spots {9}.",
+                ReadyMilliseconds, Seed, GenerationMilliseconds, startFragments, ReadyRadius, surroundingsAt, MeshBuildMilliseconds,
+                NavMeshBuildMilliseconds, _enemySpots.Count, _lootSpots.Count));
 
             try
             {
@@ -155,136 +279,265 @@ namespace LabyrinthOfEndless.Maze.Runtime
             yield return PreviewRig.CreateWhenNeeded(this);
         }
 
-        // Fragments are built nearest to the spawn first, a few per frame.
-        private IEnumerator BuildFragments()
+        private static float NavMeshHalfExtent => WorldStreamer.UnloadRadius + 2f * MazeMetrics.FragmentSize;
+
+        private void Update()
         {
-            _materials = MazeMaterialSet.Resolve();
-            if (_materials.UsesFallback)
+            if (!IsReady)
             {
-                Debug.Log($"[MazeWorld] No complete '{MazeVisualSettings.ResourcePath}' asset in Resources: using plain grey materials. Run Tools/Labyrinth/Build World Materials.");
+                return;
             }
 
-            int fragmentsX = Region.FragmentsX;
-            int fragmentsY = Region.FragmentsY;
-            _fragmentGrid = new MazeFragment[fragmentsX * fragmentsY];
+            TrackViewer();
+            _streamer.Pump(StreamBudgetMilliseconds);
 
-            var order = new List<Vector2Int>(fragmentsX * fragmentsY);
-            for (int fy = 0; fy < fragmentsY; fy++)
+            bool shiftWanted = OriginShiftEnabled && PlayerRegion != _streamer.OriginRegion;
+            if (_navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, !shiftWanted))
             {
-                for (int fx = 0; fx < fragmentsX; fx++)
-                {
-                    order.Add(new Vector2Int(fx, fy));
-                }
+                RefreshSpots();
+                Raise(WorldEvents.RaiseAreaChanged);
             }
 
-            var spawnFragment = new Vector2Int(Region.StartNode.x / MazeMetrics.FragmentNodes, Region.StartNode.y / MazeMetrics.FragmentNodes);
-            order.Sort((a, b) =>
+            // Meshes of released fragments are rewritten only when no NavMesh build reads them.
+            _streamer.HoldReleased = _navMesh.IsBuilding;
+            if (!_navMesh.IsBuilding)
             {
-                int byDistance = (a - spawnFragment).sqrMagnitude.CompareTo((b - spawnFragment).sqrMagnitude);
-                if (byDistance != 0)
+                _streamer.ReleaseHeld();
+                if (shiftWanted)
                 {
-                    return byDistance;
-                }
-
-                return a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x);
-            });
-
-            var builder = new FragmentMeshBuilder(Region);
-            var frame = Stopwatch.StartNew();
-            var step = new Stopwatch();
-
-            for (int i = 0; i < order.Count; i++)
-            {
-                Vector2Int coordinates = order[i];
-
-                step.Restart();
-                MazeFragment fragment = BuildFragment(builder, coordinates);
-                MeshBuildMilliseconds += step.Elapsed.TotalMilliseconds;
-
-                if (FragmentDecorators.Count > 0)
-                {
-                    step.Restart();
-                    FragmentDecorators.Decorate(new FragmentContext(Region, coordinates, fragment.transform));
-                    DecorationMilliseconds += step.Elapsed.TotalMilliseconds;
-                }
-
-                if (frame.Elapsed.TotalMilliseconds >= FrameBudgetMilliseconds)
-                {
-                    yield return null;
-                    frame.Restart();
+                    ShiftOrigin();
                 }
             }
         }
 
-        private MazeFragment BuildFragment(FragmentMeshBuilder builder, Vector2Int coordinates)
+        // ---- Viewer ----
+
+        private void TrackViewer()
         {
-            var root = new GameObject($"Fragment {coordinates.x},{coordinates.y}");
-            root.transform.SetParent(transform, false);
-            root.transform.localPosition = Region.GetFragmentOrigin(coordinates.x, coordinates.y);
-
-            Mesh walls = builder.BuildWalls(coordinates.x, coordinates.y);
-            Mesh ground = builder.BuildGround(coordinates.x, coordinates.y);
-
-            var fragment = root.AddComponent<MazeFragment>();
-            fragment.Initialize(Region, coordinates, walls, ground, _materials.Wall, _materials.Ground);
-
-            _fragments.Add(fragment);
-            _fragmentGrid[coordinates.y * Region.FragmentsX + coordinates.x] = fragment;
-            TriangleCount += fragment.TriangleCount;
-            VertexCount += fragment.VertexCount;
-            return fragment;
-        }
-
-        // The NavMesh is built in the background from the colliders of everything under the world.
-        private IEnumerator BuildNavMesh()
-        {
-            var watch = Stopwatch.StartNew();
-
-            NavMeshSurface = gameObject.AddComponent<NavMeshSurface>();
-            NavMeshSurface.collectObjects = CollectObjects.Children;
-            NavMeshSurface.layerMask = GameLayers.GroundMask | GameLayers.WallMask | GameLayers.PropMask;
-            NavMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-
-            _navMeshData = new NavMeshData(NavMeshSurface.agentTypeID) { name = "MazeWorld NavMesh" };
-            NavMeshSurface.navMeshData = _navMeshData;
-            NavMeshSurface.AddData();
-
-            AsyncOperation build = NavMeshSurface.UpdateNavMesh(_navMeshData);
-            while (!build.isDone)
+            Transform viewer = ViewerOverride;
+            if (viewer == null)
             {
-                yield return null;
+                Camera camera = Camera.main;
+                viewer = camera != null ? camera.transform : null;
             }
 
-            NavMeshBuildMilliseconds = watch.Elapsed.TotalMilliseconds;
+            if (viewer != null)
+            {
+                _viewerPosition = viewer.position;
+                Vector3 forward = viewer.forward;
+                forward.y = 0f;
+                if (forward.sqrMagnitude > 1e-4f)
+                {
+                    _viewerForward = forward.normalized;
+                }
+            }
+
+            MaxViewerDistanceFromOrigin = Mathf.Max(MaxViewerDistanceFromOrigin, new Vector2(_viewerPosition.x, _viewerPosition.z).magnitude);
+            UpdatePlayerRegion();
+
+            float time = Time.unscaledTime;
+            if (!_planned
+                || time >= _nextPlanTime
+                || (_viewerPosition - _lastPlannedPosition).sqrMagnitude >= ViewerStep * ViewerStep
+                || Vector3.Dot(_viewerForward, _lastPlannedForward) < ViewerTurnCosine)
+            {
+                PlanStreaming(true);
+            }
         }
 
-        private void CollectEnemySpawnPoints()
+        private void PlanStreaming(bool allowUrgent)
         {
+            _planned = true;
+            _lastPlannedPosition = _viewerPosition;
+            _lastPlannedForward = _viewerForward;
+            _nextPlanTime = Time.unscaledTime + ViewerInterval;
+
+            Vector3 local = _viewerPosition - _streamer.RegionPosition(PlayerRegion);
+            var viewer = new StreamingPlanner.Viewer(PlayerRegion, new Vector2(local.x, local.z), new Vector2(_viewerForward.x, _viewerForward.z));
+            _streamer.SetViewer(viewer, allowUrgent);
+            VegetationSystem.Instance?.SetFocus(_viewerPosition);
+        }
+
+        private void UpdatePlayerRegion()
+        {
+            StreamingPlanner.Grid grid = _streamer.Grid;
+            Vector3 local = _viewerPosition - _streamer.RegionPosition(PlayerRegion);
+            Vector2Int region = PlayerRegion;
+            if (local.x < -BorderBefore || local.x > grid.PitchX + BorderAfter)
+            {
+                region.x += Mathf.FloorToInt(local.x / grid.PitchX);
+            }
+
+            if (local.z < -BorderBefore || local.z > grid.PitchZ + BorderAfter)
+            {
+                region.y += Mathf.FloorToInt(local.z / grid.PitchZ);
+            }
+
+            if (region == PlayerRegion)
+            {
+                return;
+            }
+
+            Vector2Int previous = PlayerRegion;
+            PlayerRegion = region;
+            Region = _streamer.GetBundleNow(region).Region;
+            Raise(() => WorldEvents.RaiseRegionChanged(new RegionChange(previous, region, RegionDepth)));
+        }
+
+        // ---- Origin ----
+
+        // The player's region becomes the origin: everything moves by whole regions, within
+        // one frame, so nothing is ever far enough from the origin to lose precision.
+        private void ShiftOrigin()
+        {
+            Vector3 offset = _streamer.Shift(PlayerRegion);
+            _navMesh.Shift(offset);
+            _viewerPosition += offset;
+            _lastPlannedPosition += offset;
+            ShiftSpots(_enemySpots, offset);
+            ShiftSpots(_lootSpots, offset);
+            for (int i = 0; i < _enemySpawnPoints.Count; i++)
+            {
+                _enemySpawnPoints[i] += offset;
+            }
+
+            VegetationSystem.Instance?.Shift(offset);
+            PropSystem.Instance?.Shift(offset);
+            WorldOrigin.Publish(_streamer.RegionPosition(Vector2Int.zero));
+            Physics.SyncTransforms();
+            OriginShiftCount++;
+
+            Raise(() => WorldEvents.RaiseOriginShifted(offset));
+        }
+
+        private static void ShiftSpots(List<WorldSpot> spots, Vector3 offset)
+        {
+            for (int i = 0; i < spots.Count; i++)
+            {
+                WorldSpot spot = spots[i];
+                spots[i] = new WorldSpot(spot.Id, spot.Region, spot.Position + offset);
+            }
+        }
+
+        // ---- Places ----
+
+        private void OnFragmentLoaded(MazeFragment fragment)
+        {
+            _navMesh.MarkDirty();
+        }
+
+        private void OnFragmentUnloading(MazeFragment fragment)
+        {
+            _navMesh.MarkDirty();
+        }
+
+        // Lists the places of the loaded area: enemy spots that stand on the NavMesh and are
+        // not right next to the viewer, and the dead ends meant for loot; nearest first.
+        private void RefreshSpots()
+        {
+            _enemySpots.Clear();
+            _lootSpots.Clear();
             _enemySpawnPoints.Clear();
-            int rejected = 0;
 
-            // The region lists its spawn nodes by walking distance from the start already.
-            for (int i = 0; i < Region.EnemySpawnNodes.Count; i++)
+            foreach (RegionBundle bundle in _streamer.Bundles)
             {
-                Vector3 position = transform.TransformPoint(Region.GetNodeCenter(Region.EnemySpawnNodes[i]));
-                if (NavMesh.SamplePosition(position, out NavMeshHit hit, SpawnSampleRadius, NavMesh.AllAreas))
+                if (bundle.FragmentCount == 0)
                 {
-                    _enemySpawnPoints.Add(hit.position);
+                    continue;
                 }
-                else
+
+                RegionData region = bundle.Region;
+                float minDistance = region.Settings.MinEnemyPathDistance * 0.5f;
+                IReadOnlyList<Vector2Int> enemyNodes = region.EnemySpawnNodes;
+                for (int i = 0; i < enemyNodes.Count; i++)
                 {
-                    rejected++;
+                    Vector2Int node = enemyNodes[i];
+                    if (!IsNodeLoaded(region, node))
+                    {
+                        continue;
+                    }
+
+                    Vector3 position = region.RegionToWorld(region.GetNodeCenter(node));
+                    if ((position - _viewerPosition).sqrMagnitude < minDistance * minDistance)
+                    {
+                        continue;
+                    }
+
+                    if (NavMesh.SamplePosition(position, out NavMeshHit hit, SpotSampleRadius, NavMesh.AllAreas))
+                    {
+                        _enemySpots.Add(new WorldSpot(SpotId(region, 0, node), region.Coordinates, hit.position));
+                    }
+                }
+
+                IReadOnlyList<Vector2Int> lootNodes = region.LootNodes;
+                for (int i = 0; i < lootNodes.Count; i++)
+                {
+                    Vector2Int node = lootNodes[i];
+                    if (IsNodeLoaded(region, node))
+                    {
+                        _lootSpots.Add(new WorldSpot(SpotId(region, 1, node), region.Coordinates, region.RegionToWorld(region.GetNodeCenter(node))));
+                    }
                 }
             }
 
-            if (rejected > 0)
+            SortByDistance(_enemySpots);
+            SortByDistance(_lootSpots);
+            for (int i = 0; i < _enemySpots.Count; i++)
             {
-                Debug.LogWarning($"[MazeWorld] {rejected} enemy spawn nodes are not on the NavMesh and were dropped.");
+                _enemySpawnPoints.Add(_enemySpots[i].Position);
+            }
+        }
+
+        private bool IsNodeLoaded(RegionData region, Vector2Int node)
+        {
+            var fragment = new Vector2Int(node.x / MazeMetrics.FragmentNodes, node.y / MazeMetrics.FragmentNodes);
+            return _streamer.IsLoaded(new FragmentKey(region.Coordinates, fragment));
+        }
+
+        private static long SpotId(RegionData region, int kind, Vector2Int node)
+        {
+            Vector2Int coordinates = region.Coordinates;
+            return ((long)(coordinates.x & 0xFFFFF) << 44)
+                | ((long)(coordinates.y & 0xFFFFF) << 24)
+                | ((long)kind << 20)
+                | (uint)(node.y * region.NodesX + node.x);
+        }
+
+        private void SortByDistance(List<WorldSpot> spots)
+        {
+            _spotDistances.Clear();
+            for (int i = 0; i < spots.Count; i++)
+            {
+                _spotDistances.Add((spots[i].Position - _viewerPosition).sqrMagnitude);
             }
 
-            if (!NavMesh.SamplePosition(PlayerSpawnPosition, out NavMeshHit _, SpawnSampleRadius, NavMesh.AllAreas))
+            for (int i = 1; i < spots.Count; i++)
             {
-                Debug.LogWarning("[MazeWorld] The player spawn position is not on the NavMesh.");
+                WorldSpot spot = spots[i];
+                float distance = _spotDistances[i];
+                int j = i - 1;
+                while (j >= 0 && _spotDistances[j] > distance)
+                {
+                    spots[j + 1] = spots[j];
+                    _spotDistances[j + 1] = _spotDistances[j];
+                    j--;
+                }
+
+                spots[j + 1] = spot;
+                _spotDistances[j + 1] = distance;
+            }
+        }
+
+        private static void Raise(Action raise)
+        {
+            try
+            {
+                raise();
+            }
+            catch (Exception exception)
+            {
+                // A listener that fails must not take the world down with it.
+                Debug.LogException(exception);
             }
         }
 
@@ -301,17 +554,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
             }
 
             IsReady = false;
-
-            if (NavMeshSurface != null)
-            {
-                NavMeshSurface.RemoveData();
-            }
-
-            if (_navMeshData != null)
-            {
-                Destroy(_navMeshData);
-                _navMeshData = null;
-            }
+            _streamer?.Dispose();
+            _navMesh?.Dispose();
+            _navMesh = null;
+            WorldOrigin.Publish(Vector3.zero);
 
             _materials?.Release();
             _materials = null;

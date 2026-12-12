@@ -1,6 +1,6 @@
 using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Building;
 using LabyrinthOfEndless.Maze.Generation;
-using Unity.AI.Navigation;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Maze.Runtime
@@ -8,14 +8,26 @@ namespace LabyrinthOfEndless.Maze.Runtime
     /// <summary>
     /// One built fragment of the maze: 8 x 8 nodes. Sits on the fragment's root object, whose
     /// origin is the fragment's minimum corner; the Walls and Ground objects are its children.
+    /// <para>
+    /// The object, its two parts and their meshes are made once and reused: when the world
+    /// lets the fragment go it returns to a pool, and the next fragment that loads rewrites
+    /// the meshes and moves the object to its own place.
+    /// </para>
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MazeFragment : MonoBehaviour
     {
-        private const int NotWalkableArea = 1;
+        private MeshCollider _wallsCollider;
+        private MeshCollider _groundCollider;
+
+        /// <summary>Which fragment of the world this is right now.</summary>
+        public FragmentKey Key { get; private set; }
+
+        /// <summary>The region the fragment belongs to; null while it waits in the pool.</summary>
+        public RegionData Region { get; private set; }
 
         /// <summary>Fragment coordinates inside the region.</summary>
-        public Vector2Int Coordinates { get; private set; }
+        public Vector2Int Coordinates => Key.Fragment;
 
         public RectInt NodeRange { get; private set; }
 
@@ -24,10 +36,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Seed for anything random that belongs to this fragment.</summary>
         public int Seed { get; private set; }
 
-        /// <summary>The object that carries the wall mesh, on the Wall layer. Null if the fragment has no walls.</summary>
+        /// <summary>The object that carries the wall mesh, on the Wall layer; inactive when the fragment has no walls.</summary>
         public GameObject Walls { get; private set; }
 
-        /// <summary>The object that carries the ground mesh, on the Ground layer. Null if the fragment has no floor.</summary>
+        /// <summary>The object that carries the ground mesh, on the Ground layer; inactive when the fragment has no floor.</summary>
         public GameObject Ground { get; private set; }
 
         public MeshRenderer WallsRenderer { get; private set; }
@@ -38,61 +50,152 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         public Mesh GroundMesh { get; private set; }
 
+        public bool HasWalls { get; private set; }
+
+        public bool HasGround { get; private set; }
+
+        /// <summary>True once the colliders are in place; until then the fragment is only seen.</summary>
+        public bool HasColliders { get; private set; }
+
         public int TriangleCount { get; private set; }
 
         public int VertexCount { get; private set; }
 
-        internal void Initialize(RegionData region, Vector2Int coordinates, Mesh wallsMesh, Mesh groundMesh, Material wallMaterial, Material groundMaterial)
+        /// <summary>Makes an empty, inactive fragment object under a parent.</summary>
+        internal static MazeFragment Create(Transform parent, Material wallMaterial, Material groundMaterial)
         {
-            Coordinates = coordinates;
-            NodeRange = region.GetFragmentNodeRange(coordinates.x, coordinates.y);
-            TileRange = region.GetFragmentTileRange(coordinates.x, coordinates.y);
-            Seed = region.GetFragmentSeed(coordinates.x, coordinates.y);
-            WallsMesh = wallsMesh;
-            GroundMesh = groundMesh;
+            var root = new GameObject("Fragment");
+            root.SetActive(false);
+            root.transform.SetParent(parent, false);
+            var fragment = root.AddComponent<MazeFragment>();
 
-            if (wallsMesh != null)
-            {
-                Walls = CreatePart("Walls", GameLayers.Wall, wallsMesh, wallMaterial, out MeshRenderer wallsRenderer);
-                WallsRenderer = wallsRenderer;
+            fragment.WallsMesh = new Mesh { name = "Walls" };
+            fragment.WallsMesh.MarkDynamic();
+            fragment.Walls = fragment.CreatePart("Walls", GameLayers.Wall, fragment.WallsMesh, wallMaterial, out MeshRenderer wallsRenderer, out fragment._wallsCollider);
+            fragment.WallsRenderer = wallsRenderer;
 
-                // Walls block the NavMesh but nobody walks on top of them.
-                var modifier = Walls.AddComponent<NavMeshModifier>();
-                modifier.overrideArea = true;
-                modifier.area = NotWalkableArea;
-            }
-
-            if (groundMesh != null)
-            {
-                Ground = CreatePart("Ground", GameLayers.Ground, groundMesh, groundMaterial, out MeshRenderer groundRenderer);
-                GroundRenderer = groundRenderer;
-            }
+            fragment.GroundMesh = new Mesh { name = "Ground" };
+            fragment.GroundMesh.MarkDynamic();
+            fragment.Ground = fragment.CreatePart("Ground", GameLayers.Ground, fragment.GroundMesh, groundMaterial, out MeshRenderer groundRenderer, out fragment._groundCollider);
+            fragment.GroundRenderer = groundRenderer;
+            return fragment;
         }
 
-        private GameObject CreatePart(string partName, int layer, Mesh mesh, Material material, out MeshRenderer partRenderer)
+        /// <summary>
+        /// Turns the object into a fragment of the world: writes the meshes and shows them at
+        /// <paramref name="localPosition"/>. The colliders follow with <see cref="AttachColliders"/>.
+        /// </summary>
+        internal void Bind(RegionData region, FragmentKey key, Vector3 localPosition, FragmentMeshData data)
+        {
+            Key = key;
+            Region = region;
+            NodeRange = region.GetFragmentNodeRange(key.Fragment.x, key.Fragment.y);
+            TileRange = region.GetFragmentTileRange(key.Fragment.x, key.Fragment.y);
+            Seed = region.GetFragmentSeed(key.Fragment.x, key.Fragment.y);
+            HasColliders = false;
+
+            HasWalls = data.HasWalls;
+            if (HasWalls)
+            {
+                data.ApplyWalls(WallsMesh);
+            }
+
+            HasGround = data.HasGround;
+            if (HasGround)
+            {
+                data.ApplyGround(GroundMesh);
+            }
+
+            TriangleCount = data.TriangleCount;
+            VertexCount = data.VertexCount;
+
+            SetActive(Walls, HasWalls);
+            SetActive(Ground, HasGround);
+            transform.localPosition = localPosition;
+            gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// Gives the fragment its colliders. Cheap when the meshes were baked beforehand with
+        /// <c>Physics.BakeMesh</c>; otherwise the meshes are cooked here.
+        /// </summary>
+        internal void AttachColliders()
+        {
+            if (HasWalls)
+            {
+                _wallsCollider.sharedMesh = WallsMesh;
+            }
+
+            if (HasGround)
+            {
+                _groundCollider.sharedMesh = GroundMesh;
+            }
+
+            HasColliders = true;
+        }
+
+        /// <summary>Takes the fragment out of the world; it keeps its objects for the next use.</summary>
+        internal void Unbind()
+        {
+            gameObject.SetActive(false);
+            _wallsCollider.sharedMesh = null;
+            _groundCollider.sharedMesh = null;
+            HasColliders = false;
+            Region = null;
+            TriangleCount = 0;
+            VertexCount = 0;
+        }
+
+        private GameObject CreatePart(string partName, int layer, Mesh mesh, Material material, out MeshRenderer partRenderer, out MeshCollider partCollider)
         {
             var part = new GameObject(partName) { layer = layer };
             part.transform.SetParent(transform, false);
             part.AddComponent<MeshFilter>().sharedMesh = mesh;
             partRenderer = part.AddComponent<MeshRenderer>();
             partRenderer.sharedMaterial = material;
-            part.AddComponent<MeshCollider>().sharedMesh = mesh;
-
-            TriangleCount += (int)(mesh.GetIndexCount(0) / 3);
-            VertexCount += mesh.vertexCount;
+            partCollider = part.AddComponent<MeshCollider>();
             return part;
+        }
+
+        private static void SetActive(GameObject part, bool active)
+        {
+            if (part.activeSelf != active)
+            {
+                part.SetActive(active);
+            }
+        }
+
+        /// <summary>Destroys the two meshes; the fragment is of no use afterwards.</summary>
+        internal void DestroyMeshes()
+        {
+            _wallsCollider.sharedMesh = null;
+            _groundCollider.sharedMesh = null;
+            DestroyMesh(WallsMesh);
+            DestroyMesh(GroundMesh);
+            WallsMesh = null;
+            GroundMesh = null;
         }
 
         private void OnDestroy()
         {
-            if (WallsMesh != null)
+            DestroyMesh(WallsMesh);
+            DestroyMesh(GroundMesh);
+        }
+
+        private static void DestroyMesh(Mesh mesh)
+        {
+            if (mesh == null)
             {
-                Destroy(WallsMesh);
+                return;
             }
 
-            if (GroundMesh != null)
+            if (Application.isPlaying)
             {
-                Destroy(GroundMesh);
+                Destroy(mesh);
+            }
+            else
+            {
+                DestroyImmediate(mesh);
             }
         }
     }

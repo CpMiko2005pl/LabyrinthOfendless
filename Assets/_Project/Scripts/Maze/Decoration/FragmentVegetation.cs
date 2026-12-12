@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,20 +7,35 @@ namespace LabyrinthOfEndless.Maze.Decoration
     /// The vegetation of one built fragment: up to three meshes (ivy, grass, ferns) on child
     /// objects of the fragment's Vegetation object. It has no colliders, so neither physics
     /// nor the NavMesh know about it.
+    /// <para>
+    /// The object and its three parts are made once and reused: when its fragment is released
+    /// it goes back to the pool of the <see cref="VegetationSystem"/> and is filled again for
+    /// another fragment. Only the meshes are new each time, because they are uploaded without
+    /// a copy in main memory and such a mesh cannot be written again.
+    /// </para>
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class FragmentVegetation : MonoBehaviour
     {
-        private readonly List<Mesh> _meshes = new List<Mesh>(3);
+        private const int PartCount = 3;
+
+        private static readonly string[] s_partNames = { "Ivy", "Grass", "Ferns" };
+
+        private readonly Mesh[] _meshes = new Mesh[PartCount];
+        private readonly MeshRenderer[] _renderers = new MeshRenderer[PartCount];
+        private readonly MeshFilter[] _filters = new MeshFilter[PartCount];
+        private readonly bool[] _used = new bool[PartCount];
+        private Bounds _localBounds;
 
         /// <summary>Fragment coordinates inside the region.</summary>
         public Vector2Int Coordinates { get; private set; }
 
-        public MeshRenderer IvyRenderer { get; private set; }
+        /// <summary>The ivy renderer, or null when no ivy grows here.</summary>
+        public MeshRenderer IvyRenderer => _used[0] ? _renderers[0] : null;
 
-        public MeshRenderer GrassRenderer { get; private set; }
+        public MeshRenderer GrassRenderer => _used[1] ? _renderers[1] : null;
 
-        public MeshRenderer FernRenderer { get; private set; }
+        public MeshRenderer FernRenderer => _used[2] ? _renderers[2] : null;
 
         public int IvyTriangles { get; private set; }
 
@@ -29,20 +43,24 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         public int FernTriangles { get; private set; }
 
+        public int TriangleCount => IvyTriangles + GrassTriangles + FernTriangles;
+
         public int VertexCount { get; private set; }
 
         /// <summary>World-space box around everything that grows here.</summary>
-        public Bounds WorldBounds { get; private set; }
+        public Bounds WorldBounds => new Bounds(transform.position + _localBounds.center, _localBounds.size);
 
-        internal void Initialize(Vector2Int coordinates, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns,
+        /// <summary>Fills the object for a fragment. It must already be parented to the fragment's root.</summary>
+        internal void Bind(Vector2Int coordinates, FoliageMeshData ivy, FoliageMeshData grass, FoliageMeshData ferns,
             FoliageVisualSettings materials, bool ivyCastsShadows)
         {
             Coordinates = coordinates;
-            WorldBounds = new Bounds(transform.position, Vector3.zero);
+            _localBounds = new Bounds(Vector3.zero, Vector3.zero);
+            bool any = false;
 
-            IvyRenderer = CreatePart("Ivy", ivy, materials.IvyMaterial, ivyCastsShadows);
-            GrassRenderer = CreatePart("Grass", grass, materials.GrassMaterial, false);
-            FernRenderer = CreatePart("Ferns", ferns, materials.FernMaterial, false);
+            SetPart(0, ivy, materials.IvyMaterial, ivyCastsShadows, ref any);
+            SetPart(1, grass, materials.GrassMaterial, false, ref any);
+            SetPart(2, ferns, materials.FernMaterial, false, ref any);
 
             IvyTriangles = ivy.TriangleCount;
             GrassTriangles = grass.TriangleCount;
@@ -50,53 +68,100 @@ namespace LabyrinthOfEndless.Maze.Decoration
             VertexCount = ivy.VertexCount + grass.VertexCount + ferns.VertexCount;
         }
 
-        private MeshRenderer CreatePart(string partName, FoliageMeshData data, Material material, bool castShadows)
+        /// <summary>Empties the object before it goes back to the pool and frees its meshes.</summary>
+        internal void Unbind()
+        {
+            for (int i = 0; i < PartCount; i++)
+            {
+                if (_renderers[i] != null)
+                {
+                    _renderers[i].enabled = false;
+                    _filters[i].sharedMesh = null;
+                }
+
+                DestroyMesh(i);
+                _used[i] = false;
+            }
+
+            IvyTriangles = 0;
+            GrassTriangles = 0;
+            FernTriangles = 0;
+            VertexCount = 0;
+        }
+
+        private void SetPart(int index, FoliageMeshData data, Material material, bool castShadows, ref bool any)
         {
             if (data.IsEmpty)
             {
-                return null;
+                _used[index] = false;
+                if (_renderers[index] != null)
+                {
+                    _renderers[index].enabled = false;
+                }
+
+                return;
             }
 
-            var mesh = new Mesh { name = $"{partName} {Coordinates.x},{Coordinates.y}" };
+            if (_renderers[index] == null)
+            {
+                var part = new GameObject(s_partNames[index]);
+                part.transform.SetParent(transform, false);
+                _filters[index] = part.AddComponent<MeshFilter>();
+                MeshRenderer created = part.AddComponent<MeshRenderer>();
+                created.receiveShadows = true;
+                created.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
+                _renderers[index] = created;
+            }
+
+            DestroyMesh(index);
+            var mesh = new Mesh { name = s_partNames[index] };
             data.ApplyTo(mesh);
-            _meshes.Add(mesh);
-
-            var part = new GameObject(partName);
-            part.transform.SetParent(transform, false);
-            part.AddComponent<MeshFilter>().sharedMesh = mesh;
-
-            var partRenderer = part.AddComponent<MeshRenderer>();
+            _meshes[index] = mesh;
+            _filters[index].sharedMesh = mesh;
+            MeshRenderer partRenderer = _renderers[index];
             partRenderer.sharedMaterial = material;
             partRenderer.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
-            partRenderer.receiveShadows = true;
-            partRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
+            partRenderer.enabled = true;
+            _used[index] = true;
 
-            Bounds bounds = partRenderer.bounds;
-            Bounds all = WorldBounds;
-            if (all.size == Vector3.zero)
+            // The part sits at the fragment's origin without rotation, so mesh bounds are local bounds.
+            Bounds bounds = data.Bounds;
+            if (any)
             {
-                all = bounds;
+                _localBounds.Encapsulate(bounds);
             }
             else
             {
-                all.Encapsulate(bounds);
+                _localBounds = bounds;
+                any = true;
+            }
+        }
+
+        private void DestroyMesh(int index)
+        {
+            if (_meshes[index] == null)
+            {
+                return;
             }
 
-            WorldBounds = all;
-            return partRenderer;
+            if (Application.isPlaying)
+            {
+                Destroy(_meshes[index]);
+            }
+            else
+            {
+                DestroyImmediate(_meshes[index]);
+            }
+
+            _meshes[index] = null;
         }
 
         private void OnDestroy()
         {
-            for (int i = 0; i < _meshes.Count; i++)
+            for (int i = 0; i < PartCount; i++)
             {
-                if (_meshes[i] != null)
-                {
-                    Destroy(_meshes[i]);
-                }
+                DestroyMesh(i);
             }
-
-            _meshes.Clear();
         }
     }
 }

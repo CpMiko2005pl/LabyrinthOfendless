@@ -17,7 +17,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Distance from the shore over which the water fades in, metres.</summary>
         public const float ShoreFade = 1.2f;
 
-        public static Mesh Build(WaterPool pool, VegetationField field, Vector3 origin)
+        /// <summary>
+        /// Builds the surface of a pool. With <paramref name="mesh"/> given, its content is
+        /// replaced and it is returned; otherwise a new mesh is made.
+        /// </summary>
+        public static Mesh Build(WaterPool pool, VegetationField field, Vector3 origin, Mesh mesh = null)
         {
             Vector2 min = pool.Min - new Vector2(WaterPool.ShoreWander + Cell, WaterPool.ShoreWander + Cell);
             Vector2 max = pool.Max + new Vector2(WaterPool.ShoreWander + Cell, WaterPool.ShoreWander + Cell);
@@ -85,7 +89,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return map[index];
             }
 
-            var mesh = new Mesh { name = "Water" };
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "Water" };
+            }
+            else
+            {
+                mesh.Clear();
+            }
+
             mesh.indexFormat = vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);

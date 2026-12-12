@@ -12,6 +12,9 @@ namespace LabyrinthOfEndless.Core
     {
         private static Action<IWorld> s_ready;
         private static Action s_unloaded;
+        private static Action<RegionChange> s_regionChanged;
+        private static Action s_areaChanged;
+        private static Action<Vector3> s_originShifted;
 
         /// <summary>The world that is ready right now, or null while none is.</summary>
         public static IWorld Current { get; private set; }
@@ -48,6 +51,60 @@ namespace LabyrinthOfEndless.Core
         }
 
         /// <summary>
+        /// Raised when the player has walked through a gate into another region. The world's
+        /// <see cref="IWorld.PlayerRegion"/> and <see cref="IWorld.RegionDepth"/> already
+        /// show the new region.
+        /// </summary>
+        public static event Action<RegionChange> RegionChanged
+        {
+            add => s_regionChanged += value;
+            remove => s_regionChanged -= value;
+        }
+
+        /// <summary>
+        /// Raised when the loaded part of the world has changed and its NavMesh has caught up:
+        /// <see cref="IWorld.EnemySpawnPoints"/>, <see cref="IWorld.EnemySpots"/> and
+        /// <see cref="IWorld.LootSpots"/> were refilled. Places that were listed before and are
+        /// not any more have been released; anything still standing there is out of the world.
+        /// </summary>
+        public static event Action AreaChanged
+        {
+            add => s_areaChanged += value;
+            remove => s_areaChanged -= value;
+        }
+
+        /// <summary>
+        /// Raised when the world has been re-centred to keep coordinates small. Everything in
+        /// the world, static or not, has just moved by the offset given, within one frame;
+        /// whoever keeps an object or a remembered position in world space must add the offset
+        /// to it in the handler. The world's own geometry, NavMesh, spawn position and lists
+        /// are already moved when the event is raised.
+        /// </summary>
+        public static event Action<Vector3> OriginShifted
+        {
+            add => s_originShifted += value;
+            remove => s_originShifted -= value;
+        }
+
+        /// <summary>Called by the world when the player's region has changed.</summary>
+        public static void RaiseRegionChanged(RegionChange change)
+        {
+            s_regionChanged?.Invoke(change);
+        }
+
+        /// <summary>Called by the world after its lists of places were refilled.</summary>
+        public static void RaiseAreaChanged()
+        {
+            s_areaChanged?.Invoke();
+        }
+
+        /// <summary>Called by the world after it has moved itself by <paramref name="offset"/>.</summary>
+        public static void RaiseOriginShifted(Vector3 offset)
+        {
+            s_originShifted?.Invoke(offset);
+        }
+
+        /// <summary>
         /// Called by the generator once geometry, colliders and the NavMesh exist.
         /// </summary>
         public static void RaiseReady(IWorld world)
@@ -80,6 +137,9 @@ namespace LabyrinthOfEndless.Core
             Current = null;
             s_ready = null;
             s_unloaded = null;
+            s_regionChanged = null;
+            s_areaChanged = null;
+            s_originShifted = null;
         }
     }
 }

@@ -31,7 +31,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             RegionData region = RegionGenerator.Generate(1977);
             _plan = ChamberDresser.Plan(region);
             MazeVisualSettings visuals = Resources.Load<MazeVisualSettings>(MazeVisualSettings.ResourcePath);
-            _builder = new PropFragmentBuilder(_plan, _set, new VegetationField(region, VegetationSettings.Default), visuals != null ? visuals.WallMaterial : null);
+            var field = new VegetationField(region, VegetationSettings.Default);
+            _builder = new PropFragmentBuilder(_set, visuals != null ? visuals.WallMaterial : null);
 
             _world = new GameObject("Prop Build Test World");
             for (int fy = 0; fy < region.FragmentsY; fy++)
@@ -41,7 +42,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     var fragment = new GameObject($"Fragment {fx},{fy}");
                     fragment.transform.SetParent(_world.transform, false);
                     fragment.transform.localPosition = region.GetFragmentOrigin(fx, fy);
-                    _builder.BuildAll(new Vector2Int(fx, fy), fragment.transform);
+                    _builder.BuildAll(_plan, field, new Vector2Int(fx, fy), fragment.transform);
                 }
             }
         }

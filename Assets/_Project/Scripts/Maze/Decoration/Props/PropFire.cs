@@ -52,6 +52,18 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             SetNear(false);
         }
 
+        /// <summary>
+        /// Readies a fire taken from the pool for another fire pit: a flicker of its own, no
+        /// shadows, and quiet until the viewer comes near.
+        /// </summary>
+        internal void Rebind(uint seed)
+        {
+            _seed = (seed & 0xFFFF) / 655.36f;
+            SetShadows(false);
+            _near = true;
+            SetNear(false);
+        }
+
         /// <summary>Switches the light, the embers and the sound on or off.</summary>
         internal void SetNear(bool near)
         {
