@@ -139,6 +139,12 @@ namespace LabyrinthOfEndless.Enemies
                 }
 
                 s_camps.RemoveAt(i);
+                // A pair with one member killed must not come back whole when the player returns.
+                if (camp.AnyDied)
+                {
+                    EnemyBootstrap.KillSpot(camp.Id);
+                }
+
                 EnemyBootstrap.ReleaseSpot(camp.Id);
                 Remove(camp.First);
                 Remove(camp.Second);
@@ -247,6 +253,7 @@ namespace LabyrinthOfEndless.Enemies
 
         private static void OnMemberDied(Camp camp)
         {
+            camp.AnyDied = true;
             if (!camp.IsAlive)
             {
                 EnemyBootstrap.KillSpot(camp.Id);
@@ -344,6 +351,9 @@ namespace LabyrinthOfEndless.Enemies
             public long Id { get; }
             public EnemyCharacter First { get; }
             public EnemyCharacter Second { get; }
+
+            /// <summary>True once either member has been killed.</summary>
+            public bool AnyDied { get; set; }
 
             public bool IsAlive => (First != null && !First.IsDead) || (Second != null && !Second.IsDead);
         }
