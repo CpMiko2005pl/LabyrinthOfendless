@@ -79,7 +79,7 @@ namespace LabyrinthOfEndless.Enemies
 
         private static void OnWorldReady(IWorld world)
         {
-            if (!GameScenes.IsLabyrinthActive)
+            if (RunMode.IsWalk || !GameScenes.IsLabyrinthActive)
             {
                 return;
             }
@@ -96,7 +96,7 @@ namespace LabyrinthOfEndless.Enemies
         private static void Refresh()
         {
             IWorld world = WorldEvents.Current;
-            if (world == null || !GameScenes.IsLabyrinthActive)
+            if (RunMode.IsWalk || world == null || !GameScenes.IsLabyrinthActive)
             {
                 return;
             }

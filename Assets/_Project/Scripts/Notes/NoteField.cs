@@ -62,7 +62,7 @@ namespace LabyrinthOfEndless.Notes
 
         private static void Equip(PlayerCharacter player)
         {
-            if (!GameScenes.IsLabyrinthActive || player == null) return;
+            if (RunMode.IsWalk || !GameScenes.IsLabyrinthActive || player == null) return;
             var field = new GameObject("Notes").AddComponent<NoteField>();
             field._player = player;
             if (player.Health != null) player.Health.Died += field.OnPlayerDied;

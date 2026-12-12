@@ -1,0 +1,11 @@
+{
+    "name": "LabyrinthOfEndless.UI.Modes",
+    "rootNamespace": "LabyrinthOfEndless.UI.Modes",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Entity",
+        "LabyrinthOfEndless.Hideouts"
+    ]
+}

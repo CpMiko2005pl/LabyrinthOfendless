@@ -103,15 +103,15 @@ namespace LabyrinthOfEndless.UI
                 // The file went bad since the menu opened: say so instead of starting a default world.
                 if (damaged == null) damaged = Note("Zapis jest uszkodzony i nie da się go wczytać");
             }).interactable = saved;
-            Option("Labirynt dnia", -16, () => Begin(() =>
-            {
-                int seed = DailyMaze.Seed(DateTimeOffset.UtcNow);
-                RunMode.StartDaily(seed);
-                MazeWorld.SeedOverride = seed;
-            }));
+            Option("Labirynt dnia", -16, Daily);
             _dailyBest = RunMenu.Label(_view.Panel, "", -16, 26, TextAnchor.MiddleRight);
             _dailyBest.color = new Color(0.91f, 0.76f, 0.49f);
             RefreshDaily();
+            Option("Tryb spaceru", -96, () => Begin(() =>
+            {
+                RunMode.StartWalk();
+                MazeWorld.SeedOverride = Guid.NewGuid().GetHashCode();
+            }));
             Option("Ustawienia", -176, () =>
             {
                 _view.Close();
@@ -120,6 +120,32 @@ namespace LabyrinthOfEndless.UI
             });
             Option("Dziennik", -256, Notes.JournalReader.OpenArchive);
             Option("Wyjście", -360, Quit);
+        }
+
+        private void Daily()
+        {
+            void StartDaily() => Begin(() =>
+            {
+                int seed = DailyMaze.Seed(DateTimeOffset.UtcNow);
+                RunMode.StartDaily(seed);
+                MazeWorld.SeedOverride = seed;
+            });
+
+            // Survival uses the same checkpoint slot as a regular new game.
+            if (HasSave?.Invoke() != true && SaveDamaged?.Invoke() != true)
+            {
+                StartDaily();
+                return;
+            }
+
+            _view.Close();
+            _subpage = true;
+            _view.Open("Labirynt dnia", false);
+            RunMenu.Label(_view.Panel, "Masz już zapis gry.", 112, 36, TextAnchor.MiddleLeft);
+            RunMenu.Label(_view.Panel, "Odpoczynek zastąpi obecny zapis.", 28, 30, TextAnchor.MiddleLeft);
+            RunMenu.Label(_view.Panel, "Śmierć go usunie.", -26, 30, TextAnchor.MiddleLeft);
+            Option("Wróć", -202, Home);
+            _view.ActionButton("Rozpocznij", StartDaily);
         }
 
         private void RefreshDaily()

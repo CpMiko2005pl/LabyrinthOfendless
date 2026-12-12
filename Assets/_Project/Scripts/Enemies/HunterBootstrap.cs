@@ -67,7 +67,7 @@ namespace LabyrinthOfEndless.Enemies
         private static void OnWorldReady(IWorld world)
         {
             DespawnHunters();
-            if (!GameScenes.IsLabyrinthActive)
+            if (RunMode.IsWalk || !GameScenes.IsLabyrinthActive)
             {
                 return;
             }
@@ -79,7 +79,7 @@ namespace LabyrinthOfEndless.Enemies
         private static void OnAreaChanged()
         {
             IWorld world = WorldEvents.Current;
-            if (world == null || !GameScenes.IsLabyrinthActive)
+            if (RunMode.IsWalk || world == null || !GameScenes.IsLabyrinthActive)
             {
                 return;
             }
@@ -101,7 +101,7 @@ namespace LabyrinthOfEndless.Enemies
         private static void OnPropsChanged()
         {
             IWorld world = WorldEvents.Current;
-            if (world == null || !GameScenes.IsLabyrinthActive)
+            if (RunMode.IsWalk || world == null || !GameScenes.IsLabyrinthActive)
             {
                 return;
             }
