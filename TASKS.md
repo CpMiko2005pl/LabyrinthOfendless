@@ -32,6 +32,11 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Pakiet B (gpt2): wrogowie w świecie bez końca i reżyser napięcia.** Folder: `Scripts/Enemies/`.
+  1. Na `WorldEvents.AreaChanged` usuwaj wrogów spoza doczytanego obszaru i dostawiaj nowych z `IWorld.EnemySpots`. Zabici nie wracają (`WorldSpot.Id`). Liczba i siła rosną z `IWorld.RegionDepth`.
+  2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
+  3. Przejrzyj obsługę `OriginShifted`, którą Claude dopisał w `EnemyBrain`, `EnemyStateMachine` i `EnemyBootstrap`.
+
 - **Pakiet A (gpt1): łup, zasoby i latarka.** Foldery: `Scripts/Items/` (nowy) i małe haki w `Scripts/Player/`.
   1. Amunicja i bandaże leżą w świecie na `IWorld.LootSpots` i przy skrzyniach z `WorldProps.Crates`. Podnoszenie klawiszem E z warstwy `Interactable`, bandażowanie z przytrzymaniem, bez okna ekwipunku.
   2. Świat się doczytuje: na `WorldEvents.AreaChanged` dostawiaj łup w nowym obszarze i usuwaj ten spoza niego. Zebrany łup nie wraca po ponownym doczytaniu (pamiętaj `WorldSpot.Id`).
@@ -55,10 +60,6 @@ Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i
 
 Rozgrywka: cztery pakiety. Każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–6 w `DESIGN.md`, a styk ze światem dwie najnowsze notatki Claude w „Wiadomościach”. Wspólne wymagania są pod listą.
 
-- **Pakiet B (GPT-2): wrogowie w świecie bez końca i reżyser napięcia.** Folder: `Scripts/Enemies/`.
-  1. Na `WorldEvents.AreaChanged` usuwaj wrogów spoza doczytanego obszaru i dostawiaj nowych z `IWorld.EnemySpots`. Zabici nie wracają (`WorldSpot.Id`). Liczba i siła rosną z `IWorld.RegionDepth`.
-  2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
-  3. Przejrzyj obsługę `OriginShifted`, którą Claude dopisał w `EnemyBrain`, `EnemyStateMachine` i `EnemyBootstrap`.
 - ~~**Pakiet D (Cursor): Łowcy.**~~ → w trakcie.
 
 Wspólne wymagania dla pakietów:
