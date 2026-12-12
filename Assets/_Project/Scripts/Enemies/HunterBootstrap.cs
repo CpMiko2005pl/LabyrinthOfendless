@@ -1,25 +1,36 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Decoration;
+using LabyrinthOfEndless.Player;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace LabyrinthOfEndless.Enemies
 {
     /// <summary>
-    /// Places hunting pairs when a world becomes ready. Prefers lit campfires from
-    /// <see cref="WorldProps"/>; otherwise the farthest enemy spots. Lives beside
-    /// <see cref="EnemyBootstrap"/> so the tension director can rewrite Lost spawning freely.
+    /// Keeps hunting pairs in the loaded area, the way <see cref="EnemyBootstrap"/> keeps the Lost:
+    /// on every <see cref="WorldEvents.AreaChanged"/> pairs that lost the ground are removed and new
+    /// ones are placed at enemy spots (stable ids, shared reservations with the Lost) beside lit
+    /// campfires, else at the farthest spots, out of sight and at least 48 m from the player.
+    /// A pair that dies is remembered by its spot id for the rest of the run and in the save.
+    /// Origin shifts move hunters with every other enemy in <see cref="EnemyBootstrap"/>.
     /// </summary>
     public static class HunterBootstrap
     {
         private const float PairSeparation = 2.2f;
         private const float FireSampleRadius = 3f;
 
-        /// <summary>Camps closer than this to where the player woke are left to the Lost.</summary>
-        private const float MinCampDistance = 48f;
+        /// <summary>Living hunters keep other pairs this far away.</summary>
+        private const float CampSpacing = 30f;
 
+        private static readonly List<Camp> s_camps = new List<Camp>();
+        private static readonly List<Vector3> s_positions = new List<Vector3>();
+        private static readonly List<Vector3> s_hunters = new List<Vector3>();
+        private static readonly List<int> s_order = new List<int>();
+        private static readonly Plane[] Frustum = new Plane[6];
         private static EnemyConfig s_defaults;
         private static bool s_listeningProps;
+        private static int s_nextPair;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
@@ -55,14 +66,14 @@ namespace LabyrinthOfEndless.Enemies
 
         private static void OnWorldReady(IWorld world)
         {
+            DespawnHunters();
             if (!GameScenes.IsLabyrinthActive)
             {
                 return;
             }
 
-            DespawnHunters();
+            // Pairs are placed on AreaChanged and WorldProps.Changed, once NavMesh and fires exist.
             EnsurePropsListener();
-            SpawnForWorld(world);
         }
 
         private static void OnAreaChanged()
@@ -73,11 +84,8 @@ namespace LabyrinthOfEndless.Enemies
                 return;
             }
 
-            // Props finish a moment after the first AreaChanged; rebuild once campfires exist.
-            if (CountHunters() == 0)
-            {
-                SpawnForWorld(world);
-            }
+            Prune();
+            Fill(world);
         }
 
         private static void OnWorldUnloaded()
@@ -93,12 +101,12 @@ namespace LabyrinthOfEndless.Enemies
         private static void OnPropsChanged()
         {
             IWorld world = WorldEvents.Current;
-            if (world == null || !GameScenes.IsLabyrinthActive || CountHunters() > 0)
+            if (world == null || !GameScenes.IsLabyrinthActive)
             {
                 return;
             }
 
-            SpawnForWorld(world);
+            Fill(world);
         }
 
         private static void EnsurePropsListener()
@@ -112,77 +120,101 @@ namespace LabyrinthOfEndless.Enemies
             s_listeningProps = true;
         }
 
-        private static void SpawnForWorld(IWorld world)
+        /// <summary>True when a living hunter stands within <paramref name="radius"/> of <paramref name="point"/>.</summary>
+        public static bool IsNearLivingHunter(Vector3 point, float radius)
         {
-            EnemyConfig config = LoadConfig();
-            int pairCount = Mathf.Max(0, config.Count / 2);
-            if (pairCount == 0)
-            {
-                return;
-            }
-
-            List<Vector3> camps = CollectCamps(world, pairCount, world.PlayerSpawnPosition);
-            var random = new System.Random(unchecked(world.Seed * 397) ^ 0x48E7);
-            int spawned = 0;
-            for (int i = 0; i < camps.Count && spawned < pairCount; i++)
-            {
-                if (TrySpawnPair(config, camps[i], random, spawned))
-                {
-                    spawned++;
-                }
-            }
-
-            Debug.Log($"[Hunters] Placed {spawned} pairs ({spawned * 2} hunters) from {camps.Count} camps.");
+            CollectLiving(s_positions);
+            return HunterCamps.NearAny(point, s_positions, radius);
         }
 
-        private static List<Vector3> CollectCamps(IWorld world, int needed, Vector3 playerSpawn)
+        // Camps whose members lost the ground (the area moved on) go, and their spots are free again.
+        private static void Prune()
         {
-            var camps = new List<Vector3>(needed);
-            float minSqr = MinCampDistance * MinCampDistance;
-            IReadOnlyList<Vector3> fires = WorldProps.LitFires;
-            for (int i = 0; i < fires.Count && camps.Count < needed; i++)
+            for (int i = s_camps.Count - 1; i >= 0; i--)
             {
-                if ((fires[i] - playerSpawn).sqrMagnitude >= minSqr)
-                {
-                    camps.Add(fires[i]);
-                }
-            }
-
-            if (camps.Count >= needed)
-            {
-                return camps;
-            }
-
-            // Farthest enemy spots first: Lost take the nearest spread, hunters stay deeper.
-            IReadOnlyList<Vector3> spots = world.EnemySpawnPoints;
-            for (int i = spots.Count - 1; i >= 0 && camps.Count < needed; i--)
-            {
-                Vector3 spot = spots[i];
-                if ((spot - playerSpawn).sqrMagnitude < minSqr || Near(camps, spot))
+                Camp camp = s_camps[i];
+                if (OnNavMesh(camp.First) || OnNavMesh(camp.Second))
                 {
                     continue;
                 }
 
-                camps.Add(spot);
+                s_camps.RemoveAt(i);
+                EnemyBootstrap.ReleaseSpot(camp.Id);
+                Remove(camp.First);
+                Remove(camp.Second);
             }
-
-            return camps;
         }
 
-        private static bool Near(List<Vector3> camps, Vector3 spot)
+        private static void Fill(IWorld world)
         {
-            for (int i = 0; i < camps.Count; i++)
+            EnemyConfig config = LoadConfig();
+            int pairCount = Mathf.Max(0, config.Count / 2);
+            PlayerCharacter player = PlayerCharacter.Instance;
+            if (pairCount == 0 || player == null || player.Camera == null || player.Health.IsDead)
             {
-                if ((camps[i] - spot).sqrMagnitude < 25f)
+                return;
+            }
+
+            int living = 0;
+            for (int i = 0; i < s_camps.Count; i++)
+            {
+                if (s_camps[i].IsAlive)
                 {
-                    return true;
+                    living++;
                 }
             }
 
-            return false;
+            int total = CountLivingEnemies();
+            if (living >= pairCount || total + 2 > EnemyBootstrap.MaxEnemies)
+            {
+                return;
+            }
+
+            IReadOnlyList<WorldSpot> spots = world.EnemySpots;
+            s_positions.Clear();
+            for (int i = 0; i < spots.Count; i++)
+            {
+                s_positions.Add(spots[i].Position);
+            }
+
+            Camera camera = player.Camera;
+            Vector3 eye = camera.transform.position;
+            HunterCamps.Order(s_positions, WorldProps.LitFires, eye, s_order);
+            GeometryUtility.CalculateFrustumPlanes(camera, Frustum);
+            CollectLiving(s_hunters);
+            int placed = 0;
+            for (int k = 0; k < s_order.Count && living < pairCount && total + 2 <= EnemyBootstrap.MaxEnemies; k++)
+            {
+                WorldSpot spot = spots[s_order[k]];
+                Vector3 camp = HunterCamps.CampAt(spot.Position, WorldProps.LitFires);
+                if ((camp - eye).sqrMagnitude < HunterCamps.MinPlayerDistance * HunterCamps.MinPlayerDistance
+                    || EnemyBootstrap.InView(Frustum, camp)
+                    || HunterCamps.NearAny(camp, s_hunters, CampSpacing)
+                    || !EnemyBootstrap.ReserveSpot(spot.Id))
+                {
+                    continue;
+                }
+
+                var random = new System.Random(world.Seed ^ spot.Id.GetHashCode() ^ 0x48E7);
+                if (!TrySpawnPair(config, camp, random, spot.Id, world.RegionDepth))
+                {
+                    EnemyBootstrap.ReleaseSpot(spot.Id);
+                    continue;
+                }
+
+                s_hunters.Add(camp);
+                living++;
+                total += 2;
+                placed++;
+            }
+
+            if (placed > 0)
+            {
+                Debug.Log($"[Hunters] Placed {placed} pairs; {living} living pairs in the area.");
+            }
         }
 
-        private static bool TrySpawnPair(EnemyConfig config, Vector3 camp, System.Random random, int pairId)
+        private static bool TrySpawnPair(EnemyConfig config, Vector3 camp, System.Random random, long spotId, int depth)
         {
             Vector3 right = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f) * Vector3.right;
             Vector3 a = camp + right * (PairSeparation * 0.5f);
@@ -201,8 +233,24 @@ namespace LabyrinthOfEndless.Enemies
             Quaternion faceB = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
             EnemyCharacter first = EnemyCharacter.Spawn(config, a, faceA, random.Next());
             EnemyCharacter second = EnemyCharacter.Spawn(config, b, faceB, random.Next());
-            LinkPair(pairId, first, second);
+            float health = config.MaxHealth * LostPopulation.Strength(depth);
+            first.Health.Initialize(health);
+            second.Health.Initialize(health);
+            var record = new Camp(spotId, first, second);
+            s_camps.Add(record);
+            // A pair that dies together leaves its camp empty for the rest of the run (and in the save).
+            first.Health.Died += _ => OnMemberDied(record);
+            second.Health.Died += _ => OnMemberDied(record);
+            LinkPair(s_nextPair++, first, second);
             return true;
+        }
+
+        private static void OnMemberDied(Camp camp)
+        {
+            if (!camp.IsAlive)
+            {
+                EnemyBootstrap.KillSpot(camp.Id);
+            }
         }
 
         private static void LinkPair(int pairId, EnemyCharacter first, EnemyCharacter second)
@@ -215,7 +263,7 @@ namespace LabyrinthOfEndless.Enemies
 
         private static bool SampleGround(ref Vector3 point)
         {
-            if (UnityEngine.AI.NavMesh.SamplePosition(point, out UnityEngine.AI.NavMeshHit hit, FireSampleRadius, UnityEngine.AI.NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(point, out NavMeshHit hit, FireSampleRadius, NavMesh.AllAreas))
             {
                 point = hit.position;
                 return true;
@@ -224,14 +272,40 @@ namespace LabyrinthOfEndless.Enemies
             return false;
         }
 
-        private static int CountHunters()
+        private static bool OnNavMesh(EnemyCharacter enemy)
+        {
+            return enemy != null && NavMesh.SamplePosition(enemy.transform.position, out _, 1.5f, NavMesh.AllAreas);
+        }
+
+        private static void Remove(EnemyCharacter enemy)
+        {
+            if (enemy != null)
+            {
+                Object.Destroy(enemy.gameObject);
+            }
+        }
+
+        private static void CollectLiving(List<Vector3> into)
+        {
+            into.Clear();
+            IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                EnemyCharacter enemy = all[i];
+                if (enemy != null && !enemy.IsDead && enemy.Faction == EnemyFaction.Hunter)
+                {
+                    into.Add(enemy.transform.position);
+                }
+            }
+        }
+
+        private static int CountLivingEnemies()
         {
             int count = 0;
             IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
             for (int i = 0; i < all.Count; i++)
             {
-                EnemyCharacter enemy = all[i];
-                if (enemy != null && enemy.Faction == EnemyFaction.Hunter)
+                if (all[i] != null && !all[i].IsDead)
                 {
                     count++;
                 }
@@ -242,6 +316,12 @@ namespace LabyrinthOfEndless.Enemies
 
         private static void DespawnHunters()
         {
+            for (int i = 0; i < s_camps.Count; i++)
+            {
+                EnemyBootstrap.ReleaseSpot(s_camps[i].Id);
+            }
+
+            s_camps.Clear();
             for (int i = EnemyCharacter.All.Count - 1; i >= 0; i--)
             {
                 EnemyCharacter enemy = EnemyCharacter.All[i];
@@ -252,11 +332,29 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
+        private sealed class Camp
+        {
+            public Camp(long id, EnemyCharacter first, EnemyCharacter second)
+            {
+                Id = id;
+                First = first;
+                Second = second;
+            }
+
+            public long Id { get; }
+            public EnemyCharacter First { get; }
+            public EnemyCharacter Second { get; }
+
+            public bool IsAlive => (First != null && !First.IsDead) || (Second != null && !Second.IsDead);
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             s_defaults = null;
             s_listeningProps = false;
+            s_camps.Clear();
+            s_nextPair = 0;
         }
     }
 }

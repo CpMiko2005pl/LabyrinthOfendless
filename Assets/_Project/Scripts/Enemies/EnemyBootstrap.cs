@@ -7,6 +7,9 @@ namespace LabyrinthOfEndless.Enemies
 {
     public static class EnemyBootstrap
     {
+        /// <summary>Living enemies of both factions in the loaded area, at most.</summary>
+        public const int MaxEnemies = 12;
+
         private static EnemyConfig s_defaults;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -146,19 +149,20 @@ namespace LabyrinthOfEndless.Enemies
 
             EnemyConfig config = LoadConfig();
             int target = LostPopulation.Target(config.Count, Mathf.Max(0, world.RegionDepth) + pressure - 1);
-            if (alive >= target || total >= 12)
+            if (alive >= target || total >= MaxEnemies)
             {
                 return;
             }
 
             GeometryUtility.CalculateFrustumPlanes(camera, Frustum);
-            for (int i = 0; i < world.EnemySpots.Count && alive < target && total < 12; i++)
+            for (int i = 0; i < world.EnemySpots.Count && alive < target && total < MaxEnemies; i++)
             {
                 WorldSpot spot = world.EnemySpots[i];
                 // The list may be older than the current camera pose.
                 if ((spot.Position - camera.transform.position).sqrMagnitude < 30f * 30f ||
                     InView(Frustum, spot.Position) ||
                     !NavMesh.SamplePosition(spot.Position, out _, 0.5f, NavMesh.AllAreas) ||
+                    HunterBootstrap.IsNearLivingHunter(spot.Position, HunterCamps.LostKeepAway) ||
                     !Population.TryReserve(spot.Id))
                 {
                     continue;
@@ -211,6 +215,13 @@ namespace LabyrinthOfEndless.Enemies
         }
 
         public static void CopyKilled(List<long> into) => Population.CopyKilled(into);
+
+        // Hunting pairs take their spots from the same reservations, so the factions never share one.
+        internal static bool ReserveSpot(long id) => Population.TryReserve(id);
+
+        internal static void ReleaseSpot(long id) => Population.Release(id);
+
+        internal static void KillSpot(long id) => Population.Kill(id);
 
         public static void RememberKilled(IReadOnlyList<long> ids) => Population.Remember(ids);
 
