@@ -81,14 +81,14 @@ namespace LabyrinthOfEndless.Player
             }
         }
 
-        private void CaptureCursor()
+        public void CaptureCursor()
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             _framesToSkip = 1;
         }
 
-        private static void ReleaseCursor()
+        public static void ReleaseCursor()
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;

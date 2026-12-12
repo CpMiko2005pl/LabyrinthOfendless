@@ -137,6 +137,8 @@ namespace LabyrinthOfEndless.Player
         {
             float deltaTime = Time.deltaTime;
 
+            if (deltaTime <= 0f) return;
+
             if (Death.IsDead)
             {
                 Motor.Tick(default, deltaTime);

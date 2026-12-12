@@ -29,7 +29,7 @@ namespace LabyrinthOfEndless.Weapons
         private PlayerCharacter _player;
         private bool _ownsConfig;
         private Camera _camera;
-        private float _baseFieldOfView;
+        public float BaseFieldOfView { get; set; }
         private float _cooldown;
         private float _aim;
         private float _reloadElapsed = -1f;
@@ -125,7 +125,7 @@ namespace LabyrinthOfEndless.Weapons
             _player = player;
             _ownsConfig = ownsConfig;
             _camera = player.Camera;
-            _baseFieldOfView = _camera.fieldOfView;
+            BaseFieldOfView = _camera.fieldOfView;
             Config = config;
             Ammo = new PistolAmmo(config.MagazineSize, config.MagazineSize, config.StartingReserve);
             Accuracy = new PistolAccuracy(config);
@@ -162,7 +162,7 @@ namespace LabyrinthOfEndless.Weapons
             bool wantsAim = input.AimHeld && !IsReloading && !IsMeleeing && !IsCheckingAmmo && !motor.IsSprinting;
             _aim = Mathf.MoveTowards(_aim, wantsAim ? 1f : 0f, deltaTime / Config.AimTime);
             float aimBlend = Mathf.SmoothStep(0f, 1f, _aim);
-            _camera.fieldOfView = Mathf.Lerp(_baseFieldOfView, Config.AimFieldOfView, aimBlend);
+            _camera.fieldOfView = Mathf.Lerp(BaseFieldOfView, Config.AimFieldOfView, aimBlend);
 
             float moveFactor = motor.PlanarSpeed / Mathf.Max(0.1f, _player.MovementSettings.WalkSpeed);
             CurrentSpread = Accuracy.Spread(aimBlend, moveFactor, !motor.IsGrounded);

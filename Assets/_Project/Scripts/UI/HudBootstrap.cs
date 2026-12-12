@@ -22,6 +22,9 @@ namespace LabyrinthOfEndless.UI
         {
             Hud hud = Hud.Instance != null ? Hud.Instance : Hud.Create();
             hud.Bind(player);
+            var menu = hud.GetComponent<RunMenu>();
+            if (menu == null) menu = hud.gameObject.AddComponent<RunMenu>();
+            menu.Bind(player);
         }
     }
 }

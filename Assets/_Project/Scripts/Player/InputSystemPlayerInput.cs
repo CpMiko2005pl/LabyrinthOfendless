@@ -16,6 +16,8 @@ namespace LabyrinthOfEndless.Player
         private readonly InputAction _sprint;
         private readonly InputAction _crouch;
         private readonly InputAction _jump;
+        public float MouseScale { get; set; } = 1f;
+
         private readonly float _mouseDegreesPerPixel;
         private readonly float _stickDegreesPerSecond;
 
@@ -51,7 +53,7 @@ namespace LabyrinthOfEndless.Player
             Vector2 look = _look.ReadValue<Vector2>();
             Vector2 lookDegrees = _look.activeControl?.device is Gamepad
                 ? look * (_stickDegreesPerSecond * deltaTime)
-                : look * _mouseDegreesPerPixel;
+                : look * (_mouseDegreesPerPixel * MouseScale);
 
             return new PlayerInputFrame
             {
