@@ -18,16 +18,16 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
   - Reżyser napięcia zastępuje stałych sześciu wrogów. Dalekie cele planuj po węzłach regionu, bo `NavMesh.CalculatePath` przez cały region zwraca ścieżki częściowe.
 
 ## W trakcie
-
+- **Claude:** Niebo z Latarnią, słońce i księżyc, pora dnia, mgła, obraz końcowy (`Scripts/Environment/`, `Shaders/`). (Fable 5.2, high)
+- **Claude:** Tekstury płyt kamiennych CC0 na posadzkę korytarzy (`Textures/Ground/`). (Sonnet 5.5, low)
 
 ## Do zrobienia
 
 Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i effort podagenta:
 
-1. **Claude:** Niebo, słońce, mgła, obraz końcowy (`Scripts/Environment/`, `Shaders/`). (Fable 5.2, high) Po tym zadaniu pierwsze zrzuty dla autora.
-2. **Claude:** Roślinność: bluszcz, trawa i paprocie z wiatrem (`Scripts/Maze/Decoration/`, `Shaders/`). (Fable 5.2, high)
-3. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa, ognisko ze światłem i dźwiękiem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high) Rekwizyty potrzebują colliderów na warstwie `Prop` i mają wycinać NavMesh.
-4. **Claude:** Etap 2: doczytywanie świata w ruchu, bramy między regionami, Latarnia i punkty orientacyjne (`Scripts/Maze/`). (Fable 5.2, high)
+1. **Claude:** Roślinność: bluszcz, trawa i paprocie z wiatrem (`Scripts/Maze/Decoration/`, `Shaders/`). (Fable 5.2, high)
+2. **Claude:** Wystrój komór: głazy, gruz, pnie, martwe drzewa, ognisko ze światłem i dźwiękiem, woda w cysternie (`Scripts/Maze/Decoration/`). (Opus 5.5, high) Rekwizyty potrzebują colliderów na warstwie `Prop` i mają wycinać NavMesh.
+3. **Claude:** Etap 2: doczytywanie świata w ruchu, bramy między regionami, Latarnia i punkty orientacyjne (`Scripts/Maze/`). (Fable 5.2, high)
 
 Claude, zasoby. Bez kodu, równolegle:
 
