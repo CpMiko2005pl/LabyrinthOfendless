@@ -227,6 +227,7 @@ Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G 
 - `Resources/Sketchbook/FieldBook.png` - ImageGen, original field notebook paper, graphite stroke and five hand-drawn map symbols.
 
 - `Assets/_Project/Textures/Items/T_ChalkMarks.png` — sześć znaków kredy, własny atlas RGBA 2048 × 1024, wygenerowane w OpenAI ImageGen.
+- `Assets/_Project/Resources/Crows/raven.fbx`, `raven.png` — kruk nad zwłokami (pakiet AA): OpenGameArt „Raven” (Teh_Bucket), https://opengameart.org/content/raven-0, CC0; eksport skryptem `Tools/blender/creatures/raven.py` (siatka 1190 tr., szkielet, pętla lotu „fly”, rozpiętość 1,1 m, tekstura 1K).
 
 ## Obrazy wejściowe pakietu N
 
