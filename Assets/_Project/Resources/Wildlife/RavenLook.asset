@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a44d8a2b07c033a4c939f263706235f9, type: 3}
+  m_Name: RavenLook
+  m_EditorClassIdentifier: LabyrinthOfEndless.Wildlife::LabyrinthOfEndless.Wildlife.RavenLook
+  _perched: {fileID: -6917168819254757281, guid: 16f30891ea16b344ab184c4e03d3f103, type: 3}
+  _perchedFar: {fileID: -4434147735700514183, guid: cac97892f2d3a6c4283d07cb97eed0b7, type: 3}
+  _flying: {fileID: -986659089738644970, guid: aa76083b8cfcfb148a6f23e23ac90f67, type: 3}
+  _flyingFar: {fileID: 6853928024361013926, guid: 0aeabdaba6e308a4e84cfd58dca2574f, type: 3}
+  _perchedMaterial: {fileID: 2100000, guid: 8417366d6931b594d8679b762060a8db, type: 2}
+  _flyingMaterial: {fileID: 2100000, guid: 814883f09d28f5446bd845636b575503, type: 2}
+  _calls:
+  - {fileID: 8300000, guid: 31182e1f6ff869745b66973cc6e0568d, type: 3}
+  - {fileID: 8300000, guid: 57b1cf50f7adb2c499d4c822752ef24c, type: 3}
+  - {fileID: 8300000, guid: a3f1192705d5ddb48936683bb884d138, type: 3}
+  _wingBursts:
+  - {fileID: 8300000, guid: 64bb7166822979f48943121e2453c56c, type: 3}
+  - {fileID: 8300000, guid: 47ef052f1e47fe34ea4ab4840b40efdf, type: 3}
+  _farDistance: 28
+  _volume: 0.8

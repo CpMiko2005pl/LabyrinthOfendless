@@ -1,0 +1,20 @@
+{
+    "name": "LabyrinthOfEndless.Wildlife",
+    "rootNamespace": "LabyrinthOfEndless.Wildlife",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Player"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

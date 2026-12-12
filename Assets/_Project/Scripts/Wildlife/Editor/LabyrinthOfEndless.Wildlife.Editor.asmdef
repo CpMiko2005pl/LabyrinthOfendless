@@ -1,0 +1,18 @@
+{
+    "name": "LabyrinthOfEndless.Wildlife.Editor",
+    "rootNamespace": "LabyrinthOfEndless.Wildlife.Editor",
+    "references": [
+        "LabyrinthOfEndless.Wildlife"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

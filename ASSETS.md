@@ -252,7 +252,7 @@ Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G 
 
 - `Assets/_Project/Textures/Items/T_ChalkMarks.png` — sześć znaków kredy, własny atlas RGBA 2048 × 1024, wygenerowane w OpenAI ImageGen.
 - `Assets/_Project/Textures/Vignettes/T_ChalkTally.png` — kreski kredy liczące dni (winiety, kamienie przy bramach): własny atlas RGBA 2048 × 1024 (4 × 2: od jednej do czterech kresek i cztery piątki), złożony skryptem `Tools/vignettes/tally_atlas.py` z prawdziwych pociągnięć kredy z `T_ChalkMarks.png` (wycięte, wygładzone na końcach, pocienione, obrócone); bez nowych źródeł.
-- `Assets/_Project/Resources/Crows/raven.fbx`, `raven.png` — kruk nad zwłokami (pakiet AA): OpenGameArt „Raven” (Teh_Bucket), https://opengameart.org/content/raven-0, CC0; eksport skryptem `Tools/blender/creatures/raven.py` (siatka 1190 tr., szkielet, pętla lotu „fly”, rozpiętość 1,1 m, tekstura 1K).
+- `Assets/_Project/Resources/Crows/raven.fbx`, `raven.png` — kruk nad zwłokami (pakiet AA): OpenGameArt „Raven” (Teh_Bucket), https://opengameart.org/content/raven-0, CC0; eksport skryptem `Tools/blender/creatures/raven_oga_export.py` (siatka 1190 tr., szkielet, pętla lotu „fly”, rozpiętość 1,1 m, tekstura 1K).
 
 ## Obrazy wejściowe pakietu N
 
@@ -275,3 +275,10 @@ Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trelli
 - `trader_hand.png`
 
 - `Assets/_Project/Resources/Barriers/Kit.asset` i `Assets/_Project/Materials/Props/M_BarrierDust.mat` — własne, wygenerowane w Unity przez BarrierKit.Build z materiałów Props, nagrań Audio/Barriers i atlasu Kenney T_SmokePuffs_2x2 (CC0).
+
+## Kruki (pakiet AG, claude15)
+
+- `Assets/_Project/Models/Wildlife/raven/raven_perched.fbx`, `raven_perched_lod.fbx`, `raven_flight.fbx`, `raven_flight_lod.fbx`, `T_Raven.png` — własny model kruka zbudowany kodem w Blenderze 5.1 (`Tools/blender/creatures/raven.py`): siedzący 581 tr. (LOD 184), w locie 600 tr. (LOD 208), rozpiętość 1,06 m, bez szkieletu (maski w kolorze wierzchołków dla shadera), tekstura 512 px malowana przez ten sam skrypt.
+- `Assets/_Project/Shaders/LabyrinthRaven.shader`, `Assets/_Project/Materials/Wildlife/M_Raven_Perched.mat`, `M_Raven_Flying.mat` — własne (materiały tworzy `Tools/Labyrinth/Wildlife/Build Raven Assets`).
+- `Assets/_Project/Audio/Wildlife/raven_call_01.ogg`, `_02.ogg`, `_03.ogg` — głosy kruka: obniżone o 3–4,5 półtonu, przycięte i znormalizowane (sox) wersje plików CC0 już opisanych wyżej: `crow_caw_03` (Freesound 813115, qubodup), `crow_caw_01` (Freesound 855095), `crow_caw_04` (Freesound 361470, Jofae). Licencja CC0. Freesound zwraca 403 dla pobierania bez konta, więc nie pobierano nowych plików z Freesound.
+- `Assets/_Project/Audio/Wildlife/raven_wings_01.ogg`, `raven_wings_02.ogg` — trzepot skrzydeł przy zrywaniu się stada: OpenGameArt „Large Wings Flap” (AntumDeluge), `wings_flap_large.ogg`, https://opengameart.org/content/large-wings-flap, CC0; przycięte do 1,7 s i 1,2 s (druga wersja przyspieszona 1,25×), mono OGG 44,1 kHz.
