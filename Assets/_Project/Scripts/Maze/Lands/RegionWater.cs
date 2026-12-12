@@ -277,7 +277,7 @@ namespace LabyrinthOfEndless.Maze.Lands
                 {
                     bool eligible = _region.IsFloorTile(MazeMetrics.NodeToTile(x), MazeMetrics.NodeToTile(y)) && !_region.IsHideout(x, y);
                     Chamber chamber = _region.GetChamber(x, y);
-                    if (chamber != null && (chamber.Kind == ChamberKind.Cistern || chamber.Kind == ChamberKind.Start))
+                    if (chamber != null && (chamber.Kind == ChamberKind.Cistern || chamber.SingleEntrance))
                     {
                         eligible = false;
                     }

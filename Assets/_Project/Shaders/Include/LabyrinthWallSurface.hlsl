@@ -1,6 +1,8 @@
 #ifndef LABYRINTH_WALL_SURFACE_INCLUDED
 #define LABYRINTH_WALL_SURFACE_INCLUDED
 
+float4 _PristineRoom;
+
 // Surface of Labyrinth/Stone Wall. 13 texture reads per pixel:
 //   3 noise (macro, detail, streaks), 3 + 3 for the two stones, 1 far albedo, 3 moss.
 // Measured in the Editor at 2560 x 1440 on an RTX 2080 Ti with walls and ground filling the
@@ -25,7 +27,9 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half heightAboveGround = max(input.positionWS.y, 0.0);
     half side = projection.side;
     half shade = 1.0 - openness;
-    half wetness = saturate(_LabyrinthWetness);
+    float2 roomDelta = abs(TransformWorldToObject(input.positionWS).xz - _PristineRoom.xy);
+    bool pristine = all(roomDelta < _PristineRoom.zw);
+    half wetness = pristine ? 0.0 : saturate(_LabyrinthWetness);
 
     // ---------------------------------------------------------------------------------
     // Noise
@@ -82,7 +86,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half streakStart = 0.78 - 0.5 * _StreakAmount;
     half streak = smoothstep(streakStart, streakStart + 0.25, strand) * streakFade * streakFade;
     half topBand = exp2(-topDepth * 4.0) * (0.4 + 0.6 * detail.r);
-    half grime = saturate(streak + topBand * 0.6) * side * step(0.001, _StreakAmount);
+    half grime = pristine ? 0.0 : saturate(streak + topBand * 0.6) * side * step(0.001, _StreakAmount);
 
     stoneAlbedo *= lerp(half3(1.0, 1.0, 1.0), _StreakColor.rgb, grime);
 
@@ -118,7 +122,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half lichenZone = smoothstep(0.4, 0.8, macro.g * 0.5 + macro.r * 0.5) * lerp(0.8, 1.0, openness);
     half lichenDry = saturate(heightAboveGround / 1.2) * (1.0 - grime);
     half lichenField = detail.a * 0.5 + detail.g * 0.3 + detail.b * 0.2;
-    half lichen = LabyrinthHeightBlend(_LichenAmount * lichenZone * lichenDry, lichenField, 0.1);
+    half lichen = pristine ? 0.0 : LabyrinthHeightBlend(_LichenAmount * lichenZone * lichenDry, lichenField, 0.1);
     lichen *= smoothstep(0.15, 0.4, stoneHeight);
     // Grey-white crusts, some colonies with a green cast. A crust is thin: the grain of the
     // stone underneath still shows in it.
@@ -142,7 +146,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     mossAlbedo = lerp(mossAlbedo, LabyrinthLuma(mossAlbedo) * half3(1.25, 1.05, 0.55), detail.b * 0.3 * (1.0 - wetness * 0.6));
 
     half mossThreshold = lerp(stoneHeight, detail.g * 0.5 + detail.b * 0.5, 0.55);
-    half moss = LabyrinthHeightBlend(mossPotential, mossThreshold, _MossSoftness);
+    half moss = pristine ? 0.0 : LabyrinthHeightBlend(mossPotential, mossThreshold, _MossSoftness);
 
     half3 albedo = lerp(stoneAlbedo, mossAlbedo, moss);
     normalTS = lerp(normalTS, mossNormal, moss);

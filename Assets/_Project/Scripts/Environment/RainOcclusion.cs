@@ -191,6 +191,23 @@ namespace LabyrinthOfEndless.Environment
 
         private void Measure(int slot, int x, int z, float eyeY)
         {
+            var world = Maze.Runtime.MazeWorld.Instance;
+            var point = new Vector3((x + 0.5f) * CellSize, eyeY, (z + 0.5f) * CellSize);
+            if (world != null && world.IsReady)
+            {
+                var region = world.Streamer.GetBundle(world.RegionAt(point))?.Region;
+                if (region != null)
+                {
+                    Vector2Int tile = region.WorldToTile(point);
+                    if (region.IsUntouchedTile(tile.x, tile.y))
+                    {
+                        _heights[slot] = eyeY + CastAbove;
+                        _dirty = true;
+                        return;
+                    }
+                }
+            }
+
             float top = eyeY + CastAbove;
             float lowest = float.MaxValue;
             for (int corner = 0; corner < 4; corner++)

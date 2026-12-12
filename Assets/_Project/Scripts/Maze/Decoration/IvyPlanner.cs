@@ -103,7 +103,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             int frontX = tx + MazeDirections.Dx(side);
             int frontY = ty + MazeDirections.Dy(side);
             float height = _region.GetWallHeight(tx, ty);
-            if (height <= 0f || !_region.IsFloorTile(frontX, frontY))
+            if (height <= 0f || !_region.IsFloorTile(frontX, frontY) || _region.IsUntouchedTile(frontX, frontY))
             {
                 return;
             }

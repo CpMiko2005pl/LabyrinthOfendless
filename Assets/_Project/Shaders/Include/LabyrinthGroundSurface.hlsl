@@ -1,6 +1,8 @@
 #ifndef LABYRINTH_GROUND_SURFACE_INCLUDED
 #define LABYRINTH_GROUND_SURFACE_INCLUDED
 
+float4 _PristineRoom;
+
 // Surface of Labyrinth/Ground. At most 17 texture reads per pixel: 2 noise (macro, detail)
 // and 3 for each of the five layers (albedo, normal, mask). Slabs and cobbles are read in
 // branches, so only the doorways between corridor and chamber read both: elsewhere 14.
@@ -61,7 +63,9 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half clearance = input.color.a;
     half nearWall = 1.0 - clearance;
     half shade = 1.0 - openness;
-    half wetness = saturate(_LabyrinthWetness);
+    float2 roomDelta = abs(TransformWorldToObject(input.positionWS).xz - _PristineRoom.xy);
+    bool pristine = all(roomDelta < _PristineRoom.zw);
+    half wetness = pristine ? 0.0 : saturate(_LabyrinthWetness);
 
     half4 macro = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / GROUND_MACRO_TILE);
     half4 detail = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv / GROUND_DETAIL_TILE + float2(0.53, 0.19));
@@ -69,7 +73,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     // How far the cobbles of a chamber have taken over the slabs of the corridors, 0..1.
     // The noise pushes the edge back and forth by a metre or two, so no doorway gets a
     // straight line. See the paving below.
-    half cobbleAmount = saturate((chamber - 0.5) * 2.2 + 0.5 + (macro.a - 0.5) * _ChamberEdge + (detail.r - 0.5) * _ChamberEdge * 0.5);
+    half cobbleAmount = pristine ? 1.0 : saturate((chamber - 0.5) * 2.2 + 0.5 + (macro.a - 0.5) * _ChamberEdge + (detail.r - 0.5) * _ChamberEdge * 0.5);
 
     // Each floor is read only where it can show: away from the doorways a pixel reads 14
     // textures, at a doorway 17. The derivatives are taken outside the branches.
@@ -207,6 +211,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     leaves.height = ground.height + 0.1 * leaves.height;
     BlendGroundLayer(ground, leaves, leafWeight);
 
+    if (pristine) ground = cobble;
     ground.albedo *= lerp(1.0 - _MacroVariation, 1.0 + _MacroVariation, macro.r);
 
     // ---------------------------------------------------------------------------------
@@ -221,7 +226,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half soak = smoothstep(0.25, 1.0, wetness);
     half shore = smoothstep(-0.10, 0.0, depth);
     // Soaked just above the waterline of standing water, darkest at the line.
-    half waterBand = (1.0 - smoothstep(0.0, _WaterLineBand, aboveWater)) * hasWaterLine;
+    half waterBand = pristine ? 0.0 : (1.0 - smoothstep(0.0, _WaterLineBand, aboveWater)) * hasWaterLine;
     half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2 + sunk + waterBand);
 
     half wetSmoothness = lerp(_SlabWetSmoothness, _WetSmoothness.x, cobbleWeight);

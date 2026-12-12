@@ -116,6 +116,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             Seed = region.GetFragmentSeed(key.Fragment.x, key.Fragment.y);
             HasColliders = false;
 
+            ApplyPristineBounds(region, key.Fragment);
             HasWalls = data.HasWalls;
             if (HasWalls)
             {
@@ -194,6 +195,24 @@ namespace LabyrinthOfEndless.Maze.Runtime
             partRenderer.sharedMaterial = material;
             partCollider = part.AddComponent<MeshCollider>();
             return part;
+        }
+
+        // Fragment-local bounds survive floating-origin shifts. Clear overrides on pool reuse.
+        private void ApplyPristineBounds(RegionData region, Vector2Int fragment)
+        {
+            MaterialPropertyBlock block = null;
+            foreach (Chamber room in region.Chambers)
+            {
+                if (room.Anomaly != AnomalyKind.Untouched || !room.Nodes.Overlaps(NodeRange)) continue;
+                Vector3 centre = room.WorldCenter - region.GetFragmentOrigin(fragment.x, fragment.y);
+                block = new MaterialPropertyBlock();
+                block.SetVector("_PristineRoom", new Vector4(centre.x, centre.z,
+                    room.WorldSize.x * 0.5f + 0.02f, room.WorldSize.y * 0.5f + 0.02f));
+                break;
+            }
+            if (block == null && !WallsRenderer.HasPropertyBlock()) return;
+            WallsRenderer.SetPropertyBlock(block);
+            GroundRenderer.SetPropertyBlock(block);
         }
 
         private static void SetMaterial(MeshRenderer renderer, Material material)

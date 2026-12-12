@@ -173,6 +173,20 @@ namespace LabyrinthOfEndless.Maze.Runtime
                     });
                 }
 
+                // Block agents only. The first-person controller uses the unchanged floor collider.
+                foreach (var room in fragment.Region.Chambers)
+                {
+                    if (room.Anomaly != Generation.AnomalyKind.Untouched || !fragment.NodeRange.Contains(room.CenterNode)) continue;
+                    Vector3 centre = room.WorldCenter - fragment.Region.GetFragmentOrigin(fragment.Coordinates.x, fragment.Coordinates.y);
+                    _sources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.ModifierBox,
+                        transform = matrix * Matrix4x4.Translate(centre),
+                        size = new Vector3(room.WorldSize.x, 3f, room.WorldSize.y),
+                        area = NotWalkableArea,
+                    });
+                }
+
                 if (fragment.HasWalls)
                 {
                     _sources.Add(new NavMeshBuildSource

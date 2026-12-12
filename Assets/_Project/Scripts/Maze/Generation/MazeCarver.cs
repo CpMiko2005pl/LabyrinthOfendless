@@ -208,6 +208,11 @@ namespace LabyrinthOfEndless.Maze.Generation
                     }
 
                     int chosen = pool[rng.Range(0, pool.Count)];
+                    if (chamber.WakeNode.HasValue && northOnly)
+                    {
+                        int column = chamber.WakeNode.Value.x;
+                        chosen = (draft.NodeIndex(column, chamber.YMax - 1) << 2) | (int)MazeDirection.North;
+                    }
                     int node = chosen >> 2;
                     var direction = (MazeDirection)(chosen & 3);
                     int x = node % width;

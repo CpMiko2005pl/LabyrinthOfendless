@@ -22,6 +22,9 @@ namespace LabyrinthOfEndless.Maze.Generation
 
         public ChamberKind Kind { get; private set; }
 
+        public AnomalyKind Anomaly { get; internal set; }
+        public Vector2Int? WakeNode { get; internal set; }
+
         internal bool SingleEntrance => Kind == ChamberKind.Start || Kind == ChamberKind.Anomaly;
 
         // Connectivity repairs take precedence over a secret room in very tight layouts.
@@ -29,7 +32,11 @@ namespace LabyrinthOfEndless.Maze.Generation
         {
             if (Kind != ChamberKind.Anomaly) return;
             if (Doors.Count != 1 || draft.MainRoute.Exists(Contains))
+            {
                 Kind = ChamberKind.Courtyard;
+                Anomaly = AnomalyKind.None;
+                WakeNode = null;
+            }
         }
 
         /// <summary>The rectangle of nodes the chamber covers.</summary>

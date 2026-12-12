@@ -1183,6 +1183,7 @@ namespace LabyrinthOfEndless.Maze.Building
             }
 
             return _region.IsBoundaryTile(tx, ty) || _region.IsHideoutRoomTile(tx, ty) || _region.IsHideoutDoorTile(tx, ty)
+                || _region.IsUntouchedTile(tx, ty)
                 || _field.PoolOf(_region.GetChamberIndexAtTile(tx, ty)) != null;
         }
 

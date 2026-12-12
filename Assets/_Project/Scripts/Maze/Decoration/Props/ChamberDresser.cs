@@ -71,9 +71,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             // The gates first, so their torches always get a light from the budget.
             dresser.DressGates();
+            // The six sconces must have their share of the regional light budget.
+            foreach (Chamber room in region.Chambers)
+                if (room.Anomaly == AnomalyKind.Untouched) dresser.Dress(room);
             for (int i = 0; i < region.Chambers.Count; i++)
             {
-                dresser.Dress(region.Chambers[i]);
+                if (region.Chambers[i].Anomaly != AnomalyKind.Untouched)
+                    dresser.Dress(region.Chambers[i]);
             }
 
             // A forest land fills its corridors too (ChamberDresser.Forest.cs).
@@ -94,6 +98,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             switch (chamber.Kind)
             {
+                case ChamberKind.Anomaly:
+                    DressAnomaly(chamber);
+                    return;
                 case ChamberKind.Start:
                     DressStart();
                     break;

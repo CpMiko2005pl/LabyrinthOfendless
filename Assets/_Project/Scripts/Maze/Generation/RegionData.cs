@@ -182,6 +182,15 @@ namespace LabyrinthOfEndless.Maze.Generation
         public IReadOnlyList<Chamber> Chambers { get; }
 
         /// <summary>
+        /// Whether the tile belongs to the dry room.
+        /// </summary>
+        public bool IsUntouchedTile(int x, int y)
+        {
+            int index = GetChamberIndexAtTile(x, y);
+            return index >= 0 && Chambers[index].Anomaly == AnomalyKind.Untouched;
+        }
+
+        /// <summary>
         /// The small chamber at the south edge in which the player wakes. Only the home region
         /// has one; null everywhere else.
         /// </summary>

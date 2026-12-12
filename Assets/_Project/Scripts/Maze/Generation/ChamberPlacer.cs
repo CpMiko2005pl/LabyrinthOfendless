@@ -64,7 +64,25 @@ namespace LabyrinthOfEndless.Maze.Generation
             {
                 var anomaly = new MazeRandom(draft.Seed, 0x414C);
                 if (anomaly.Chance(0.29f))
-                    TryPlace(draft, ref anomaly, ChamberKind.Anomaly, 2, 2, 2);
+                    PlaceAnomaly(draft, ref anomaly, (AnomalyKind)anomaly.Range(1, 4));
+            }
+        }
+
+        private static void PlaceAnomaly(RegionDraft draft, ref MazeRandom rng, AnomalyKind kind)
+        {
+            if (!TryPlace(draft, ref rng, ChamberKind.Anomaly, StartChamberSize, StartChamberSize, StartChamberSize))
+                return;
+
+            Chamber room = draft.Chambers[draft.Chambers.Count - 1];
+            room.Anomaly = kind;
+            if (kind == AnomalyKind.Twin || kind == AnomalyKind.Mirrored)
+            {
+                // Replay the original (unshifted) awakening. The north door is in the
+                // same column as the wake point, reflected for the reversed room.
+                RegionData home = RegionGenerator.Generate(draft.WorldSeed, draft.Settings);
+                int column = home.StartNode.x - home.StartChamber.X;
+                if (kind == AnomalyKind.Mirrored) column = room.Width - 1 - column;
+                room.WakeNode = new Vector2Int(room.X + column, room.Y);
             }
         }
 
