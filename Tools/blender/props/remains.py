@@ -15,16 +15,16 @@ Per model:
    Taubin smoothing (a shrink step and an inflate step per pass, so the volume stays and ribs
    and fingers keep their thickness) and the result is reduced to a dense bake source.
 2. Surface classes. The seated remains and the hand have two materials in one texture
-   (bone/rag, skin/sleeve). The class comes from the source picture: every vertex seen from
+   (bone/rag, skin/sleeve). The class comes from the source picture: every vertex facing
    the picture's camera takes the colour of its pixel (grey low-saturation cloth, dark wool),
-   hidden vertices take the class of the nearest seen one, then the mask is blurred over the
+   the others take the class of the nearest facing one, then the mask is blurred over the
    surface. The picture is used for this mask only, never as a texture.
 3. Game meshes. Collapse decimation gives LOD0 (budget in SPECS), LOD1 (30 %) and LOD2 (8 %),
-   named <name>_LOD0..2. LOD0 gets Smart UV Project islands packed into one 1K square without
-   overlap; LOD1 and LOD2 are reduced from it and keep its UVs.
+   named <name>_LOD0..2. The bodies have independent UV islands for every level in one
+   atlas. The hand keeps the UVs of LOD0.
 4. Textures, 1K, the prop layout: <name>_diff (sRGB), <name>_nor_gl (OpenGL tangent space),
    <name>_arm (R ambient occlusion, G roughness, B metal = 0). A procedural material on the
-   dense mesh is baked onto LOD0. Bone: old yellow-brown with mottling, pores in the bump,
+   dense mesh is baked onto the atlas. Bone: old yellow-brown with mottling, pores in the bump,
    dark stains, dirt (CC0 scan Brown Mud 03, Poly Haven) in the recesses and where it touches
    the ground. Cloth: the CC0 scan Hessian 230 (Poly Haven), dark and rotten. Skin: pale grey
    with dirt in the creases and at the nails. Sleeve: the hessian weave as dark wool.
@@ -43,7 +43,6 @@ import urllib.request
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -318,25 +317,22 @@ def classify(key, spec, ob, M, raw_co):
     mx, mn = rgb.max(1), rgb.min(1)
     sat = (mx - mn) / np.maximum(mx, 1e-4)
     if spec["classes"] == "cloth":
-        cloth = ((sat < 0.2) & (mx > 0.12) & (mx < 0.62)).astype(np.float64)
+        cloth = ((sat < 0.26) & (mx > 0.1) & (mx < 0.55)).astype(np.float64)
     else:
         cloth = ((mx < 0.36) & (raw[:, 1] < -0.02)).astype(np.float64)
     cloth[a < 0.5] = np.nan
 
-    # Only vertices the camera sees keep their pixel; the rest copy the nearest seen vertex.
+    # Vertices facing the camera keep their pixel (the picture shows the front-most surface,
+    # and what lies behind it is hidden in the game too); the rest copy the nearest of them.
     cam_dir = np.array([0.0, -1.0, 0.0]) if spec["cam"] == "-y" else np.array([1.0, 0.0, 0.0])
     d = Vector((np.array(M.to_3x3()) @ cam_dir)).normalized()
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    tree = BVHTree.FromObject(ob, depsgraph)
     nrm = np.empty(len(V) * 3, np.float32)
     ob.data.vertices.foreach_get("normal", nrm)
     nrm = nrm.reshape(-1, 3)
     seen = np.zeros(len(V), bool)
     facing = (nrm @ np.array(d) > -0.05) & ~np.isnan(cloth)
     t = time.time()
-    for k in np.nonzero(facing)[0]:
-        hit = tree.ray_cast(Vector(V[k]) + d * 0.003, d, 5.0)
-        seen[k] = hit[0] is None
+    seen[facing] = True
     kd = KDTree(int(seen.sum()))
     idx = np.nonzero(seen)[0]
     for n_, k in enumerate(idx):
@@ -346,7 +342,7 @@ def classify(key, spec, ob, M, raw_co):
     for k in np.nonzero(~seen)[0]:
         _, j, _ = kd.find(V[k])
         out[k] = cloth[idx[j]]
-    log(f"classes: {seen.mean() * 100:.0f} % seen by the camera, {np.nanmean(out) * 100:.0f} % {spec['classes']} "
+    log(f"classes: {seen.mean() * 100:.0f} % facing the camera, {np.nanmean(out) * 100:.0f} % {spec['classes']} "
         f"({time.time() - t:.0f}s)")
     # Blur over the surface.
     F = np.empty(len(ob.data.loops), np.int32)
@@ -355,11 +351,11 @@ def classify(key, spec, ob, M, raw_co):
     m = np.nan_to_num(out)
     i, j = E[:, 0], E[:, 1]
     deg = np.bincount(i, minlength=len(V)) + np.bincount(j, minlength=len(V))
-    for _ in range(6):
+    for _ in range(10):
         m = 0.5 * m + 0.5 * (np.bincount(i, m[j], len(V)) + np.bincount(j, m[i], len(V))) / np.maximum(deg, 1)
     attr = ob.data.color_attributes.new("mask", "FLOAT_COLOR", "POINT")
     col = np.zeros((len(V), 4), np.float32)
-    col[:, 0] = m
+    col[:, :3] = m[:, None]
     col[:, 3] = 1
     attr.data.foreach_set("color", col.ravel())
 
@@ -525,7 +521,7 @@ def source_material(key):
     N.feed(bsdf.inputs["Normal"], bump.outputs["Normal"])
     out = N.new("ShaderNodeOutputMaterial")
     emit = N.new("ShaderNodeEmission")
-    return mat, N, dict(bsdf=bsdf, out=out, emit=emit, color=color, rough=rough)
+    return mat, N, dict(bsdf=bsdf, out=out, emit=emit, color=color, rough=rough, ao=ao.outputs["AO"])
 
 
 # ---------------------------------------------------------------- game meshes
@@ -552,7 +548,120 @@ def uv_overlap(uv, res=TEX):
     return float((count > 1).sum() / max((count > 0).sum(), 1))
 
 
+def folded_faces(uv):
+    """Sweep triangle bounds, then test all six separating axes. Touching edges are fine."""
+    t = uv.astype(np.float64)
+    lo, hi = t.min(1), t.max(1)
+    order = np.argsort(lo[:, 0])
+    x = lo[order, 0]
+    pairs = []
+    for pos, i in enumerate(order):
+        j = order[pos + 1:np.searchsorted(x, hi[i, 0])]
+        j = j[(lo[j, 1] < hi[i, 1]) & (hi[j, 1] > lo[i, 1])]
+        pairs.extend((i, k) for k in j)
+    if not pairs:
+        return []
+    i, j = np.asarray(pairs).T
+    edges = np.roll(t, 1, axis=1) - t
+    axes = np.concatenate((edges[i], edges[j]), axis=1)[:, :, ::-1] * [1, -1]
+    a = t[i] @ axes.transpose(0, 2, 1)
+    b = t[j] @ axes.transpose(0, 2, 1)
+    hit = (np.minimum(a.max(1), b.max(1)) - np.maximum(a.min(1), b.min(1)) > 1e-16).all(1)
+    return np.unique(np.concatenate((i[hit], j[hit])))
+
+
+def body_lods(high, spec):
+    """Unwrap each level independently. A collapsed seam can fold across another island."""
+    levels = []
+    for level, scale in enumerate((1.0, 0.30, 0.08)):
+        ob = high.copy() if level == 0 else levels[0].copy()
+        ob.data = ob.data.copy()
+        bpy.context.scene.collection.objects.link(ob)
+        ob.name = ob.data.name = spec["name"] + "_LOD" + str(level)
+        for attr in list(ob.data.color_attributes):
+            ob.data.color_attributes.remove(attr)
+        select_only(ob)
+        if level == 2:
+            # Close small tunnels before collapse to avoid the topology floor of the ribs.
+            # Expand thin sheets by four millimetres so that feet and fingers survive.
+            expand = ob.modifiers.new("Far thickness", "DISPLACE")
+            expand.strength = 0.004
+            expand.mid_level = 0.0
+            bpy.ops.object.modifier_apply(modifier=expand.name)
+            mod = ob.modifiers.new("Far silhouette", "REMESH")
+            mod.mode = "VOXEL"
+            mod.voxel_size = 0.010
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            remove_far_fragments(ob)
+        decimate_to(ob, spec["lod0"] * 0.995 * scale)
+        ob.data.shade_smooth()
+        log(ob.name, triangles(ob))
+        levels.append(ob)
+
+    # Pack one atlas for the three levels, favouring the near model.
+    for ob, density in zip(levels, (1.0, 0.42, 0.23)):
+        select_only(ob)
+        bpy.context.scene.tool_settings.use_uv_select_sync = True
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(56), island_margin=0.0001)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        # Give folded triangles their own islands before the final pack.
+        layer = ob.data.uv_layers.active.data
+        uv = np.array([v.uv[:] for v in layer], dtype=np.float32).reshape(-1, 3, 2)
+        bad = folded_faces(uv)
+        log("Separate UV faces", len(bad))
+        for n, i in enumerate(bad):
+            uv[i] += (2 + n % 32, 2 + n // 32)
+        area = sum(p.area for p in ob.data.polygons)
+        a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
+        uv_area = np.abs(a[:, 0]*b[:, 1] - a[:, 1]*b[:, 0]).sum() * 0.5
+        uv *= density * math.sqrt(area / uv_area)
+        layer.foreach_set("uv", uv.ravel())
+    select_only(levels)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, shape_method="CONVEX", margin_method="ADD", margin=0.0012)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    packed = np.concatenate([np.array([v.uv[:] for v in ob.data.uv_layers.active.data]) for ob in levels])
+    assert not len(folded_faces(packed.reshape(-1, 3, 2))), "Overlapping body UVs"
+    return levels
+
+
+def remove_far_fragments(ob):
+    # The coarse voxel pass can leave isolated chips. Keep the connected silhouette.
+    import bmesh
+    faces = np.array([p.vertices[:] for p in ob.data.polygons])
+    labels = components(len(ob.data.vertices), edges_of(faces))
+    largest = np.bincount(labels).argmax()
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    loose = [v for v in bm.verts if labels[v.index] != largest]
+    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+    log("Far mesh after cleanup", triangles(ob))
+
+
+def body_maps(key, spec, high, levels, out_dir):
+    # Join copies for one bake, leaving the exported meshes separate.
+    copies = []
+    for ob in levels:
+        twin = ob.copy()
+        twin.data = ob.data.copy()
+        bpy.context.scene.collection.objects.link(twin)
+        copies.append(twin)
+    select_only(copies)
+    bpy.ops.object.join()
+    target = copies[0]
+    textures(key, spec, high, target, out_dir)
+    bpy.data.objects.remove(target)
+
+
 def lods(high, spec):
+    if spec["folder"] == "remains":
+        return body_lods(high, spec)
     name = spec["name"]
     lod0 = high.copy()
     lod0.data = high.data.copy()
@@ -686,8 +795,13 @@ def textures(key, spec, high, lod0, out_dir):
     diff = bake(high, lod0, "EMIT", new_image("diff", False), 8, spec)
     show(o["rough"])
     rough = bake(high, lod0, "EMIT", new_image("rough", True), 4, spec)
-    show(None)
-    ao = bake(high, lod0, "AO", new_image("ao", True), 48, spec)
+    if key == "hand":
+        show(None)
+        ao = bake(high, lod0, "AO", new_image("ao", True), 48, spec)
+    else:
+        # Only the dense surface should occlude itself, never the overlapping LODs.
+        show(o["ao"])
+        ao = bake(high, lod0, "EMIT", new_image("ao", True), 4, spec)
     one = N.new("ShaderNodeValue")
     one.outputs[0].default_value = 1.0
     show(one.outputs[0])
@@ -884,7 +998,10 @@ def build(key, render=True):
     objs = lods(high, spec)
     out_dir = os.path.join(GENERATED, spec["folder"])
     os.makedirs(out_dir, exist_ok=True)
-    textures(key, spec, high, objs[0], out_dir)
+    if key == "hand":
+        textures(key, spec, high, objs[0], out_dir)
+    else:
+        body_maps(key, spec, high, objs, out_dir)
     game_material(spec, objs, out_dir)
     export(spec, objs, out_dir)
     if render:
