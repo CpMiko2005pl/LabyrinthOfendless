@@ -522,7 +522,8 @@ namespace LabyrinthOfEndless.Enemies
                 return true;
             }
 
-            if (_agent.pathPending)
+            // Warp clears the old path. A chase must request its replacement before testing arrival.
+            if ((Machine.State == EnemyState.Chase && _forceRepath) || _agent.pathPending)
             {
                 return false;
             }
@@ -556,13 +557,10 @@ namespace LabyrinthOfEndless.Enemies
             _noisePosition += offset;
             _damageOrigin += offset;
             _lastChaseTarget += offset;
-            if (_agent != null && _agent.enabled)
+            Vector3 shifted = transform.position + offset;
+            if (_agent == null || !_agent.enabled || !_agent.Warp(shifted))
             {
-                _agent.Warp(transform.position + offset);
-            }
-            else
-            {
-                transform.position += offset;
+                transform.position = shifted;
             }
 
             _appliedDestinationVersion = -1;

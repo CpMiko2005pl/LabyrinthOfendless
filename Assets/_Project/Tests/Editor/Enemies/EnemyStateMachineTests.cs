@@ -166,6 +166,36 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
             Assert.That(machine.State, Is.EqualTo(EnemyState.Dead));
         }
 
+        [Test]
+        public void OriginShiftPreservesInvestigationAndChase()
+        {
+            var offset = new Vector3(-384f, 0f, 384f);
+            var machine = Create();
+            EnemySenses heard = Calm();
+            heard.HeardNoise = true;
+            heard.NoisePosition = new Vector3(12f, -0.6f, 5f);
+            machine.Tick(heard, 0.1f);
+            machine.Shift(offset);
+            Assert.AreEqual(offset, machine.Home);
+            Assert.AreEqual(heard.NoisePosition + offset, machine.Destination);
+            Assert.AreEqual(machine.Destination, machine.PointOfInterest);
+            Assert.AreEqual(EnemyState.Investigate, machine.State);
+
+            machine = Create();
+            machine.Tick(Seeing(10f), 0.1f);
+            Vector3 origin = machine.ChaseOrigin;
+            Vector3 target = machine.MoveTarget;
+            machine.Shift(offset);
+            EnemySenses lost = Calm();
+            lost.Position = offset;
+            machine.Tick(lost, 0.1f);
+            Assert.AreEqual(EnemyState.Chase, machine.State);
+            Assert.AreEqual(origin + offset, machine.ChaseOrigin);
+            Assert.AreEqual(target + offset, machine.MoveTarget);
+            machine.Shift(-offset);
+            Assert.AreEqual(target, machine.MoveTarget);
+        }
+
         private EnemyStateMachine Create()
         {
             return new EnemyStateMachine(_config, Vector3.zero, 1, (centre, radius) => centre + new Vector3(radius, 0f, 0f));
