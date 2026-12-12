@@ -51,6 +51,14 @@
 - Play (ok. 2,5 min, `AgentScripts/claude10/ShiftProbe.cs`): przestawienie gracza do regionu (0,2), `Shifts.DueIn(2)`: zapowiedź po 19 s gry, drżenie 0,42–0,46 w środku zapowiedzi, do 17 cząstek pyłu naraz; po 20 s „Shift 1: 6 of 12 known regions rebuilt (player in 0,2)” — przebudowane wiersze −1 i 0, wiersze 1–2 nietknięte. Powrót do (0,0): region wygenerowany od nowa w wersji 1 (34 fragmenty), bez wyjątków w logu. Zrzut `claude10_shift_dust.png`: pyłu na kadrze nie widać (efekt subtelny albo poza kadrem), więc wygląd pyłu jest niesprawdzony; dźwięku nikt nie odsłuchał.
 - Otwarte: Kartki, pułapki i handlarze liczą swoje `Id` bez wersji (mogą przez `VersionedId`); znaki kredą w przebudowanym regionie zostają na pozycjach starych murów (właściciel `Items` może czyścić region po `WorldEvents.Shifted`); pył nie jest mgłowany przez `LabyrinthApplyFog`; brak dźwięku „wstrząsu” (jest tylko zgrzyt), bo `AudioConfig` nie ma takiego klipu.
 
+## Podpięcia Przesunięcia: kartki, kreda, handlarze, pył (claude10, 2026-12-12)
+
+- Kartki: `NoteSites.MakeId(region, rodzaj, indeks, wersja)` przepuszcza id przez `WorldLayout.VersionedId`, więc przebudowany region ma nowe miejsca. Przeczytane strony zostają w dzienniku, a `NoteJournal.Choose` nie wykłada drugi raz tej samej kartki. Wersja 0 daje dawne id (stare dzienniki w zapisach bez zmian). `NoteShiftTests` 3/3.
+- Handlarze: `TraderSites.IdOf` zwraca id z wersją regionu, więc `TradeLedger` liczy nowego handlarza od zera, a stary licznik nie przechodzi. Wersja 0 bez zmian (stare zapisy). `TraderShiftTests` 2/2.
+- Kreda: nowy `Items/ChalkShift.cs` (bez ruszania `ChalkMarks.cs`, w którym pracuje claude11): po `WorldEvents.Shifted` zdejmuje znaki przebudowanych regionów z `ChalkMarks.World`, reszta zostaje w kolejności, ziarno też. `ChalkShiftTests` 1/1. Zapis czyta znaki jak dotąd (format bez zmian).
+- Pył (`ShiftDust`): 3→24 kłębów na sekundę zamiast 1→12, po 2–6 cząstek, rozmiar 0,9–1,7 m zamiast 0,35–0,85, krycie 0,6–0,9, zasięg 14 m, jaśniejszy odcień, do 900 cząstek. Play: w szczycie zapowiedzi (drżenie 0,83) 242 cząstki naraz; na zrzucie `Screenshots/claude10_dust_c.png` kłęby przy murach 8–12 m przed graczem są dobrze widoczne za dnia. Uczciwie: w cieniu muru wychodzą ciemne, brązowe i trochę „kłaczkowate” (przypominają krzaki), a w słabszych falach drżenia (0,1–0,3) jest ich kilka-kilkanaście, więc pył naprawdę czyta się dopiero w ostatnich sekundach zapowiedzi.
+- Pułapki (`TrapSites`) zostawione claude6.
+
 ## Szkicownik (astra2 i gpt2, pakiet L, 2026-12-12)
 
 - M pokazuje kartkę przed graczem. Strzałki przewracają kartki, góra wskazuje Latarnię. Szkic zachowuje odwiedzone przejścia po przebudowie świata. Po zapisie w kryjówce zdarzenie `GameSaveFile.CheckpointWritten` pozwala od razu zapisać osobny plik `sketchbook.json`, bez obserwowania katalogu w tle.
