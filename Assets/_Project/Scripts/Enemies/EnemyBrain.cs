@@ -436,6 +436,13 @@ namespace LabyrinthOfEndless.Enemies
 
         private void OnStateChanged(EnemyState previous, EnemyState current)
         {
+            // Track ends in Search only at the trail's end or on a timeout (stuck): either way,
+            // the drops laid so far are done with, or the search would take them up again at once.
+            if (previous == EnemyState.Track && current == EnemyState.Search)
+            {
+                _scent?.GiveUp(BloodTrailSystem.Trail);
+            }
+
             if (previous == EnemyState.Attack)
             {
                 _attack = null;

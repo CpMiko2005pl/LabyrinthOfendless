@@ -4,6 +4,7 @@ using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Player;
+using LabyrinthOfEndless.Trade;
 using LabyrinthOfEndless.Weapons;
 using UnityEngine;
 
@@ -91,6 +92,7 @@ namespace LabyrinthOfEndless.Save
             AddMissing(save.LootSpots, s_pendingSpots);
             AddMissing(save.Crates, s_pendingCrates);
             EnemyBootstrap.CopyKilled(save.Killed);
+            TradeLedger.CopyTo(save.Deals);
             return save;
         }
 
@@ -129,6 +131,7 @@ namespace LabyrinthOfEndless.Save
             }
 
             EnemyBootstrap.RememberKilled(save.Killed);
+            TradeLedger.Restore(save.Deals);
         }
 
         /// <summary>Copies every mark of <paramref name="marks"/>, region by region, oldest first.</summary>

@@ -21,10 +21,12 @@ namespace LabyrinthOfEndless.Save
     /// adds the stones, flares and chalk in the pockets and the chalk marks on the walls; older
     /// files read with empty pockets and no marks. Version 4 adds the daily-maze seed (or none)
     /// so "Kontynuuj" resumes a daily run as a daily run; older files read as normal runs.
+    /// Version 5 adds the deals each trader has made, so "Kontynuuj" does not restock them;
+    /// older files read with no deals made.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         /// <summary>More marks than this in one file is damage, not a save (100 per region).</summary>
         public const int MaxChalkMarks = 100000;
@@ -56,6 +58,11 @@ namespace LabyrinthOfEndless.Save
         /// <summary>The day's seed when this run is a daily labyrinth, otherwise null.</summary>
         public int? DailySeed;
         public readonly List<SavedChalkMark> ChalkMarks = new List<SavedChalkMark>();
+        /// <summary>Deals made per trader (<c>TraderSite.Id</c> → count) in this run.</summary>
+        public readonly List<KeyValuePair<long, int>> Deals = new List<KeyValuePair<long, int>>();
+
+        /// <summary>More traders than this in one file is damage, not a save.</summary>
+        public const int MaxDeals = 100000;
 
         public void Write(TextWriter writer)
         {
@@ -87,6 +94,13 @@ namespace LabyrinthOfEndless.Save
             }
 
             writer.WriteLine(DailySeed.HasValue ? "1 " + DailySeed.Value.ToString(culture) : "0");
+            var deals = new System.Text.StringBuilder(Deals.Count.ToString(culture));
+            for (int i = 0; i < Deals.Count; i++)
+            {
+                deals.Append(' ').Append(Deals[i].Key.ToString(culture)).Append(' ').Append(Deals[i].Value.ToString(culture));
+            }
+
+            writer.WriteLine(deals.ToString());
             writer.WriteLine(Footer);
         }
 
@@ -174,6 +188,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 5 && !ReadDeals(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -182,6 +201,29 @@ namespace LabyrinthOfEndless.Save
             loaded.Version = CurrentVersion;
 
             save = loaded;
+            return true;
+        }
+
+        private static bool ReadDeals(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] parts) || parts.Length < 1
+                || !int.TryParse(parts[0], NumberStyles.Integer, culture, out int count)
+                || count < 0 || count > MaxDeals || parts.Length != 1 + 2 * count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!long.TryParse(parts[1 + 2 * i], NumberStyles.Integer, culture, out long trader)
+                    || !int.TryParse(parts[2 + 2 * i], NumberStyles.Integer, culture, out int made) || made < 0)
+                {
+                    return false;
+                }
+
+                loaded.Deals.Add(new KeyValuePair<long, int>(trader, made));
+            }
+
             return true;
         }
 

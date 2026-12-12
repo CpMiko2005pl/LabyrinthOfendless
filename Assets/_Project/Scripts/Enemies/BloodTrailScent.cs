@@ -71,5 +71,18 @@ namespace LabyrinthOfEndless.Enemies
             _followedTo = Mathf.Max(_followedTo, _cursor);
             return false;
         }
+
+        /// <summary>
+        /// The tracker gave the trail up (it got stuck and ran out of time): every drop laid so far
+        /// counts as followed, so searching does not pick the same drop up again and loop.
+        /// Drops laid later can still be noticed.
+        /// </summary>
+        public void GiveUp(BloodTrail trail)
+        {
+            if (trail != null)
+            {
+                _followedTo = Mathf.Max(_followedTo, Mathf.Max(_cursor, trail.NextSequence - 1));
+            }
+        }
     }
 }

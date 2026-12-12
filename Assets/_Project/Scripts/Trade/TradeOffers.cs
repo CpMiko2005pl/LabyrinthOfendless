@@ -178,6 +178,31 @@ namespace LabyrinthOfEndless.Trade
             s_deals[trader] = made + 1;
         }
 
+        /// <summary>Copies the deals made so far, by trader id in ascending order, for the save.</summary>
+        public static void CopyTo(List<KeyValuePair<long, int>> into)
+        {
+            into.Clear();
+            foreach (KeyValuePair<long, int> pair in s_deals)
+            {
+                into.Add(pair);
+            }
+
+            into.Sort((a, b) => a.Key.CompareTo(b.Key));
+        }
+
+        /// <summary>"Kontynuuj": the traders remember the deals of the saved run, and only those.</summary>
+        public static void Restore(IReadOnlyList<KeyValuePair<long, int>> deals)
+        {
+            s_deals.Clear();
+            for (int i = 0; i < deals.Count; i++)
+            {
+                if (deals[i].Value > 0)
+                {
+                    s_deals[deals[i].Key] = deals[i].Value;
+                }
+            }
+        }
+
         /// <summary>A new run: every trader has its full stock again.</summary>
         public static void Reset()
         {
