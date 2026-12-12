@@ -31,6 +31,19 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private const float TurnDegreesPerSecond = 240f;
         private const double SettleSeconds = 40d;
 
+        // A march that has not moved for this long is reported as stalled instead of hanging.
+        private const double StallSeconds = 90d;
+
+        // What the player's code logs when the player dies (Player/PlayerDeath).
+        private const string DeathLogPrefix = "[Player] Died";
+
+        // The component that runs the player's own movement each frame. The march carries the
+        // body itself; left running, the motor would apply gravity between carries, never see
+        // the ground at the start of its step (the controller is moved while disabled) and land
+        // harder every frame until fall damage kills the walker. The march only knows Core, so
+        // it finds the component by name and switches it off for the walk.
+        private const string PlayerDriverName = "PlayerCharacter";
+
         private struct Frame
         {
             public float Milliseconds;
@@ -88,6 +101,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private int _collectionsAtStart;
         private int _objectsAtStart;
         private string _countsAtStart;
+        private readonly List<MonoBehaviour> _pausedDrivers = new List<MonoBehaviour>();
+        private string _failure;
+        private float _progressMetres = -1f;
+        private double _progressAt;
 
         /// <summary>The march that is running, if any.</summary>
         public static WorldMarch Active { get; private set; }
@@ -158,6 +175,28 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 _world.ViewerOverride = _carried;
             }
 
+            // The walker is carried, so the player's own movement and everything that hurts it stop.
+            if (_body != null)
+            {
+                foreach (MonoBehaviour behaviour in _body.GetComponentsInParent<MonoBehaviour>())
+                {
+                    if (behaviour != null && behaviour.enabled && behaviour.GetType().Name == PlayerDriverName)
+                    {
+                        behaviour.enabled = false;
+                        _pausedDrivers.Add(behaviour);
+                    }
+                }
+
+                if (_pausedDrivers.Count == 0)
+                {
+                    Debug.LogWarning("[WorldMarch] Found no " + PlayerDriverName + " on the walker; its own movement keeps running.");
+                }
+            }
+
+            Application.logMessageReceived -= OnLog;
+            Application.logMessageReceived += OnLog;
+            _progressAt = Time.realtimeSinceStartupAsDouble;
+
             if (!keepEnemies)
             {
                 foreach (NavMeshAgent agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
@@ -216,7 +255,25 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             if (_world == null || !_world.IsReady)
             {
-                Finish("the world went away");
+                Finish("ERROR: the world went away");
+                return;
+            }
+
+            if (_failure != null)
+            {
+                Finish("ERROR: " + _failure);
+                return;
+            }
+
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (_metres > _progressMetres + 0.5f)
+            {
+                _progressMetres = _metres;
+                _progressAt = now;
+            }
+            else if (now - _progressAt > StallSeconds)
+            {
+                Finish(string.Format(CultureInfo.InvariantCulture, "ERROR: stalled, no progress for {0:F0} s in region {1} (waiting for the next region {2} frames)", now - _progressAt, _region, _waitFrames));
                 return;
             }
 
@@ -473,9 +530,34 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 _world.Landmarks.ActiveCount, _world.Landmarks.CreatedCount, _world.FarWalls.VisibleCount, _world.FarWalls.CreatedCount);
         }
 
+        // The player died or its death screen opened anyway: end the march with an error
+        // instead of walking a corpse (or waiting for a key press) for ever.
+        private void OnLog(string message, string stackTrace, LogType type)
+        {
+            if (_failure == null && message != null && message.StartsWith(DeathLogPrefix, StringComparison.Ordinal))
+            {
+                _failure = "the walker died (" + message + ")";
+            }
+        }
+
+        private void ReleaseWalker()
+        {
+            Application.logMessageReceived -= OnLog;
+            foreach (MonoBehaviour behaviour in _pausedDrivers)
+            {
+                if (behaviour != null)
+                {
+                    behaviour.enabled = true;
+                }
+            }
+
+            _pausedDrivers.Clear();
+        }
+
         private void Finish(string outcome)
         {
             IsRunning = false;
+            ReleaseWalker();
             Checkpoint("end");
             double seconds = Time.realtimeSinceStartupAsDouble - _startedAt;
             long managedRaw = GC.GetTotalMemory(false);
@@ -615,6 +697,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         private void OnDestroy()
         {
+            ReleaseWalker();
             if (Active == this)
             {
                 Active = null;
