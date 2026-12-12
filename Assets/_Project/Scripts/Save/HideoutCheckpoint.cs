@@ -72,7 +72,12 @@ namespace LabyrinthOfEndless.Save
                 save.Bandages = supplies.Bag.Bandages;
                 save.BatterySeconds = supplies.Bag.Lamp.Remaining;
                 save.FlashlightOn = supplies.Bag.Lamp.IsOn;
+                save.Stones = supplies.Bag.Stones;
+                save.Flares = supplies.Bag.Flares;
+                save.Chalk = supplies.Bag.Chalk;
             }
+
+            CopyChalkMarks(ChalkMarks.World, save.ChalkMarks);
 
             LootField field = Object.FindFirstObjectByType<LootField>();
             OnLootFieldCreated(field);
@@ -105,7 +110,10 @@ namespace LabyrinthOfEndless.Save
             if (supplies != null)
             {
                 supplies.Bag.Restore(save.Bandages, save.BatterySeconds, save.FlashlightOn);
+                supplies.Bag.RestoreThrowables(save.Stones, save.Flares, save.Chalk);
             }
+
+            RestoreChalkMarks(save.Seed, save.ChalkMarks, ChalkMarks.World);
 
             LootField field = Object.FindFirstObjectByType<LootField>();
             if (field != null)
@@ -120,6 +128,31 @@ namespace LabyrinthOfEndless.Save
             }
 
             EnemyBootstrap.RememberKilled(save.Killed);
+        }
+
+        /// <summary>Copies every mark of <paramref name="marks"/>, region by region, oldest first.</summary>
+        public static void CopyChalkMarks(ChalkMarks marks, List<SavedChalkMark> into)
+        {
+            into.Clear();
+            foreach (Vector2Int region in marks.Regions)
+            {
+                IReadOnlyList<ChalkMark> list = marks.In(region);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    into.Add(new SavedChalkMark { RegionX = region.x, RegionY = region.y, Mark = list[i] });
+                }
+            }
+        }
+
+        /// <summary>Puts the saved marks back on the walls of the world of <paramref name="seed"/>; nothing else stays.</summary>
+        public static void RestoreChalkMarks(int seed, List<SavedChalkMark> saved, ChalkMarks into)
+        {
+            into.UseWorld(seed);
+            into.Clear();
+            for (int i = 0; i < saved.Count; i++)
+            {
+                into.Add(new Vector2Int(saved[i].RegionX, saved[i].RegionY), saved[i].Mark);
+            }
         }
 
         private static void AddMissing(List<long> into, List<long> ids)

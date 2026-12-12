@@ -67,7 +67,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
         public void AVersionOneSave_WithoutTheFooter_StillReads()
         {
             GameSaveFile.Write(_path, Sample());
-            string text = File.ReadAllText(_path).Replace("LOE-SAVE 2", "LOE-SAVE 1").Replace("END", "");
+            string text = File.ReadAllText(_path).Replace("LOE-SAVE " + GameSave.CurrentVersion, "LOE-SAVE 1").Replace("END", "");
             File.WriteAllText(_path, text);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);

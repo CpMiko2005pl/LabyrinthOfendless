@@ -1,17 +1,32 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using LabyrinthOfEndless.Items;
+using UnityEngine;
 
 namespace LabyrinthOfEndless.Save
 {
+    /// <summary>A chalk mark with the region it was drawn in, as the save keeps it.</summary>
+    public struct SavedChalkMark
+    {
+        public int RegionX;
+        public int RegionY;
+        public ChalkMark Mark;
+    }
+
     /// <summary>
     /// One checkpoint written in a barred hideout. Death deletes the file; a newer format
     /// version is refused rather than guessed. Version 2 ends with <see cref="Footer"/>, so a file
-    /// cut short (a crash while writing) is refused instead of read as a smaller save.
+    /// cut short (a crash while writing) is refused instead of read as a smaller save. Version 3
+    /// adds the stones, flares and chalk in the pockets and the chalk marks on the walls; older
+    /// files read with empty pockets and no marks.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
+
+        /// <summary>More marks than this in one file is damage, not a save (100 per region).</summary>
+        public const int MaxChalkMarks = 100000;
         public const string Header = "LOE-SAVE";
         public const string Footer = "END";
 
@@ -34,6 +49,10 @@ namespace LabyrinthOfEndless.Save
         public readonly List<long> LootSpots = new List<long>();
         public readonly List<long> Crates = new List<long>();
         public readonly List<long> Killed = new List<long>();
+        public int Stones;
+        public int Flares;
+        public int Chalk;
+        public readonly List<SavedChalkMark> ChalkMarks = new List<SavedChalkMark>();
 
         public void Write(TextWriter writer)
         {
@@ -50,6 +69,20 @@ namespace LabyrinthOfEndless.Save
             WriteIds(writer, LootSpots, culture);
             WriteIds(writer, Crates, culture);
             WriteIds(writer, Killed, culture);
+            writer.WriteLine(Stones.ToString(culture) + " " + Flares.ToString(culture) + " " + Chalk.ToString(culture));
+            writer.WriteLine(ChalkMarks.Count.ToString(culture));
+            for (int i = 0; i < ChalkMarks.Count; i++)
+            {
+                SavedChalkMark saved = ChalkMarks[i];
+                ChalkMark mark = saved.Mark;
+                writer.WriteLine(string.Format(culture, "{0} {1} {2} {3} {4} {5} {6} {7} {8} {9} {10} {11} {12} {13}",
+                    saved.RegionX, saved.RegionY,
+                    mark.Position.x, mark.Position.y, mark.Position.z,
+                    mark.Normal.x, mark.Normal.y, mark.Normal.z,
+                    mark.Along.x, mark.Along.y, mark.Along.z,
+                    mark.Shape, mark.Size, mark.Seed));
+            }
+
             writer.WriteLine(Footer);
         }
 
@@ -127,6 +160,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 3 && !ReadThrowables(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -135,6 +173,65 @@ namespace LabyrinthOfEndless.Save
             loaded.Version = CurrentVersion;
 
             save = loaded;
+            return true;
+        }
+
+        private static bool ReadThrowables(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] pockets) || pockets.Length != 3
+                || !int.TryParse(pockets[0], NumberStyles.Integer, culture, out loaded.Stones)
+                || !int.TryParse(pockets[1], NumberStyles.Integer, culture, out loaded.Flares)
+                || !int.TryParse(pockets[2], NumberStyles.Integer, culture, out loaded.Chalk))
+            {
+                return false;
+            }
+
+            if (!int.TryParse(reader.ReadLine(), NumberStyles.Integer, culture, out int count) || count < 0 || count > MaxChalkMarks)
+            {
+                return false;
+            }
+
+            var numbers = new float[12];
+            for (int i = 0; i < count; i++)
+            {
+                if (!TrySplit(reader.ReadLine(), out string[] parts) || parts.Length != 14
+                    || !int.TryParse(parts[0], NumberStyles.Integer, culture, out int regionX)
+                    || !int.TryParse(parts[1], NumberStyles.Integer, culture, out int regionY)
+                    || !byte.TryParse(parts[11], NumberStyles.Integer, culture, out byte shape))
+                {
+                    return false;
+                }
+
+                for (int n = 0; n < 9; n++)
+                {
+                    if (!float.TryParse(parts[2 + n], NumberStyles.Float, culture, out numbers[n]))
+                    {
+                        return false;
+                    }
+                }
+
+                if (!float.TryParse(parts[12], NumberStyles.Float, culture, out numbers[9])
+                    || !float.TryParse(parts[13], NumberStyles.Float, culture, out numbers[10]))
+                {
+                    return false;
+                }
+
+                loaded.ChalkMarks.Add(new SavedChalkMark
+                {
+                    RegionX = regionX,
+                    RegionY = regionY,
+                    Mark = new ChalkMark
+                    {
+                        Position = new Vector3(numbers[0], numbers[1], numbers[2]),
+                        Normal = new Vector3(numbers[3], numbers[4], numbers[5]),
+                        Along = new Vector3(numbers[6], numbers[7], numbers[8]),
+                        Shape = shape,
+                        Size = numbers[9],
+                        Seed = numbers[10],
+                    },
+                });
+            }
+
             return true;
         }
 

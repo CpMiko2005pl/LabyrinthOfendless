@@ -65,6 +65,8 @@ namespace LabyrinthOfEndless.Save
             {
                 EnemyBootstrap.ForgetKilled();
                 HideoutCheckpoint.ForgetPendingLoot();
+                // A new run starts with clean walls, even in a world of the same seed.
+                ChalkMarks.World.Clear();
             }
 
             s_continuing = false;
