@@ -1,5 +1,13 @@
 # Dziennik prac
 
+## Szaty Wyznawców z bliska, próba muse8 (2026-12-12)
+
+- **Skrypt** `AgentScripts/muse8/look.cs` (po muse1): procesja ze spawnu w marszu do gracza, potem gracz stawiany na trasie ok. 6 m od prowadzącego (`CultistProcession.Leader`), czas zamrożony w pozach marszu, noc, latarka włączona. Raport skryptu: runda 1 „leader 6,1 m”, runda 2 „5,8 m”.
+- **Runda 1** (`look_cultists_close_v3.png`, nadpisany w rundzie 2): prowadzący przód/bok na tle muru oświetlonego latarką, twarz czarna w cieniu kaptura, płomień pochodni z boku głowy, nie przed twarzą; za nim jeden Wyznawca z pochodnią po prawej, sylwetka ciemna; skóry ani włosów przez tkaninę nie widać. Jasna chusta prowadzącego czytała się słabo: cienki jasny rant przy ramionach i w pasie, na tle rozświetlonego muru ginął. Tekstury: średnia chusty (106,97,81) wobec szaty 0 (24,8,6), więc wina raczej światła niż albedo.
+- **Zmiana**: `CultistAssetBuilder.BuildBodies` podnosi tint `_BaseColor` materiału `M_CultistMantle` do (1,5; 1,42; 1,3); materiał przebudowany menu `Build Robed Bodies` (potwierdzone w `.mat`). Tylko `Scripts/Cultists/Editor/` i ten materiał.
+- **Runda 2** (ten sam plik v3): pierwsze zdjęcie zza procesji — plecy prowadzącego i dwóch Wyznawców z pochodniami, chusta jaśniejsza, ale twarzy nie da się ocenić; drugie po przestawieniu gracza przed szyku — procesja z przodu w linii, pięć płomieni, prowadzący z płomieniem przy głowie, ale postacie małe jak z kilkunastu metrów mimo raportu 5,8 m, więc szat z bliska nadal się nie da ocenić. Limit dwóch rund z zadania wyczerpany; nie robiłem trzeciej. Następca: zacząć od sondy `probe` tuż przed zrzutem i nie nadpisywać v3, tylko dać nową nazwę.
+- **Testy**: `check` OK, `test Cultists` 12/12, `test Enemies` 65/65.
+
 ## Popielisko: modele, arkusz i podgląd (muse3, 2026-12-12)
 
 - **Modele** (`Tools/blender/props/popielisko.py`, każdy FBX z LOD0/1/2, pivot na ziemi, wymiary i reguły w `docs/krainy/popielisko.md` §4): belki oparte `BeamLean` i leżące `BeamFallen` (pas 1,6 m zawsze wolny), zaspy popiołu w trzech rozmiarach, `EmberStrip` z mapą emisyjną `ember_cracks_1k.png` (URP Lit, świeci bez bycia światłem), spalony wóz i meble, okopcony pień i powalony pień, kosz Wyznawców `CultBrazier` z czarnego od sadzy żelaza, spalona rama bramy. Kontrola w Blenderze: belki najpierw wisiały w powietrzu, poprawione; kosz w renderze Blendera jest jasny, bo przyciemnienie robi dopiero materiał Unity (`_Tint` 0,045).

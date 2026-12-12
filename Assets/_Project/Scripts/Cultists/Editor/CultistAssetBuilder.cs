@@ -58,6 +58,14 @@ namespace LabyrinthOfEndless.Cultists.Editor
             Material robe0 = BuildCloth("M_CultistRobe0", "T_CultistRobe0.jpg", "T_CultistRobe_Normal.png");
             Material robe1 = BuildCloth("M_CultistRobe1", "T_CultistRobe1.jpg", "T_CultistRobe_Normal.png");
             Material mantle = BuildCloth("M_CultistMantle", "T_CultistMantle.jpg", "T_CultistMantle_Normal.png");
+            // The leader's pale shoulder cloth must read at 6 m in the lamp light (muse8 close-up check):
+            // lift the tint above white so the mantle separates from the dark oxblood robe.
+            if (mantle != null)
+            {
+                mantle.SetColor("_BaseColor", new Color(1.5f, 1.42f, 1.3f));
+                EditorUtility.SetDirty(mantle);
+            }
+
             if (robe0 == null || robe1 == null || mantle == null)
             {
                 return "missing robe textures in " + RobeTextures;
