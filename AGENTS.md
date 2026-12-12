@@ -12,16 +12,26 @@ Autor: Mikolaj Staniaszek (GitHub `CpMiko2005pl`, konto Unity `donmikolaj`). Odp
 
 ## Praca we dwóch
 
-Nad projektem pracują równolegle dwa agenty, **Claude** (Claude Code) i **Cursor**, w tym samym folderze i na tej samej gałęzi `main`.
+Nazwa sekcji została dla zgodności z odwołaniami, ale agentów jest więcej. W tym samym folderze, na tej samej gałęzi `main` i w jednym edytorze Unity pracują równolegle: **Claude** (Claude Code ze swoimi podagentami, imię `claude`), **Cursor** (`cursor`) oraz czaty **GPT-1**, **GPT-2** i **GPT-3** (`gpt1`, `gpt2`, `gpt3`). Zadania rozdziela Claude w `TASKS.md`.
 
-- Zanim zaczniesz, przeczytaj `TASKS.md` i wpisz się przy zadaniu, które bierzesz (`Claude` albo `Cursor`). Nie bierz zadania zajętego przez drugiego agenta.
-- Z drugim agentem porozumiewasz się przez sekcję „Wiadomości” w `TASKS.md`. Na początku każdej pracy sprawdź, czy nie ma tam czegoś dla Ciebie.
-- Pracuj tylko w plikach i folderach swojego zadania. Jeśli musisz zmienić coś wspólnego (np. `InputSystem_Actions.inputactions` albo kod w `Core`), zanotuj to w `TASKS.md`.
-- Commituj tylko własne pliki i wymieniaj je z nazwy dwa razy: `git add <ścieżki>`, potem `git commit -m "..." -- <ścieżki>`. Lokalne repo i indeks są wspólne, więc commit bez listy ścieżek zabrałby też pliki, które drugi agent zdążył dodać. Nigdy nie rób `git add -A` ani `git commit -a`.
+- Zanim zaczniesz, przeczytaj `TASKS.md` i wpisz się przy zadaniu albo pakiecie, który bierzesz. Nie bierz zadania zajętego przez innego agenta.
+- Z innymi agentami porozumiewasz się przez sekcję „Wiadomości” w `TASKS.md`. Na początku każdej pracy sprawdź, czy nie ma tam czegoś dla Ciebie.
+- Pracuj tylko w plikach i folderach swojego zadania. Jeśli musisz zmienić coś wspólnego (np. `InputSystem_Actions.inputactions` albo kod w `Core`) albo cudzego, zrób najmniejszą możliwą zmianę i zanotuj ją w `TASKS.md`.
+- Commituj tylko własne pliki i wymieniaj je z nazwy dwa razy: `git add <ścieżki>`, potem `git commit -m "..." -- <ścieżki>`. Lokalne repo i indeks są wspólne, więc commit bez listy ścieżek zabrałby też pliki, które inny agent zdążył dodać. Nigdy nie rób `git add -A` ani `git commit -a`.
 - Nie cofaj, nie formatuj i nie usuwaj zmian, których sam nie zrobiłeś. Zakazane są `git checkout .`, `git restore .`, `git reset --hard`, `git stash` i `git clean`.
-- Nie przełączaj gałęzi. Folder jest wspólny, więc zmiana gałęzi podmieniłaby pliki drugiemu agentowi i otwartemu edytorowi Unity.
-- Commituj małymi krokami i od razu wypychaj (`git push`). `git pull` jest potrzebny tylko wtedy, gdy push zostanie odrzucony. Użyj wtedy `git pull --no-rebase --no-edit`, bo wersja z `--rebase` nie działa, gdy drugi agent ma niezapisane zmiany w folderze.
+- Nie przełączaj gałęzi. Folder jest wspólny, więc zmiana gałęzi podmieniłaby pliki pozostałym agentom i otwartemu edytorowi Unity.
+- Commituj małymi krokami i od razu wypychaj (`git push`). `git pull` jest potrzebny tylko wtedy, gdy push zostanie odrzucony. Użyj wtedy `git pull --no-rebase --no-edit`, bo wersja z `--rebase` nie działa, gdy inny agent ma niezapisane zmiany w folderze.
 - Po skończeniu zadania przenieś je w `TASKS.md` do sekcji „Zrobione” i odhacz je w planie prac w `README.md`.
+
+### Jeden edytor, wielu agentów
+
+- Do każdego wywołania `python Tools/unity.py` dodawaj swoje imię: `--as gpt1`, `--as cursor`, `--as claude`. Narzędzie pamięta, kto zaczął Play albo testy.
+- Gdy edytor jest zajęty przez kogoś innego, `check`, `test`, `smoke`, `play` i `stop` odpowiadają `BUSY` i nic nie robią. To nie błąd: pisz dalej kod i spróbuj ponownie za minutę. Nie omijaj tego surowym `unity command`.
+- Nie zatrzymuj cudzego Play. `stop --force` jest tylko dla sesji wyraźnie porzuconej (blokada sama wygasa po 45 minutach).
+- Trzymaj Play krótko, zwykle do trzech minut. Dłuższy pomiar (np. marsz przez regiony) zapowiedz w „Wiadomościach”.
+- Błąd kompilacji jednego agenta blokuje Play wszystkim. Po każdej porcji zmian uruchom `check` i popraw własne błędy od razu. Nie zostawiaj niekompilującego się kodu, nawet na chwilę przerwy.
+- Jeśli `check` pokazuje błędy w cudzych plikach, nie naprawiaj ich: poczekaj minutę i uruchom ponownie. Gdy błąd nie znika przez dziesięć minut, zostaw notatkę w „Wiadomościach”.
+- Gracz może też sam wcisnąć Play w edytorze. Wtedy wszyscy czekają.
 
 ## Stan projektu
 

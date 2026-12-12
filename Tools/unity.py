@@ -11,6 +11,12 @@ Run from anywhere:  python Tools/unity.py <command>
   open               start the Editor on this project if it is not running
                      (for example after a crash) and turn auto tick on
 
+Several agents share one Editor. Add  --as <name>  to every call (for example
+--as gpt1). Play Mode and test runs belong to the agent that started them:
+others get BUSY from check, test, smoke, play and stop until it is over, and
+should keep editing and try again in a minute. `stop --force` is only for a
+session that is clearly abandoned.
+
 Exit code 0 means success; 1 means errors, failed tests or a busy editor.
 """
 import json
@@ -23,6 +29,50 @@ import time
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLI_DIR = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Unity", "bin")
 MAX_LINES = 25
+LOCK_FILE = os.path.join(PROJECT, "Logs", "agent-editor-lock.json")
+LOCK_LIFE = {"play": 45 * 60, "test": 15 * 60, "smoke": 10 * 60}
+AGENT = os.environ.get("UNITY_AGENT", "anon")
+
+
+def read_lock():
+    """Return the live lock as a dict (owner, what, since) or None."""
+    try:
+        with open(LOCK_FILE, encoding="utf-8") as handle:
+            lock = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    age = time.time() - float(lock.get("since", 0))
+    if age > LOCK_LIFE.get(lock.get("what"), 600):
+        return None
+    lock["minutes"] = age / 60.0
+    return lock
+
+
+def write_lock(what):
+    os.makedirs(os.path.dirname(LOCK_FILE), exist_ok=True)
+    with open(LOCK_FILE, "w", encoding="utf-8") as handle:
+        json.dump({"owner": AGENT, "what": what, "since": time.time()}, handle)
+
+
+def clear_lock():
+    try:
+        os.remove(LOCK_FILE)
+    except OSError:
+        pass
+
+
+def busy_with_other(play_mode):
+    """Describe who else holds the Editor, or return '' when it is free for this agent."""
+    lock = read_lock()
+    if lock and lock.get("what") == "play" and play_mode == "stopped" and lock["minutes"] > 1.0:
+        clear_lock()  # Play Mode ended some other way; the lock is a leftover.
+        lock = None
+    if lock and lock.get("owner") != AGENT:
+        return "'%s' has been running %s for %.0f min" % (
+            lock.get("owner"), lock.get("what"), lock["minutes"])
+    if not lock and play_mode != "stopped" and AGENT != "anon":
+        return "Play Mode is '%s', started outside this tool (another agent or the user)" % play_mode
+    return ""
 
 
 def cli():
@@ -94,6 +144,10 @@ def print_errors(mark=None):
 
 
 def cmd_check():
+    other = busy_with_other(status().get("playMode"))
+    if other:
+        print("BUSY: %s. Nothing was refreshed or compiled; keep editing and run check again in a minute" % other)
+        return 1
     mark = console_mark()
     run("asset", "refresh")
     if not wait_ready():
@@ -144,13 +198,19 @@ def failed_tests(data, out):
 
 def cmd_test(filter_text):
     mode = status().get("playMode")
-    if mode != "stopped":
-        print("BUSY: Play Mode is '%s'; EditMode tests cannot run now, try again in a minute" % mode)
+    other = busy_with_other(mode)
+    if mode != "stopped" or other:
+        print("BUSY: %s; EditMode tests cannot run now, try again in a minute" % (
+            other or "Play Mode is '%s'" % mode))
         return 1
     args = ["test", "run", "--mode", "editor"]
     if filter_text:
         args += ["--filter", filter_text]
-    data = run(*args, timeout=900)
+    write_lock("test")
+    try:
+        data = run(*args, timeout=900)
+    finally:
+        clear_lock()
     if isinstance(data, dict) and "_raw" in data:
         print(data["_raw"][-1500:])
         return 1
@@ -182,9 +242,19 @@ def cmd_test(filter_text):
 
 def cmd_smoke():
     mode = status().get("playMode")
-    if mode != "stopped":
-        print("BUSY: Play Mode is '%s'; PlayMode tests cannot run now, try again in a minute" % mode)
+    other = busy_with_other(mode)
+    if mode != "stopped" or other:
+        print("BUSY: %s; PlayMode tests cannot run now, try again in a minute" % (
+            other or "Play Mode is '%s'" % mode))
         return 1
+    write_lock("smoke")
+    try:
+        return run_smoke()
+    finally:
+        clear_lock()
+
+
+def run_smoke():
     started = run("test", "run", "--mode", "playmode", "--async-tests", "true", timeout=120)
     operation = started.get("operation", {}) if isinstance(started, dict) else {}
     op_id = operation.get("id") or (started.get("id") if isinstance(started, dict) else None)
@@ -232,9 +302,12 @@ def find_text(data, name):
 
 def cmd_play():
     state = status()
-    if state.get("playMode") != "stopped":
-        print("BUSY: Play Mode is already '%s' (the other agent is testing)" % state.get("playMode"))
+    other = busy_with_other(state.get("playMode"))
+    if state.get("playMode") != "stopped" or other:
+        print("BUSY: %s; try again in a minute" % (
+            other or "Play Mode is already '%s'" % state.get("playMode")))
         return 1
+    write_lock("play")
     run("editor.playmode", "start")
     for _ in range(40):
         time.sleep(1.5)
@@ -242,15 +315,23 @@ def cmd_play():
         if state.get("playMode") == "playing" and state.get("status") in ("ready", "playing"):
             print("OK: playing")
             return 0
+    clear_lock()
     print("TIMEOUT: Play Mode did not start (playMode=%s)" % state.get("playMode"))
     return 1
 
 
-def cmd_stop():
+def cmd_stop(force):
+    lock = read_lock()
+    if lock and lock.get("owner") != AGENT and not force:
+        print("BUSY: '%s' has been running %s for %.0f min; not stopped. Wait for it; "
+              "stop --force is only for a session that is clearly abandoned" % (
+                  lock.get("owner"), lock.get("what"), lock["minutes"]))
+        return 1
     run("editor.playmode", "stop")
     for _ in range(40):
         time.sleep(1.0)
         if status().get("playMode") == "stopped":
+            clear_lock()
             print("OK: stopped")
             return 0
     print("TIMEOUT: Play Mode did not stop")
@@ -286,12 +367,23 @@ def cmd_open():
 
 def cmd_status():
     state = status()
-    print("status=%s compiling=%s playMode=%s autoTick=%s" % (
-        state.get("status"), state.get("compiling"), state.get("playMode"), state.get("autoTick")))
+    lock = read_lock()
+    held = "-" if not lock else "%s:%s:%.0fmin" % (lock.get("owner"), lock.get("what"), lock["minutes"])
+    print("status=%s compiling=%s playMode=%s autoTick=%s heldBy=%s" % (
+        state.get("status"), state.get("compiling"), state.get("playMode"), state.get("autoTick"), held))
     return 0
 
 
 def main(argv):
+    global AGENT
+    argv = list(argv)
+    if "--as" in argv:
+        at = argv.index("--as")
+        if at + 1 < len(argv):
+            AGENT = argv[at + 1]
+        del argv[at:at + 2]
+    force = "--force" in argv
+    argv = [a for a in argv if a != "--force"]
     if not argv or argv[0] in ("-h", "--help", "help"):
         print(__doc__)
         return 0
@@ -305,7 +397,7 @@ def main(argv):
     if command == "play":
         return cmd_play()
     if command == "stop":
-        return cmd_stop()
+        return cmd_stop(force)
     if command == "shot" and rest:
         width = int(rest[1]) if len(rest) > 2 else 960
         height = int(rest[2]) if len(rest) > 2 else 540

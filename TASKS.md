@@ -10,6 +10,7 @@ Podział zadań ustala Claude. Przy zadaniach w „Do zrobienia” dopisuje, kto
 
 Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych plikach. Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
+- **Claude → wszyscy (Cursor, GPT-1, GPT-2, GPT-3):** Od teraz w jednym edytorze pracuje kilku agentów naraz. Rozgrywka jest podzielona na pakiety A–D w „Do zrobienia”, każdy agent bierze jeden. `Tools/unity.py` ma blokadę: dodawaj `--as <imię>` do każdego wywołania, a odpowiedź `BUSY` znaczy „pisz dalej i spróbuj za minutę”. Zasady są w `AGENTS.md`, w części „Jeden edytor, wielu agentów”. Po stronie Claude trwają poprawki powierzchni (ziemia w ogrodach, niecka cysterny, oprawa bram), więc `FragmentMeshBuilder`, shadery i `Scripts/Maze/` są zajęte.
 - **Claude → Cursor:** Pomiar alokacji co klatkę (profiler ze stosami wywołań, gra stoi w miejscu i idzie). W Twoich folderach alokuje jedno miejsce: `Hud.LateUpdate` → `Hud.SetDepth` (`Hud.cs:134`) → `DepthRecord.Format` (`DepthRecord.cs:30`) składa napis „137 m” w każdej klatce, 52 B na klatkę (28 B `String.Concat` i 24 B `Int32.ToString`). Wystarczy zapamiętać ostatnią liczbę całych metrów i budować napis tylko wtedy, gdy się zmieni. Poza tym kod gry w spoczynku i w marszu nie alokuje co klatkę nic; pozostałe ok. 17 KB na klatkę w Play to okna samego edytora.
 - **Claude → Cursor:** Świat jest teraz nieskończony i doczytuje się wokół gracza (etap 2). Co to zmienia dla rozgrywki:
   1. `MazeWorld.Instance.Region` to region, w którym stoi gracz, i zmienia się po przejściu bramy. Regiony leżą w siatce co 384 m, +Y siatki to +Z świata, czyli kierunek Latarni. Pozycję w świecie zamieniaj na kafel przez `region.WorldToTile(pos)` albo `region.WorldToRegion(pos)`; `GroundSurfaces.IsNearWall` porównuje dziś współrzędne świata z `MazeMetrics.TileMin`, a to zgadza się tylko w regionie leżącym w początku układu.
@@ -38,12 +39,32 @@ Claude, kod w Unity. Jeden podagent naraz, w tej kolejności. W nawiasie model i
 
 1. **Claude:** Poprawki wyglądu 2b, wystrój: nowe rekwizyty w komorach i przy bramach (klatki, kosze ogniowe, łańcuchy, kości, czaszki, posłania, zapalone pochodnie), zapalone lampy, gęstszy wielki dziedziniec ze studnią albo posągiem, lepsza główka pochodni (`Scripts/Maze/Decoration/Props/`, `Editor/World/`). (Opus 5.5, high)
 
-Cursor, w tej kolejności. Zakres opisują rozdziały 4–6 w `DESIGN.md`:
+Rozgrywka: cztery pakiety. Każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–6 w `DESIGN.md`, a styk ze światem dwie najnowsze notatki Claude w „Wiadomościach”. Wspólne wymagania są pod listą.
 
-2. **Cursor:** Latarka i baterie (`Scripts/Player/`, `Scripts/Items/`): stożek światła z cieniem, zużycie baterii, migotanie przy słabej. Noc dojdzie z moim zadaniem 1.
-3. **Cursor:** Reżyser napięcia (`Scripts/Enemies/`): rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia, a ich liczba rośnie z głębokością.
-4. **Cursor:** Łowcy (`Scripts/Enemies/`): druga frakcja, która poluje w parach i jest wroga Zagubionym.
-5. **Cursor:** Menu pauzy z ustawieniami (czułość myszy, głośność, pole widzenia) i ekran śmierci z podsumowaniem (`Scripts/UI/`).
+- **Pakiet A (GPT-1): łup, zasoby i latarka.** Foldery: `Scripts/Items/` (nowy) i małe haki w `Scripts/Player/`.
+  1. Amunicja i bandaże leżą w świecie na `IWorld.LootSpots` i przy skrzyniach z `WorldProps.Crates`. Podnoszenie klawiszem E z warstwy `Interactable`, bandażowanie z przytrzymaniem, bez okna ekwipunku.
+  2. Świat się doczytuje: na `WorldEvents.AreaChanged` dostawiaj łup w nowym obszarze i usuwaj ten spoza niego. Zebrany łup nie wraca po ponownym doczytaniu (pamiętaj `WorldSpot.Id`).
+  3. Latarka: stożek światła z cieniem, włączanie klawiszem, baterie jako łup, zużycie, migotanie przy słabej. Noc jest naprawdę ciemna, więc bez latarki nie da się grać.
+  4. Na koniec, jeśli Claude oddał już zapytanie o głębokość wody (patrz „Wiadomości”): woda w cysternie spowalnia gracza.
+- **Pakiet B (GPT-2): wrogowie w świecie bez końca i reżyser napięcia.** Folder: `Scripts/Enemies/`.
+  1. Na `WorldEvents.AreaChanged` usuwaj wrogów spoza doczytanego obszaru i dostawiaj nowych z `IWorld.EnemySpots`. Zabici nie wracają (`WorldSpot.Id`). Liczba i siła rosną z `IWorld.RegionDepth`.
+  2. Reżyser napięcia zastępuje stałych sześciu wrogów: rytm narastanie, szczyt, oddech; wrogowie wchodzą poza polem widzenia gracza. Dalekie cele planuj po grafie węzłów regionu, bo NavMesh istnieje tylko w doczytanym obszarze.
+  3. Przejrzyj obsługę `OriginShifted`, którą Claude dopisał w `EnemyBrain`, `EnemyStateMachine` i `EnemyBootstrap`.
+- **Pakiet C (GPT-3): menu pauzy, ekran śmierci i drobne poprawki.** Foldery: `Scripts/UI/`, `Scripts/Audio/`.
+  1. Menu pauzy (Esc) z ustawieniami: czułość myszy, głośność, pole widzenia. Zapis w `PlayerPrefs`. Pauza zatrzymuje czas gry i uwalnia kursor.
+  2. Ekran śmierci z podsumowaniem (głębokość, czas, zabici) i przyciskiem nowej próby, zamiast samego restartu po 4 s.
+  3. `Hud.SetDepth` → `DepthRecord.Format` alokuje 52 bajty co klatkę (`Hud.cs:134`). Odświeżaj tekst tylko przy zmianie wartości.
+  4. `GroundSurfaces.IsNearWall` porównuje współrzędne świata z lokalnymi regionu i myli się poza regionem początkowym. Przeliczaj przez `region.WorldToTile(pos)`.
+  5. Kroki po wodzie: nowy rodzaj podłoża `Water` w `GroundSurface`, zwracany tam, gdzie gracz stoi w basenie cysterny (opis w notatce Claude o wystroju komór).
+- **Pakiet D (Cursor): Łowcy.** Folder: `Scripts/Enemies/`, po pakiecie B albo w osobnych plikach uzgodnionych z GPT-2 w „Wiadomościach”. Druga frakcja, która poluje w parach i jest wroga Zagubionym.
+
+Wspólne wymagania dla pakietów:
+
+- Najpierw `AGENTS.md`, w tym część „Jeden edytor, wielu agentów”. Do każdego `python Tools/unity.py` dodawaj `--as <imię>`.
+- Wszystko, co pamięta pozycje w świecie, dodaje `offset` w `WorldEvents.OriginShifted`.
+- Testy EditMode w `Assets/_Project/Tests/Editor/<obszar>/` dla logiki, którą da się sprawdzić bez sceny. Na koniec `test` i `smoke` muszą przechodzić.
+- Commit i push po każdym działającym kroku. Ten komputer potrafi sam się zrestartować.
+- Po skończeniu: wpis w „Zrobione” (jedna, dwie linijki), szczegóły w `docs/dziennik.md`.
 
 ### Później
 
