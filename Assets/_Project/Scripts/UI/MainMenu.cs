@@ -1,4 +1,6 @@
 using System;
+using LabyrinthOfEndless.Core;
+using UnityEngine.SceneManagement;
 using LabyrinthOfEndless.Maze.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +20,8 @@ namespace LabyrinthOfEndless.UI
         private MazeWorld _world;
         private RunMenu _view;
         private bool _subpage;
+        private Text _dailyBest;
+        private int _day;
 
 #if UNITY_EDITOR
         private const string Preview = "Labyrinth.StartWithMenu";
@@ -38,6 +42,26 @@ namespace LabyrinthOfEndless.UI
             if (!UnityEditor.SessionState.GetBool(Preview, false)) return;
             UnityEditor.SessionState.EraseBool(Preview);
 #endif
+            ShowMenu();
+        }
+
+        internal static void ReturnToMenu()
+        {
+            PlayerPrefs.Save();
+            SceneManager.sceneLoaded += OnReturn;
+            SceneManager.LoadScene(GameScenes.Labyrinth);
+        }
+
+        private static void OnReturn(Scene scene, LoadSceneMode mode)
+        {
+            SceneManager.sceneLoaded -= OnReturn;
+            RunMode.Reset();
+            MazeWorld.SeedOverride = null;
+            ShowMenu();
+        }
+
+        private static void ShowMenu()
+        {
             var world = MazeWorldBootstrap.CreateWorldIfNeeded();
             if (world == null) return;
             // Keep Start from generating the default world before the seed is known.
@@ -53,6 +77,8 @@ namespace LabyrinthOfEndless.UI
 
         private void Update()
         {
+            if (!_subpage && _dailyBest != null && _day != DailyMaze.Seed(DateTimeOffset.UtcNow))
+                RefreshDaily();
             if (!Notes.JournalReader.HandlesMenuInput && _subpage && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 Home();
         }
@@ -62,12 +88,12 @@ namespace LabyrinthOfEndless.UI
             _view.Close();
             _subpage = false;
             _view.Open("Labirynt", false);
-            Option("Nowa gra", 104, NewGame);
+            Option("Nowa gra", 144, NewGame);
             bool saved = HasSave?.Invoke() == true && ContinueGame != null;
             Text damaged = null;
             if (!saved && SaveDamaged?.Invoke() == true)
                 damaged = Note("Zapis jest uszkodzony i nie da się go wczytać");
-            Option("Kontynuuj", 0, () =>
+            Option("Kontynuuj", 64, () =>
             {
                 if (ContinueGame != null && ContinueGame())
                 {
@@ -77,14 +103,29 @@ namespace LabyrinthOfEndless.UI
                 // The file went bad since the menu opened: say so instead of starting a default world.
                 if (damaged == null) damaged = Note("Zapis jest uszkodzony i nie da się go wczytać");
             }).interactable = saved;
-            Option("Ustawienia", -104, () =>
+            Option("Labirynt dnia", -16, () => Begin(() =>
+            {
+                int seed = DailyMaze.Seed(DateTimeOffset.UtcNow);
+                RunMode.StartDaily(seed);
+                MazeWorld.SeedOverride = seed;
+            }));
+            _dailyBest = RunMenu.Label(_view.Panel, "", -16, 26, TextAnchor.MiddleRight);
+            _dailyBest.color = new Color(0.91f, 0.76f, 0.49f);
+            RefreshDaily();
+            Option("Ustawienia", -176, () =>
             {
                 _view.Close();
                 _subpage = true;
                 _view.Settings("Ustawienia", "Wróć", Home);
             });
-            Option("Dziennik", -208, Notes.JournalReader.OpenArchive);
+            Option("Dziennik", -256, Notes.JournalReader.OpenArchive);
             Option("Wyjście", -360, Quit);
+        }
+
+        private void RefreshDaily()
+        {
+            _day = DailyMaze.Seed(DateTimeOffset.UtcNow);
+            _dailyBest.text = "Rekord  " + DepthRecord.Format(DailyMaze.Best(_day));
         }
 
         private Button Option(string caption, int y, UnityEngine.Events.UnityAction action)
@@ -106,7 +147,7 @@ namespace LabyrinthOfEndless.UI
 
         private Text Note(string text)
         {
-            var note = RunMenu.Label(_view.Panel, text, -50, 26, TextAnchor.MiddleLeft);
+            var note = RunMenu.Label(_view.Panel, text, -430, 24, TextAnchor.MiddleLeft);
             note.color = new Color(0.91f, 0.76f, 0.49f);
             return note;
         }
@@ -163,6 +204,7 @@ namespace LabyrinthOfEndless.UI
         private void Begin(Action prepare)
         {
             _view.Close();
+            RunMode.Reset();
             prepare();
             if (_world != null) _world.enabled = true;
             Destroy(gameObject);

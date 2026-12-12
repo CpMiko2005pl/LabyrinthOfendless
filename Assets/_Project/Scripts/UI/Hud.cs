@@ -138,7 +138,9 @@ namespace LabyrinthOfEndless.UI
         public void SetDepth(float metres)
         {
             string changed = DepthRecord.ChangedText(metres, ref _depthShown);
-            if (changed != null) _depthText.text = changed;
+            if (changed == null) return;
+            _depthText.text = changed;
+            DailyMaze.Record(metres);
         }
 
         public void SetFade(float alpha)

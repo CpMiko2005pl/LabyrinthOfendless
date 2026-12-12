@@ -90,6 +90,7 @@ namespace LabyrinthOfEndless.UI
                 _elapsed = Time.timeAsDouble - _started;
                 _depth = Mathf.Max(GetComponent<Hud>().BestDepth,
                     WorldEvents.Current?.GetDepth(_player.transform.position) ?? 0f);
+                DailyMaze.Record(_depth);
                 if (_panel != null) Close();
             }
             else if (!_player.Death.IsDead && hit.Source == _player.gameObject)
@@ -112,6 +113,15 @@ namespace LabyrinthOfEndless.UI
             Result("Zabici", _kills.ToString(), -20);
             Result("Znalezione kartki", Notes.NoteJournal.FoundThisRun.ToString(), -104);
             Result("Ziarno świata", WorldEvents.Current?.Seed.ToString() ?? "—", -188);
+            if (RunMode.IsDaily || RunMode.IsWalk)
+            {
+                ActionButton("Menu główne", () =>
+                {
+                    Close();
+                    MainMenu.ReturnToMenu();
+                });
+                return;
+            }
             ActionButton("Nowa próba", () =>
             {
                 Close();
@@ -144,6 +154,24 @@ namespace LabyrinthOfEndless.UI
             colors.highlightedColor = colors.selectedColor = new Color(1f, 0.77f, 0.4f);
             button.colors = colors;
             button.onClick.AddListener(Notes.JournalReader.OpenArchive);
+            if (!RunMode.IsDaily && !RunMode.IsWalk) return;
+
+            link.rectTransform.sizeDelta = new Vector2(280, 64);
+            link.rectTransform.anchoredPosition += Vector2.left * 140;
+            var back = Label(_panel, "Menu główne", -238, 36, TextAnchor.MiddleRight);
+            back.rectTransform.sizeDelta = new Vector2(270, 64);
+            back.rectTransform.anchoredPosition += Vector2.right * 145;
+            back.font = _display;
+            back.color = Color.white;
+            back.raycastTarget = true;
+            var exit = back.gameObject.AddComponent<Button>();
+            exit.targetGraphic = back;
+            exit.colors = colors;
+            exit.onClick.AddListener(() =>
+            {
+                Close();
+                MainMenu.ReturnToMenu();
+            });
         }
 
         internal void Settings(string title, string button, UnityEngine.Events.UnityAction done)
