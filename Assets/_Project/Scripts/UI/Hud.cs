@@ -20,7 +20,7 @@ namespace LabyrinthOfEndless.UI
 
         private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
         private static readonly Color TextColor = new Color(0.86f, 0.84f, 0.8f, 0.8f);
-        private static readonly Color BulletColor = new Color(0.93f, 0.89f, 0.8f, 0.95f);
+        private static readonly Color BulletColor = new Color(0.94f, 0.81f, 0.55f, 0.95f);
         private static readonly Color WoundColor = new Color(0.4f, 0.02f, 0.02f, 0f);
         private static readonly Color ShadowColor = new Color(0f, 0f, 0f, 0.6f);
         private static readonly Vector2 Margin = new Vector2(56f, 52f);
@@ -42,6 +42,7 @@ namespace LabyrinthOfEndless.UI
         private CanvasGroup _ammo;
         private RectTransform _bulletRow;
         private UnityEngine.UI.Text _reserve;
+        private RectTransform _depthGroup;
         private UnityEngine.UI.Text _depthText;
         private UnityEngine.UI.Image _woundImage;
         private UnityEngine.UI.Image _fade;
@@ -176,7 +177,7 @@ namespace LabyrinthOfEndless.UI
             SetWounds(_wounds.Alpha);
 
             IWorld world = WorldEvents.Current;
-            _depthText.enabled = world != null;
+            if (_depthGroup.gameObject.activeSelf != (world != null)) _depthGroup.gameObject.SetActive(world != null);
             if (world != null)
             {
                 if (!dead) SetDepth(_depth.Record(world.GetDepth(_player.transform.position)));
@@ -230,8 +231,16 @@ namespace LabyrinthOfEndless.UI
             _bulletRow = CreateRect("Bullets", ammo);
             Place(_bulletRow, new Vector2(1f, 0f), new Vector2(-80f, 0f), new Vector2(240f, BulletHeight));
 
-            _depthText = CreateText("Depth", transform, 28, TextAnchor.LowerLeft);
-            Place(_depthText.rectTransform, new Vector2(0f, 0f), Margin, new Vector2(300f, 40f));
+            _depthGroup = CreateRect("Depth indicator", transform);
+            Place(_depthGroup, Vector2.zero, Vector2.zero, new Vector2(420f, 210f));
+            var shade = CreateImage("Shade", _depthGroup, Keep(HudSprites.CornerShade()), new Color(0, 0, 0, 0.72f));
+            Stretch(shade.rectTransform);
+            var compass = BeaconMark.Create(_depthGroup, new Color(0.94f, 0.81f, 0.55f, 0.94f));
+            Place(compass, Vector2.zero, Margin, new Vector2(48, 64));
+            compass.localScale = Vector3.one * 0.72f;
+            _depthText = CreateText("Depth", _depthGroup, 32, TextAnchor.MiddleLeft);
+            _depthText.color = new Color(0.97f, 0.94f, 0.84f, 0.94f);
+            Place(_depthText.rectTransform, Vector2.zero, Margin + Vector2.right * 50f, new Vector2(300f, 46f));
             _depthText.text = DepthRecord.Format(0f);
 
             _fade = CreateImage("Fade", transform, null, Color.clear);

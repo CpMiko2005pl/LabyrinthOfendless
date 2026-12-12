@@ -16,8 +16,14 @@ namespace LabyrinthOfEndless.UI
         private const string MouseKey = "Settings.MousePercent";
         private const string VolumeKey = "Settings.VolumePercent";
         private const string FovKey = "Settings.VerticalFov";
-        private static readonly Color Ink = new Color(0.06f, 0.075f, 0.08f);
-        private static readonly Color Gold = new Color(0.88f, 0.74f, 0.49f);
+        private static readonly Color Ivory = new Color(0.96f, 0.93f, 0.84f);
+        private static readonly Color Gold = new Color(0.91f, 0.76f, 0.49f);
+        private static readonly Color Copper = new Color(0.97f, 0.57f, 0.37f);
+        private Color _accent;
+        private Font _display;
+        private CanvasGroup _curtain;
+        private float _openedAt;
+        private float _fadeTime;
         private PlayerCharacter _player;
         private RectTransform _panel;
         private float _speed;
@@ -32,6 +38,8 @@ namespace LabyrinthOfEndless.UI
 
         public void Bind(PlayerCharacter player)
         {
+            if (_display == null)
+                _display = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman", "DejaVu Serif" }, 80);
             _player = player;
             _started = Time.timeAsDouble;
             _kills = 0;
@@ -53,6 +61,12 @@ namespace LabyrinthOfEndless.UI
         private void LateUpdate()
         {
             if (_player == null) return;
+            if (_panel != null && _curtain.alpha < 1f)
+            {
+                float t = Mathf.Clamp01((Time.unscaledTime - _openedAt) / _fadeTime);
+                _curtain.alpha = Mathf.SmoothStep(0f, 1f, t);
+                _panel.anchoredPosition = new Vector2(0, -16f * (1f - _curtain.alpha));
+            }
             if (_player.Death.IsDead)
             {
                 if (_panel == null && _player.Death.SecondsSinceDeath >= _player.HealthSettings.SummaryDelay)
@@ -90,11 +104,11 @@ namespace LabyrinthOfEndless.UI
 
         private void ShowSummary()
         {
-            Open("Koniec próby");
-            Result("Głębokość", DepthRecord.Format(_depth), 115);
-            Result("Czas", FormatDuration(_elapsed), 40);
-            Result("Zabici", _kills.ToString(), -35);
-            Result("Ziarno świata", WorldEvents.Current?.Seed.ToString() ?? "—", -110);
+            Open("Koniec próby", true);
+            Result("Głębokość", DepthRecord.Format(_depth), 132);
+            Result("Czas próby", FormatDuration(_elapsed), 36);
+            Result("Zabici", _kills.ToString(), -60);
+            Result("Ziarno świata", WorldEvents.Current?.Seed.ToString() ?? "—", -156);
             ActionButton("Nowa próba", () =>
             {
                 Close();
@@ -105,51 +119,114 @@ namespace LabyrinthOfEndless.UI
         private void Result(string title, string value, int y)
         {
             Label(_panel, title, y, 34, TextAnchor.MiddleLeft);
-            Label(_panel, value, y, 34, TextAnchor.MiddleRight).color = Gold;
+            Label(_panel, value, y, 36, TextAnchor.MiddleRight).color = _accent;
+            Rule(y - 48);
         }
 
         private void Pause()
         {
-            Open("Pauza");
-            Setting("Czułość myszy", 118, 10, 300, _mouse, "%", value => _mouse = value);
-            Setting("Głośność", 14, 0, 100, _volume, "%", value => _volume = value);
-            Setting("Pole widzenia", -90, 55, 100, _fov, "°", value => _fov = value);
+            Open("Pauza", false);
+            Setting("Czułość myszy", 144, 10, 300, _mouse, "%", value => _mouse = value);
+            Setting("Głośność", 8, 0, 100, _volume, "%", value => _volume = value);
+            Setting("Pole widzenia", -128, 55, 100, _fov, "°", value => _fov = value);
             ActionButton("Wznów grę", Resume);
         }
 
-        private void Open(string title)
+        private void Open(string title, bool summary)
         {
             _speed = Time.timeScale;
             _audioPaused = AudioListener.pause;
             Time.timeScale = 0f;
             AudioListener.pause = true;
             FirstPersonLook.ReleaseCursor();
-            if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>();
             if (EventSystem.current == null)
                 new GameObject("Menu input", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            var dim = Block(transform, "Backdrop", 0, 0, 0, 0, new Color(0.01f, 0.02f, 0.025f, 0.74f));
-            dim.rectTransform.anchorMin = Vector2.zero;
-            dim.rectTransform.anchorMax = Vector2.one;
-            _panel = Block(dim.transform, title, 0, 0, 720, 660, Ink).rectTransform;
-            Block(_panel, "Rule", 0, 329, 720, 2, Gold);
-            Label(_panel, title, 225, 58, TextAnchor.MiddleCenter).color = Gold;
+            _accent = summary ? Copper : Gold;
+            var backdrop = new GameObject("Run menu", typeof(RectTransform), typeof(Canvas),
+                typeof(GraphicRaycaster), typeof(CanvasGroup), typeof(RawImage));
+            var art = backdrop.GetComponent<RawImage>();
+            art.rectTransform.SetParent(transform, false);
+            var canvas = backdrop.GetComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 50;
+            art.rectTransform.anchorMin = Vector2.zero;
+            art.rectTransform.anchorMax = Vector2.one;
+            art.rectTransform.sizeDelta = Vector2.zero;
+            art.texture = Resources.Load<Texture2D>(summary ? "UI/Embers" : "UI/Beacon");
+            _curtain = backdrop.GetComponent<CanvasGroup>();
+            _curtain.alpha = 0;
+            _openedAt = Time.unscaledTime;
+            _fadeTime = summary ? 0.85f : 0.24f;
+
+            _panel = new GameObject(title, typeof(RectTransform)).GetComponent<RectTransform>();
+            _panel.SetParent(art.transform, false);
+            _panel.anchorMin = _panel.anchorMax = new Vector2(0.217f, 0.5f);
+            _panel.sizeDelta = new Vector2(560, 880);
+            FitPanel();
+
+            var mark = BeaconMark.Create(_panel, _accent);
+            mark.anchoredPosition = new Vector2(-254, 398);
+            var name = Label(_panel, "L A B Y R I N T H   O F   E N D L E S S", 398, 24, TextAnchor.MiddleLeft);
+            name.rectTransform.anchoredPosition += Vector2.right * 72;
+            name.color = _accent;
+            var heading = Label(_panel, title, 286, summary ? 82 : 102, TextAnchor.MiddleLeft);
+            heading.font = _display;
+            heading.rectTransform.sizeDelta = new Vector2(600, 150);
+            heading.rectTransform.anchoredPosition += Vector2.right * 16;
+            Rule(206);
+            BeaconMark.Stroke(_panel, -274, 206, 12, 12, 45, _accent);
+        }
+
+        private void FitPanel()
+        {
+            var size = ((RectTransform)transform).rect.size;
+            if (size.x <= 0 || size.y <= 0) return;
+            _panel.localScale = Vector3.one * Mathf.Min(size.y / 1080f, size.x / 1660f);
+            // Keep the beacon and lantern in frame as the viewport changes.
+            float ratio = size.x / size.y / (16f / 9f);
+            float width = Mathf.Clamp(ratio, 0.78f, 1f);
+            float height = Mathf.Clamp(1f / ratio, 0.8f, 1f);
+            _curtain.GetComponent<RawImage>().uvRect = new Rect((1f - width) * 0.42f, (1f - height) * 0.5f, width, height);
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (_panel != null) FitPanel();
+        }
+
+        private void Rule(float y)
+        {
+            var color = _accent;
+            color.a = 0.42f;
+            BeaconMark.Stroke(_panel, 0, y, 560, 2, 0, color);
         }
 
         private void Setting(string name, int y, int min, int max, int initial, string unit, System.Action<int> set)
         {
-            Label(_panel, name, y, 32, TextAnchor.MiddleLeft);
-            var number = Label(_panel, initial + unit, y, 32, TextAnchor.MiddleRight);
-            number.color = Gold;
-            var track = Block(_panel, name, 0, y - 42, 588, 40, Color.clear);
-            Block(track.transform, "Rail", 0, 0, 588, 5, Color.gray);
-            var thumb = Block(track.transform, "Handle", 0, 0, 18, -12, Gold);
+            Label(_panel, name, y, 34, TextAnchor.MiddleLeft);
+            var number = Label(_panel, initial + unit, y, 34, TextAnchor.MiddleRight);
+            number.color = _accent;
+            var track = Block(_panel, name, 0, y - 51, 560, 54, Color.clear);
+            Block(track.transform, "Rail", 0, 0, 560, 4, new Color(0.35f, 0.33f, 0.29f));
+            var fill = Block(track.transform, "Progress", 0, 0, 0, -50, _accent);
+            var handle = Block(track.transform, "Grip", 0, 0, 44, 0, Color.clear);
+            var thumb = Block(handle.transform, "Diamond", 0, 0, 21, 21, Color.white);
+            thumb.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            Block(thumb.transform, "Inset", 0, 0, 10, 10, new Color(0.13f, 0.1f, 0.07f));
             var slider = track.gameObject.AddComponent<Slider>();
             slider.minValue = min;
             slider.maxValue = max;
             slider.wholeNumbers = true;
-            slider.handleRect = thumb.rectTransform;
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
             slider.targetGraphic = thumb;
+            var colors = slider.colors;
+            colors.normalColor = _accent;
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = Ivory;
+            colors.pressedColor = Gold;
+            slider.colors = colors;
             slider.value = initial;
             slider.onValueChanged.AddListener(value =>
             {
@@ -161,10 +238,22 @@ namespace LabyrinthOfEndless.UI
 
         private void ActionButton(string caption, UnityEngine.Events.UnityAction action)
         {
-            var face = Block(_panel, caption, 0, -235, 588, 84, Gold);
-            Label(face.transform, caption, 0, 34, TextAnchor.MiddleCenter).color = Ink;
+            var face = Block(_panel, caption, 0, -330, 560, 98, Color.white);
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
+            var colors = button.colors;
+            colors.normalColor = new Color(_accent.r, _accent.g, _accent.b, 0.11f);
+            colors.highlightedColor = colors.selectedColor = new Color(_accent.r, _accent.g, _accent.b, 0.33f);
+            colors.pressedColor = new Color(_accent.r, _accent.g, _accent.b, 0.5f);
+            button.colors = colors;
+            foreach (int side in new[] { -1, 1 })
+            {
+                BeaconMark.Stroke(face.transform, 0, side * 49, 560, 2, 0, _accent);
+                BeaconMark.Stroke(face.transform, side * 279, 0, 2, 98, 0, _accent);
+                BeaconMark.Stroke(face.transform, side * 244, 0, 10, 10, 45, _accent);
+            }
+            var label = Label(face.transform, caption, 2, 40, TextAnchor.MiddleCenter);
+            label.font = _display;
             button.onClick.AddListener(action);
         }
 
@@ -183,9 +272,10 @@ namespace LabyrinthOfEndless.UI
         {
             var text = new GameObject(caption, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             text.rectTransform.SetParent(parent, false);
-            text.rectTransform.sizeDelta = new Vector2(588, 80);
+            text.rectTransform.sizeDelta = new Vector2(560, 80);
             text.rectTransform.anchoredPosition = new Vector2(0, y);
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.color = Ivory;
             text.fontSize = size;
             text.alignment = alignment;
             text.raycastTarget = false;
@@ -210,6 +300,11 @@ namespace LabyrinthOfEndless.UI
             AudioListener.pause = _audioPaused;
             Destroy(_panel.parent.gameObject);
             _panel = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (_display != null) Destroy(_display);
         }
 
         private void OnDisable()

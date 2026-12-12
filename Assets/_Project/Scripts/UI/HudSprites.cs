@@ -48,6 +48,11 @@ namespace LabyrinthOfEndless.UI
             });
         }
 
+        public static Sprite CornerShade()
+        {
+            return Draw(96, 48, (x, y) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.Sqrt(x * x + y * y)));
+        }
+
         private static Sprite Draw(int width, int height, System.Func<float, float, float> alpha)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
