@@ -20,6 +20,8 @@ namespace LabyrinthOfEndless.Items
         public static System.Func<float> ExtraProgress;
         /// <summary>Raised once the loot field exists, so a restored save can hand it the taken spots.</summary>
         public static System.Action<LootField> FieldCreated;
+        public event System.Action FlashlightToggled;
+        public event System.Action BandageStarted;
         private PlayerCharacter _player;
         private LootField _field;
         private PlayerThrowing _throwing;
@@ -85,6 +87,7 @@ namespace LabyrinthOfEndless.Items
             if (keys.fKey.wasPressedThisFrame)
             {
                 lamp.Toggle();
+                FlashlightToggled?.Invoke();
                 Notify(lamp.Remaining <= 0 ? "Brak baterii" : $"Latarka   {System.TimeSpan.FromSeconds(lamp.Remaining):mm\\:ss}");
             }
             float power = lamp.Tick(Time.deltaTime);
@@ -102,7 +105,11 @@ namespace LabyrinthOfEndless.Items
             }
             _beam.enabled = lamp.IsOn;
 
-            if (_bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime))
+            float bandageProgress = _bag.HoldSeconds;
+            bool bandaged = _bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime);
+            if (bandageProgress <= 0f && _bag.HoldSeconds > 0f)
+                BandageStarted?.Invoke();
+            if (bandaged)
                 Notify($"Opatrzono ranę   •   Zostało {_bag.Bandages}");
 
             if (keys.gKey.wasPressedThisFrame)

@@ -85,6 +85,65 @@ MonoBehaviour:
   _slideReleaseStart: 1.255
   _slideReleaseLength: 0.435
   _slideVolume: 0.6
+  _stoneThrowWhooshes:
+  - {fileID: 8300000, guid: 4cef91b257c33c440ba8fc9ca7901a72, type: 3}
+  _thrownStoneImpacts:
+  - {fileID: 8300000, guid: 7376a04fad6694748bdeeaebc068936a, type: 3}
+  - {fileID: 8300000, guid: 0367fe08c09d9d544861fd701cb52786, type: 3}
+  - {fileID: 8300000, guid: 3c8de5cca57712442b98b7e302707c41, type: 3}
+  - {fileID: 8300000, guid: 066ac40664f7a7945a5585f439993be8, type: 3}
+  - {fileID: 8300000, guid: 786b92cb3b5b73f46a7481b9de8d14d0, type: 3}
+  - {fileID: 8300000, guid: 2b11553005258e047b3b347e3b6f1b39, type: 3}
+  _stoneGravelImpacts:
+  - {fileID: 8300000, guid: bd49792d5bc50164b80c2ca4bde33fb5, type: 3}
+  _stoneWaterImpacts:
+  - {fileID: 8300000, guid: 296a2ad067c8d304e8ef05911762f1e2, type: 3}
+  - {fileID: 8300000, guid: 17489b8effda0b843b3534de21138846, type: 3}
+  _sketchbookPageFlips:
+  - {fileID: 8300000, guid: 40518efa892f9a642ad62a236bd9d207, type: 3}
+  - {fileID: 8300000, guid: f8689e9a768c75c43b35315d2571236d, type: 3}
+  - {fileID: 8300000, guid: ed18da3df612e0744bc654b42a278105, type: 3}
+  - {fileID: 8300000, guid: 10a1aabb1fcac484da5d0e2f5b5d2478, type: 3}
+  - {fileID: 8300000, guid: 204b3afc6c86ae441b2b659296cea143, type: 3}
+  - {fileID: 8300000, guid: 1ba15d39ad2fa2847a4aef2d8f7e4311, type: 3}
+  - {fileID: 8300000, guid: 8815086ac567c2b49b0354648d315aaa, type: 3}
+  - {fileID: 8300000, guid: b8cbe7f303982e947b47459cfd2b7100, type: 3}
+  - {fileID: 8300000, guid: 9e3826fed319ba94791dc8af624f77a7, type: 3}
+  - {fileID: 8300000, guid: 842af6fb28340434694877c31a1180d3, type: 3}
+  _sketchbookPencilWrites:
+  - {fileID: 8300000, guid: c8339eaf8ac8052418b0092f00913fef, type: 3}
+  _traderWallKnock: {fileID: 8300000, guid: 76aef57a820e6374086809d73f55f8e8, type: 3}
+  _traderCoinClink: {fileID: 8300000, guid: f89372757a754f4469b8fafa8d886ad6, type: 3}
+  _traderShutterSlide: {fileID: 8300000, guid: 0793a3721ac914345b1925b157b8f01d, type: 3}
+  _bloodDrip: {fileID: 8300000, guid: 5fe093a5deeda444e8b19e678d4075d1, type: 3}
+  _cultistChantLoop: {fileID: 8300000, guid: 426aa5bb535d2ed40a5208987a7341d0, type: 3}
+  _cultistChantVolume: 0.12
+  _cultistChantDistance: 36
+  _stoneThrowVolume: 0.25
+  _thrownStoneImpactVolume: 0.4
+  _thrownStoneImpactDistance: 35
+  _sketchbookPageVolume: 0.28
+  _sketchbookPencilVolume: 0.22
+  _traderWallKnockVolume: 0.34
+  _traderCoinClinkVolume: 0.3
+  _traderShutterVolume: 0.4
+  _traderSoundDistance: 20
+  _bloodDripVolume: 0.12
+  _bloodDripInterval: 4
+  _bloodDripDistance: 5
+  _breathingClips:
+  - {fileID: 8300000, guid: 660706caba7dcdf4caeb11b511f8ea65, type: 3}
+  - {fileID: 8300000, guid: 7dbe4160d2bab7c46bc59b5b55904e3e, type: 3}
+  - {fileID: 8300000, guid: ed68b277c68dadd4fbd2ffb6e14087ac, type: 3}
+  _painGrunts:
+  - {fileID: 8300000, guid: 1bb38b8067fb4104fb6132b7728f8285, type: 3}
+  - {fileID: 8300000, guid: 4e9c41f9707d0dd4ab1f65748670d74a, type: 3}
+  _flashlightClick: {fileID: 8300000, guid: 54f34ad4fba54ea489acdac50516b8fb, type: 3}
+  _bandageRustle: {fileID: 8300000, guid: ed18da3df612e0744bc654b42a278105, type: 3}
+  _breathingVolume: 0.34
+  _painGruntVolume: 0.42
+  _flashlightClickVolume: 0.18
+  _bandageRustleVolume: 0.3
   _windLoop: {fileID: 8300000, guid: 30a3bf72d89e4bf4199c713d69cc8dd2, type: 3}
   _windCorridorVolume: 0.22
   _windChamberVolume: 0.5
@@ -114,7 +173,7 @@ MonoBehaviour:
   _heartbeatVolume: 0.42
   _duskBell: {fileID: 8300000, guid: 9b83b1cbc1d282e4d8cc41786bd325a9, type: 3}
   _duskBellVolume: 0.46
-  _gateSlam: {fileID: 8300000, guid: 5c9313de53f8f2641b697d654f2ed76a, type: 3}
+  _gateSlam: {fileID: 8300000, guid: 214caf82d3390f74997e0f1c10d00ac3, type: 3}
   _shiftScrape: {fileID: 8300000, guid: 4c6c4f52b66cdb4458555686043be891, type: 3}
   _gateSlamVolume: 0.68
   _shiftScrapeVolume: 0.54

@@ -7,12 +7,21 @@ namespace LabyrinthOfEndless.Audio
     [DisallowMultipleComponent]
     public sealed class ChaseMusic : MonoBehaviour
     {
+        private const float DuckGainAtFullIntensity = 0.630957f;
+
         private CrossfadeLoop _foundation;
         private CrossfadeLoop _accent;
         private AudioConfig _config;
         private float _intensity;
 
+        public static float CurrentIntensity { get; private set; }
+
         public float Intensity => _intensity;
+
+        public static float AmbienceGain(float intensity)
+        {
+            return Mathf.Lerp(1f, DuckGainAtFullIntensity, Mathf.Clamp01(intensity));
+        }
 
         public static ChaseMusic Create(AudioConfig config)
         {
@@ -47,6 +56,7 @@ namespace LabyrinthOfEndless.Audio
         private void Initialize(AudioConfig config)
         {
             _config = config;
+            CurrentIntensity = 0f;
 
             if (config.ChaseDrumLoop != null)
             {
@@ -92,6 +102,7 @@ namespace LabyrinthOfEndless.Audio
 
             float rate = target > _intensity ? _config.ChaseMusicRiseRate : _config.ChaseMusicFallRate;
             _intensity = Mathf.MoveTowards(_intensity, target, rate * Time.deltaTime);
+            CurrentIntensity = _intensity;
 
             if (_foundation != null)
             {
@@ -104,5 +115,13 @@ namespace LabyrinthOfEndless.Audio
                 _accent.Volume = accentIntensity * _config.ChaseDrumAccentVolume;
             }
         }
+
+        private void OnDestroy()
+        {
+            CurrentIntensity = 0f;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => CurrentIntensity = 0f;
     }
 }

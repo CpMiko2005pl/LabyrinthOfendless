@@ -67,9 +67,16 @@ namespace LabyrinthOfEndless.Audio
             first.Play();
         }
 
+        public void SetReach(float distance)
+        {
+            foreach (AudioSource source in _sources)
+                if (source != null && !Mathf.Approximately(source.maxDistance, distance))
+                    source.maxDistance = distance;
+        }
+
         private void Update()
         {
-            if (_clip == null)
+            if (_clip == null || AudioListener.pause)
             {
                 return;
             }

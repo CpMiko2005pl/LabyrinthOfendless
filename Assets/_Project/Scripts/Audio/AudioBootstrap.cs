@@ -16,10 +16,12 @@ namespace LabyrinthOfEndless.Audio
         private static AudioConfig s_bankConfig;
         private static Ambience s_ambience;
         private static ChaseMusic s_chaseMusic;
+        private static CultistAudio s_cultistAudio;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
         {
+            MenuAudio.Initialize(LoadConfig());
             WorldEvents.Unsubscribe(OnWorldReady);
             WorldEvents.Subscribe(OnWorldReady);
             WorldEvents.Unloaded -= OnWorldUnloaded;
@@ -90,8 +92,14 @@ namespace LabyrinthOfEndless.Audio
                 Object.Destroy(s_chaseMusic.gameObject);
             }
 
+            if (s_cultistAudio != null)
+            {
+                Object.Destroy(s_cultistAudio.gameObject);
+            }
+
             s_ambience = Ambience.Create(LoadConfig(), world);
             s_chaseMusic = ChaseMusic.Create(LoadConfig());
+            s_cultistAudio = CultistAudio.Create(LoadConfig());
         }
 
         private static void OnWorldUnloaded()
@@ -107,6 +115,12 @@ namespace LabyrinthOfEndless.Audio
                 Object.Destroy(s_chaseMusic.gameObject);
                 s_chaseMusic = null;
             }
+
+            if (s_cultistAudio != null)
+            {
+                Object.Destroy(s_cultistAudio.gameObject);
+                s_cultistAudio = null;
+            }
         }
 
         private static void OnPlayerSpawned(PlayerCharacter player)
@@ -114,6 +128,7 @@ namespace LabyrinthOfEndless.Audio
             AudioConfig config = LoadConfig();
             player.gameObject.AddComponent<PlayerFootsteps>().Initialize(player, config, Bank(config));
             player.gameObject.AddComponent<CombatAudio>().Initialize(config);
+            player.gameObject.AddComponent<InteractionAudio>().Initialize(player, config);
         }
 
         private static void OnEnemySpawned(EnemyCharacter enemy)
@@ -131,6 +146,7 @@ namespace LabyrinthOfEndless.Audio
             s_bankConfig = null;
             s_ambience = null;
             s_chaseMusic = null;
+            s_cultistAudio = null;
         }
     }
 }

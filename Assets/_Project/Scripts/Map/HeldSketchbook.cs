@@ -1,3 +1,4 @@
+using System;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.Weapons;
 using UnityEngine;
@@ -8,6 +9,10 @@ namespace LabyrinthOfEndless.Map
     [DefaultExecutionOrder(-100)]
     public sealed class HeldSketchbook : MonoBehaviour
     {
+        public static event Action Opened;
+        public static event Action Closed;
+        public static event Action PageChanged;
+
         private PlayerCharacter _player;
         private Sketchbook _book;
         private SketchDrawing _drawing;
@@ -19,6 +24,14 @@ namespace LabyrinthOfEndless.Map
         private int _index;
         private SketchPage _shown;
         public bool IsOpen => _drawing != null && _drawing.gameObject.activeSelf;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAudioEvents()
+        {
+            Opened = null;
+            Closed = null;
+            PageChanged = null;
+        }
 
         private void Awake()
         {
@@ -41,9 +54,11 @@ namespace LabyrinthOfEndless.Map
                 else Open();
             }
             if (!IsOpen || _book.Pages.Count == 0) return;
+            int previousIndex = _index;
             if (keys != null && keys.leftArrowKey.wasPressedThisFrame) _index--;
             if (keys != null && keys.rightArrowKey.wasPressedThisFrame) _index++;
             _index = Mathf.Clamp(_index, 0, _book.Pages.Count - 1);
+            if (_index != previousIndex) PageChanged?.Invoke();
             if (_book.Pages[_index] != _shown || _revision != _book.Revision) Refresh();
         }
 
@@ -57,6 +72,7 @@ namespace LabyrinthOfEndless.Map
                 _drawing = sheet.AddComponent<SketchDrawing>();
             }
             _drawing.gameObject.SetActive(true);
+            Opened?.Invoke();
             _index = _book.Pages.Count - 1;
             Refresh();
             _weapon = PistolController.Instance;
@@ -100,6 +116,7 @@ namespace LabyrinthOfEndless.Map
                 if (_showPistol && _weapon.ViewModel != null) _weapon.ViewModel.gameObject.SetActive(true);
             }
             _weapon = null;
+            Closed?.Invoke();
         }
 
         private void OnDisable() => Close();

@@ -54,6 +54,43 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Min(0f)] private float _slideReleaseLength;
         [SerializeField, Range(0f, 1f)] private float _slideVolume = 0.6f;
 
+        [Header("Item sounds")]
+        [SerializeField] private AudioClip[] _stoneThrowWhooshes = new AudioClip[0];
+        [SerializeField] private AudioClip[] _thrownStoneImpacts = new AudioClip[0];
+        [SerializeField] private AudioClip[] _stoneGravelImpacts = new AudioClip[0];
+        [SerializeField] private AudioClip[] _stoneWaterImpacts = new AudioClip[0];
+        [SerializeField] private AudioClip[] _sketchbookPageFlips = new AudioClip[0];
+        [SerializeField] private AudioClip[] _sketchbookPencilWrites = new AudioClip[0];
+        [SerializeField] private AudioClip _traderWallKnock;
+        [SerializeField] private AudioClip _traderCoinClink;
+        [SerializeField] private AudioClip _traderShutterSlide;
+        [SerializeField] private AudioClip _bloodDrip;
+        [SerializeField] private AudioClip _cultistChantLoop;
+        [SerializeField, Range(0f, 1f)] private float _cultistChantVolume = 0.12f;
+        [SerializeField, Min(1f)] private float _cultistChantDistance = 36f;
+        [SerializeField, Range(0f, 1f)] private float _stoneThrowVolume = 0.25f;
+        [SerializeField, Range(0f, 1f)] private float _thrownStoneImpactVolume = 0.4f;
+        [SerializeField, Min(1f)] private float _thrownStoneImpactDistance = 35f;
+        [SerializeField, Range(0f, 1f)] private float _sketchbookPageVolume = 0.28f;
+        [SerializeField, Range(0f, 1f)] private float _sketchbookPencilVolume = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float _traderWallKnockVolume = 0.34f;
+        [SerializeField, Range(0f, 1f)] private float _traderCoinClinkVolume = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float _traderShutterVolume = 0.4f;
+        [SerializeField, Min(1f)] private float _traderSoundDistance = 20f;
+        [SerializeField, Range(0f, 1f)] private float _bloodDripVolume = 0.12f;
+        [SerializeField, Min(0.5f)] private float _bloodDripInterval = 4f;
+        [SerializeField, Min(1f)] private float _bloodDripDistance = 5f;
+
+        [Header("Player")]
+        [SerializeField] private AudioClip[] _breathingClips = new AudioClip[0];
+        [SerializeField] private AudioClip[] _painGrunts = new AudioClip[0];
+        [SerializeField] private AudioClip _flashlightClick;
+        [SerializeField] private AudioClip _bandageRustle;
+        [SerializeField, Range(0f, 1f)] private float _breathingVolume = 0.34f;
+        [SerializeField, Range(0f, 1f)] private float _painGruntVolume = 0.42f;
+        [SerializeField, Range(0f, 1f)] private float _flashlightClickVolume = 0.18f;
+        [SerializeField, Range(0f, 1f)] private float _bandageRustleVolume = 0.3f;
+
         [Header("Wind")]
         [SerializeField] private AudioClip _windLoop;
         [SerializeField, Range(0f, 1f)] private float _windCorridorVolume = 0.22f;
@@ -194,6 +231,57 @@ namespace LabyrinthOfEndless.Audio
         public float SlideReleaseStart => _slideReleaseStart;
         public float SlideReleaseLength => _slideReleaseLength;
         public float SlideVolume => _slideVolume;
+
+        public AudioClip[] StoneThrowWhooshes => _stoneThrowWhooshes;
+
+        public AudioClip[] ThrownStoneImpacts(GroundSurface surface)
+        {
+            switch (surface)
+            {
+                case GroundSurface.Gravel:
+                    return _stoneGravelImpacts;
+                case GroundSurface.Leaves:
+                    return _leafSteps;
+                case GroundSurface.Water:
+                    return _stoneWaterImpacts;
+                case GroundSurface.Grass:
+                    return _grassSteps;
+                case GroundSurface.Mud:
+                    return _mudSteps;
+                default:
+                    return _thrownStoneImpacts;
+            }
+        }
+
+        public AudioClip[] SketchbookPageFlips => _sketchbookPageFlips;
+        public AudioClip[] SketchbookPencilWrites => _sketchbookPencilWrites;
+        public AudioClip TraderWallKnock => _traderWallKnock;
+        public AudioClip TraderCoinClink => _traderCoinClink;
+        public AudioClip TraderShutterSlide => _traderShutterSlide;
+        public AudioClip BloodDrip => _bloodDrip;
+        public AudioClip CultistChantLoop => _cultistChantLoop;
+        public float CultistChantVolume => _cultistChantVolume;
+        public float CultistChantDistance => _cultistChantDistance;
+        public float StoneThrowVolume => _stoneThrowVolume;
+        public float ThrownStoneImpactVolume => _thrownStoneImpactVolume;
+        public float ThrownStoneImpactDistance => _thrownStoneImpactDistance;
+        public float SketchbookPageVolume => _sketchbookPageVolume;
+        public float SketchbookPencilVolume => _sketchbookPencilVolume;
+        public float TraderWallKnockVolume => _traderWallKnockVolume;
+        public float TraderCoinClinkVolume => _traderCoinClinkVolume;
+        public float TraderShutterVolume => _traderShutterVolume;
+        public float TraderSoundDistance => _traderSoundDistance;
+        public float BloodDripVolume => _bloodDripVolume;
+        public float BloodDripInterval => _bloodDripInterval;
+        public float BloodDripDistance => _bloodDripDistance;
+        public AudioClip[] BreathingClips => _breathingClips;
+        public AudioClip[] PainGrunts => _painGrunts;
+        public AudioClip FlashlightClick => _flashlightClick;
+        public AudioClip BandageRustle => _bandageRustle;
+        public float BreathingVolume => _breathingVolume;
+        public float PainGruntVolume => _painGruntVolume;
+        public float FlashlightClickVolume => _flashlightClickVolume;
+        public float BandageRustleVolume => _bandageRustleVolume;
 
         public AudioClip WindLoop => _windLoop;
         public float WindCorridorVolume => _windCorridorVolume;
@@ -336,6 +424,37 @@ namespace LabyrinthOfEndless.Audio
         {
             _hunterWhistle = whistle;
             _hunterHorn = horn;
+        }
+
+        public void SetInteractionAudioContent(
+            AudioClip[] stoneThrowWhooshes, AudioClip[] thrownStoneImpacts, AudioClip[] stoneGravelImpacts,
+            AudioClip[] stoneWaterImpacts, AudioClip[] sketchbookPageFlips, AudioClip[] sketchbookPencilWrites,
+            AudioClip traderWallKnock, AudioClip traderCoinClink, AudioClip traderShutterSlide, AudioClip bloodDrip)
+        {
+            _stoneThrowWhooshes = stoneThrowWhooshes;
+            _thrownStoneImpacts = thrownStoneImpacts;
+            _stoneGravelImpacts = stoneGravelImpacts;
+            _stoneWaterImpacts = stoneWaterImpacts;
+            _sketchbookPageFlips = sketchbookPageFlips;
+            _sketchbookPencilWrites = sketchbookPencilWrites;
+            _traderWallKnock = traderWallKnock;
+            _traderCoinClink = traderCoinClink;
+            _traderShutterSlide = traderShutterSlide;
+            _bloodDrip = bloodDrip;
+        }
+
+        public void SetPlayerAudioContent(
+            AudioClip[] breathing, AudioClip[] painGrunts, AudioClip flashlightClick, AudioClip bandageRustle)
+        {
+            _breathingClips = breathing;
+            _painGrunts = painGrunts;
+            _flashlightClick = flashlightClick;
+            _bandageRustle = bandageRustle;
+        }
+
+        public void SetCultistAudioContent(AudioClip chantLoop)
+        {
+            _cultistChantLoop = chantLoop;
         }
 #endif
     }

@@ -94,6 +94,7 @@ namespace LabyrinthOfEndless.Audio
 
             _nextWildlifeTime = Time.time + NextWildlifeDelay();
             Noise.Emitted += OnNoise;
+            Ravens.FlockTookOff += OnFlockTookOff;
             WorldEvents.OriginShifted += OnOriginShifted;
         }
 
@@ -122,6 +123,9 @@ namespace LabyrinthOfEndless.Audio
             _wind.Volume = Mathf.Lerp(_config.WindCorridorVolume, _config.WindChamberVolume, Openness)
                 * Mathf.Lerp(1f, 0.58f, darkness) * Mathf.Lerp(1f, wildlife, 0.6f);
             _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness) * wildlife;
+            float duck = ChaseMusic.AmbienceGain(ChaseMusic.CurrentIntensity);
+            _wind.Volume *= duck;
+            _nightInsects.Volume *= duck;
 
             _wind.Volume *= AnomalyPresence.AmbienceGain;
             _nightInsects.Volume *= AnomalyPresence.AmbienceGain;
@@ -167,6 +171,18 @@ namespace LabyrinthOfEndless.Audio
             }
 
             BeginFlock(noise.Position);
+        }
+
+        private void OnFlockTookOff(Vector3 perch, bool abovePlayer)
+        {
+            if (_config.CrowFlock == null || Time.time < _flockReadyTime)
+            {
+                return;
+            }
+
+            _flockReadyTime = Time.time + _config.FlockCooldown;
+            PlayFromAbove(_config.CrowFlock, perch, FlockDistance,
+                _config.FlockVolume * (abovePlayer ? 1f : 0.72f));
         }
 
         private void BeginFlock(Vector3 position)
@@ -280,6 +296,7 @@ namespace LabyrinthOfEndless.Audio
         private void OnDestroy()
         {
             Noise.Emitted -= OnNoise;
+            Ravens.FlockTookOff -= OnFlockTookOff;
             WorldEvents.OriginShifted -= OnOriginShifted;
         }
     }

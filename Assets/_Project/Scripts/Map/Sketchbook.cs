@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
@@ -9,6 +10,8 @@ namespace LabyrinthOfEndless.Map
 {
     public sealed class Sketchbook : MonoBehaviour
     {
+        public static event Action SegmentAdded;
+
         public const int PageLimit = 8;
         public List<SketchPage> Pages { get; } = new(PageLimit);
         public int Revision { get; private set; }
@@ -17,6 +20,9 @@ namespace LabyrinthOfEndless.Map
         private Vector3 _sample;
         private bool _sampled;
         private bool _placing;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAudioEvents() => SegmentAdded = null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -83,7 +89,9 @@ namespace LabyrinthOfEndless.Map
             if (!region.ContainsNode(node.x, node.y)) return;
             _sample = position;
             if (_sampled && node == _previous) return;
+            int linkCount = _page.links.Count;
             _page.Visit(region, node, _sampled ? _previous : node, WorldWater.IsInWater(position));
+            if (_page.links.Count > linkCount) SegmentAdded?.Invoke();
             _previous = node;
             _sampled = true;
             Revision++;

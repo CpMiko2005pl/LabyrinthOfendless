@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Runtime;
@@ -15,6 +16,9 @@ namespace LabyrinthOfEndless.Items
     /// </summary>
     public sealed class PlayerThrowing : MonoBehaviour
     {
+        /// <summary>Raised when the player releases a thrown stone.</summary>
+        public static event Action StoneThrown;
+
         /// <summary>Thrown stones kept in the world at once; the oldest is taken back first.</summary>
         public const int StonePool = 8;
 
@@ -33,6 +37,9 @@ namespace LabyrinthOfEndless.Items
 
         /// <summary>Flares burning right now.</summary>
         public int BurningFlares => _burning.Count;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAudioEvents() => StoneThrown = null;
 
         /// <summary>Builds the throwing for <paramref name="player"/>.</summary>
         public static PlayerThrowing Create(PlayerCharacter player)
@@ -73,6 +80,7 @@ namespace LabyrinthOfEndless.Items
             Vector3 start = HandPosition(eye);
             Vector3 velocity = ThrowModel.LaunchVelocity(eye.forward, ThrowModel.StoneSpeed, _player.Motor != null ? _player.Motor.Velocity : Vector3.zero);
             stone.Launch(start, velocity, _playerCollider);
+            StoneThrown?.Invoke();
             return true;
         }
 

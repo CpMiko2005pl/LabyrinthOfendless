@@ -114,11 +114,15 @@ namespace LabyrinthOfEndless.UI
             _dailyBest = RunMenu.Label(_view.Panel, "", -16, 26, TextAnchor.MiddleRight);
             _dailyBest.color = new Color(0.91f, 0.76f, 0.49f);
             RefreshDaily();
-            Option("Tryb spaceru", -96, () => Begin(() =>
+            Option("Tryb spaceru", -96, () =>
             {
-                RunMode.StartWalk();
-                MazeWorld.SeedOverride = Guid.NewGuid().GetHashCode();
-            }));
+                UiSounds.Play(UiSound.NewAttempt);
+                Begin(() =>
+                {
+                    RunMode.StartWalk();
+                    MazeWorld.SeedOverride = Guid.NewGuid().GetHashCode();
+                });
+            });
             Option("Ustawienia", -176, () =>
             {
                 _view.Close();
@@ -131,14 +135,18 @@ namespace LabyrinthOfEndless.UI
 
         private void Daily()
         {
-            void StartDaily() => Begin(() =>
+            void StartDaily()
             {
-                int seed = DailyMaze.Seed(DateTimeOffset.UtcNow);
-                RunMode.StartDaily(seed);
-                MazeWorld.SeedOverride = seed;
-                // A second try on the same day must not resume the first one's note pages.
-                Notes.NoteJournal.ForgetRun(seed);
-            });
+                UiSounds.Play(UiSound.NewAttempt);
+                Begin(() =>
+                {
+                    int seed = DailyMaze.Seed(DateTimeOffset.UtcNow);
+                    RunMode.StartDaily(seed);
+                    MazeWorld.SeedOverride = seed;
+                    // A second try on the same day must not resume the first one's note pages.
+                    Notes.NoteJournal.ForgetRun(seed);
+                });
+            }
 
             // Survival uses the same checkpoint slot as a regular new game.
             if (HasSave?.Invoke() != true && SaveDamaged?.Invoke() != true)
@@ -177,6 +185,7 @@ namespace LabyrinthOfEndless.UI
             colors.disabledColor = new Color(0.7f, 0.68f, 0.62f, 0.55f);
             button.colors = colors;
             button.onClick.AddListener(action);
+            RunMenu.BindButtonAudio(button);
             return button;
         }
 
@@ -228,6 +237,7 @@ namespace LabyrinthOfEndless.UI
                     hint.text = "Zakres od −2147483648 do 2147483647";
                     return;
                 }
+                UiSounds.Play(UiSound.NewAttempt);
                 Begin(() =>
                 {
                     MazeWorld.SeedOverride = seed;

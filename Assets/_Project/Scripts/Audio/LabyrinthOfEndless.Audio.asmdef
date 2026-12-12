@@ -4,10 +4,15 @@
     "references": [
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Items",
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Weapons",
         "LabyrinthOfEndless.Enemies",
-        "LabyrinthOfEndless.Maze"
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Map",
+        "LabyrinthOfEndless.Trade",
+        "LabyrinthOfEndless.Notes",
+        "LabyrinthOfEndless.Cultists"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

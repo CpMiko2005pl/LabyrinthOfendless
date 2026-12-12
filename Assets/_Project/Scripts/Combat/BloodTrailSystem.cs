@@ -25,6 +25,9 @@ namespace LabyrinthOfEndless.Combat
 
         private static BloodTrailSystem s_instance;
 
+        /// <summary>Raised when a wound opens, worsens, or closes: active state and severity.</summary>
+        public static event System.Action<bool, float> WoundChanged;
+
         private readonly BloodTrail _trail = new BloodTrail();
         private BloodBleeding _bleeding;
         private BloodTrailView _view;
@@ -41,7 +44,11 @@ namespace LabyrinthOfEndless.Combat
         public static BloodWound Wound => s_instance != null ? s_instance._bleeding.Wound : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => s_instance = null;
+        private static void ResetStatics()
+        {
+            s_instance = null;
+            WoundChanged = null;
+        }
 
         /// <summary>Starts bleeding for <paramref name="health"/>, laying drops at <paramref name="body"/>'s feet.</summary>
         public static BloodTrailSystem Attach(Health health, Transform body)
@@ -90,7 +97,12 @@ namespace LabyrinthOfEndless.Combat
 
         private void OnDamaged(DamageInfo damage)
         {
+            float previousSeverity = _bleeding.Wound.Severity;
             _bleeding.Wound.Hurt(damage.Amount, damage.Kind);
+            if (!Mathf.Approximately(previousSeverity, _bleeding.Wound.Severity))
+            {
+                WoundChanged?.Invoke(_bleeding.Wound.IsBleeding, _bleeding.Wound.Severity);
+            }
         }
 
         private void OnHealthChanged(Health health)
@@ -98,7 +110,12 @@ namespace LabyrinthOfEndless.Combat
             // Health comes back only from a bandage or rest; either way the wound is dressed.
             if (health.Current > _lastHealth)
             {
+                bool wasBleeding = _bleeding.Wound.IsBleeding;
                 _bleeding.Dress();
+                if (wasBleeding)
+                {
+                    WoundChanged?.Invoke(false, 0f);
+                }
             }
 
             _lastHealth = health.Current;
@@ -129,9 +146,14 @@ namespace LabyrinthOfEndless.Combat
                 moved = 0f;
             }
 
+            bool wasBleeding = _bleeding.Wound.IsBleeding;
             if (_bleeding.Tick(deltaTime, moved, WorldWater.DepthAt(feet)))
             {
                 LayDrop(feet);
+            }
+            if (wasBleeding && !_bleeding.Wound.IsBleeding)
+            {
+                WoundChanged?.Invoke(false, 0f);
             }
         }
 

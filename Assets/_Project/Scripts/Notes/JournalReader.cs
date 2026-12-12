@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using LabyrinthOfEndless.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +21,10 @@ namespace LabyrinthOfEndless.Notes
         private const float ThumbWidth = 300f;
         private static JournalReader s_open;
         private static int s_closedFrame = -1;
+
+        public static event Action Opened;
+        public static event Action Closed;
+        public static event Action PageTurned;
 
         private readonly List<FieldNote> _pages = new();
         private readonly List<GameObject> _spreadItems = new();
@@ -75,6 +80,7 @@ namespace LabyrinthOfEndless.Notes
                 typeof(GraphicRaycaster), typeof(CanvasGroup));
             s_open = host.AddComponent<JournalReader>();
             s_open.Build(single, fromWorld);
+            Opened?.Invoke();
         }
 
         private void Build(FieldNote single, bool fromWorld)
@@ -177,7 +183,9 @@ namespace LabyrinthOfEndless.Notes
 
         private void ShowSpread(int spread)
         {
+            bool changed = _spread != Mathf.Clamp(spread, 0, SpreadCount - 1);
             _spread = Mathf.Clamp(spread, 0, SpreadCount - 1);
+            if (changed) PageTurned?.Invoke();
             foreach (var item in _spreadItems) Destroy(item);
             _spreadItems.Clear();
             _empty.gameObject.SetActive(_pages.Count == 0);
@@ -261,6 +269,7 @@ namespace LabyrinthOfEndless.Notes
         private void Read(int index)
         {
             if (index < 0 || index >= _pages.Count) return;
+            if (_reading >= 0 && _reading != index) PageTurned?.Invoke();
             _reading = index;
             var note = _pages[index];
             if (_archiveLayer != null) _archiveLayer.gameObject.SetActive(false);
@@ -358,6 +367,7 @@ namespace LabyrinthOfEndless.Notes
         {
             if (_closeFrame >= 0) return;
             _closeFrame = Time.frameCount;
+            Closed?.Invoke();
             _fade.alpha = 0f;
             _fade.blocksRaycasts = false;
         }

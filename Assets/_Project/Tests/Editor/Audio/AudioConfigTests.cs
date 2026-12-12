@@ -1,7 +1,9 @@
 using LabyrinthOfEndless.Audio;
 using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
+using LabyrinthOfEndless.Traps;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -187,6 +189,117 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             Assert.That(config.SlideRackClip, Is.Not.Null);
             Assert.That(config.SlideReleaseLength, Is.GreaterThan(0.1f));
             Assert.That(config.SlideReleaseStart + config.SlideReleaseLength, Is.LessThanOrEqualTo(config.SlideRackClip.length));
+        }
+
+        [Test]
+        public void BuiltAsset_HasInteractionAndCultistSounds()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<AudioConfig>(ConfigPath);
+            Assume.That(config, Is.Not.Null, "Run Tools/Labyrinth/Audio/Build Audio Assets first.");
+
+            Assert.That(config.StoneThrowWhooshes, Has.Length.EqualTo(1));
+            Assert.That(config.ThrownStoneImpacts(GroundSurface.Stone), Has.Length.EqualTo(6));
+            Assert.That(config.ThrownStoneImpacts(GroundSurface.Gravel), Has.Length.EqualTo(1));
+            Assert.That(config.ThrownStoneImpacts(GroundSurface.Leaves), Is.SameAs(config.Steps(GroundSurface.Leaves)));
+            Assert.That(config.ThrownStoneImpacts(GroundSurface.Water), Has.Length.EqualTo(2));
+            Assert.That(config.SketchbookPageFlips, Has.Length.EqualTo(10));
+            Assert.That(config.SketchbookPencilWrites, Has.Length.EqualTo(1));
+            Assert.That(config.TraderWallKnock, Is.Not.Null);
+            Assert.That(config.TraderCoinClink, Is.Not.Null);
+            Assert.That(config.TraderShutterSlide, Is.Not.Null);
+            Assert.That(config.BloodDrip, Is.Not.Null);
+            Assert.That(config.CultistChantLoop, Is.Not.Null);
+            Assert.That(config.CultistChantLoop.channels, Is.EqualTo(1));
+            Assert.That(config.CultistChantLoop.loadType, Is.EqualTo(AudioClipLoadType.Streaming));
+            Assert.That(config.BreathingClips, Has.Length.EqualTo(3));
+            Assert.That(config.PainGrunts, Has.Length.EqualTo(2));
+            CollectionAssert.DoesNotContain(config.BreathingClips, null);
+            CollectionAssert.DoesNotContain(config.PainGrunts, null);
+            Assert.That(config.FlashlightClick, Is.Not.Null);
+            Assert.That(config.BandageRustle, Is.Not.Null);
+
+            AssertReady(config.StoneThrowWhooshes);
+            AssertReady(config.ThrownStoneImpacts(GroundSurface.Stone));
+            AssertReady(config.ThrownStoneImpacts(GroundSurface.Gravel));
+            AssertReady(config.ThrownStoneImpacts(GroundSurface.Water));
+            AssertReady(config.SketchbookPageFlips);
+            AssertReady(config.SketchbookPencilWrites);
+            AssertReady(config.TraderWallKnock);
+            AssertReady(config.TraderCoinClink);
+            AssertReady(config.TraderShutterSlide);
+            AssertReady(config.BloodDrip);
+        }
+
+        [Test]
+        public void ChaseMusic_DucksBackgroundByFourDecibelsAtFullIntensity()
+        {
+            Assert.That(ChaseMusic.AmbienceGain(0f), Is.EqualTo(1f).Within(0.001f));
+            Assert.That(ChaseMusic.AmbienceGain(1f), Is.EqualTo(0.630957f).Within(0.001f));
+            Assert.That(ChaseMusic.AmbienceGain(0.5f), Is.InRange(0.630957f, 1f));
+        }
+
+        [TestCase("Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg")]
+        [TestCase("Assets/_Project/Audio/Creatures/crow_flock_02.ogg")]
+        [TestCase("Assets/_Project/Audio/Cultists/cultist_ritual_chant_loop_01.ogg")]
+        [TestCase("Assets/_Project/Resources/Hideouts/door_open.ogg")]
+        public void SpatialAudioImports_AreMono(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            Assume.That(importer, Is.Not.Null, path + " must be imported as audio.");
+            Assert.That(importer.forceToMono, Is.True, path);
+        }
+
+        [Test]
+        public void TrapBellVariants_AreThreeDistinctClipsAndNotTheDuskBell()
+        {
+            var look = AssetDatabase.LoadAssetAtPath<TrapLook>("Assets/_Project/Resources/Traps/TrapLook.asset");
+            var config = AssetDatabase.LoadAssetAtPath<AudioConfig>(ConfigPath);
+            Assume.That(look, Is.Not.Null);
+            Assume.That(config, Is.Not.Null, "Run Tools/Labyrinth/Audio/Build Audio Assets first.");
+
+            Assert.That(look.Ring, Has.Length.EqualTo(3));
+            Assert.That(config.DuskBell, Is.Not.Null);
+            CollectionAssert.AllItemsAreUnique(look.Ring);
+            CollectionAssert.DoesNotContain(look.Ring, config.DuskBell);
+            foreach (AudioClip clip in look.Ring)
+            {
+                Assert.That(clip, Is.Not.Null);
+                Assert.That(clip.channels, Is.EqualTo(1), clip.name);
+                Assert.That(clip.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad), clip.name);
+            }
+        }
+
+        [Test]
+        public void BuiltItemResources_HaveFlareIgnitionBurnAndChalkSounds()
+        {
+            var resources = AssetDatabase.LoadAssetAtPath<ItemResources>("Assets/_Project/Resources/Items/ItemResources.asset");
+            Assume.That(resources, Is.Not.Null, "Run Tools/Labyrinth/Items/Build Item Assets first.");
+
+            AssertReady(resources.FlareIgnite, AudioClipLoadType.DecompressOnLoad);
+            AssertReady(resources.FlareBurn, AudioClipLoadType.CompressedInMemory);
+            Assert.That(resources.ChalkStrokes, Has.Length.EqualTo(2));
+            AssertReady(resources.ChalkStrokes);
+        }
+
+        private static void AssertReady(AudioClip[] clips)
+        {
+            foreach (AudioClip clip in clips)
+            {
+                AssertReady(clip);
+            }
+        }
+
+        private static void AssertReady(AudioClip clip)
+        {
+            AssertReady(clip, AudioClipLoadType.DecompressOnLoad);
+        }
+
+        private static void AssertReady(AudioClip clip, AudioClipLoadType loadType)
+        {
+            Assert.That(clip, Is.Not.Null);
+            Assert.That(clip.frequency, Is.EqualTo(44100), clip.name);
+            Assert.That(clip.channels, Is.EqualTo(1), clip.name);
+            Assert.That(clip.loadType, Is.EqualTo(loadType), clip.name);
         }
     }
 }

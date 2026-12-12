@@ -91,29 +91,30 @@ namespace LabyrinthOfEndless.Audio
         {
             float wildlife = Dread.WildlifeVolume(Dread.Value);
             float roomGain = AnomalyPresence.AmbienceGain;
+            float chaseDuck = ChaseMusic.AmbienceGain(ChaseMusic.CurrentIntensity);
             if (_marshWildlife != null)
             {
-                _marshWildlife.Volume = _weights.y * roomGain * _config.MarshWildlifeVolume * wildlife;
+                _marshWildlife.Volume = _weights.y * roomGain * _config.MarshWildlifeVolume * wildlife * chaseDuck;
             }
 
             if (_marshWater != null)
             {
-                _marshWater.Volume = _weights.y * roomGain * _config.MarshWaterVolume;
+                _marshWater.Volume = _weights.y * roomGain * _config.MarshWaterVolume * chaseDuck;
             }
 
             if (_deadForestWind != null)
             {
-                _deadForestWind.Volume = _weights.z * roomGain * _config.DeadForestWindVolume;
+                _deadForestWind.Volume = _weights.z * roomGain * _config.DeadForestWindVolume * chaseDuck;
             }
 
             if (_deadForestBranches != null)
             {
-                _deadForestBranches.Volume = _weights.z * roomGain * _config.DeadForestBranchesVolume;
+                _deadForestBranches.Volume = _weights.z * roomGain * _config.DeadForestBranchesVolume * chaseDuck;
             }
 
             if (_deadForestLeaves != null)
             {
-                _deadForestLeaves.Volume = _weights.z * roomGain * _config.DeadForestLeavesVolume;
+                _deadForestLeaves.Volume = _weights.z * roomGain * _config.DeadForestLeavesVolume * chaseDuck;
             }
         }
 

@@ -23,7 +23,14 @@ namespace LabyrinthOfEndless.Audio
 
         public static float HeartbeatGain(float dread)
         {
-            return Mathf.InverseLerp(HeartbeatThreshold, 1f, Mathf.Clamp01(dread));
+            return HeartbeatGain(dread, 0f);
+        }
+
+        public static float HeartbeatGain(float dread, float chaseIntensity)
+        {
+            return Mathf.Max(
+                Mathf.InverseLerp(HeartbeatThreshold, 1f, Mathf.Clamp01(dread)),
+                Mathf.Clamp01(chaseIntensity));
         }
 
         public void Initialize(AudioConfig config, int seed)
@@ -59,7 +66,7 @@ namespace LabyrinthOfEndless.Audio
 
             if (_heartbeat != null)
             {
-                _heartbeat.Volume = HeartbeatGain(dread) * _config.HeartbeatVolume;
+                _heartbeat.Volume = HeartbeatGain(dread, ChaseMusic.CurrentIntensity) * _config.HeartbeatVolume;
             }
         }
     }

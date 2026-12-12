@@ -34,6 +34,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             Assert.That(DreadAudio.HeartbeatGain(0.6f), Is.Zero);
             Assert.That(DreadAudio.HeartbeatGain(0.8f), Is.EqualTo(0.5f).Within(0.001f));
             Assert.That(DreadAudio.HeartbeatGain(1f), Is.EqualTo(1f));
+            Assert.That(DreadAudio.HeartbeatGain(0f, 0.7f), Is.EqualTo(0.7f).Within(0.001f));
         }
     }
 }

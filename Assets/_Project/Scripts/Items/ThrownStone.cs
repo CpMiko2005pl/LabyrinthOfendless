@@ -12,6 +12,9 @@ namespace LabyrinthOfEndless.Items
     [RequireComponent(typeof(Rigidbody))]
     public sealed class ThrownStone : MonoBehaviour
     {
+        /// <summary>Raised for every collision while the stone is flying: contact point, surface and impact speed.</summary>
+        public static event System.Action<Vector3, Collider, float> Impacted;
+
         private const float Radius = 0.045f;
         private const float RestSpeed = 0.12f;
         private const float RestSeconds = 0.6f;
@@ -29,6 +32,9 @@ namespace LabyrinthOfEndless.Items
         private float _lastSound;
         private bool _heard;
         private uint _roll;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAudioEvents() => Impacted = null;
 
         /// <summary>True from the throw until the stone lies still.</summary>
         public bool Flying { get; private set; }
@@ -96,9 +102,9 @@ namespace LabyrinthOfEndless.Items
             _body.isKinematic = false;
             _body.position = position;
             transform.position = position;
-            _body.rotation = Random.rotationUniform;
+            _body.rotation = UnityEngine.Random.rotationUniform;
             _body.linearVelocity = velocity;
-            _body.angularVelocity = Random.insideUnitSphere * 18f;
+            _body.angularVelocity = UnityEngine.Random.insideUnitSphere * 18f;
             if (thrower != null)
             {
                 Physics.IgnoreCollision(_collider, thrower, true);
@@ -168,11 +174,18 @@ namespace LabyrinthOfEndless.Items
             if (volume > 0.02f && Time.time - _lastSound > SoundGap)
             {
                 _lastSound = Time.time;
-                AudioClip clip = ItemResources.Pick(_resources.StoneImpacts, NextRoll());
-                if (clip != null)
+                if (Impacted != null)
                 {
-                    _audio.pitch = 0.92f + 0.16f * NextRoll();
-                    _audio.PlayOneShot(clip, volume);
+                    Impacted.Invoke(point, collision.collider, speed);
+                }
+                else
+                {
+                    AudioClip clip = ItemResources.Pick(_resources.StoneImpacts, NextRoll());
+                    if (clip != null)
+                    {
+                        _audio.pitch = 0.92f + 0.16f * NextRoll();
+                        _audio.PlayOneShot(clip, volume);
+                    }
                 }
             }
 

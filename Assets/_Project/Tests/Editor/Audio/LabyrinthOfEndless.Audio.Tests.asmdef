@@ -6,6 +6,8 @@
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Audio",
         "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Traps",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -18,10 +18,8 @@ namespace LabyrinthOfEndless.Audio.Editor
         private const string AudioFolder = "Assets/_Project/Audio";
         private const string WeaponsFolder = AudioFolder + "/Weapons/";
         private const string AmbienceFolder = AudioFolder + "/Ambience/";
-        private const string WeatherFolder = AudioFolder + "/Weather/";
-        private const string ItemsFolder = AudioFolder + "/Items/";
-        private const string TrapsFolder = AudioFolder + "/Traps/";
         private const string ResourcesFolder = "Assets/_Project/Resources/Audio";
+        private const string ResourcesAssetRoot = "Assets/_Project/Resources";
         private const string ConfigPath = ResourcesFolder + "/AudioConfig.asset";
         private const float LongSeconds = 10f;
         private const float SlideBurstSeconds = 0.08f;
@@ -81,8 +79,25 @@ namespace LabyrinthOfEndless.Audio.Editor
             config.SetHunterSignalContent(
                 Find("hunter_whistle_01", log),
                 Find("hunter_horn_01", log));
+            config.SetInteractionAudioContent(
+                Numbered("stone_throw_whoosh_", 1, 1, log),
+                Numbered("stone_impact_", 1, 6, log),
+                Numbered("stone_gravel_impact_", 1, 1, log),
+                Numbered("stone_water_impact_", 1, 2, log),
+                Numbered("sketchbook_page_flip_", 1, 10, log),
+                Numbered("sketchbook_pencil_write_", 1, 1, log),
+                Find("trader_wall_knock_01", log),
+                Find("trader_coin_clink_01", log),
+                Find("trader_shutter_slide_01", log),
+                Find("blood_drip_01", log));
+            config.SetPlayerAudioContent(
+                new[] { Find("breathing_heavy_01", log), Find("breathing_heavy_02", log), Find("breathing_tired_01", log) },
+                new[] { Find("grunt_pain_male_01", log), Find("grunt_pain_male_02", log) },
+                Find("trap_bell_tink_01", log),
+                Find("sketchbook_page_flip_03", log));
+            config.SetCultistAudioContent(Find("cultist_ritual_chant_loop_01", log));
             EditorUtility.SetDirty(config);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(config);
 
             Debug.Log("[Audio] Assets built.\n" + log);
             return log.ToString();
@@ -91,22 +106,25 @@ namespace LabyrinthOfEndless.Audio.Editor
         private static void ConfigureImports(StringBuilder log)
         {
             int changed = 0;
-            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { AudioFolder }))
+            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { AudioFolder, ResourcesAssetRoot }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (path.StartsWith(WeaponsFolder) || path.StartsWith(WeatherFolder)
-                    || path.StartsWith(ItemsFolder) || path.StartsWith(TrapsFolder))
+                // Item and trap builders own the load modes (notably the compressed flare loop).
+                if (path.StartsWith(WeaponsFolder) || path.StartsWith(AudioFolder + "/Items/")
+                    || path.StartsWith(AudioFolder + "/Traps/") || path.StartsWith(AudioFolder + "/Weather/"))
                 {
                     continue;
                 }
 
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
                 bool isLong = clip.length > LongSeconds;
-                bool inWorld = !path.StartsWith(AmbienceFolder);
+                bool isBackground = path.StartsWith(AmbienceFolder)
+                    || path.Contains("/Ambience/") || path.Contains("/Weather/");
+                bool inWorld = !isBackground;
                 AudioClipLoadType loadType = isLong ? AudioClipLoadType.Streaming
                     : inWorld ? AudioClipLoadType.DecompressOnLoad
                     : AudioClipLoadType.CompressedInMemory;
-                changed += Configure(path, loadType, inWorld && !isLong) ? 1 : 0;
+                changed += Configure(path, loadType, inWorld) ? 1 : 0;
             }
 
             log.AppendLine($"import settings changed on {changed} files");
