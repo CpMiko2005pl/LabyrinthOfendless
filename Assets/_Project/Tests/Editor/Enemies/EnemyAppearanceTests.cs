@@ -29,11 +29,19 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
                     {
                         var material = materials.First(m => m.name == name);
                         Assert.That(material, Is.SameAs(Resources.Load<Material>("People/" + name)));
+                        Assert.That(material.GetFloat("_Metallic"), Is.Zero);
+                        Assert.That(material.GetTexture("_MetallicGlossMap"), Is.Null);
+                        Assert.That(material.GetFloat("_Smoothness"), Is.LessThanOrEqualTo(.15f));
                         Assert.That(material.GetTexture("_BaseMap").width, Is.EqualTo(1024));
                     }
 
                     Transform head = first.GetBoneTransform(HumanBodyBones.Head);
                     Assert.That(head.Find("Cowl") != null, Is.EqualTo(hunter));
+                    if (!hunter && variant > 0)
+                    {
+                        string style = new[] { "", "Bindings", "Sack", "Wrap" }[variant];
+                        Assert.That(head.Find(style), Is.Not.Null);
+                    }
                     if (hunter)
                     {
                         int neighbour = Enumerable.Range(seed + 1, 100).First(s => new System.Random(s).Next(4) == variant);

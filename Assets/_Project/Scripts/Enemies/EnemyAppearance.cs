@@ -37,8 +37,8 @@ namespace LabyrinthOfEndless.Enemies
 
             var animator = model.GetComponent<Animator>();
             var block = new MaterialPropertyBlock();
-            bool hooded = config.Faction == EnemyFaction.Hunter && FitCowl(animator, block, wear);
-            ChooseHair(model.transform, body, random, hooded);
+            bool hideHair = FitHeadwear(animator, config.Faction, outfit, block, wear);
+            ChooseHair(model.transform, body, random, hideHair);
             Dress(model, config, body, random, outfit, wear, block);
 
             if (animator != null)
@@ -76,41 +76,60 @@ namespace LabyrinthOfEndless.Enemies
             return null;
         }
 
-        private static bool FitCowl(Animator animator, MaterialPropertyBlock block, float wear)
+        private static bool FitHeadwear(Animator animator, EnemyFaction faction, int outfit, MaterialPropertyBlock block, float wear)
         {
             if (animator == null || !animator.isHuman)
             {
                 return false;
             }
 
+            bool hunter = faction == EnemyFaction.Hunter;
+            if (!hunter && outfit == 0)
+            {
+                return false;
+            }
+
+            string style = hunter ? "Cowl" : outfit == 1 ? "Bindings" : outfit == 2 ? "Sack" : "Wrap";
+            Color woolTint = hunter ? outfit switch
+            {
+                0 => new Color(.42f, .52f, .49f),
+                1 => new Color(.92f, .71f, .55f),
+                2 => new Color(.34f, .39f, .53f),
+                _ => new Color(.72f, .72f, .66f)
+            } : outfit switch
+            {
+                1 => new Color(1.95f, 1.94f, 1.78f),
+                2 => new Color(1.34f, 1.47f, 1.64f),
+                _ => new Color(1.09f, 1.35f, 1.56f)
+            };
             Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
-            GameObject source = Resources.Load<GameObject>("People/Cowl");
+            GameObject source = Resources.Load<GameObject>("People/" + style);
             Material wool = Resources.Load<Material>("People/Wool");
             if (head == null || source == null || wool == null)
             {
                 return false;
             }
 
-            GameObject cowl = Object.Instantiate(source, head, false);
-            cowl.name = "Cowl";
-            cowl.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            SetLayer(cowl.transform, GameLayers.Enemy);
-            var renderer = cowl.GetComponentInChildren<MeshRenderer>();
+            GameObject headwear = Object.Instantiate(source, head, false);
+            headwear.name = style;
+            headwear.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            SetLayer(headwear.transform, GameLayers.Enemy);
+            var renderer = headwear.GetComponentInChildren<MeshRenderer>();
             renderer.sharedMaterial = wool;
-            block.SetColor(BaseColorId, Color.Lerp(new Color(.41f, .43f, .46f), new Color(.97f, .87f, .64f), wear));
+            block.SetColor(BaseColorId, woolTint * Mathf.Lerp(.95f, 1.25f, wear));
             renderer.SetPropertyBlock(block);
             block.Clear();
-            return true;
+            return style != "Wrap";
         }
 
-        private static void ChooseHair(Transform model, EnemyBodyVariant body, System.Random random, bool hooded)
+        private static void ChooseHair(Transform model, EnemyBodyVariant body, System.Random random, bool hideHair)
         {
             string[] styles = body.HairStyles;
             int chosen = styles.Length > 0 ? random.Next(styles.Length) : -1;
             for (int i = 0; i < styles.Length; i++)
             {
                 Transform hair = string.IsNullOrEmpty(styles[i]) ? null : model.Find(styles[i]);
-                if (hair != null && (hooded || i != chosen))
+                if (hair != null && (hideHair || i != chosen))
                 {
                     hair.gameObject.SetActive(false);
                 }
@@ -143,8 +162,8 @@ namespace LabyrinthOfEndless.Enemies
             Color hairColor = hairColors != null && hairColors.Length > 0 ? hairColors[random.Next(hairColors.Length)] : Color.white;
             // Reuse the fractional part of the outfit roll for dye fading without advancing the AI stream.
             Color dye = hunter
-                ? Color.Lerp(new Color(1.18f, 1.24f, 1.31f), new Color(1.61f, 1.46f, 1.29f), wear)
-                : Color.Lerp(new Color(1.40f, 1.51f, 1.63f), new Color(1.75f, 1.67f, 1.44f), wear);
+                ? Color.Lerp(new Color(.86f, .92f, .98f), new Color(1.13f, 1.09f, 1.06f), wear)
+                : Color.Lerp(new Color(.97f, 1.01f, 1.08f), new Color(1.22f, 1.2f, 1.18f), wear);
             Vector3 boundsCentre = model.transform.TransformPoint(new Vector3(0f, BoundsCentreHeight, 0f));
 
             foreach (SkinnedMeshRenderer renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
