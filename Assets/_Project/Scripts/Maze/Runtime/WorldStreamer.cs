@@ -93,6 +93,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
             Loaded,
         }
 
+        private long _workerFillTicks;
+        private long _workerBakeTicks;
+        private int _workerFills;
+        private int _workerBakes;
+
         private sealed class Slot
         {
             public FragmentKey Key;
@@ -182,6 +187,30 @@ namespace LabyrinthOfEndless.Maze.Runtime
         public double TotalWaitSeconds { get; private set; }
 
         public double LongestWaitSeconds { get; private set; }
+
+        /// <summary>Time the streaming thread has spent filling fragment meshes, on average per fragment, milliseconds.</summary>
+        public double WorkerFillMilliseconds
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    return _workerFills > 0 ? _workerFillTicks * 1000.0 / Stopwatch.Frequency / _workerFills : 0d;
+                }
+            }
+        }
+
+        /// <summary>Time the streaming thread has spent baking the colliders of a fragment, on average, milliseconds.</summary>
+        public double WorkerBakeMilliseconds
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    return _workerBakes > 0 ? _workerBakeTicks * 1000.0 / Stopwatch.Frequency / _workerBakes : 0d;
+                }
+            }
+        }
 
         /// <summary>Main-thread time spent in <see cref="Pump"/>, all calls together.</summary>
         public double PumpMilliseconds { get; private set; }
@@ -406,6 +435,14 @@ namespace LabyrinthOfEndless.Maze.Runtime
         {
             TotalWaitSeconds = 0d;
             LongestWaitSeconds = 0d;
+            lock (_gate)
+            {
+                _workerFillTicks = 0;
+                _workerBakeTicks = 0;
+                _workerFills = 0;
+                _workerBakes = 0;
+            }
+
             PumpMilliseconds = 0d;
             LongestPumpMilliseconds = 0d;
             UploadMilliseconds = 0d;
@@ -987,6 +1024,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                     }
                 }
 
+                long started = Stopwatch.GetTimestamp();
                 if (bake != null)
                 {
                     try
@@ -1011,6 +1049,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
                     lock (_gate)
                     {
+                        _workerBakeTicks += Stopwatch.GetTimestamp() - started;
+                        _workerBakes++;
                         _doneBakes.Enqueue(bake);
                         Monitor.PulseAll(_gate);
                     }
@@ -1031,6 +1071,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
                     lock (_gate)
                     {
+                        _workerFillTicks += Stopwatch.GetTimestamp() - started;
+                        _workerFills++;
                         _doneFills.Enqueue(fill);
                         Monitor.PulseAll(_gate);
                     }

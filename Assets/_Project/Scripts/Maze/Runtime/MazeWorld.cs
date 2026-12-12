@@ -145,6 +145,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Where the world thinks the viewer is, in the scene.</summary>
         public Vector3 ViewerPosition => _viewerPosition;
 
+        /// <summary>Main-thread time of the last origin shift, listeners included.</summary>
+        public double LastShiftMilliseconds { get; private set; }
+
+        /// <summary>Main-thread time of the longest origin shift so far.</summary>
+        public double LongestShiftMilliseconds { get; private set; }
+
         /// <summary>How many times the origin has been moved.</summary>
         public int OriginShiftCount { get; private set; }
 
@@ -313,7 +319,17 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         private static float NavMeshHalfExtent => WorldStreamer.UnloadRadius + 2f * MazeMetrics.FragmentSize;
 
+        /// <summary>Main-thread time the world took in its last frame: streaming, landmarks, NavMesh bookkeeping, origin shift.</summary>
+        public double LastFrameMilliseconds { get; private set; }
+
         private void Update()
+        {
+            long started = Stopwatch.GetTimestamp();
+            Tick();
+            LastFrameMilliseconds = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+        }
+
+        private void Tick()
         {
             if (!IsReady)
             {
@@ -437,8 +453,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
         // one frame, so nothing is ever far enough from the origin to lose precision.
         private void ShiftOrigin()
         {
+            long started = Stopwatch.GetTimestamp();
             Vector3 offset = _streamer.Shift(PlayerRegion);
+            double fragments = Lap(ref started);
             _navMesh.Shift(offset);
+            double navMesh = Lap(ref started);
             _viewerPosition += offset;
             _lastPlannedPosition += offset;
             ShiftSpots(_enemySpots, offset);
@@ -453,10 +472,27 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _landmarks.Shift(offset);
             _farWalls.Shift(offset);
             WorldOrigin.Publish(_streamer.OriginRegion, _streamer.Grid.PitchX, _streamer.Grid.PitchZ);
+            double decoration = Lap(ref started);
             Physics.SyncTransforms();
+            double physics = Lap(ref started);
             OriginShiftCount++;
 
             Raise(() => WorldEvents.RaiseOriginShifted(offset));
+            double listeners = Lap(ref started);
+            LastShiftMilliseconds = fragments + navMesh + decoration + physics + listeners;
+            LongestShiftMilliseconds = Math.Max(LongestShiftMilliseconds, LastShiftMilliseconds);
+            Debug.Log(string.Format(
+                CultureInfo.InvariantCulture,
+                "[MazeWorld] Origin moved to region {0},{1} in {2:F2} ms: fragments {3:F2}, NavMesh {4:F2}, vegetation, props and landmarks {5:F2}, physics {6:F2}, listeners (player, enemies, atmosphere) {7:F2}.",
+                _streamer.OriginRegion.x, _streamer.OriginRegion.y, LastShiftMilliseconds, fragments, navMesh, decoration, physics, listeners));
+        }
+
+        private static double Lap(ref long started)
+        {
+            long now = Stopwatch.GetTimestamp();
+            double milliseconds = (now - started) * 1000.0 / Stopwatch.Frequency;
+            started = now;
+            return milliseconds;
         }
 
         private static void ShiftSpots(List<WorldSpot> spots, Vector3 offset)

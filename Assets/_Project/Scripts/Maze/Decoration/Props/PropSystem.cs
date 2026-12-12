@@ -357,7 +357,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             WorldProps.Set(_worldSeed, _crates, _litFires);
         }
 
+        /// <summary>Main-thread time the props took in the last frame.</summary>
+        public double LastFrameMilliseconds { get; private set; }
+
         private void Update()
+        {
+            long started = Stopwatch.GetTimestamp();
+            Tick();
+            LastFrameMilliseconds = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+        }
+
+        private void Tick()
         {
             if (_listsDirty)
             {

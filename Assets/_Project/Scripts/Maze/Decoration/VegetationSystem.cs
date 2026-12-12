@@ -399,7 +399,17 @@ namespace LabyrinthOfEndless.Maze.Decoration
             return _buffers.Count > 0 ? _buffers.Pop() : new FoliageMeshData();
         }
 
+        /// <summary>Main-thread time the vegetation took in the last frame.</summary>
+        public double LastFrameMilliseconds { get; private set; }
+
         private void Update()
+        {
+            long started = Stopwatch.GetTimestamp();
+            Tick();
+            LastFrameMilliseconds = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+        }
+
+        private void Tick()
         {
             Camera viewer = Camera.main;
             Vector3 focus = viewer != null ? viewer.transform.position : _focus;
