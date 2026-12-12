@@ -737,6 +737,14 @@ def textures(high, lod0):
 
     a = ao[..., 0] * (1.0 - 0.85 * inner[..., 0])
     arm = np.stack([a, rough[..., 0], np.zeros_like(a), np.ones_like(a)], -1)
+    # Texels the bake never reached (outside the chart and its margin) take the figure's
+    # mean, so the map's average is the cloth's: Unity grades the albedo by that average.
+    empty = diff[..., :3].max(-1) <= 0.0
+    used = GRID["cover"]
+    for px in (diff, arm):
+        px[empty] = px[used].mean(0)
+    nor[empty] = (0.5, 0.5, 1.0, 1.0)
+    log(f"filled {empty.mean() * 100:.0f}% unused texels")
     paths = [save("diff", diff, False), save("nor_gl", nor, True), save("arm", arm, True)]
     # Stats for the report (diff pixels are sRGB-encoded; convert for the linear mean).
     lin = np.where(diff[..., :3] <= 0.04045, diff[..., :3] / 12.92, ((diff[..., :3] + 0.055) / 1.055) ** 2.4)

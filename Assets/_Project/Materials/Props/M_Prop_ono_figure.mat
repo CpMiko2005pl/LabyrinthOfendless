@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Prop_ono_figure
+  m_Shader: {fileID: 4800000, guid: ba361ec87901a1b429133db6c0f50d0b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 9ee89df86a2da9e43bfc7cc5ada2b91b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: 134adf825a4c36a43a8a335ebbd4a8f2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 0242d2d3ce2a98c44987cab361d4043c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _GlowPattern: 0
+    - _Metallic: 0
+    - _MossAmount: 0
+    - _NormalStrength: 1
+    - _OcclusionStrength: 1
+    - _Porosity: 1
+    - _Rubble: 0
+    - _Saturation: 0.35
+    - _SkyOcclusionFloor: 0.36
+    - _Smoothness: 0.8
+    - _TriplanarTile: 3
+    - _Variation: 0.12
+    - _Wear: 0
+    - _WetDarkening: 0.55
+    - _WetSmoothness: 0.65
+    m_Colors:
+    - _Calibration: {r: 0.02906137, g: 0, b: 0, a: 0}
+    - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
+    - _MossAverage: {r: 0.034, g: 0.082, b: 0.009, a: 0}
+    - _MossColor: {r: 0.23999995, g: 0.30999997, b: 0.14999998, a: 1}
+    - _Tint: {r: 0.05, g: 0.05, b: 0.055, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

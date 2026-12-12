@@ -12,11 +12,11 @@ namespace LabyrinthOfEndless.Entity.Editor
     /// </summary>
     public static class OnoFigureBuilder
     {
-        /// <summary>The model Ono is drawn with. Until the dedicated figure exists, the veiled statue.</summary>
-        public const string SourceModel = "Assets/_Project/Models/Props/Generated/veiled_statue/veiled_statue_1k.fbx";
+        /// <summary>The model Ono is drawn with: the veiled figure made by Tools/blender/creatures/ono_figure.py.</summary>
+        public const string SourceModel = "Assets/_Project/Models/Props/Generated/ono_figure/ono_figure.fbx";
 
         /// <summary>The material whose textures and shader the figure's own material starts from.</summary>
-        public const string SourceMaterial = "Assets/_Project/Materials/Props/M_Prop_veiled_statue.mat";
+        public const string SourceMaterial = "Assets/_Project/Materials/Props/M_Prop_ono_figure.mat";
 
         public const string AssetPath = "Assets/_Project/Resources/Entity/OnoFigure.asset";
         public const string MaterialPath = "Assets/_Project/Materials/Entity/M_Ono_Figure.mat";

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0931b822dc8e73e429ce027fdf6628cc, type: 3}
   m_Name: OnoFigure
   m_EditorClassIdentifier: LabyrinthOfEndless.Entity::LabyrinthOfEndless.Entity.OnoFigureAsset
-  _model: {fileID: 919132149155446097, guid: 37b35bc0d293b9b4b8d79998cca7810c, type: 3}
+  _model: {fileID: 919132149155446097, guid: 20a64bb8b2c035c4d9fc96f8c5970303, type: 3}
   _material: {fileID: 2100000, guid: 2f1f3a18f9675404480e32b0432b75e0, type: 2}
   _height: 2.6
   _sink: 0.04
-  _baseCut: 0.26
-  _slender: 0.72
+  _baseCut: 0
+  _slender: 1
