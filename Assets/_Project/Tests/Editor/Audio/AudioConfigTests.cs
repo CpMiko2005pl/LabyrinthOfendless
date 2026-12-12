@@ -1,5 +1,6 @@
 using LabyrinthOfEndless.Audio;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Runtime;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -10,6 +11,40 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
     public sealed class AudioConfigTests
     {
         private const string ConfigPath = "Assets/_Project/Resources/Audio/AudioConfig.asset";
+
+        [Test]
+        public void LeafBand_FollowsTheWallAcrossOriginShifts()
+        {
+            var root = new GameObject("Footstep test");
+            var streamer = new WorldStreamer(root.transform, 1977, null, null, null) { Synchronous = true };
+            try
+            {
+                var coords = new Vector2Int(1, -1);
+                RegionData region = streamer.GetBundleNow(coords).Region;
+                for (int z = 1; z < region.TilesY; z += 2)
+                for (int x = 1; x < region.TilesX; x += 2)
+                {
+                    if (!region.IsFloorTile(x, z) || !region.IsWallTile(x - 1, z)
+                        || region.GetChamberIndexAtTile(x, z) >= 0) continue;
+
+                    Vector3 middle = region.GetTileCenter(x, z);
+                    Vector3 edge = new Vector3(MazeMetrics.TileMin(x) + 0.1f, 0, middle.z);
+                    Assert.That(region.WorldOrigin, Is.Not.EqualTo(Vector3.zero));
+                    Assert.That(GroundSurfaces.InRegion(region, region.RegionToWorld(edge)), Is.EqualTo(GroundSurface.Leaves));
+                    Assert.That(GroundSurfaces.InRegion(region, region.RegionToWorld(middle)), Is.EqualTo(GroundSurface.Stone));
+                    streamer.Shift(coords);
+                    Assert.That(GroundSurfaces.InRegion(region, edge), Is.EqualTo(GroundSurface.Leaves));
+                    return;
+                }
+                Assert.Fail("No corridor alongside a wall found");
+            }
+            finally
+            {
+                streamer.UnloadAll();
+                streamer.Dispose();
+                Object.DestroyImmediate(root);
+            }
+        }
 
         [Test]
         public void Chambers_MapToTheirFloors()
