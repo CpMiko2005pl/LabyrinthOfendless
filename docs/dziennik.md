@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Pakiet AM dokończony: gotowość builda Windows (muse9 po claude10, 12 grudnia)
+
+Kroki 2–5 pakietu AM, bez uruchamiania builda Playera. Krok 2: pył Przesunięcia ma materiał jako asset `Assets/_Project/VFX/Resources/M_ShiftDust.mat` (tworzy go menu `Tools/Labyrinth/Build/Build Shift Dust Material` z `Editor/ShiftDustMaterialBuilder.cs`), a `ShiftDustLook.Create()` ładuje ten asset i dopiero bez niego składa ten sam materiał w runtime (ten sam shader `Universal Render Pipeline/Particles/Simple Lit`, tekstura, tint i przezroczystość). Z `MazeMaterialSet` zniknął fallback `Standard`, który nie trafia do builda URP. Krok 3: audyt `Resources.Load` (450 plików gracza, 55 rozstrzygalnych ścieżek) znalazł dwie luki i obie są zamknięte: powstał `Resources/Enemies/HunterConfig.asset` z wartości `ConfigureAsHunterPrototype()` i wyglądem po Zagubionych oraz powyższy materiał pyłu; nowy test `ResourcePaths_ExistInResourcesFolders` pilnuje ścieżek, a 5 ścieżek liczonych w runtime wypisałem w raporcie. Krok 4: ustawienia builda tylko odczytane (dwie sceny z SampleScene, `DefaultCompany`, Mono, brak ikony i splash) — decyzji nie podejmowałem za koordynatora, są listą w raporcie. Krok 5: `Tools/build.py` odmawia przy otwartym edytorze i buduje w nocy przez `-buildWindows64Player`; raport `docs/gotowosc-builda.md` z komendą nocną.
+
+Testy: Build 5/5, smoke 1/1, pełny `test` 902/910 — padają cudze `AnomalyTests.ShallowLayoutsAreUnchanged` ×2 (integracja krain muse10) i `RunMenuPagesTests` ×6 (UI), cudzych plików nie ruszałem. Jedna sesja Play ze zrzutem `look_shiftdust_after.png`: gra wygląda jak wcześniej, ale Przesunięcia nie udało się wywołać, więc pyłu po zmianie na zrzucie nie ma — pokrywają go testy shaderów i ścieżek, nie obraz.
+
 ## Szaty Wyznawców z bliska, próba muse8 (2026-12-12)
 
 - **Skrypt** `AgentScripts/muse8/look.cs` (po muse1): procesja ze spawnu w marszu do gracza, potem gracz stawiany na trasie ok. 6 m od prowadzącego (`CultistProcession.Leader`), czas zamrożony w pozach marszu, noc, latarka włączona. Raport skryptu: runda 1 „leader 6,1 m”, runda 2 „5,8 m”.

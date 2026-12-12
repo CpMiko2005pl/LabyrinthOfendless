@@ -187,8 +187,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 
 - **claude23:** kruki czytelne z dołu (po claude15): niskie siedziska (drzewa, głazy, posągi, niskie mury do 4 m), sylwetki bokiem do korytarza, widoczny ruch głowy i kroki, najwyżej jedno stado na murze >6 m w zasięgu wzroku. Tylko `Scripts/Wildlife/` i `Tests/Editor/Wildlife/`.
-- **muse9:** Pakiet AM cd. po claude10 — kroki 2-5 gotowości builda Windows (ShiftDust, Resources.Load, ustawienia, Tools/build.py, raport)
-- **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
+
 
 
 
@@ -251,6 +250,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **muse9 (po claude10):** Pakiet AM dokończony, kroki 2–5: materiał pyłu Przesunięcia jako asset `VFX/Resources/M_ShiftDust.mat` (`ShiftDustLook` + menu buildera, bez fallbacku `Standard`), asset `Resources/Enemies/HunterConfig` z wartościami prototypu Łowców, audyt `Resources.Load` z testem (55 ścieżek, 0 braków; 5 dynamicznych w raporcie), ustawienia builda sprawdzone bez zmian, `Tools/build.py` (odmawia przy otwartym edytorze, nie uruchamiany), raport `docs/gotowosc-builda.md`. Testy Build 5/5, smoke 1/1, pełny test 902/910 (8 cudzych: Anomaly ×2 — integracja krain muse10, RunMenuPages ×6 — UI). W Play gra bez zmian (`look_shiftdust_after.png`), Przesunięcia nie udało się wywołać, pyłu na zrzucie nie ma. Blokady pierwszego builda: decyzje o SampleScene, firmie/produkcie i Mono/IL2CPP oraz ikona/splash — w raporcie.
 - **muse4:** Ślady stóp w popiele (`Scripts/Footprints/`, własny asmdef): odciski gracza, Zagubionych, Łowców i Wyznawców (atlas z Blendera, limit 512, blaknięcie ok. 4 min, `WipeAll()` na podmuch), popiół tylko przez `AshGround`/`IAshGround` (domyślnie wszędzie w `LandKind.Popielisko`, jest już wpięte; `DebugOverride` do pokazów), Łowcy i wyrwani Wyznawcy idą po świeżym tropie gracza przez `EnemyBrain.AlertTo`, Zagubieni nie. Testy Footprints 30/30, Enemies 65/65; w Play: trop gracza, Łowca do końca tropu, bose ślady Zagubionego, koszt 0,010–0,013 ms. Zrzuty `look_footprints_player.png`, `look_footprints_enemy_night.png` — na ciemnym kamieniu słaby kontrast, do oceny na popiele Popieliska. Styk w `docs/styk.md`, szczegóły w dzienniku.
 - **muse3:** Popielisko przygotowane do wpięcia: 12 modeli z LOD (`Models/Props/Popielisko/`, skrypt `Tools/blender/props/popielisko.py`, materiały z menu `Build Popielisko Models`), arkusz `docs/krainy/popielisko.md`. Podgląd w Play bez zmian w kodzie: `look_popielisko_preview_day.png`, `look_popielisko_preview_night.png`. Integrację robi muse10.
 - **muse6:** Głębia przygotowana do wpięcia: 7 modeli z LOD (`Models/Props/Glebia/`, skrypt `Tools/blender/props/glebia.py`), maska i emisja żył z najmniejszą zmianą shadera opisaną (niewykonaną) w `docs/krainy/glebia.md`, czarne kałuże i obce niebo z drugim księżycem, arkusz danych z liczbami oraz `docs/krainy/glebia-geometria.md`. Podgląd w Play bez zmian w kodzie: `look_glebia_preview_day.png`, `look_glebia_preview_night.png` (miejsce czarne i obce, ale żyły ścian w Play nie świecą bez zmiany shadera, a zrzut dzienny jest ciemny — ocena w dzienniku). Integracja zostaje integratorowi (muse10).
