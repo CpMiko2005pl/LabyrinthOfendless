@@ -5,31 +5,16 @@ Z up, front towards -Y), generated locally with TRELLIS.2 from Tools/trellis/inp
 The raw mesh is a thin, hollow, leaky double shell (the cloth has an inside and an outside
 and no bottom), covered with horizontal voxel steps one 512th of its height apart.
 
-1. Shape. Only the largest connected island is kept (loose fragments go). Its surface is
-   sampled densely, the head is tilted a little sideways (the reference picture has it; the
-   generator only bowed it forward), and the outer surface is read into a range map round a
-   vertical axis that follows the centre of every horizontal slice: r(theta, z), the
-   farthest cloth in each direction, like the well in well_ring.py. Holes are filled by
-   diffusion, single spikes clipped, and the map is smoothed with a Gaussian that is narrow
-   across the folds and as long as two voxel steps along the height, which removes the
-   stair-stepping but keeps the vertical folds, the head and the shoulders. The result is a
-   closed solid with a floor. The hem is ragged (the generator's own uneven edge plus a few
-   tears); under it the cloth steps in by 3 cm to a dark inner body, so nothing is see-through.
-2. Meshes. The range map becomes the high-resolution mesh (about 1.6 million triangles, the
-   bake source). Collapse decimation gives LOD0 (20 000), LOD1 (6 000) and LOD2 (1 500).
-   LOD0 gets Smart UV Project islands (one 1K square, no overlap); LOD1 and LOD2 are reduced
-   from it and keep its UVs.
-3. Textures (1K, the prop layout: <name>_diff, _nor_gl (OpenGL), _arm = AO, roughness,
-   metal). A procedural material on the high mesh is baked onto LOD0: near-black coarse wool
-   (vertical warp grain and slubs in the bump), wet streaks and drips running down from the
-   head and shoulders (darker and glossier), dried pale dirt and dark mud at the hem, the
-   inner body black. Normal map from the high mesh plus the bump; AO from the high mesh.
+The cleaned range map supplies the bowed hood and cloth relief. A supporting
+profile, hanging arms and swept folds reshape the body. All three closed meshes
+sample the same surface and share the same rectangular UV chart with separate
+cap islands. Cycles bakes the wet wool from the dense surface onto LOD0.
 4. Export: Models/Props/Generated/ono_figure/ono_figure.fbx with ono_figure_LOD0..2, metres,
    pivot on the ground on the figure's axis, 2.6 m tall, front along Unity +Z (Blender -Y).
 
 blender -b --python Tools/blender/creatures/ono_figure.py                 build and export
-blender -b --python Tools/blender/creatures/ono_figure.py -- preview      also two control renders
-                                                                          (540x960) to PROPS_SCRATCH
+blender -b --python Tools/blender/creatures/ono_figure.py -- preview      also three control renders
+                                                                           to PROPS_SCRATCH
 """
 import math
 import os
@@ -52,8 +37,7 @@ HEIGHT = 2.6           # metres, top of the hood to the ground
 SAMPLES = 5_000_000    # points sampled on the raw surface
 NZ, NT = 1040, 768     # range map: rows (2.5 mm) x directions round the axis
 HEAD_TILT = 13.0       # degrees towards the figure's right (-X), head and neck only
-HEM_INSET = 0.03       # how far the inner body sits behind the hem, metres
-LOD_TRIS = (20000, 6000, 1500)
+LODS = ((96, 104), (60, 50), (32, 25))
 TEX = 1024
 SEED = 7
 
@@ -220,32 +204,6 @@ def range_map(p):
     return R, cx, cy, zs, hem
 
 
-def ragged_hem(R, zs, hem):
-    """Tears in the hem and the dark inner body behind it. Returns R and the interior mask."""
-    rng = np.random.default_rng(SEED + 1)
-    cols = np.arange(NT)
-    tear = np.zeros(NT)
-    for _ in range(11):
-        c = rng.integers(NT)
-        wcols = rng.uniform(0.02, 0.06) / (2 * math.pi * 0.13) * NT
-        hgt = rng.uniform(0.05, 0.2)
-        d = np.abs((cols - c + NT / 2) % NT - NT / 2)
-        tear = np.maximum(tear, hgt * np.clip(1 - d / wcols, 0, 1) ** 1.6)
-    # Fine fraying along the whole edge.
-    fray = np.abs(np.sin(cols * 0.9 + rng.uniform(0, 6))) * 0.012 + rng.random(NT) * 0.01
-    edge = np.maximum(hem, 0.0) + tear + fray
-    log(f"hem: generator edge {np.percentile(hem, 10) * 100:.1f}..{np.percentile(hem, 90) * 100:.1f} cm, "
-        f"with tears up to {edge.max() * 100:.1f} cm")
-    inside = zs[:, None] < edge[None, :]
-    # The inner body: the cloth's radius just above the edge, stepped in.
-    jedge = np.clip(np.searchsorted(zs, edge), 0, NZ - 1)
-    r_edge = R[jedge, cols]
-    R = np.where(inside, np.minimum(R, r_edge[None, :] - HEM_INSET), R)
-    return R, inside.astype(np.float32)
-
-
-# ---------------------------------------------------------------- 2. meshes
-
 def mesh_from(name, V, F):
     me = bpy.data.meshes.new(name)
     me.vertices.add(len(V))
@@ -260,200 +218,122 @@ def mesh_from(name, V, F):
     return ob
 
 
-def high_mesh(R, cx, cy, zs, interior):
-    th = -math.pi + (np.arange(NT) + 0.5) / NT * 2 * math.pi
-    X = cx[:, None] + R * np.cos(th)[None, :]
-    Y = cy[:, None] + R * np.sin(th)[None, :]
-    Z = np.repeat(zs[:, None], NT, axis=1)
-    V = np.stack([X, Y, Z], -1).reshape(-1, 3)
-    bottom, top = len(V), len(V) + 1
-    V = np.vstack([V, [[cx[0], cy[0], 0.0], [cx[-1], cy[-1], zs[-1] + 0.004]]])
-    jj, ii = np.meshgrid(np.arange(NZ - 1), np.arange(NT), indexing="ij")
-    a = jj * NT + ii
-    b = jj * NT + (ii + 1) % NT
-    c = b + NT
-    d = a + NT
-    F = np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([a, c, d], -1).reshape(-1, 3)])
-    ring0 = np.arange(NT)
-    ringN = (NZ - 1) * NT + np.arange(NT)
-    cap0 = np.stack([np.full(NT, bottom), np.roll(ring0, -1), ring0], -1)
-    capN = np.stack([ringN, np.roll(ringN, -1), np.full(NT, top)], -1)
-    F = np.concatenate([F, cap0, capN])
 
-    # Pivot: the axis of the lower body, on the ground.
-    low = zs < 1.2
-    piv = np.array([cx[low].mean(), cy[low].mean(), 0.0])
-    V -= piv
-    zscale = HEIGHT / V[:, 2].max()
-    V[:, 2] *= zscale
-    GRID.update(R=R, cx=cx, cy=cy, zs=zs, piv=piv, zscale=zscale)
+def drape(R, cx, cy, zs, hem):
+    """Angle zero faces the viewer. Keep every ring star shaped, including the hood recess."""
+    z = zs[:, None]
+    t = (np.arange(NT) + .5) * (2 * math.pi / NT) - math.pi / 2
+    side = np.sin(t)
 
-    ob = mesh_from(NAME + "_high", V, F)
-    inner = np.concatenate([interior.ravel(), [1.0, 0.0]]).astype(np.float32)
-    attr = ob.data.attributes.new("interior", "FLOAT", "POINT")
-    attr.data.foreach_set("value", inner)
+    def bell(x):
+        return np.exp(-x*x)
+
+    def lobe(angle, width):
+        return bell(2 * np.sin((t - angle) / 2) / width)
+
+    # Offset the two shoulders and curve the elbows back before the wrists turn in.
+    q = z - .043 * side * smoothstep(1.65, 2.08, z)
+    levels = [0, .04, .11, .26, .63, 1.18, 1.65, 1.97, 2.06, 2.11, 2.16, 2.21, 2.28, 2.4]
+    width = np.interp(q, levels, [.462,.456,.39,.353,.296,.26,.282,.366,.39,.38,.31,.173,.124,.12])
+    depth = np.interp(q, levels, [.34,.33,.29,.24,.192,.155,.171,.188,.18,.17,.16,.15,.145,.145])
+    width = gauss(width, 10, 0, False)
+    depth = gauss(depth, 12, 0, False)
+    elbow = bell((z - 1.43 - .077 * side) / .162)
+    hand = bell((z - .755 - .095 * side) / .17)
+    arm = .046 * elbow + .052 * hand + .029 * bell((z - 1.12) / .52)
+    width += arm * side**4
+    depth += (.052 * hand + .036 * elbow) * side**4
+    # Folds pull diagonally from the neck and break around each forearm.
+    pull = smoothstep(.62, 2.26, z)
+    bend = .11 * np.sin(3.2*z) + .035 * np.sin(7*z)
+    fold = (.061 * lobe(-.89 + .68*pull + bend, .18)
+            - .043 * lobe(-.59 + .54*pull + bend, .115)
+            + .057 * lobe(-.28 + .24*pull + bend, .26)
+            + .069 * lobe(.43 - .33*pull + .09*np.cos(4*z), .14 + .09*pull)
+            - .038 * lobe(.68 - .37*pull, .12)
+            + .042 * lobe(.91 - .41*pull, .20)
+            + .056 * lobe(2.42 + .37*pull + bend, .24)
+            - .042 * lobe(2.77 + .25*pull + bend, .13)
+            + .063 * lobe(-2.87 - .24*pull, .18)
+            + .037 * lobe(-2.07 - .55*pull - bend, .25))
+    for sign in (-1, 1):
+        reach = 1.15 + .22*elbow - .26*hand + .08*sign
+        fold += (.043 + .032*hand) * lobe(sign*reach, .22)
+        fold -= .052 * lobe(sign*(reach - .21), .115) * bell((z-1.22)/.69)
+    # Pool the lower folds on the floor, leaving dark, inset notches between the tails.
+    pool = .088*lobe(-1.85,.32) + .123*lobe(.65,.31) + .083*lobe(1.7,.19) + .082*lobe(-.43,.22)
+    fold += pool * bell((z-.024)/.065)
+    edge = np.clip(hem,0,.045)*.55 + .009*(1+np.sin(29*t))
+    for a,h,w in [(-2,.07,.07),(-1.2,.11,.08),(-.32,.08,.07),(.23,.135,.095),(.97,.06,.05),(2.6,.12,.08)]:
+        edge += h*lobe(a,w)
+    inside = smoothstep(-.009,.008,edge-z)
+    fold -= .046 * inside
+    relief = R - gauss(R, 11, 1, True)
+    fold += .58 * relief
+    body_x = (width + fold) * side
+    body_y = -(depth + fold) * np.cos(t) + (.059*elbow - .066*hand)*side**6
+
+    # A rolled edge surrounds a blind cavity, closed by the same surface at its back.
+    hood = smoothstep(2.19, 2.34, z)
+    neck = .126 + .049*np.cos(t)**2 + np.clip(relief,-.018,.018)*.43
+    blend = smoothstep(2.355, 2.426, z)
+    R = neck*(1-blend) + np.minimum(R,neck+.027)*blend
+    center = -.09 + 1.45*(z-2.37)
+    d = np.hypot(2*np.sin((t-center)/2)/.72, (z-2.38)/.119)
+    void = 1-smoothstep(.57, .98, d)
+    hood_r = R + .026*bell((d-1.03)/.145) - void*(R-.033)
+    x = body_x*(1-hood) + hood_r*side*hood + (cx[:,None]-.071)*hood
+    y = body_y*(1-hood) - hood_r*np.cos(t)*hood + cy[:,None]*smoothstep(2,2.32,z)
+    x *= .918 + .082*smoothstep(.04,.19,z)
+    GRID.update(x=x, y=y, z=zs*HEIGHT/(zs[-1]+.004), inner=np.maximum(inside,1-smoothstep(.84,1.02,d)))
+
+
+def surface(name, cols, rows, dense=False):
+    # More rings at the hem, shoulders and hood. Parameter-space UVs remain
+    # monotone even in the bottom of the deepest folds.
+    u = np.arange(cols)/cols
+    v = np.linspace(0,1,rows)
+    j = np.rint(np.interp(v, [0,.115,.63,.79,1], [0,75,727,886,NZ-1])).astype(int)
+    if dense:
+        j = np.arange(NZ)
+    i = (np.rint((u-.25)*NT).astype(int)) % NT
+    ij = np.ix_(j,i)
+    x,y = GRID["x"][ij], GRID["y"][ij]
+    z = np.broadcast_to(GRID["z"][j,None], x.shape)
+    points = np.stack((x,y,z),-1).reshape(-1,3)
+    bottom = len(points)
+    points = np.vstack((points, [0,0,0], [x[-1].mean(),y[-1].mean(),HEIGHT]))
+    a = np.arange(bottom-cols).reshape(-1,cols)
+    b = np.roll(a,-1,axis=1)
+    ring = np.arange(cols)
+    nxt = np.roll(ring,-1)
+    last = bottom-cols
+    faces = np.vstack((np.stack((a,b,b+cols),-1).reshape(-1,3),
+                       np.stack((a,b+cols,a+cols),-1).reshape(-1,3),
+                       np.stack((ring*0+bottom,nxt,ring),-1),
+                       np.stack((last+ring,last+nxt,ring*0+bottom+1),-1)))
+    ob = mesh_from(name, points, faces)
     ob.data.shade_smooth()
+    if dense:
+        mask = np.append(GRID["inner"][ij], [1,0]).astype(np.float32)
+        ob.data.attributes.new("interior","FLOAT","POINT").data.foreach_set("value",mask)
+    else:
+        uv = np.stack(np.meshgrid(u,v),-1).reshape(-1,2)[faces[:-2*cols]]
+        seam = np.ptp(uv[:,:,0],axis=1) > .5
+        uv[seam,:,0] = np.where(uv[seam,:,0]==0,1,uv[seam,:,0])
+        uv = uv*[.976,.896]+[.012,.092]
+        caps = []
+        for sign,offset in [(-1,.06),(1,.16)]:
+            angle = 2*math.pi*u*sign
+            circle = np.stack((np.cos(angle),np.sin(angle)),1)*.031+[offset,.041]
+            centre = np.broadcast_to([offset,.041],circle.shape)
+            pair = circle, np.roll(circle,-1,axis=0)
+            corners = (*pair, centre) if sign > 0 else (centre, pair[1], pair[0])
+            caps.append(np.stack(corners,1))
+        layer = ob.data.uv_layers.new(name="UVMap")
+        layer.data.foreach_set("uv",np.vstack([uv,*caps]).astype(np.float32).ravel())
+        ob.data.update()
     return ob
-
-
-def decimate_to(ob, tris):
-    md = ob.modifiers.new("dec", "DECIMATE")
-    md.ratio = tris / triangles(ob)
-    md.use_collapse_triangulate = True
-    select_only(ob)
-    bpy.ops.object.modifier_apply(modifier=md.name)
-
-
-def lods(high):
-    lod0 = high.copy()
-    lod0.data = high.data.copy()
-    bpy.context.scene.collection.objects.link(lod0)
-    lod0.data.attributes.remove(lod0.data.attributes["interior"])
-    decimate_to(lod0, LOD_TRIS[0] * 0.995)
-    lod0.name = lod0.data.name = NAME + "_LOD0"
-    out = [lod0]
-    for k, t in enumerate(LOD_TRIS[1:], 1):
-        lo = lod0.copy()
-        lo.data = lod0.data.copy()
-        bpy.context.scene.collection.objects.link(lo)
-        decimate_to(lo, t * 0.995)
-        lo.name = lo.data.name = f"{NAME}_LOD{k}"
-        out.append(lo)
-    layout = uv_layout()
-    for o in out:
-        o.data.shade_smooth()
-        cylinder_uv(o, layout)
-    return out
-
-
-# ---------------------------------------------------------------- UVs
-
-SEAM = math.pi / 2  # the back of the figure (+Y); the front faces -Y
-
-
-def uv_layout():
-    """One chart unrolled round the axis: u is the arc length along each horizontal slice,
-    measured from the seam at the back and centred on the front; v is the mean arc length
-    down the slices. Even texel density, no overlap, one seam. The floor gets a small
-    island of its own in a corner (nobody sees it)."""
-    R, cx, cy, zs = GRID["R"], GRID["cx"], GRID["cy"], GRID["zs"]
-    # Arc lengths of a calmer surface: the big folds stay, the fine ripple (which would
-    # stretch every slice and make neighbouring slices disagree) goes.
-    R = gauss(gauss(R, 3.0, 1, True), 8.0, 0, False)
-    k = np.arange(NT + 1)
-    thk = SEAM + k * 2 * math.pi / NT
-    ci = ((thk + math.pi) / (2 * math.pi) * NT - 0.5) % NT
-    i0 = np.floor(ci).astype(int)
-    f = ci - i0
-    Rk = R[:, i0] * (1 - f) + R[:, (i0 + 1) % NT] * f
-    X = cx[:, None] + Rk * np.cos(thk)[None, :]
-    Y = cy[:, None] + Rk * np.sin(thk)[None, :]
-    S = np.concatenate([np.zeros((NZ, 1)), np.cumsum(np.hypot(np.diff(X, axis=1), np.diff(Y, axis=1)), axis=1)], 1)
-    C = S[:, -1]
-    step = np.sqrt(np.diff(zs)[:, None] ** 2 + np.diff(X, axis=0) ** 2 + np.diff(Y, axis=0) ** 2).mean(1)
-    Vrow = np.concatenate([[0.0], np.cumsum(step)])
-    width, height = C.max() * 1.03, Vrow[-1]
-    span = max(width, height)
-    margin = 8 / TEX
-    scale = (1 - 2 * margin) / span
-    log(f"UV chart: widest slice {C.max():.2f} m (at {zs[C.argmax()]:.2f} m), slices at 0.05/0.5/1.3/2.0/2.4 m: "
-        + "/".join(f"{np.interp(h, zs, C):.2f}" for h in (0.05, 0.5, 1.3, 2.0, 2.4))
-        + f", height {height:.2f} m, {scale * TEX:.0f} px/m")
-    return dict(S=S, C=C, V=Vrow, scale=scale, margin=margin, u0=0.5, v0=margin + (1 - 2 * margin - height * scale) / 2)
-
-
-def cylinder_uv(ob, L):
-    cx, cy, zs = GRID["cx"], GRID["cy"], GRID["zs"]
-    piv, zscale = GRID["piv"], GRID["zscale"]
-    me = ob.data
-    co = np.empty(len(me.vertices) * 3, np.float64)
-    me.vertices.foreach_get("co", co)
-    co = co.reshape(-1, 3)
-    x, y, z = co[:, 0] + piv[0], co[:, 1] + piv[1], co[:, 2] / zscale
-    jf = np.clip(z / zs[-1] * (NZ - 1), 0, NZ - 1.0001)
-    j0 = np.floor(jf).astype(int)
-    fj = jf - j0
-    ax = np.interp(jf, np.arange(NZ), cx)
-    ay = np.interp(jf, np.arange(NZ), cy)
-    th = np.arctan2(y - ay, x - ax)
-    r = np.hypot(x - ax, y - ay)
-    kf = np.clip(((th - SEAM) % (2 * math.pi)) / (2 * math.pi) * NT, 0, NT - 1e-4)
-    k0 = np.floor(kf).astype(int)
-    fk = kf - k0
-    S = L["S"]
-    s = (S[j0, k0] * (1 - fk) + S[j0, k0 + 1] * fk) * (1 - fj) + (S[j0 + 1, k0] * (1 - fk) + S[j0 + 1, k0 + 1] * fk) * fj
-    C = np.interp(jf, np.arange(NZ), L["C"])
-    u = s - C / 2
-    v = np.interp(jf, np.arange(NZ), L["V"])
-
-    nl = len(me.loops)
-    lv = np.empty(nl, np.int32)
-    me.loops.foreach_get("vertex_index", lv)
-    starts = np.empty(len(me.polygons), np.int32)
-    me.polygons.foreach_get("loop_start", starts)
-    assert np.all(np.diff(starts) == 3), "triangles expected"
-    tri = lv.reshape(-1, 3)
-    cross = (u[tri].max(1) - u[tri].min(1)) > C[tri].mean(1) / 2
-    floor = (z[tri] < 0.002).all(1)
-    u, v = untangle(me, tri, u, v, cross, floor, r < 0.002, ob.name)
-    U, Vv, Cf = u[tri], v[tri], C[tri]
-    # Faces across the seam: move the loops on the near side of it round by one slice length.
-    U = np.where(cross[:, None] & (U < 0), U + Cf, U)
-    # The apex of the hood: no direction of its own, take the face's others.
-    apex = r[tri] < 0.002
-    if apex.any():
-        rows = apex.any(1) & ~apex.all(1)
-        mean = (U * ~apex).sum(1) / np.maximum(1, (~apex).sum(1))
-        U = np.where(apex & rows[:, None], mean[:, None], U)
-    uu = L["u0"] + U * L["scale"]
-    vv = L["v0"] + Vv * L["scale"]
-    # The floor: its own little island in the lower left corner.
-    m = L["margin"]
-    uu = np.where(floor[:, None], m + (0.5 - x[tri] + piv[0]) * 0.03, uu)  # seen from below
-    vv = np.where(floor[:, None], m + (0.5 + y[tri] - piv[1]) * 0.03, vv)
-    uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
-    uv.data.foreach_set("uv", np.stack([uu, vv], -1).astype(np.float32).ravel())
-    me.update()
-
-
-def untangle(me, tri, u, v, frozen_faces, floor, apex, name, rounds=60):
-    """The chart maps the surface by direction round the axis, so on fold walls that face
-    sideways, decimated triangles can land folded over. Relax the UVs of the vertices of
-    folded triangles (and, if needed, their neighbours) towards the mean of their
-    neighbours until nothing is folded. Seam, floor and apex vertices stay put."""
-    ev = np.empty(len(me.edges) * 2, np.int32)
-    me.edges.foreach_get("vertices", ev)
-    ev = ev.reshape(-1, 2)
-    e0 = np.concatenate([ev[:, 0], ev[:, 1]])
-    e1 = np.concatenate([ev[:, 1], ev[:, 0]])
-    nv = len(u)
-    fixed = np.zeros(nv, bool)
-    fixed[tri[frozen_faces].ravel()] = True
-    fixed |= apex
-    cnt = np.maximum(np.bincount(e0, minlength=nv), 1)
-    live = ~frozen_faces & ~floor
-
-    def folded():
-        a = (u[tri[:, 1]] - u[tri[:, 0]]) * (v[tri[:, 2]] - v[tri[:, 0]]) -             (v[tri[:, 1]] - v[tri[:, 0]]) * (u[tri[:, 2]] - u[tri[:, 0]])
-        return (a <= 0) & live
-    u, v = u.copy(), v.copy()
-    first = folded().sum()
-    for k in range(rounds):
-        bad = folded()
-        if not bad.any():
-            break
-        mov = np.zeros(nv, bool)
-        mov[tri[bad].ravel()] = True
-        for _ in range(1 + k // 6):
-            mov[e1[mov[e0]]] = True
-        mov &= ~fixed
-        for _ in range(8):
-            su = np.bincount(e0, u[e1], nv) / cnt
-            sv = np.bincount(e0, v[e1], nv) / cnt
-            u = np.where(mov, su, u)
-            v = np.where(mov, sv, v)
-    log(f"{name}: folded UV triangles {first} -> {folded().sum()}")
-    return u, v
 
 
 def uv_report(ob):
@@ -473,7 +353,7 @@ def uv_report(ob):
     area3 = 0.5 * np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1).sum()
     e1, e2 = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
     sa = 0.5 * (e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
-    # Overlap: rasterise every UV triangle at 512 and count pixels covered twice.
+    # Overlap: rasterise every UV triangle at texture resolution and count pixels covered twice.
     G = TEX
     cover = np.zeros((G, G), np.int16)
     for t in uv * G:
@@ -488,7 +368,7 @@ def uv_report(ob):
             continue
         l1 = ((by - cy_) * (xs - cx_) + (cx_ - bx) * (ys - cy_)) / d
         l2 = ((cy_ - ay) * (xs - cx_) + (ax - cx_) * (ys - cy_)) / d
-        inside = (l1 >= 0) & (l2 >= 0) & (l1 + l2 <= 1)
+        inside = (l1 > 1e-6) & (l2 > 1e-6) & (l1 + l2 < 1 - 1e-6)
         cover[ys[inside].astype(int), xs[inside].astype(int)] += 1
     used = (cover > 0).mean()
     over = (cover > 1).sum() / max(1, (cover > 0).sum())
@@ -498,6 +378,7 @@ def uv_report(ob):
     log(f"{ob.name}: flipped by height 0-1cm/-30cm/-1m/-2m/-2.4m/top: {'/'.join(map(str, hist))}")
     log(f"{ob.name}: {n} tris, UV fill {used * 100:.0f}%, overlapping pixels {over * 100:.2f}%, "
         f"flipped tris {(sa < 0).sum()} of {n}, texel density {density:.0f} px/m")
+    assert over == 0 and np.all(sa > 0), "Invalid UV layout"
     return cover > 0
 
 
@@ -602,9 +483,9 @@ def source_material():
     # Water: broad streaks and thin drips, from the head and shoulders down.
     from_top = N.ramp(z, 0.7, 2.3)
     # Runs of water are the ridges of stretched noise: long, narrow, wandering a little.
-    streak = N.ramp(N.ridge(N.noise(pos, (16.0, 16.0, 0.45), detail=2, distortion=0.12)), 0.8, 0.94)
+    streak = N.ramp(N.ridge(N.noise(pos, (7.0, 7.0, 0.42), detail=2, distortion=0.12)), 0.84, 0.96)
     drips = N.ramp(N.ridge(N.noise(pos, (42.0, 42.0, 0.9), detail=1)), 0.9, 0.975)
-    wet_amount = N.math("ADD", N.math("MULTIPLY", from_top, 0.75), 0.25)
+    wet_amount = N.math("ADD", N.math("MULTIPLY", from_top, 0.43), 0.57)
     wet = N.math("MAXIMUM", N.math("MULTIPLY", streak, wet_amount), N.math("MULTIPLY", drips, from_top))
     wet = N.math("MAXIMUM", wet, N.math("MULTIPLY", up, N.math("MULTIPLY", from_top, 0.8)))
     wet = N.math("MULTIPLY", wet, N.ramp(z, 0.25, 0.6), clamp=True)
@@ -625,10 +506,10 @@ def source_material():
     col = N.rgb(lum, (1.0, 0.985, 0.95))
     col = N.mixc(col, N.rgb(N.math("ADD", N.math("MULTIPLY", splash, 0.03), 0.075), (1.0, 0.93, 0.8)), dirt)
     col = N.mixc(col, (0.034, 0.027, 0.02), mud)
-    col = N.mixc(col, (0.006, 0.006, 0.006), inner)
+    col = N.mixc(col, (0.0004, 0.0004, 0.0004), inner)
 
     rough = N.math("ADD", N.math("MULTIPLY", grain, 0.12), 0.8)
-    rough = N.mix(rough, 0.3, wet)
+    rough = N.mix(rough, 0.22, wet)
     rough = N.mix(rough, 0.95, N.math("MULTIPLY", dirt, N.math("SUBTRACT", 1.0, mud)))
     rough = N.mix(rough, 0.5, mud)
     rough = N.mix(rough, 0.95, inner)
@@ -817,14 +698,14 @@ def control_renders(lod0):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
-    sc.cycles.samples = 48
+    sc.cycles.samples = 6
     sc.cycles.use_denoising = True
-    sc.render.resolution_x, sc.render.resolution_y = 540, 960
+    sc.render.resolution_x, sc.render.resolution_y = 330, 660
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.exposure = 0.0
     world = bpy.data.worlds.new("dark")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.0045, 0.005, 1)
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.019, 0.021, 0.023, 1)
     sc.world = world
     for o in sc.objects:
         o.hide_render = o is not lod0
@@ -835,14 +716,11 @@ def control_renders(lod0):
     gm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.85
     bpy.context.active_object.data.materials.append(gm)
     key = bpy.data.lights.new("key", "SPOT")
-    key.energy = 2600
+    key.energy = 460
     key.spot_size = math.radians(55)
-    key.shadow_soft_size = 0.25
+    key.shadow_soft_size = 0.045
     k = bpy.data.objects.new("key", key)
     sc.collection.objects.link(k)
-    kp = Vector((2.2, -2.4, 4.6))
-    k.location = kp
-    k.rotation_euler = (Vector((0, 0, 1.4)) - kp).to_track_quat("-Z", "Y").to_euler()
     cam_d = bpy.data.cameras.new("cam")
     cam_d.lens = 50
     cam = bpy.data.objects.new("cam", cam_d)
@@ -850,8 +728,10 @@ def control_renders(lod0):
     sc.camera = cam
     target = Vector((0, 0, 1.3))
     os.makedirs(SCRATCH, exist_ok=True)
-    for name, d in (("front", Vector((0, -1, 0.02))), ("three_quarter", Vector((-0.75, -0.66, 0.06)))):
-        cam.location = target + d.normalized() * 5.2
+    for name, d in (("front", Vector((0, -1, 0.02))), ("side", Vector((1,0,.02))), ("three_quarter", Vector((-0.75, -0.66, 0.06)))):
+        cam.location = target + d.normalized() * 4.4
+        k.location = cam.location + Vector((.45,.25,.68))
+        k.rotation_euler = (target-k.location).to_track_quat("-Z","Y").to_euler()
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(SCRATCH, f"ono_figure_{name}.png")
         bpy.ops.render.render(write_still=True)
@@ -864,11 +744,10 @@ def build():
     log(f"sampled {len(pts)} points; raw dims {np.ptp(pts, 0).round(3)} m")
     pts = tilt_head(pts)
     R, cx, cy, zs, hem = range_map(pts)
-    R, interior = ragged_hem(R, zs, hem)
+    drape(R, cx, cy, zs, hem)
     del pts
-    high = high_mesh(R, cx, cy, zs, interior)
-    log(f"high mesh: {triangles(high)} tris")
-    objs = lods(high)
+    high = surface(NAME+"_high", NT, NZ, True)
+    objs = [surface(f"{NAME}_LOD{k}", *size) for k,size in enumerate(LODS)]
     GRID["cover"] = uv_report(objs[0])
     for o in objs[1:]:
         uv_report(o)

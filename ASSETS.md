@@ -53,7 +53,7 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 
 - `Assets/_Project/Models/Props/Generated/veiled_statue/` — posąg z cokołem. Skany CC0 [Gothic Statue](https://polyhaven.com/a/gothic_statue) i [Rock Pitted Mossy](https://polyhaven.com/a/rock_pitted_mossy) z Poly Haven. Redukcja, model cokołu i atlas PBR 1K w Blenderze 5.1 (`Tools/blender/props/courtyard.py`).
 
-- `Assets/_Project/Models/Props/Generated/ono_figure/` — postać Onego (`ono_figure.fbx`, LOD0/1/2: 19 900 / 5 970 / 1 492 tr., 2,6 m; mapy `ono_figure_diff/nor_gl/arm_1k.png`). Kształt wygenerowany lokalnie TRELLIS.2 z własnego obrazu `Tools/trellis/inputs/ono.png` (patrz „Obrazy wejściowe pakietu N”); surowa siatka nie jest w repozytorium. Oczyszczenie, wygładzenie schodków, siatki, UV i wypalenie tekstur (proceduralna wełna, zacieki, błoto) w Blenderze 5.1 skryptem `Tools/blender/creatures/ono_figure.py`, bez skanów z zewnątrz. Własne, CC0.
+- `Assets/_Project/Models/Props/Generated/ono_figure/` — postać Onego v2 (`ono_figure.fbx`, LOD0/1/2: 19 968 / 6 000 / 1 600 tr., 2,6 m; mapy `ono_figure_diff/nor_gl/arm_1k.png`). Kształt wygenerowany lokalnie TRELLIS.2 z własnego obrazu `Tools/trellis/inputs/ono.png` (patrz „Obrazy wejściowe pakietu N”); surowa siatka nie jest w repozytorium. Oczyszczenie, wygładzenie schodków, przebudowa kaptura, ramion i fałd, siatki, UV i wypalenie tekstur (proceduralna wełna, zacieki, błoto) w Blenderze 5.1 skryptem `Tools/blender/creatures/ono_figure.py`, bez skanów z zewnątrz. Własne, CC0.
 
 # Zasoby zewnętrzne
 
