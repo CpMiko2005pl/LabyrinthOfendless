@@ -1,0 +1,13 @@
+{
+    "name": "LabyrinthOfEndless.Barriers",
+    "rootNamespace": "LabyrinthOfEndless.Barriers",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Weapons"
+    ]
+}

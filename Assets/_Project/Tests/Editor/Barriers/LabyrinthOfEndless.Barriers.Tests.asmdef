@@ -1,0 +1,26 @@
+{
+    "name": "LabyrinthOfEndless.Barriers.Tests",
+    "references": [
+        "LabyrinthOfEndless.Barriers",
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Weapons",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}
