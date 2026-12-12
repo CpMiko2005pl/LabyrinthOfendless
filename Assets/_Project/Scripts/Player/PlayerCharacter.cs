@@ -76,7 +76,7 @@ namespace LabyrinthOfEndless.Player
             camera.fieldOfView = movement.FieldOfView;
             camera.nearClipPlane = movement.NearClipPlane;
             camera.farClipPlane = movement.FarClipPlane;
-            cameraTransform.gameObject.AddComponent<AudioListener>();
+            PlayerBootstrap.AttachListener(cameraTransform);
 
             UniversalAdditionalCameraData cameraData = camera.GetUniversalAdditionalCameraData();
             cameraData.renderPostProcessing = true;
