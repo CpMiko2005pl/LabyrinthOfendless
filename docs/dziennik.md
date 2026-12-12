@@ -1,5 +1,13 @@
 # Dziennik prac
 
+## Pakiet R — krwawienie i trop (claude7, 2026-12-12)
+
+- **Logika** (zwykły C#, testowana): `Combat/BloodWound` (rana: cios lub kula 0,25–1, kropla co 3,6–1,1 m marszu i co 9–3 s w miejscu, sama zasycha w 6 min), `BloodTrail` (pierścień 60 kropli z numerami i odcinkami, schnie w 240 s, w deszczu `1 + 4·Atmosphere.Rain` razy szybciej, `Shift` przy `OriginShifted`), `BloodBleeding` (woda głębsza niż 0,15 m urywa trop, kropla w wodzie przepada, bandaż kończy odcinek). `BloodTrailSystem` wiąże to z `Health` gracza: `Damaged` otwiera ranę, każdy wzrost zdrowia (bandaż, odpoczynek w kryjówce) ją tamuje, więc cudzych plików nie trzeba było ruszać.
+- **Pościg**: nowy stan `EnemyState.Track` i pola `EnemySenses.ScentAvailable/ScentPosition`. `BloodTrailScent` (tylko Łowcy) w `Search` łapie najświeższą kroplę w promieniu 7 m, w `Track` daje kolejne odcinki po 6 m wzdłuż numerów kropli tego samego odcinka; na końcu (bandaż, woda, wyschnięte) przeszukanie, a do końca, do którego już raz doszedł, nie wraca. Limity: 150 s tropienia, 20 s na odcinek.
+- **Wygląd**: jedna siatka na wszystkie krople (`BloodTrailView`, tablice zrobione raz, przebudowa tylko po zmianie, kolor 4 razy na sekundę: świeża czerwień ciemnieje, na końcu blednie). Atlas 2 × 2 z plam `Horror_Stain_01-03` (Screaming Brain Studios, CC0), przyciemniony do karmazynu; materiał `URP Particles/Lit`, przezroczysty, bez `PreserveSpecular` (inaczej niebo świeciło przez całą kartę). ComfyUI nie dało się uruchomić (5 GB wolnego RAM-u z 12 potrzebnych).
+- **Play** (`AgentScripts/C7Bleed.cs`): cios 35 pkt, 12,8 m marszu → 9–10 kropli po ok. 1,5 m, nakładane na bruk 2 cm nad ziemią. Łowca postawiony 3 m przed śladem z `AlertTo`: Investigate → Track → Search → Return, czyli przeszedł ślad do końca. Zrzuty: `look_blood_trail_day_close.png` (ciemnoczerwone plamy na płytach, czytelne, nie świecą), `look_blood_trail_day_far.png` (z 10 m już tylko czerwonawe smugi — ślad dla uważnych), `look_blood_trail_night.png` (bez latarki prawie niewidoczne, co pasuje do gry).
+- **Testy**: 9 w `BloodTrailTests`, 7 w `BloodWoundTests`, 8 w `BloodTrackingTests`. Pełny `test` 602/602, `smoke` 1/1. Alokacji nie mierzyłem profilerem; kod klatki nie tworzy obiektów (tablice i siatka zrobione raz).
+
 ## Pakiet O — wygląd ludzi (gpt1, 2026-12-12)
 
 - `EnemyAppearance` korzysta z ziarna przekazanego przez populacje na podstawie `WorldSpot.Id`. Pierwszy wynik wybiera strój i odcień tkaniny. Oba modele korzystają z tych samych czterech strojów w obrębie frakcji. Twarze mają osobne mapy dla każdej frakcji i modelu. Łowcy noszą kaptur przypięty do kości głowy.

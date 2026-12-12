@@ -83,6 +83,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Pakiet O — po cztery stroje Zagubionych i Łowców, zmęczone twarze i wełniane kaptury Łowców. Po powrocie do miejsca spotkania przeciwnik zachowuje wygląd.
 - [x] Etap 4 — łup i zasoby. E podnosi przedmiot, przytrzymanie H przez 2 s zużywa bandaż, F przełącza latarkę. Woda w cysternie spowalnia ruch.
 - [x] Etap 4 — kryjówki i zapis gry: drzwi z ryglem, odpoczynek z zapisem w zaryglowanej kryjówce, „Kontynuuj” w menu głównym
+- [x] Etap 4 — krwawienie i trop: rana po ciosie albo kuli zostawia krople krwi, które z czasem wysychają, a w deszczu szybciej. Bandaż tamuje krew, głęboka woda urywa trop, a Łowcy, którzy zgubili gracza, idą po kroplach.
 - [x] Etap 5 — pogoda: deszcz, który nie pada pod dachem, burza z błyskawicami i grzmotem spóźnionym o odległość, dymy z ognisk i dalekich pożarów, mokry kamień i kałuże
 - [x] Etap 6 — Ono: przychodzi nocą po zapowiedzi (milkną ptaki, gęstnieje mgła, przygasają ognie), rusza się tylko wtedy, gdy nikt na nie nie patrzy; ratują woda, wysoka trawa i zaryglowana kryjówka
 - [ ] Etap 5: krainy, dźwięk przestrzenny i tło
