@@ -65,6 +65,7 @@ namespace LabyrinthOfEndless.Wildlife
         private readonly List<long> _keys = new List<long>();
         private readonly List<RavenPerch> _candidates = new List<RavenPerch>(256);
         private readonly List<Vector3> _candidatePositions = new List<Vector3>(256);
+        private readonly List<Vector3> _highFlocks = new List<Vector3>(16);
         private readonly List<bool> _candidateFree = new List<bool>(256);
         private readonly Vector3[] _seats = new Vector3[RavenFlock.MaxBirds];
         private readonly float[] _yaws = new float[RavenFlock.MaxBirds];
@@ -305,6 +306,7 @@ namespace LabyrinthOfEndless.Wildlife
                     float scale = 1.15f + 0.15f * RavenRules.Unit(b.Seed ^ 0xABCDu);
                     if (b.Seated)
                     {
+                        scale *= RavenRules.DistanceBoost(Mathf.Sqrt(distance));
                         Matrix4x4 m = Matrix4x4.TRS(b.Position, Quaternion.Euler(0f, b.SeatYaw, 0f), new Vector3(scale, scale, scale));
                         _drawer.Add(false, distance > far, m, new Vector4(0f, 0f, 0f, b.HeadYaw), new Vector4(b.HeadPitch, b.Tail, b.Brightness, b.Shrug));
                     }
@@ -796,6 +798,17 @@ namespace LabyrinthOfEndless.Wildlife
             _candidates.Clear();
             _candidatePositions.Clear();
             _candidateFree.Clear();
+            _highFlocks.Clear();
+            for (int i = 0; i < _flocks.Count; i++)
+            {
+                RavenFlock other = _flocks[i];
+                if (other != flock && other.Perch != null && RavenPerches.IsHigh(other.Perch)
+                    && (other.State == RavenFlockState.Perched || other.State == RavenFlockState.Landing))
+                {
+                    _highFlocks.Add(other.SeatCentre);
+                }
+            }
+
             float range = (RavenRules.MaxRelocation + 10f) * (RavenRules.MaxRelocation + 10f);
             foreach (RavenPerch perch in _perches.Values)
             {
@@ -807,7 +820,8 @@ namespace LabyrinthOfEndless.Wildlife
                 }
 
                 bool free = !_occupied.Contains(perch.Id) && IsLoaded(perch)
-                    && (perch.Kind != RavenPerchKind.Tree || (perch.TreeSeats != null && perch.TreeSeats.Length >= 3));
+                    && (perch.Kind != RavenPerchKind.Tree || (perch.TreeSeats != null && perch.TreeSeats.Length >= 3))
+                    && !(RavenPerches.IsHigh(perch) && RavenRules.HighCrowded(scene, _highFlocks));
                 _candidates.Add(perch);
                 _candidatePositions.Add(scene);
                 _candidateFree.Add(free);
@@ -925,16 +939,24 @@ namespace LabyrinthOfEndless.Wildlife
 
                 count = Mathf.Min(count, tree.Length);
                 int start = (int)(flock.Random01() * tree.Length);
+                bool treeHigh = RavenPerches.IsHigh(perch);
                 for (int i = 0; i < count; i++)
                 {
                     _seats[i] = region.RegionToWorld(tree[(start + i) % tree.Length]);
-                    _yaws[i] = flock.Range(0f, 360f);
+                    _yaws[i] = RavenRules.SeatYaw(look, flock.Random01(), flock.Random01(), flock.Random01(), treeHigh);
                 }
 
                 return count;
             }
 
             float half = perch.HalfLength;
+            if (perch.Kind == RavenPerchKind.Prop)
+            {
+                // A statue's head or a boulder holds only a few birds, a hand's breadth apart.
+                count = Mathf.Clamp((int)(2f * half / 0.3f) + 1, 1, count);
+            }
+
+            bool high = RavenPerches.IsHigh(perch);
             float spacing = 2f * half / Mathf.Max(1, count);
             for (int i = 0; i < count; i++)
             {
@@ -942,9 +964,8 @@ namespace LabyrinthOfEndless.Wildlife
                 float across = flock.Range(-0.1f, 0.1f);
                 Vector3 local = perch.Position + perch.Along * along + perch.LookOut * across;
                 _seats[i] = region.RegionToWorld(local);
-                // Most look out over the corridor; some along the wall, a few back.
-                float r = flock.Random01();
-                _yaws[i] = r < 0.6f ? look + flock.Range(-50f, 50f) : r < 0.9f ? look + (flock.Random01() < 0.5f ? 90f : -90f) + flock.Range(-25f, 25f) : look + 180f + flock.Range(-40f, 40f);
+                // Mostly side-on to the floor they watch (a profile reads as a bird from below); a few look out or back.
+                _yaws[i] = RavenRules.SeatYaw(look, flock.Random01(), flock.Random01(), flock.Random01(), high);
             }
 
             return count;

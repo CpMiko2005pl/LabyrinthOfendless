@@ -108,6 +108,54 @@ namespace LabyrinthOfEndless.Tests.Editor.Wildlife
         }
 
         [Test]
+        public void HighBirdsSitSideOnToTheFloor()
+        {
+            int sideOn = 0;
+            const int n = 1000;
+            Vector3 toViewer = new Vector3(0f, 0f, 1f);
+            for (uint i = 0; i < n; i++)
+            {
+                float yaw = RavenRules.SeatYaw(0f, RavenRules.Unit(i), RavenRules.Unit(i + 7919u), RavenRules.Unit(i + 104729u), true);
+                sideOn += RavenRules.ProfileAngle(yaw, toViewer) >= 70f ? 1 : 0;
+            }
+
+            Assert.That(sideOn / (float)n, Is.GreaterThanOrEqualTo(0.85f), $"{sideOn} of {n} are within 20 degrees of a profile");
+        }
+
+        [Test]
+        public void ProfileAngleIsNinetyWhenSideOnAndZeroHeadOn()
+        {
+            Assert.That(RavenRules.ProfileAngle(90f, Vector3.forward), Is.EqualTo(90f).Within(0.01f));
+            Assert.That(RavenRules.ProfileAngle(-90f, Vector3.forward), Is.EqualTo(90f).Within(0.01f));
+            Assert.That(RavenRules.ProfileAngle(0f, Vector3.forward), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(RavenRules.ProfileAngle(180f, Vector3.forward), Is.EqualTo(0f).Within(0.01f));
+        }
+
+        [Test]
+        public void OnlyOneHighFlockIsInSightAtOnce()
+        {
+            var flocks = new List<Vector3> { new Vector3(0f, 8f, 0f) };
+            Assert.That(RavenRules.HighCrowded(new Vector3(RavenPerches.HighSpacing - 1f, 8f, 0f), flocks), Is.True);
+            Assert.That(RavenRules.HighCrowded(new Vector3(RavenPerches.HighSpacing + 1f, 8f, 0f), flocks), Is.False);
+            Assert.That(RavenRules.HighCrowded(Vector3.zero, new List<Vector3>()), Is.False);
+        }
+
+        [Test]
+        public void LowPerchesAreDrawnMoreOftenThanHighOnes()
+        {
+            Assert.That(RavenPerches.HeightWeight(3f), Is.GreaterThan(RavenPerches.HeightWeight(5f)));
+            Assert.That(RavenPerches.HeightWeight(5f), Is.GreaterThan(RavenPerches.HeightWeight(8f)));
+        }
+
+        [Test]
+        public void FarPerchedBirdsAreDrawnLarger()
+        {
+            Assert.That(RavenRules.DistanceBoost(5f), Is.EqualTo(1f));
+            Assert.That(RavenRules.DistanceBoost(16f), Is.GreaterThan(1f));
+            Assert.That(RavenRules.DistanceBoost(100f), Is.EqualTo(1.3f).Within(0.001f));
+        }
+
+        [Test]
         public void CirclingLastsTwentyToFortySeconds()
         {
             for (uint seed = 0; seed < 500; seed++)

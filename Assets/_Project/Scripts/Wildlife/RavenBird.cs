@@ -47,6 +47,10 @@ namespace LabyrinthOfEndless.Wildlife
         public float TailKick;
         public float Shrug;
 
+        /// <summary>When the bird next shakes its wings on the seat, and how far into that shake it is (1 and over: not shaking).</summary>
+        public float NextRuffle;
+        public float Ruffle;
+
         public float Brightness;
         public uint Seed;
     }

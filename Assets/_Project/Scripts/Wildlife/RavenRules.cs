@@ -185,6 +185,56 @@ namespace LabyrinthOfEndless.Wildlife
             return best;
         }
 
+        /// <summary>
+        /// The yaw (degrees) of a bird sitting on a perch whose floor side faces <paramref name="look"/>
+        /// (degrees). A bird against the sky is turned side-on to whoever stands on that floor,
+        /// because a profile reads as a bird and a head-on or tail-on one is a blob: nine in ten
+        /// of high birds (a few more of low ones) sit across the line of sight, within 15 degrees.
+        /// </summary>
+        public static float SeatYaw(float look, float roll, float jitterA, float jitterB, bool high)
+        {
+            float sideOn = high ? 0.9f : 0.7f;
+            if (roll < sideOn)
+            {
+                return look + (roll < sideOn * 0.5f ? 90f : -90f) + (jitterA - 0.5f) * 30f;
+            }
+
+            // The rest look out over the floor or back at the wall.
+            return roll < sideOn + (1f - sideOn) * 0.6f ? look + (jitterA - 0.5f) * 100f : look + 180f + (jitterB - 0.5f) * 80f;
+        }
+
+        /// <summary>The angle (0..90 degrees) between a bird's body axis and the line from it to a viewer: 90 is exactly side-on.</summary>
+        public static float ProfileAngle(float yaw, Vector3 toViewer)
+        {
+            float bearing = Mathf.Atan2(toViewer.x, toViewer.z) * Mathf.Rad2Deg;
+            float diff = Mathf.Abs(Mathf.DeltaAngle(yaw, bearing));
+            return diff > 90f ? 180f - diff : diff;
+        }
+
+        /// <summary>
+        /// Birds on a high perch within <see cref="RavenPerches.HighSpacing"/> of another high flock
+        /// would crowd the sky over the same corridor: true when a landing at <paramref name="candidate"/>
+        /// (flat distance) is too close to one of <paramref name="highFlocks"/>.
+        /// </summary>
+        public static bool HighCrowded(Vector3 candidate, IReadOnlyList<Vector3> highFlocks)
+        {
+            for (int i = 0; i < highFlocks.Count; i++)
+            {
+                if (Flat(highFlocks[i] - candidate) < RavenPerches.HighSpacing)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>A perched bird is drawn a little larger the farther it is from the camera, so far silhouettes keep a readable size (1 up to 8 m, 1.3 from 25 m).</summary>
+        public static float DistanceBoost(float distance)
+        {
+            return 1f + 0.3f * Mathf.Clamp01((distance - 8f) / 17f);
+        }
+
         public static float Flat(Vector3 v)
         {
             return Mathf.Sqrt(v.x * v.x + v.z * v.z);

@@ -21,8 +21,26 @@ namespace LabyrinthOfEndless.Wildlife
         /// <summary>The kind field of the spot id (0 enemies, 1 loot, 2 hideouts, 3 notes, 4 bell lines).</summary>
         public const int SpotKind = 9;
 
-        /// <summary>No perch is lower than this above the ground under it, metres.</summary>
-        public const float MinHeight = 5f;
+        /// <summary>No perch is lower than this above the ground under it, metres (a boulder or a log; most are higher).</summary>
+        public const float MinHeight = 1.4f;
+
+        /// <summary>Perches up to this height count as low: a bird there is seen from the floor, near, and often against the sky.</summary>
+        public const float LowHeight = 4.2f;
+
+        /// <summary>Perches above this height count as high (a tall wall top, a great tree, a tower).</summary>
+        public const float HighHeight = 6f;
+
+        /// <summary>No two high perches of a region are closer than this, metres: about what the floor sees of the wall tops.</summary>
+        public const float HighSpacing = 40f;
+
+        /// <summary>Weight of a low perch against a high one when perches are drawn.</summary>
+        public const float LowWeight = 3.5f;
+
+        /// <summary>Weight of a medium perch (between <see cref="LowHeight"/> and <see cref="HighHeight"/>).</summary>
+        public const float MidWeight = 1.8f;
+
+        /// <summary>The lowest branch a tree's birds sit on, metres.</summary>
+        public const float LowestSeat = 2.5f;
 
         /// <summary>Flocks that start in a region of 64 x 64 nodes.</summary>
         public const int FlocksPerRegion = 34;
@@ -70,6 +88,7 @@ namespace LabyrinthOfEndless.Wildlife
             AddWalls(region, seed, lure, candidates);
             AddTrees(region, seed, lure, props, landmarks, candidates);
             AddTowers(region, seed, landmarks, candidates);
+            AddProps(region, seed, lure, props, candidates);
 
             // Weighted sampling without replacement: the largest u^(1/w) win.
             candidates.Sort((a, b) => a.Key != b.Key ? b.Key.CompareTo(a.Key) : a.Perch.Id.CompareTo(b.Perch.Id));
@@ -79,10 +98,13 @@ namespace LabyrinthOfEndless.Wildlife
             {
                 RavenPerch perch = candidates[i].Perch;
                 bool free = true;
+                bool high = IsHigh(perch);
+                float highSpacing = HighSpacing * HighSpacing;
                 for (int j = 0; j < chosen.Count && free; j++)
                 {
-                    Vector3 d = chosen[j].Position - perch.Position;
-                    free = d.x * d.x + d.z * d.z >= spacing;
+                    Vector3 d = chosen[j].Centre - perch.Centre;
+                    float flat = d.x * d.x + d.z * d.z;
+                    free = flat >= spacing && !(high && IsHigh(chosen[j]) && flat < highSpacing);
                 }
 
                 if (free)
@@ -137,6 +159,18 @@ namespace LabyrinthOfEndless.Wildlife
             }
         }
 
+        /// <summary>True for a perch high enough that only a few of them may be in sight at once.</summary>
+        public static bool IsHigh(RavenPerch perch)
+        {
+            return perch.Height > HighHeight;
+        }
+
+        /// <summary>The weight a perch's height gives it: low ones are drawn more often, so more flocks sit where the floor sees them near.</summary>
+        public static float HeightWeight(float height)
+        {
+            return height <= LowHeight ? LowWeight : height <= HighHeight ? MidWeight : 1f;
+        }
+
         public static bool IsNearPrey(RegionData region, bool[] lure, Vector3 regionPosition)
         {
             int x = MazeMetrics.WorldToNode(regionPosition.x);
@@ -184,7 +218,7 @@ namespace LabyrinthOfEndless.Wildlife
                     Vector3 centre = region.GetTileCenter(tx, ty) + lookOut * RimOffset;
                     centre.y = height;
 
-                    float weight = 1f;
+                    float weight = HeightWeight(height);
                     if (IsNearPrey(region, lure, region.GetTileCenter(floor.x, floor.y)))
                     {
                         weight *= LureNearPrey;
@@ -257,21 +291,22 @@ namespace LabyrinthOfEndless.Wildlife
         private static void AddTree(RegionData region, int seed, bool[] lure, Vector3 foot, RavenPerch.TreeShape shape, int index,
             List<Candidate> candidates)
         {
-            // The seats are on the upper branches: from about two thirds of the height up.
+            // The seats are on the branches from about half the height up (RavenTreeSeats), the crown is their centre.
             float crown = shape.TreeHeight * 0.72f;
-            if (crown < MinHeight)
+            if (crown < LowestSeat)
             {
                 return;
             }
 
             uint hash = MazeHash.Hash(seed, region.Coordinates.x, region.Coordinates.y, index);
-            float weight = LureTree * (IsNearPrey(region, lure, foot) ? LureNearPrey : 1f);
+            float seatHeight = Mathf.Max(LowestSeat, shape.TreeHeight * 0.5f);
+            float weight = LureTree * HeightWeight(seatHeight) * (IsNearPrey(region, lure, foot) ? LureNearPrey : 1f);
             float angle = (hash >> 8) % 360u * Mathf.Deg2Rad;
             var lookOut = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
             long id = MakeId(region.Coordinates, 1, index);
             var perch = new RavenPerch(id, region.Coordinates, RavenPerchKind.Tree, foot, Vector3.Cross(Vector3.up, lookOut), lookOut, 0f, weight, hash)
             {
-                Height = crown,
+                Height = seatHeight,
                 Tree = shape,
             };
             candidates.Add(new Candidate { Perch = perch, Key = Key(hash, weight) });
@@ -315,6 +350,94 @@ namespace LabyrinthOfEndless.Wildlife
         private const float TowerCrownOverhang = 0.45f;
         private const float TowerMerlonHeight = 1f;
         private const float TowerMerlonSize = 1f;
+
+        // ---- Low props ----
+
+        // Kind, lowest top and longest half length the birds spread over, metres. The prop's box
+        // is taken as its shape, so only rounded or flat-topped things are listed.
+        private static bool PropRule(PropKind kind, out float minTop, out float maxHalf, out float weight)
+        {
+            minTop = MinHeight;
+            maxHalf = 0.5f;
+            weight = 1f;
+            switch (kind)
+            {
+                case PropKind.Statue:
+                    minTop = 2.4f;
+                    maxHalf = 0.28f;
+                    weight = 3f;
+                    return true;
+                case PropKind.Boulder:
+                case PropKind.BoulderSmall:
+                    maxHalf = 0.3f;
+                    return true;
+                case PropKind.BoulderLong:
+                    maxHalf = 0.8f;
+                    return true;
+                case PropKind.DeadTrunk:
+                    minTop = 1.6f;
+                    maxHalf = 0.12f;
+                    weight = 2f;
+                    return true;
+                case PropKind.FallenTrunk:
+                    minTop = MinHeight;
+                    maxHalf = 1.3f;
+                    weight = 1.5f;
+                    return true;
+                case PropKind.RootMass:
+                    minTop = 1.2f;
+                    maxHalf = 0.9f;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private static void AddProps(RegionData region, int seed, bool[] lure, IReadOnlyList<PropPlacement> props, List<Candidate> candidates)
+        {
+            if (props == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < props.Count; i++)
+            {
+                PropPlacement prop = props[i];
+                if (!PropRule(prop.Kind, out float minTop, out float maxHalf, out float kindWeight))
+                {
+                    continue;
+                }
+
+                // Size is (x, height, z) in the prop's own frame; the base is at Position.
+                float top = prop.Top - prop.Position.y;
+                if (top < minTop || top > LowHeight)
+                {
+                    continue;
+                }
+
+                bool alongX = prop.Size.x >= prop.Size.z;
+                Vector3 along = prop.Rotation * (alongX ? Vector3.right : Vector3.forward);
+                along.y = 0f;
+                if (along.sqrMagnitude < 0.01f)
+                {
+                    continue;
+                }
+
+                along.Normalize();
+                float half = Mathf.Min(maxHalf, (alongX ? prop.Size.x : prop.Size.z) * 0.3f);
+                uint hash = MazeHash.Hash(seed, region.Coordinates.x, region.Coordinates.y, 0x40000 + i);
+                Vector3 across = Vector3.Cross(Vector3.up, along) * ((hash & 1u) == 0 ? 1f : -1f);
+                Vector3 centre = prop.Position;
+                centre.y = prop.Top;
+                float weight = LowWeight * kindWeight * (IsNearPrey(region, lure, prop.Position) ? LureNearPrey : 1f);
+                long id = MakeId(region.Coordinates, 3, i);
+                var perch = new RavenPerch(id, region.Coordinates, RavenPerchKind.Prop, centre, along, across, half, weight, hash)
+                {
+                    Height = top,
+                };
+                candidates.Add(new Candidate { Perch = perch, Key = Key(hash, weight) });
+            }
+        }
 
         // ---- Ids ----
 

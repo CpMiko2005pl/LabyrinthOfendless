@@ -9,5 +9,7 @@ namespace LabyrinthOfEndless.Wildlife
         Tree = 1,
         /// <summary>The crown of a whole tower, between its merlons.</summary>
         Tower = 2,
+        /// <summary>The top of a low prop in a chamber: a statue's head, a boulder, a standing trunk, a fallen log.</summary>
+        Prop = 3,
     }
 }

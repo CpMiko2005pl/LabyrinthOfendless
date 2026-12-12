@@ -118,7 +118,9 @@ namespace LabyrinthOfEndless.Wildlife
                 b.Seated = true;
                 b.HopTime = -1f;
                 b.NextLook = now + Range(0.2f, 3f);
-                b.NextHop = now + Range(6f, 30f);
+                b.NextHop = now + Range(2f, 9f);
+                b.NextRuffle = now + Range(3f, 12f);
+                b.Ruffle = 1f;
                 b.HeadYaw = b.HeadYawTarget = Range(-0.8f, 0.8f);
             }
 
@@ -298,9 +300,15 @@ namespace LabyrinthOfEndless.Wildlife
             // Looking about: quick glances, slower at night, when the birds sit hunched.
             if (now >= b.NextLook)
             {
-                b.NextLook = now + (night ? Range(5f, 14f) : Range(0.8f, 3.6f));
-                b.HeadYawTarget = Random01() < 0.25f ? Range(-1.6f, 1.6f) : Range(-0.7f, 0.7f);
-                b.HeadPitchTarget = night ? Range(0.18f, 0.32f) : Range(-0.25f, 0.2f);
+                // By day the head is never still for long: wide glances, now and then a peck down and a flick of the tail,
+                // so even a small bird seen from 10 m below shows life.
+                b.NextLook = now + (night ? Range(5f, 14f) : Range(0.5f, 2.2f));
+                b.HeadYawTarget = Random01() < 0.3f ? Range(-1.8f, 1.8f) : Range(-1.0f, 1.0f);
+                b.HeadPitchTarget = night ? Range(0.18f, 0.32f) : Random01() < 0.25f ? Range(0.5f, 0.75f) : Range(-0.35f, 0.25f);
+                if (!night && Random01() < 0.35f)
+                {
+                    b.TailKick = 1f;
+                }
             }
 
             float k = 1f - Mathf.Exp(-(night ? 3f : 11f) * dt);
@@ -310,12 +318,24 @@ namespace LabyrinthOfEndless.Wildlife
             b.Tail = Mathf.Sin(b.TailKick * 9f) * 0.25f * b.TailKick;
             b.Shrug = Mathf.MoveTowards(b.Shrug, night ? 0.45f : 0f, dt * 2f);
 
+            // A shake of the wings now and then (the wings lift off the back and settle).
+            if (b.Ruffle < 1f)
+            {
+                b.Ruffle += dt / 0.7f;
+                b.Shrug = Mathf.Max(b.Shrug, Mathf.Sin(Mathf.Clamp01(b.Ruffle) * Mathf.PI) * 0.8f);
+            }
+            else if (!night && now >= b.NextRuffle)
+            {
+                b.NextRuffle = now + Range(5f, 16f);
+                b.Ruffle = 0f;
+            }
+
             // A hop along the perch now and then (wall tops and towers only, by day).
             if (b.HopTime >= 0f)
             {
                 b.HopTime += dt / 0.36f;
                 float t = Mathf.Clamp01(b.HopTime);
-                b.Position = Vector3.Lerp(b.HopFrom, b.Seat, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 0.13f);
+                b.Position = Vector3.Lerp(b.HopFrom, b.Seat, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 0.2f);
                 b.Shrug = Mathf.Sin(t * Mathf.PI);
                 if (t >= 1f)
                 {
@@ -325,11 +345,11 @@ namespace LabyrinthOfEndless.Wildlife
             }
             else if (!night && State == RavenFlockState.Perched && now >= b.NextHop)
             {
-                b.NextHop = now + Range(8f, 28f);
+                b.NextHop = now + Range(3f, 10f);
                 if (Perch != null && Perch.Kind != RavenPerchKind.Tree)
                 {
                     Vector3 along = Perch.Along;
-                    float step = Range(0.18f, 0.38f) * (Random01() < 0.5f ? -1f : 1f);
+                    float step = Range(0.3f, 0.6f) * (Random01() < 0.5f ? -1f : 1f);
                     Vector3 next = b.Seat + along * step;
                     if (Mathf.Abs(Vector3.Dot(next - SeatCentre, along)) <= Perch.HalfLength && !Crowded(next, ref b))
                     {

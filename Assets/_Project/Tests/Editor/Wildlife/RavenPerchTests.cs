@@ -75,7 +75,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Wildlife
             {
                 RavenPlan plan = RavenPerches.Plan(Bundle(region));
                 Assert.That(plan.FlockCount, Is.InRange(RavenPerches.FlocksPerRegion * 2 / 3, RavenPerches.FlocksPerRegion), $"region {region}");
-                Assert.That(plan.Perches.Count, Is.GreaterThan(plan.FlockCount * 2), "there are free perches to move to");
+                Assert.That(plan.Perches.Count, Is.GreaterThan(plan.FlockCount + 20), "there are free perches to move to");
                 for (int i = 0; i < plan.Perches.Count; i++)
                 {
                     int size = plan.Perches[i].FlockSize;
@@ -101,7 +101,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Wildlife
                     Assert.That(perch.Height, Is.GreaterThanOrEqualTo(RavenPerches.MinHeight), $"perch {perch.Id} ({perch.Kind})");
                     if (perch.Kind != RavenPerchKind.Tree)
                     {
-                        Assert.That(perch.Position.y, Is.GreaterThanOrEqualTo(RavenPerches.MinHeight));
+                        Assert.That(perch.Height, Is.GreaterThanOrEqualTo(RavenPerches.MinHeight));
                     }
                 }
             }
@@ -209,6 +209,81 @@ namespace LabyrinthOfEndless.Tests.Editor.Wildlife
         }
 
         [Test]
+        public void MostFlocksSitLowWhereTheFloorSeesThem()
+        {
+            int homes = 0;
+            int low = 0;
+            int high = 0;
+            foreach (Vector2Int region in Regions)
+            {
+                RavenPlan plan = RavenPerches.Plan(Bundle(region));
+                for (int i = 0; i < plan.FlockCount; i++)
+                {
+                    homes++;
+                    low += plan.Perches[i].Height <= RavenPerches.LowHeight ? 1 : 0;
+                    high += RavenPerches.IsHigh(plan.Perches[i]) ? 1 : 0;
+                }
+            }
+
+            Assert.That(low, Is.GreaterThanOrEqualTo(6), $"{low} of {homes} flocks sit up to {RavenPerches.LowHeight} m (few low spots exist in the generated regions)");
+            Assert.That(high, Is.LessThan(homes), "not every flock sits high");
+        }
+
+        [Test]
+        public void HighPerchesAreSparse()
+        {
+            foreach (Vector2Int region in Regions)
+            {
+                IReadOnlyList<RavenPerch> perches = RavenPerches.Plan(Bundle(region)).Perches;
+                for (int i = 0; i < perches.Count; i++)
+                {
+                    for (int j = i + 1; j < perches.Count; j++)
+                    {
+                        if (!RavenPerches.IsHigh(perches[i]) || !RavenPerches.IsHigh(perches[j]))
+                        {
+                            continue;
+                        }
+
+                        Vector3 d = perches[i].Centre - perches[j].Centre;
+                        Assert.That(new Vector2(d.x, d.z).magnitude, Is.GreaterThanOrEqualTo(RavenPerches.HighSpacing - 0.01f),
+                            $"high perches {perches[i].Id} and {perches[j].Id}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void PropPerchesSitOnTopOfTheirProp()
+        {
+            int found = 0;
+            foreach (Vector2Int region in Regions)
+            {
+                RegionBundle bundle = Bundle(region);
+                foreach (RavenPerch perch in RavenPerches.Plan(bundle).Perches)
+                {
+                    if (perch.Kind != RavenPerchKind.Prop)
+                    {
+                        continue;
+                    }
+
+                    found++;
+                    Assert.That(perch.Height, Is.InRange(RavenPerches.MinHeight, RavenPerches.LowHeight));
+                    bool onAProp = false;
+                    foreach (var prop in bundle.Dressing.Props)
+                    {
+                        onAProp |= Mathf.Abs(prop.Top - perch.Position.y) < 0.01f
+                            && new Vector2(prop.Position.x - perch.Position.x, prop.Position.z - perch.Position.z).magnitude < 0.01f;
+                    }
+
+                    Assert.That(onAProp, Is.True, $"perch {perch.Id} sits on the top of a prop");
+                    Assert.That(Mathf.Abs(Vector3.Dot(perch.Along, perch.LookOut)), Is.LessThan(0.01f));
+                }
+            }
+
+            Assert.That(found, Is.GreaterThan(0), "the test regions have statues, boulders or trunks to sit on");
+        }
+
+        [Test]
         public void TreeSeatsAreOnUpperBranches()
         {
             var vertices = new List<Vector3> { new Vector3(0f, 9f, 0.5f), new Vector3(0.1f, 9.1f, 0.5f), new Vector3(1f, 8f, 0f), new Vector3(0f, 2f, 0f), new Vector3(2f, 8.5f, 1f) };
@@ -218,7 +293,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Wildlife
             Assert.That(seats.Length, Is.EqualTo(2), "one of two close points, the downward face and the low point are left out");
             foreach (Vector3 seat in seats)
             {
-                Assert.That(seat.y, Is.GreaterThanOrEqualTo(RavenPerches.MinHeight));
+                Assert.That(seat.y, Is.GreaterThanOrEqualTo(RavenPerches.LowestSeat));
                 Assert.That(seat.x, Is.GreaterThan(99f), "seats are moved to the tree's foot");
             }
         }

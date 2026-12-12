@@ -50,7 +50,7 @@ namespace LabyrinthOfEndless.Wildlife
 
         /// <summary>
         /// Seats from a tree's vertices: upward-facing points on its upper part (above
-        /// <see cref="RavenPerches.MinHeight"/> and two thirds of the height), at least
+        /// <see cref="RavenPerches.LowestSeat"/> and 45 % of the height, so the low boughs count), at least
         /// <see cref="MinGap"/> apart, taken in an order shuffled by the perch's seed.
         /// </summary>
         public static Vector3[] Pick(List<Vector3> vertices, List<Vector3> normals, RavenPerch.TreeShape shape, Vector3 foot, uint seed,
@@ -63,7 +63,7 @@ namespace LabyrinthOfEndless.Wildlife
                 return new Vector3[0];
             }
 
-            float low = Mathf.Max(RavenPerches.MinHeight, shape.TreeHeight * 0.6f);
+            float low = Mathf.Max(RavenPerches.LowestSeat, shape.TreeHeight * 0.45f);
             float high = shape.TreeHeight * 0.97f;
             // Walk the vertices from a seeded start with a stride coprime to the count.
             int stride = 7919 % count == 0 ? 1 : 7919;
