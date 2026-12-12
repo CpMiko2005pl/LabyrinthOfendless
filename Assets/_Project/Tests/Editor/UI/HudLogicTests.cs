@@ -31,6 +31,21 @@ namespace LabyrinthOfEndless.Tests.Editor.UI
         }
 
         [Test]
+        public void Depth_OnlyFormatsOnWholeMetreChanges()
+        {
+            int displayed = 0;
+            Assert.That(DepthRecord.ChangedText(0.99f, ref displayed), Is.Null);
+            Assert.That(DepthRecord.ChangedText(137f, ref displayed), Is.EqualTo("137 m"));
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+                DepthRecord.ChangedText(137.9f, ref displayed);
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(allocated, Is.Zero);
+            Assert.That(DepthRecord.ChangedText(137.99f, ref displayed), Is.Null);
+            Assert.That(DepthRecord.ChangedText(0f, ref displayed), Is.EqualTo("0 m"));
+        }
+
+        [Test]
         public void Depth_StartsAgainAfterReset()
         {
             var record = new DepthRecord();

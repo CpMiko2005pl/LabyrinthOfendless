@@ -27,8 +27,19 @@ namespace LabyrinthOfEndless.UI
         /// <summary>Whole metres, as the HUD shows them: "137 m".</summary>
         public static string Format(float metres)
         {
-            return WholeMetres(metres) + " m";
+            return FormatWhole(WholeMetres(metres));
         }
+
+        /// <summary>Returns null when the displayed metre is unchanged, without formatting a string.</summary>
+        public static string ChangedText(float metres, ref int displayed)
+        {
+            int whole = WholeMetres(metres);
+            if (whole == displayed) return null;
+            displayed = whole;
+            return FormatWhole(whole);
+        }
+
+        private static string FormatWhole(int whole) => whole + " m";
 
         public static int WholeMetres(float metres)
         {

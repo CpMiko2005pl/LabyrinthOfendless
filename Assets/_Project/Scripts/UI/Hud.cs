@@ -86,6 +86,7 @@ namespace LabyrinthOfEndless.UI
             _player = player;
             _player.Health.Damaged += OnDamaged;
             _depth.Reset();
+            SetDepth(0f);
             _sinceSpawn = 0f;
             _ammoTimer = 0f;
             SetFade(1f);
@@ -135,12 +136,8 @@ namespace LabyrinthOfEndless.UI
         // The text is rebuilt only when the whole metres change, so a steady HUD allocates nothing.
         public void SetDepth(float metres)
         {
-            int whole = DepthRecord.WholeMetres(metres);
-            if (whole != _depthShown)
-            {
-                _depthShown = whole;
-                _depthText.text = DepthRecord.Format(metres);
-            }
+            string changed = DepthRecord.ChangedText(metres, ref _depthShown);
+            if (changed != null) _depthText.text = changed;
         }
 
         public void SetFade(float alpha)
