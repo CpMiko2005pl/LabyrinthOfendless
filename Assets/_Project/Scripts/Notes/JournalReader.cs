@@ -110,7 +110,7 @@ namespace LabyrinthOfEndless.Notes
             {
                 _pages.AddRange(NoteJournal.Collected);
                 BuildArchive();
-                ShowSpread(Mathf.Max(0, (_pages.Count - 1) / PerSpread));
+                ShowSpread(0);
             }
             else
             {
@@ -139,7 +139,7 @@ namespace LabyrinthOfEndless.Notes
                     : new Rect(0f, (1f - picture / screen) * 0.5f, 1f, picture / screen);
             }
             var shade = NoteUiKit.Stretch(_archiveLayer, "Shade").gameObject.AddComponent<Image>();
-            shade.color = new Color(0.012f, 0.016f, 0.018f, 0.62f);
+            shade.color = new Color(0.012f, 0.016f, 0.018f, 0.74f);
             shade.raycastTarget = false;
 
             // The left column mirrors the pause screen's panel.
@@ -229,7 +229,7 @@ namespace LabyrinthOfEndless.Notes
         {
             _readingLayer = NoteUiKit.Stretch(_root, "Reading");
             var dim = _readingLayer.gameObject.AddComponent<Image>();
-            dim.color = new Color(0.01f, 0.012f, 0.014f, _archive ? 0.9f : 0.8f);
+            dim.color = new Color(0.01f, 0.012f, 0.014f, _archive ? 0.92f : 0.86f);
             dim.raycastTarget = true;
 
             var top = NoteUiKit.Rect(_readingLayer, "Header", new Vector2(0, 492), new Vector2(1400, 60));
