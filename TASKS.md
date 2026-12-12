@@ -19,7 +19,6 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
   - Reżyser napięcia zastępuje stałych sześciu wrogów. Dalekie cele planuj po węzłach regionu, bo `NavMesh.CalculatePath` przez cały region zwraca ścieżki częściowe.
 
 ## W trakcie
-- **Claude:** Poprawki wyglądu: posadzka korytarzy z płyt `large_grey_tiles`, grubsza Latarnia, równiejsze chmury, świecący mech i prążki na murach nocą (`Shaders/`, `Scripts/Environment/`, `Scripts/Maze/Building/`, `Editor/World/`). (Opus 5.5, high)
 
 ## Do zrobienia
 
@@ -66,3 +65,4 @@ Pełne opisy z liczbami i uwagami są w `docs/dziennik.md`.
 - **Cursor:** Test dymny w PlayMode (`Tests/PlayMode/`), uruchamiany przez `python Tools/unity.py smoke`
 - **Claude:** Materiały murów i podłoża (`Shaders/`, `Editor/World/`, `Materials/World/`, `Resources/World/`): mury i bruk to mokry, omszały kamień z porostami, zaciekami i kałużami, a wszystko (reguły importu, maski 1K, szum, oba materiały i `MazeVisualSettings`) odtwarza menu `Tools/Labyrinth/Build World Materials`, które przywraca materiałom wartości domyślne z bloku `Properties` shaderów, więc wygląd stroi się tam, a nie w Inspektorze. Dla następnych: wilgotność ustawia `WorldWetness.Value` (globalna `_LabyrinthWetness`, na starcie 0,55), półmrok korytarzy reguluje `_SkyOcclusionFloor` w obu materiałach, a siatka niesie w kolorze wierzchołków r = widoczne niebo, b = szum mchu, a = głębokość pod szczytem muru / 16 m na ścianach i odstęp od muru (0–1 na 2 m) na podłożu.
 - **Claude:** Atmosfera (`Scripts/Environment/`, `Shaders/`, `Tests/Editor/Environment/`): proceduralne niebo z chmurami, słońcem, księżycem i Latarnią, 30-minutowa doba od mglistego świtu, mgła odległościowa i przyziemna jako przebieg Render Graph, światło i odbicia brane z nieba oraz końcowa korekcja obrazu. Dla następnych: rozgrywka czyta stan i zgłasza zmiany przez `Core.Atmosphere`, a shadery przezroczyste (dym, ogień, woda, cząsteczki) muszą same wołać `LabyrinthApplyFog` z `Shaders/Include/LabyrinthFog.hlsl`, bo mgła URP jest wyłączona.
+- **Claude:** Poprawki wyglądu: korytarze wyłożone płytami `large_grey_tiles`, komory brukiem z poszarpanym przejściem w drzwiach (zielony kanał wierzchołków podłoża = udział komory), mech już nie świeci nocą, dithering zamiast prążków na ciemnych murach, Latarnia jako miękka kolumna, równe szare zachmurzenie bez błękitu.
