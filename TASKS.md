@@ -22,7 +22,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 ## W trakcie
 
 - **Claude:** Etap 2: doczytywanie świata w ruchu, bramy i mury graniczne między regionami, Latarnia jako kompas, punkty orientacyjne nad murami (`Scripts/Maze/`, `Scripts/Environment/`, `Editor/`). (Fable 5.2, high)
-- **Claude:** Brakujące rekwizyty (czaszka, kości, klatka, kosz ogniowy, pochodnia) z ComfyUI i Blendera do `Models/Props/`. Bez kodu gry. (Sonnet 5.5, medium)
+- **Claude:** Brakujące rekwizyty (kości, klatka, kosz ogniowy, pochodnia, łańcuch, posłanie, próba czaszki) modelowane kodem w Blenderze do `Models/Props/`. Bez kodu gry i bez ComfyUI, bo brakuje wolnej pamięci. (Opus 5.5, medium)
 
 ## Do zrobienia
 
