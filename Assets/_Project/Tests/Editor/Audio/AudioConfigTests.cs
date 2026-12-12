@@ -17,6 +17,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         public void LeafBand_FollowsTheWallAcrossOriginShifts()
         {
             var root = new GameObject("Footstep test");
+            System.Func<Vector3, GroundCover> litter = _ => GroundCover.LeafLitter;
+            WorldGround.SetSource(litter);
             var streamer = new WorldStreamer(root.transform, 1977, null, null, null) { Synchronous = true };
             try
             {
@@ -41,6 +43,37 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             }
             finally
             {
+                WorldGround.ClearSource(litter);
+                streamer.UnloadAll();
+                streamer.Dispose();
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void LeafBand_IsStoneWhereTheLandHasNoLeafLitter()
+        {
+            var root = new GameObject("Footstep test");
+            var streamer = new WorldStreamer(root.transform, 1977, null, null, null) { Synchronous = true };
+            System.Func<Vector3, GroundCover> paving = _ => GroundCover.Paving;
+            WorldGround.SetSource(paving);
+            try
+            {
+                RegionData region = streamer.GetBundleNow(new Vector2Int(1, -1)).Region;
+                for (int z = 1; z < region.TilesY; z += 2)
+                for (int x = 1; x < region.TilesX; x += 2)
+                {
+                    if (!region.IsFloorTile(x, z) || !region.IsWallTile(x - 1, z)
+                        || region.GetChamberIndexAtTile(x, z) >= 0) continue;
+                    var edge = new Vector3(MazeMetrics.TileMin(x) + 0.1f, 0, region.GetTileCenter(x, z).z);
+                    Assert.That(GroundSurfaces.InRegion(region, region.RegionToWorld(edge)), Is.EqualTo(GroundSurface.Stone));
+                    return;
+                }
+                Assert.Fail("No corridor alongside a wall found");
+            }
+            finally
+            {
+                WorldGround.ClearSource(paving);
                 streamer.UnloadAll();
                 streamer.Dispose();
                 Object.DestroyImmediate(root);

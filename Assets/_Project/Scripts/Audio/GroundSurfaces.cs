@@ -55,7 +55,8 @@ namespace LabyrinthOfEndless.Audio
                 return ForChamber(region.Chambers[chamber].Kind);
             }
 
-            return IsNearWall(region, tile, feet) ? GroundSurface.Leaves : GroundSurface.Stone;
+            // Leaves gather against walls only where the land is leaf litter (the Dead Forest).
+            return WorldGround.IsLeafLitter(feet) && IsNearWall(region, tile, feet) ? GroundSurface.Leaves : GroundSurface.Stone;
         }
 
         public static GroundSurface ForChamber(ChamberKind kind)
