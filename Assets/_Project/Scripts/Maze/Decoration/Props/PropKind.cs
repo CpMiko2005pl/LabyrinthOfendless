@@ -180,18 +180,55 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         HunterWatch = 56,
         HunterStores = 57,
 
+        // ---- Popielisko (Tools/blender/props/popielisko.py, Models/Props/Popielisko) ----
+        // Charred timber, ash drifts and glowing ember beds; three levels of detail per model.
+
+        /// <summary>Three charred rafters leaning on a wall, feet about 1.2 m out, tops at 2.7 m (BeamLean).</summary>
+        AshBeamLean = 58,
+
+        /// <summary>Charred beams lying flat where a roof fell (BeamFallen); low, stepped over, not solid.</summary>
+        AshBeamFallen = 59,
+
+        /// <summary>A small drift of ash against a wall (AshDriftSmall); decoration, no collider.</summary>
+        AshDriftSmall = 60,
+
+        AshDriftMedium = 61,
+
+        AshDriftLarge = 62,
+
+        /// <summary>A bed of glowing embers in a crack (EmberStrip); emissive, never a light.</summary>
+        AshEmberStrip = 63,
+
+        /// <summary>A burnt handcart, its bed full of ash (BurntCart). Solid.</summary>
+        AshBurntCart = 64,
+
+        /// <summary>A burnt table, a fallen stool and a drawer (BurntFurniture). Solid.</summary>
+        AshBurntFurniture = 65,
+
+        /// <summary>A scorched stump with charred roots (ScorchedStump). Solid, small.</summary>
+        AshScorchedStump = 66,
+
+        /// <summary>A scorched fallen trunk (FallenTrunkScorched); low enough to step over.</summary>
+        AshFallenTrunk = 67,
+
+        /// <summary>The cultists' iron brazier with an ember bed (CultBrazier); burns like a brazier when lit.</summary>
+        AshCultBrazier = 68,
+
+        /// <summary>A burnt door frame with a door hanging in it (GateFrameBurnt); the opening stays passable, so not solid.</summary>
+        AshGateFrame = 69,
+
         // ---- Generated from code ----
 
         /// <summary>
         /// A block fallen from a wall: one of the modelled pieces of masonry (Models/Props/rubble),
         /// turned and stretched to the planned box and merged with the other blocks of its fragment.
         /// </summary>
-        RubbleBlock = 64,
+        RubbleBlock = 70,
 
         /// <summary>A standing, leafless tree.</summary>
-        DeadTree = 65,
+        DeadTree = 71,
 
         /// <summary>A drum of a fallen column, lying along its x axis; merged like the rubble blocks.</summary>
-        RubbleDrum = 66,
+        RubbleDrum = 72,
     }
 }

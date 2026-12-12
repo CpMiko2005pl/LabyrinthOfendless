@@ -112,6 +112,23 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.HunterTrophies: return new Entry(new Vector3(2.44f, 2.21f, 0.9f), 0f, true, true, s_fullBox, 0.005f);
                 case PropKind.HunterWatch: return new Entry(new Vector3(2.01f, 2.11f, 1.79f), 0f, true, true, s_fullBox, 0.005f);
                 case PropKind.HunterStores: return new Entry(new Vector3(2.64f, 2.34f, 1.83f), 0f, true, true, s_fullBox, 0.005f);
+
+                // Popielisko, sizes measured by Build Prop Set. The fallen beams and trunk
+                // lie low and are stepped over; the drifts and the ember bed are ground
+                // dressing without a collider; the gate frame's opening must stay passable,
+                // so it claims no box either.
+                case PropKind.AshBeamLean: return new Entry(new Vector3(3.59f, 2.86f, 2.36f), 0f, true, true, new Vector2(0.7f, 1f), 0.005f);
+                case PropKind.AshBeamFallen: return new Entry(new Vector3(3.54f, 0.67f, 2.00f), 0.1f, false, true, s_fullBox, 0.008f);
+                case PropKind.AshDriftSmall: return new Entry(new Vector3(1.26f, 0.20f, 1.00f), 0.2f, false, false, s_fullBox, 0.02f);
+                case PropKind.AshDriftMedium: return new Entry(new Vector3(2.17f, 0.34f, 1.67f), 0.2f, false, false, s_fullBox, 0.015f);
+                case PropKind.AshDriftLarge: return new Entry(new Vector3(3.54f, 0.52f, 2.59f), 0.2f, false, false, s_fullBox, 0.01f);
+                case PropKind.AshEmberStrip: return new Entry(new Vector3(2.31f, 0.10f, 0.56f), 0.1f, false, false, s_fullBox, 0.015f);
+                case PropKind.AshBurntCart: return new Entry(new Vector3(3.16f, 1.20f, 1.66f), 0f, true, true, new Vector2(0.85f, 0.9f), 0.005f);
+                case PropKind.AshBurntFurniture: return new Entry(new Vector3(2.39f, 0.88f, 1.65f), 0f, true, true, new Vector2(0.85f, 0.9f), 0.008f);
+                case PropKind.AshScorchedStump: return new Entry(new Vector3(1.27f, 1.24f, 1.21f), 0.03f, true, true, new Vector2(0.6f, 1f), 0.01f);
+                case PropKind.AshFallenTrunk: return new Entry(new Vector3(3.63f, 0.89f, 1.33f), 0.1f, false, true, s_fullBox, 0.008f);
+                case PropKind.AshCultBrazier: return new Entry(new Vector3(0.98f, 0.99f, 0.98f), 0f, true, true, new Vector2(0.6f, 1f), 0.008f);
+                case PropKind.AshGateFrame: return new Entry(new Vector3(3.37f, 2.62f, 1.56f), 0f, false, true, s_fullBox, 0.005f);
                 case PropKind.DeadOak: return new Entry(new Vector3(7.43f, 8.10f, 5.81f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadOakSmall: return new Entry(new Vector3(5.54f, 6.68f, 4.79f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadAsh: return new Entry(new Vector3(3.77f, 7.10f, 4.14f), 0f, true, true, s_fullBox, 0.003f);
@@ -132,6 +149,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.FirePit: socket = new Vector3(0f, 0.02f, 0f); return true;
                 case PropKind.HunterWatch: socket = new Vector3(0f, 1.94f, 0f); return true;
                 case PropKind.Brazier: socket = new Vector3(0f, 0.6f, 0f); return true;
+                case PropKind.AshCultBrazier: socket = new Vector3(0f, 0.9f, 0f); return true;
                 case PropKind.WallTorch: socket = new Vector3(0f, 0.49f, 0.11f); return true;
                 case PropKind.OilLamp: socket = new Vector3(0f, 0.34f, 0f); return true;
                 case PropKind.Lantern: socket = new Vector3(0f, 0.2f, 0f); return true;

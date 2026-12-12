@@ -22,18 +22,18 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         public const string PartObjectName = "Props";
 
         // Pool keys: the models use their kind, the rest follow the generated kinds.
-        private const int TreeKey = 66;
-        private const int BlockKey = 67;
-        private const int RubbleKey = 68;
-        private const int FireKey = 69;
-        private const int ColdFireKey = 70;
-        private const int WaterKey = 71;
-        private const int DripKey = 72;
-        private const int BrazierFireKey = 73;
-        private const int BrazierColdKey = 74;
-        private const int TorchFireKey = 75;
-        private const int LampFireKey = 76;
-        private const int KeyCount = 77;
+        private const int TreeKey = 80;
+        private const int BlockKey = 81;
+        private const int RubbleKey = 82;
+        private const int FireKey = 83;
+        private const int ColdFireKey = 84;
+        private const int WaterKey = 85;
+        private const int DripKey = 86;
+        private const int BrazierFireKey = 87;
+        private const int BrazierColdKey = 88;
+        private const int TorchFireKey = 89;
+        private const int LampFireKey = 90;
+        private const int KeyCount = 91;
 
         // Logs in an iron basket: the pit's logs at this scale.
         private const float BrazierLogScale = 0.5f;
@@ -796,6 +796,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             switch (kind)
             {
                 case PropKind.HunterWatch:
+                case PropKind.AshCultBrazier:
                 case PropKind.Brazier: return FireStyle.Brazier;
                 case PropKind.WallTorch: return FireStyle.Torch;
                 case PropKind.OilLamp:
