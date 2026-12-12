@@ -71,14 +71,14 @@ Material:
     - _MossAmount: 1
     - _MossBaseHeight: 2.2
     - _MossNormalStrength: 1.2
-    - _MossSaturation: 0.55
+    - _MossSaturation: 0.7
     - _MossShadeBoost: 0.6
     - _MossSoftness: 0.2
     - _MossTile: 1.5
     - _MossTopReach: 1.2
     - _OcclusionStrength: 1
     - _SecondStoneAmount: 0.3
-    - _SkyOcclusionFloor: 0.3
+    - _SkyOcclusionFloor: 0.36
     - _StoneANormalStrength: 1
     - _StoneASaturation: 0.3
     - _StoneATile: 2.8

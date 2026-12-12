@@ -41,7 +41,7 @@ Shader "Labyrinth/Stone Wall"
         [NoScaleOffset] _MossMask("Mask (AO, roughness, height)", 2D) = "white" {}
         _MossTile("Metres per tile", Float) = 1.5
         _MossColor("Tint", Color) = (0.36, 0.40, 0.27, 1)
-        _MossSaturation("Saturation kept", Range(0, 1)) = 0.55
+        _MossSaturation("Saturation kept", Range(0, 1)) = 0.7
         _MossNormalStrength("Normal strength", Range(0, 4)) = 1.2
         [HideInInspector] _MossCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.07, 0)
         _MossAmount("Amount", Range(0, 2)) = 1.0
@@ -67,7 +67,7 @@ Shader "Labyrinth/Stone Wall"
         [Header(Variation and light)]
         _MacroVariation("Large-scale brightness variation", Range(0, 0.5)) = 0.18
         _FarVariation("Tiling break-up", Range(0, 1)) = 0.5
-        _SkyOcclusionFloor("Ambient light left where no sky is visible", Range(0, 1)) = 0.3
+        _SkyOcclusionFloor("Ambient light left where no sky is visible", Range(0, 1)) = 0.36
         _OcclusionStrength("Texture occlusion strength", Range(0, 1)) = 1.0
         [NoScaleOffset] _NoiseMap("Noise (four frequencies)", 2D) = "grey" {}
     }

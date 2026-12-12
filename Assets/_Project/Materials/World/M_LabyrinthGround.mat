@@ -97,7 +97,7 @@ Material:
     - _OcclusionStrength: 1
     - _PuddleLevel: 0.4
     - _PuddleSmoothness: 0.95
-    - _SkyOcclusionFloor: 0.3
+    - _SkyOcclusionFloor: 0.36
     - _WetDarkening: 0.6
     m_Colors:
     - _CobbleCalibration: {r: 0.037085444, g: 0.035057258, b: 0.27891982, a: 0}

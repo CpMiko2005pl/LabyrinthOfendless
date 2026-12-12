@@ -69,7 +69,7 @@ Shader "Labyrinth/Ground"
         [Header(Variation and light)]
         _NormalStrength("Normal strength", Range(0, 3)) = 1.0
         _MacroVariation("Large-scale brightness variation", Range(0, 0.5)) = 0.15
-        _SkyOcclusionFloor("Ambient light left where no sky is visible", Range(0, 1)) = 0.3
+        _SkyOcclusionFloor("Ambient light left where no sky is visible", Range(0, 1)) = 0.36
         _OcclusionStrength("Texture occlusion strength", Range(0, 1)) = 1.0
         _EdgeOcclusion("Ambient light left at a wall foot", Range(0, 1)) = 0.7
         [NoScaleOffset] _NoiseMap("Noise (four frequencies)", 2D) = "grey" {}
