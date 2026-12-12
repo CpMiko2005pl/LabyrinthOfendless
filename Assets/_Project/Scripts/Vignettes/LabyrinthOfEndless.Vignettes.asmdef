@@ -1,0 +1,22 @@
+{
+    "name": "LabyrinthOfEndless.Vignettes",
+    "rootNamespace": "LabyrinthOfEndless.Vignettes",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Trade",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Weapons"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

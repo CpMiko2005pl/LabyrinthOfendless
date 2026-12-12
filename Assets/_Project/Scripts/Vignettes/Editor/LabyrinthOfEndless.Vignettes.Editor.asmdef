@@ -1,0 +1,19 @@
+{
+    "name": "LabyrinthOfEndless.Vignettes.Editor",
+    "rootNamespace": "LabyrinthOfEndless.Vignettes.Editor",
+    "references": [
+        "LabyrinthOfEndless.Vignettes",
+        "LabyrinthOfEndless.Maze"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

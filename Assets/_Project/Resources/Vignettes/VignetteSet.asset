@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9a064300f553fa41b1071f793d799da, type: 3}
+  m_Name: VignetteSet
+  m_EditorClassIdentifier: LabyrinthOfEndless.Vignettes::LabyrinthOfEndless.Vignettes.VignetteSet
+  _skeleton: {fileID: 919132149155446097, guid: db0b857cb75ddde488a09f81ab22f656, type: 3}
+  _seated: {fileID: 919132149155446097, guid: a54519e4823e9f442adea86d01c45d83, type: 3}
+  _tally: {fileID: 2100000, guid: b72e049574552544d97a923e4a6cd272, type: 2}
