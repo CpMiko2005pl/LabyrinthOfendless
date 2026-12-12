@@ -1,5 +1,14 @@
 # Dziennik prac
 
+## Pakiet AB — domknięcie po Copilocie (claude18, 2026-12-12)
+
+- **Co jest**: dźwięki kamienia, szkicownika, handlarza, krwawienia, Wyznawców (śpiew procesji), menu i ciała gracza (oddech, stęknięcie, latarka, bandaż), napisane przez Copilota i zatwierdzone razem z jego hakami zdarzeń; `AudioConfig` przebudowana buildera, mono importy ustawione kodem (`AudioAssetBuilder`). Każdy nowy plik ma źródło CC0 w `ASSETS.md`, nic nie usunięto.
+- **Pomiar**: `Tools/audio/measure.py` na pięciu zmodyfikowanych klipach kruków: -20 LUFS, szczyt od -9 do -1,5 dBFS, brak ciszy i przesterowań.
+- **Brak odsłuchu**: AudioListener. Jedna instancja w menu, grze i po śmierci; naprawa w `PlayerBootstrap` (zapasowy odsłuch w menu i przy ładowaniu, przekazany kamerze gracza, zwracany przy zwolnieniu świata). Play z menu, grą, śmiercią, menu i grą: 0 ostrzeżeń „no audio listeners”. Nie sprawdzono osobno „Nowa próba” i „Kontynuuj” (ta sama ścieżka ładowania sceny).
+- **Testy**: Audio 26/26, pełne 858/867, smoke OK. Padają nieaudiowe: BuildReadinessTests.TheGameHasScriptsToCheck, ShiftEventTests.AListenerThatThrows..., ShiftSaveTests.AVersionFiveSave..., ThrowablesSaveTests (2), RavenPerchTests (4).
+- **Do odsłuchu**: klik latarki gra dzwoneczek `trap_bell_tink_01` (do podmiany), szelest bandaża to kartka szkicownika, hover menu to ołówek, klik menu to brzęk monety; głośności kamienia, handlarza, kapania krwi i śpiewu w stosunku do kroków; zrywanie kruków (trzepot + stado) czy nie gra podwójnie.
+
+
 ## Ono v2 (gpt3, 2026-12-12)
 
 - Z siatki TRELLIS.2 zachowałem pochyloną głowę i relief tkaniny. Zmieniłem profil barków (0,81 m), łokci, dłoni przy kolanach i zakładek na ziemi (0,99 m). Wnęka kaptura ma zamknięte dno. W Unity wysokość 2,60 m, przód +Z, początek na gruncie. Kontrola w Blenderze w `AgentScripts/ono_figure_{front,side,three_quarter}.png`.

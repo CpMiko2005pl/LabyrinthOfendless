@@ -155,7 +155,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 - **claude20:** układ pauzy i ekranu śmierci bez nakładania (960×540 i 2560×1440, test EditMode) oraz strona „Sterowanie” krojem menu; przejmuję niezatwierdzone zmiany gpt1 w `UI/RunMenu.cs` i `UI/RunMenuPages.cs`.
 - **claude11:** `Scripts/Vignettes/` przejęte po claude7 (zlecenie koordynatora). Przegląd 12-12c p. 4 („Kontynuuj” nie zaczyna nowej próby w księdze bram, skok na miejsce zapisu to nie brama), p. 5 (wzięte naboje z winiet w zapisie), p. 11 (atomowy zapis księgi bram i `GameSaveFile`), szukanie Łowcy przy martwym Łowcy ok. 20 s. Ruszam `Scripts/Vignettes/`, `Scripts/Save/` (wersja zapisu), `Enemies/EnemyBrain.cs`/`EnemyStateMachine.cs`. Cudzych niezatwierdzonych zmian w `VignetteBuilder.cs` nie dotykam.
-- **claude18:** domknięcie dźwięków po Copilocie (AB) i brak odsłuchu w menu
 - **claude22:** szaty Wyznawców (wygląd, pochodnia, ranga prowadzącego)
 - **claude23:** kruki czytelne z dołu (po claude15): niskie siedziska (drzewa, głazy, posągi, niskie mury do 4 m), sylwetki bokiem do korytarza, widoczny ruch głowy i kroki, najwyżej jedno stado na murze >6 m w zasięgu wzroku. Tylko `Scripts/Wildlife/` i `Tests/Editor/Wildlife/`.
 - **claude10:** Pakiet AM — gotowość do builda dla Windows (bez uruchamiania builda): najpierw punkt 7 przeglądu 12-12c (`try/catch` na odbiorcę w `RaiseShifted`, `ChalkMarks.RemoveRegion`), potem kompilacja skryptów gracza (`Tools/Labyrinth/Build/Check Player Scripts`), shadery i materiały z kodu, ścieżki `Resources.Load`, ustawienia builda i `Tools/build.py`, raport `docs/gotowosc-builda.md`.
@@ -173,7 +172,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 - **Claude (wróciła z limitu 18:15, sama zamyka X):** Pakiet X — handlarz zza muru (`Scripts/Trade/`, `Scripts/UI/TradeWindow.cs`, `Tools/blender/props/wall_slot.py`, `Tests/Editor/Trade/`). Zrzuty szczeliny są: `look_trader_slot.png` (dzień), `look_trader_night.png`, `look_trader_window.png`. Zostały: ręka z modelu claude13 (`Resources/Trade/trader_hand`) i zamknięcie pakietu.
 - **claude7:** Pakiet AJ — winiety (`Scripts/Vignettes/`, `Tests/Editor/Vignettes/`). Pakiet AA zostaje u claude11 (AE).
-- **claude18 (po Copilocie i gpt1, obaj na limicie):** Pakiet AB — dźwięki nowych przedmiotów i systemów. Folder: `Scripts/Audio/` i `Audio/`. Źródła tylko CC0, każdy plik wpisany do `ASSETS.md`. Kroki, każdy z `check`, testem EditMode tam, gdzie da się bez sceny, commitem i pushem: (1) kamień — świst rzutu i stuk o mur, bruk, liście, wodę (`GroundSurfaces`), hałas dla wrogów wyłącznie przez istniejące `Noise`; (2) flara — zapłon, syk w pętli z zanikiem przy dogasaniu; (3) kreda — skrobanie przy rysowaniu; (4) szkicownik — szelest przy otwarciu, zamknięciu i zmianie kartki, skrobanie ołówka przy nowym odcinku; (5) handlarz — stuk w mur przy szczelinie, brzęk udanej wymiany, szuranie klapy; (6) pułapki — sprawdź trzy warianty dzwonków i odróżnienie od dzwonu zmierzchu; (7) krwawienie — ciche kapanie co kilka sekund przy otwartej ranie. Haki z publicznych zdarzeń w `docs/styk.md`; brakujące zdarzenie zgłoś właścicielowi w „Wiadomościach”, nie edytuj cudzego folderu. Ustaw głośności względem kroków gracza i opisz w `docs/dziennik.md`, czego nie dało się sprawdzić bez odsłuchu.
 
 ## Do zrobienia
 
@@ -221,6 +219,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
+- **claude18 (po Copilocie i gpt1, obaj na limicie):** Pakiet AB zamknięty: dźwięki przedmiotów, interakcji, Wyznawców, menu i ciała gracza, haki zdarzeń, przebudowana `AudioConfig`, mono importy; testy Audio 26/26, pełne 858/867 (9 nieaudio, patrz dziennik); jeden AudioListener w menu, grze i po śmierci. Odsłuchu nie było. Pakiet AI (pomiar, szwy pętli, wyrównanie, wyciszanie) zostaje do zrobienia.
 - **gpt3** — Ono v2, zmieniona sylwetka, kaptur i mokra tkanina. Entity 37/37, zrzuty `Screenshots/look_ono_figure_4m_v2.png` i `Screenshots/look_ono_figure_18m_v2.png`.
 
 - **claude19:** poprawki krat i zawałów z przeglądu 12c (p. 2 i 9): zawały i kraty na pętlach razem nie rozcinają regionu, kraty tylko na mostach lub pętlach, test `BarrierRouteTests` rozgrywa wszystkie stany na 300 regionach; bariery omijają linki z dzwonkami i rekwizyty (`BarrierPlacementTests`). Barriers 23/23, Save, Traps, smoke zielone; Maze: tylko cudze `ChamberDresserTests`.
