@@ -714,7 +714,11 @@ namespace LabyrinthOfEndless.Enemies
             _flareGoal += offset;
             _detour?.Shift(offset);
             Vector3 shifted = transform.position + offset;
-            if (_agent == null || !_agent.enabled || !_agent.Warp(shifted))
+            // Off the loaded NavMesh a Warp only fails loudly ("not close enough to the NavMesh");
+            // the agent has no mesh under it either way, so the body is just moved.
+            if (_agent == null || !_agent.enabled
+                || !NavMesh.SamplePosition(shifted, out _, 2f, NavMesh.AllAreas)
+                || !_agent.Warp(shifted))
             {
                 transform.position = shifted;
             }
