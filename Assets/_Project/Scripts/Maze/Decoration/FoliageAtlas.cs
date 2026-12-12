@@ -27,6 +27,13 @@ namespace LabyrinthOfEndless.Maze.Decoration
             new FoliageSprite(SourceSize, 1199, 1403, 1853, 2011, 1396),
         };
 
+        /// <summary>
+        /// The whole ivy atlas as one card: a spray of six leaves on both sides of the bark
+        /// strip, which reads as a piece of vine. Sprays give the ivy its mass; single leaves
+        /// stand on top of them.
+        /// </summary>
+        public static readonly FoliageSprite IvySpray = new FoliageSprite(SourceSize, 80, 21, 1875, 2033, 1045);
+
         /// <summary>A piece of bark for the vine stems; v runs along the stem.</summary>
         public static readonly FoliageSprite IvyStem = new FoliageSprite(SourceSize, 1020, 64, 1070, 1984, 1045);
 

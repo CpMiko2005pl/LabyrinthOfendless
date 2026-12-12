@@ -45,10 +45,20 @@ namespace LabyrinthOfEndless.Maze.Decoration
         public float IvyStep = 0.15f;
 
         /// <summary>Leaves per point of a vine, in its sparse tail.</summary>
-        public float IvyLeavesPerStep = 0.8f;
+        public float IvyLeavesPerStep = 0.5f;
+
+        /// <summary>Sprays of leaves per point of a vine; they give the ivy its mass.</summary>
+        public float IvySpraysPerStep = 0.4f;
+
+        /// <summary>Length of the smallest and largest spray, in metres.</summary>
+        public float IvySprayMin = 0.45f;
+        public float IvySprayMax = 0.8f;
+
+        /// <summary>Sprays in the bush where a hanging vine roots on the wall top.</summary>
+        public int IvyCrownSprays = 3;
 
         /// <summary>How many times more leaves a vine carries right under the wall top, where the ivy is thickest.</summary>
-        public float IvyTopLeafBoost = 2.2f;
+        public float IvyTopLeafBoost = 2f;
 
         /// <summary>Depth below the wall top over which that boost fades out, in metres.</summary>
         public float IvyTopDepth = 2.2f;
@@ -58,7 +68,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         public float IvyLeafMax = 0.27f;
 
         /// <summary>Leaves in the bush on the wall top at the root of a hanging vine, at full density.</summary>
-        public int IvyCrownLeaves = 14;
+        public int IvyCrownLeaves = 8;
 
         /// <summary>How far the bulge under the wall top stands off the wall, in metres.</summary>
         public float IvyBulge = 0.24f;
@@ -72,7 +82,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         // ---- Grass ----
 
         /// <summary>Side of the cell that can hold one tuft, in metres.</summary>
-        public float GrassCell = 0.45f;
+        public float GrassCell = 0.36f;
 
         /// <summary>Share of the cells of a garden that hold a tall tuft in the middle of a clump.</summary>
         public float GardenFill = 0.9f;
@@ -93,13 +103,13 @@ namespace LabyrinthOfEndless.Maze.Decoration
         public float CorridorGrassHeight = 0.6f;
 
         /// <summary>Share of the cells between the clumps of a garden that hold a low tuft.</summary>
-        public float GardenUndergrowth = 0.3f;
+        public float GardenUndergrowth = 0.5f;
 
         /// <summary>How much wider a card of blades is drawn than in the atlas.</summary>
-        public float GrassBladeWiden = 1.35f;
+        public float GrassBladeWiden = 1.6f;
 
         /// <summary>No tuft is planted once the tufts of a fragment hold this many cards.</summary>
-        public int MaxGrassCardsPerFragment = 14000;
+        public int MaxGrassCardsPerFragment = 24000;
 
         // ---- Ferns ----
 

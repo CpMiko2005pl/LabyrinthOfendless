@@ -57,7 +57,7 @@ namespace LabyrinthOfEndless.Editor.World
                 OpacityFile = SourceFolder + "/LeafSet017/LeafSet017_2K-JPG_Opacity.jpg",
                 NormalFile = SourceFolder + "/LeafSet017/LeafSet017_2K-JPG_NormalGL.jpg",
                 PaintStem = true,
-                Colors = new[] { ("_Tint", new Color(0.27f, 0.36f, 0.21f)) },
+                Colors = new[] { ("_Tint", new Color(0.30f, 0.40f, 0.22f)) },
                 Floats = new[]
                 {
                     ("_NormalBend", 0.45f), ("_BaseOcclusion", 0.7f), ("_DryAmount", 0.06f), ("_Translucency", 0.6f),
@@ -72,13 +72,13 @@ namespace LabyrinthOfEndless.Editor.World
                 ColorFile = SourceFolder + "/Foliage001/Foliage001_2K-JPG_Color.jpg",
                 OpacityFile = SourceFolder + "/Foliage001/Foliage001_2K-JPG_Opacity.jpg",
                 NormalFile = SourceFolder + "/Foliage001/Foliage001_2K-JPG_NormalGL.jpg",
-                Colors = new[] { ("_Tint", new Color(0.39f, 0.43f, 0.25f)), ("_DryColor", new Color(0.62f, 0.56f, 0.36f)) },
+                Colors = new[] { ("_Tint", new Color(0.46f, 0.52f, 0.28f)), ("_DryColor", new Color(0.66f, 0.60f, 0.38f)) },
                 Floats = new[]
                 {
-                    ("_Cutoff", 0.35f), ("_NormalBend", 0.75f), ("_BaseOcclusion", 0.45f), ("_DryAmount", 0.45f),
+                    ("_Cutoff", 0.35f), ("_NormalBend", 0.75f), ("_BaseOcclusion", 0.55f), ("_DryAmount", 0.45f),
                     ("_Variation", 0.3f), ("_Translucency", 0.5f), ("_Smoothness", 0.1f), ("_WetSmoothness", 0.4f), ("_Saturation", 0.7f),
                     ("_SwayAmplitude", 0.22f), ("_SwayFrequency", 1.8f), ("_FlutterAmplitude", 0.006f), ("_WindSurfaceLock", 0f),
-                    ("_FadeStart", 28f), ("_FadeEnd", 75f),
+                    ("_FadeStart", 26f), ("_FadeEnd", 64f),
                 },
             },
             new Plant

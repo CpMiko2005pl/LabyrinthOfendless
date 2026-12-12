@@ -33,12 +33,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BaseOcclusion: 0.45
+    - _BaseOcclusion: 0.55
     - _Cutoff: 0.35
     - _DryAmount: 0.45
-    - _FadeEnd: 75
+    - _FadeEnd: 64
     - _FadeSoftness: 0.15
-    - _FadeStart: 28
+    - _FadeStart: 26
     - _FlutterAmplitude: 0.006
     - _FlutterFrequency: 9
     - _ForwardZTest: 3
@@ -56,8 +56,8 @@ Material:
     - _WindSurfaceLock: 0
     m_Colors:
     - _AverageColor: {r: 0.08539071, g: 0.14433078, b: 0.036620937, a: 1}
-    - _DryColor: {r: 0.62, g: 0.56, b: 0.36, a: 1}
-    - _Tint: {r: 0.39, g: 0.43, b: 0.25, a: 1}
+    - _DryColor: {r: 0.66, g: 0.6, b: 0.38, a: 1}
+    - _Tint: {r: 0.46, g: 0.52, b: 0.28, a: 1}
     - _TranslucencyColor: {r: 0.75, g: 0.95, b: 0.35, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -2,9 +2,16 @@ using UnityEngine;
 
 namespace LabyrinthOfEndless.Maze.Decoration
 {
-    /// <summary>One ivy leaf of a vegetation plan, in region space.</summary>
+    /// <summary>
+    /// One ivy card of a vegetation plan, in region space: a single leaf, or a spray of
+    /// leaves (<see cref="SpraySprite"/>).
+    /// </summary>
     public readonly struct IvyLeaf
     {
+        /// <summary>Value of <see cref="Sprite"/> for a spray: <see cref="FoliageAtlas.IvySpray"/>.</summary>
+        public const int SpraySprite = -1;
+
+
         public IvyLeaf(Vector3 position, Vector3 axis, Vector3 normal, Vector3 wallNormal, float size, int sprite,
             float sway, float openness, float random, float fadeOrder)
         {
@@ -35,7 +42,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
         /// <summary>Length from petiole to tip, in metres.</summary>
         public float Size { get; }
 
-        /// <summary>Index into <see cref="FoliageAtlas.IvyLeaves"/>.</summary>
+        /// <summary>Index into <see cref="FoliageAtlas.IvyLeaves"/>, or <see cref="SpraySprite"/>.</summary>
         public int Sprite { get; }
 
         /// <summary>How loosely the leaf hangs, 0 (pressed to the wall) .. 1 (end of a free strand).</summary>
@@ -48,5 +55,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         /// <summary>Place in the thinning order, 0 (first to disappear with distance) .. 1.</summary>
         public float FadeOrder { get; }
+
+        public bool IsSpray => Sprite < 0;
     }
 }

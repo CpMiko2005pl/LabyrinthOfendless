@@ -162,6 +162,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             float vertical = climbing ? 1f : -1f;
             float travelled = 0f;
             float leafCarry = random.NextFloat();
+            float sprayCarry = random.NextFloat();
             int leafSide = (random.NextUInt() & 1u) == 0u ? 1 : -1;
             Vector3 lift = face.Normal * StemLift;
             Vector3 stemStart = point;
@@ -208,7 +209,15 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                 // Thick under the wall top, thinning into the tail.
                 float nearTop = Mathf.Clamp01(1f - (face.Height - next.y) / _settings.IvyTopDepth);
-                leafCarry += _settings.IvyLeavesPerStep * Mathf.Lerp(1.15f, 0.8f, age) * Mathf.Lerp(1f, _settings.IvyTopLeafBoost, nearTop * nearTop);
+                float thickness = Mathf.Lerp(1.15f, 0.8f, age) * Mathf.Lerp(1f, _settings.IvyTopLeafBoost, nearTop * nearTop);
+                sprayCarry += _settings.IvySpraysPerStep * thickness * (depth == 0 ? 1f : 0.7f);
+                while (sprayCarry >= 1f)
+                {
+                    sprayCarry -= 1f;
+                    AddWallSpray(ref random, in face, next, direction, age, bulge, openness);
+                }
+
+                leafCarry += _settings.IvyLeavesPerStep * thickness;
                 while (leafCarry >= 1f)
                 {
                     leafCarry -= 1f;
@@ -267,13 +276,86 @@ namespace LabyrinthOfEndless.Maze.Decoration
             float sway = 0.04f + 0.25f * Mathf.Clamp01(standOff / 0.25f);
 
             _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
-                random.Range(0, FoliageAtlas.IvyLeaves.Length), sway, openness, random.NextFloat(), Mathf.Sqrt(random.NextFloat())));
+                random.Range(0, FoliageAtlas.IvyLeaves.Length), sway, openness, random.NextFloat(), 0.75f * random.NextFloat()));
+        }
+
+        // A spray of leaves lying on the wall beside a vine, its far end a little off the wall.
+        private void AddWallSpray(ref MazeRandom random, in Face face, Vector3 at, Vector3 strandDirection, float age, float bulge, float openness)
+        {
+            if (_plan.IvyLeaves.Count >= _settings.MaxIvyLeavesPerFragment)
+            {
+                return;
+            }
+
+            float size = Mathf.Lerp(_settings.IvySprayMax, _settings.IvySprayMin, age) * (0.8f + 0.4f * random.NextFloat());
+            Vector3 lateral = Vector3.Cross(face.Normal, strandDirection);
+
+            // Along the vine, give or take, and sagging.
+            float turn = (random.NextFloat() - 0.5f) * 1.6f;
+            Vector3 inPlane = strandDirection * Mathf.Cos(turn) + lateral * Mathf.Sin(turn);
+            inPlane = (inPlane + Vector3.down * (0.3f * random.NextFloat())).normalized;
+
+            float tilt = 0.05f + 0.22f * random.NextFloat() + bulge * 1.2f;
+            float cosTilt = Mathf.Cos(tilt);
+            float sinTilt = Mathf.Sin(tilt);
+            Vector3 axis = inPlane * cosTilt + face.Normal * sinTilt;
+            Vector3 normal = face.Normal * cosTilt - inPlane * sinTilt;
+
+            // The spray starts behind the point of the vine it belongs to and to one side of it.
+            float standOff = 0.018f + 0.03f * random.NextFloat() + bulge * 0.6f * random.NextFloat();
+            Vector3 position = at - inPlane * (size * 0.35f * random.NextFloat())
+                + lateral * ((random.NextFloat() - 0.5f) * 0.45f) + face.Normal * standOff;
+
+            // No corner of it may stick out past the end of the wall, above its top or into the ground.
+            Vector3 half = Vector3.Cross(face.Normal, inPlane) * (size * FoliageAtlas.IvySpray.Aspect * 0.5f);
+            Vector3 end = position + inPlane * size;
+            if (!IsOnFace(position - half, in face) || !IsOnFace(position + half, in face)
+                || !IsOnFace(end - half, in face) || !IsOnFace(end + half, in face))
+            {
+                return;
+            }
+
+            _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size, IvyLeaf.SpraySprite,
+                0.03f + 0.1f * Mathf.Clamp01(standOff / 0.25f), openness, random.NextFloat(), 0.7f + 0.3f * random.NextFloat()));
         }
 
         // The bush on the edge of the wall top where a hanging vine roots: leaves in all
         // directions, some standing above the edge, so the wall gets a soft outline against the sky.
         private void GrowCrown(ref MazeRandom random, in Face face, Vector3 top)
         {
+            int sprays = Mathf.RoundToInt(_settings.IvyCrownSprays * (0.4f + 0.6f * face.Density) * (0.6f + 0.8f * random.NextFloat()));
+            for (int i = 0; i < sprays; i++)
+            {
+                if (_plan.IvyLeaves.Count >= _settings.MaxIvyLeavesPerFragment)
+                {
+                    return;
+                }
+
+                float sprayAlong = (random.NextFloat() - 0.5f) * 0.7f;
+                Vector3 sprayFoot = top + face.Right * sprayAlong + Vector3.down * 0.05f;
+                if (!_field.IsOnWallFace(sprayFoot, face.Normal, sprayFoot.y))
+                {
+                    continue;
+                }
+
+                // Rooted on the edge, arching out and over it: up and outward, outward, or down the face.
+                float pitch = -0.9f + 2.2f * random.NextFloat();
+                Vector3 outward = (face.Normal + face.Right * ((random.NextFloat() - 0.5f) * 1.2f)).normalized;
+                Vector3 sprayAxis = (outward * Mathf.Cos(pitch) * 0.7f + Vector3.up * Mathf.Sin(pitch)).normalized;
+                Vector3 sprayToward = face.Normal * 0.6f + Vector3.up + face.Right * ((random.NextFloat() - 0.5f) * 0.6f);
+                Vector3 sprayNormal = sprayToward - sprayAxis * Vector3.Dot(sprayToward, sprayAxis);
+                if (sprayNormal.sqrMagnitude < 0.0001f)
+                {
+                    sprayNormal = Vector3.Cross(sprayAxis, face.Right);
+                }
+
+                float spraySize = Mathf.Lerp(_settings.IvySprayMin, _settings.IvySprayMax, random.NextFloat());
+                Vector3 sprayPosition = top + face.Right * sprayAlong + Vector3.up * (-0.12f + 0.1f * random.NextFloat())
+                    + face.Normal * (0.02f + 0.06f * random.NextFloat());
+                _plan.IvyLeaves.Add(new IvyLeaf(sprayPosition, sprayAxis, sprayNormal.normalized, face.Normal, spraySize, IvyLeaf.SpraySprite,
+                    0.12f + 0.15f * random.NextFloat(), 1f, random.NextFloat(), 0.8f + 0.2f * random.NextFloat()));
+            }
+
             int count = Mathf.RoundToInt(_settings.IvyCrownLeaves * (0.4f + 0.6f * face.Density) * (0.6f + 0.8f * random.NextFloat()));
             for (int i = 0; i < count; i++)
             {
@@ -308,7 +390,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                 float size = Mathf.Lerp(_settings.IvyLeafMin, _settings.IvyLeafMax, random.NextFloat()) * 1.1f;
                 _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
-                    random.Range(0, FoliageAtlas.IvyLeaves.Length), 0.15f + 0.2f * random.NextFloat(), 1f, random.NextFloat(), Mathf.Sqrt(random.NextFloat())));
+                    random.Range(0, FoliageAtlas.IvyLeaves.Length), 0.15f + 0.2f * random.NextFloat(), 1f, random.NextFloat(), 0.75f * random.NextFloat()));
             }
         }
 
@@ -336,6 +418,18 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                 _plan.IvyStems.Add(new IvyStem(point, next, face.Normal, Mathf.Lerp(0.02f, 0.008f, age), pointSway, sway, openness, travelled, true));
 
+                if (random.NextFloat() < 0.35f && _plan.IvyLeaves.Count < _settings.MaxIvyLeavesPerFragment)
+                {
+                    // A spray hanging from the strand, turned any way around it.
+                    float sprayYaw = random.NextFloat() * Mathf.PI * 2f;
+                    Vector3 sprayRadial = face.Right * Mathf.Cos(sprayYaw) + face.Normal * Mathf.Sin(sprayYaw);
+                    Vector3 sprayAxis = (Vector3.down + sprayRadial * (0.15f + 0.3f * random.NextFloat())).normalized;
+                    Vector3 sprayNormal = Vector3.Cross(sprayAxis, Vector3.Cross(sprayRadial, sprayAxis)).normalized;
+                    float spraySize = Mathf.Lerp(_settings.IvySprayMax, _settings.IvySprayMin, age) * (0.6f + 0.3f * random.NextFloat());
+                    _plan.IvyLeaves.Add(new IvyLeaf(point, sprayAxis, sprayNormal, face.Normal, spraySize, IvyLeaf.SpraySprite,
+                        Mathf.Max(sway, 0.1f), openness, random.NextFloat(), 0.7f + 0.3f * random.NextFloat()));
+                }
+
                 int leaves = random.NextFloat() < 0.45f ? 2 : 1;
                 for (int i = 0; i < leaves && _plan.IvyLeaves.Count < _settings.MaxIvyLeavesPerFragment; i++)
                 {
@@ -348,7 +442,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     Vector3 position = Vector3.Lerp(point, next, random.NextFloat()) + radial * 0.012f;
 
                     _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal, face.Normal, size,
-                        random.Range(0, FoliageAtlas.IvyLeaves.Length), Mathf.Max(sway, 0.1f), openness, random.NextFloat(), Mathf.Sqrt(random.NextFloat())));
+                        random.Range(0, FoliageAtlas.IvyLeaves.Length), Mathf.Max(sway, 0.1f), openness, random.NextFloat(), 0.75f * random.NextFloat()));
                 }
 
                 point = next;

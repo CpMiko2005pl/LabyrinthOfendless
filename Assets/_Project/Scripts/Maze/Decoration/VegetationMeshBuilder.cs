@@ -61,7 +61,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
         private static void AddLeaf(FoliageMeshData mesh, in IvyLeaf leaf, Vector3 origin)
         {
-            FoliageSprite sprite = FoliageAtlas.IvyLeaves[leaf.Sprite];
+            FoliageSprite sprite = leaf.IsSpray ? FoliageAtlas.IvySpray : FoliageAtlas.IvyLeaves[leaf.Sprite];
             float width = leaf.Size * sprite.Aspect;
             Vector3 right = Vector3.Cross(leaf.Normal, leaf.Axis);
             Vector3 foot = leaf.Position - origin;
@@ -71,7 +71,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
             byte openness = FoliageVertex.PackUnit8(leaf.Openness);
             byte random = FoliageVertex.PackUnit8(leaf.Random);
-            var attached = new Color32(openness, random, 0, FoliageVertex.PackUnit8(leaf.Sway * 0.8f));
+            // A spray is shaded less at its foot: its leaves are attached all along it.
+            var attached = new Color32(openness, random, leaf.IsSpray ? (byte)110 : (byte)0, FoliageVertex.PackUnit8(leaf.Sway * 0.8f));
             var tip = new Color32(openness, random, 255, FoliageVertex.PackUnit8(leaf.Sway));
 
             int a = mesh.AddVertex(bottomLeft, leaf.Normal, right, TangentSign, attached, sprite.UMin, sprite.VMin, leaf.WallNormal, leaf.FadeOrder);

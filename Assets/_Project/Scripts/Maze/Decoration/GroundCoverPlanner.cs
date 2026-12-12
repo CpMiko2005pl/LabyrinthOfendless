@@ -114,15 +114,15 @@ namespace LabyrinthOfEndless.Maze.Decoration
                             {
                                 chance = 1f;
                                 height = _settings.GardenGrassHeight * Mathf.Lerp(0.5f, 1f, clumpSize) * Mathf.Lerp(0.55f, 1f, clump);
-                                cards = 3 + (int)(pick % 3u);
+                                cards = 4 + (int)(pick % 3u);
                                 spread = 0.1f + 0.08f * vary;
                             }
                             else
                             {
                                 // Low grass between the clumps.
                                 chance = tallChance + _settings.GardenUndergrowth;
-                                height = 0.2f + 0.14f * vary;
-                                cards = 2;
+                                height = 0.22f + 0.2f * vary;
+                                cards = 3;
                                 spread = 0.1f;
                             }
                         }
