@@ -124,6 +124,9 @@ namespace LabyrinthOfEndless.Player
             _mantleTo += offset;
         }
 
+        // A wet first step costs little. Knee-deep water halves ground speed.
+        public static float WadingMultiplier(float depth) => Mathf.Lerp(1f, .5f, depth / .52f);
+
         public void Tick(in PlayerInputFrame input, float deltaTime)
         {
             if (deltaTime <= 0f || _settings == null)
@@ -152,6 +155,9 @@ namespace LabyrinthOfEndless.Player
             Stamina.Tick(deltaTime, IsSprinting && grounded && moving);
 
             float speed = IsCrouching ? _settings.CrouchSpeed : IsSprinting ? _settings.SprintSpeed : _settings.WalkSpeed;
+            if (grounded && moving)
+                speed *= WadingMultiplier(WorldWater.DepthAt(transform.position));
+
             if (move.y < 0f)
             {
                 speed *= Mathf.Lerp(1f, _settings.BackwardSpeedMultiplier, -move.y);
