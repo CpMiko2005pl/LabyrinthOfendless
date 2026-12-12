@@ -233,3 +233,27 @@ musi nieść mgła i przygasanie świateł, nie zmiana dźwięku). Muzyki brak j
 5. Kwiaty jako rekwizyty są sztywne; gdyby integrator chciał je w roślinności
    (`VegetationField`), karty mają UV 0..1 na kartę i teksturę z alfą, ale
    siatka nie niesie danych roślinności (wiatr ma tu wynosić 0).
+
+## 9. Podgląd w Play (muse5, bez zmian w kodzie gry)
+
+Skrypt `AgentScripts/muse5/preview.cs` (akcje w `AgentScripts/muse5/action.txt`:
+`build`, `day`, `night`, `advance`, `probe`) w bieżącej grze podmienia wartości
+materiałów muru i posadzki na liczby z kroku 2 (materiały świata są kopiami
+czasu gry, żaden asset nie jest ruszany), wyłącza roślinność załadowanej krainy
+i stawia dziesięć rekwizytów przed graczem. Atmosfery nie da się nadpisać
+publicznym API dokładniej niż `RequestWeather(Overcast)`, `RequestFog(Normal)`
+i pora dnia, więc mgła na zrzutach jest mgłą Zarośniętych Murów, nie docelową
+z kroku 3. Zrzuty 960×540: `Screenshots/look_blade_mury_preview_day.png`
+i `Screenshots/look_blade_mury_preview_night.png` (poza repo, w `.gitignore`).
+
+Ocena (muse5): w dzień mury są jasnoszare i wyraźnie inne niż oliwkowe
+Zarośnięte Mury, a panel ossuaryjny, otwarty sarkofag i stela stoją czytelnie
+w jednej komorze; nocą latarka wyciąga panel na biało i czaszki czyta się
+z kilku metrów — to jest obraz tej krainy. Słabe strony: kamień rekwizytów
+w cieniu jest prawie czarny (skan piaskowca ma ciemne plamy, a `_Tint` 0,70
+ich nie znosi), kwiaty są za małe, żeby czytać się jako blade kwiaty z daleka
+(widać je dopiero z bliska przy kościach), zaspa kredowa nosi wzór spoin
+skanu, a trawa załadowanej krainy wchodzi w kadr mimo wyłączenia roślinności
+(podgląd, nie kraina). Dwie rundy poprawek wykorzystane (rozstawienie
+i rozjaśnienie materiałów); dalsze strojenie należy do integratora po
+wpięciu krainy, kiedy będzie widać ją bez roślinności poprzedniej krainy.

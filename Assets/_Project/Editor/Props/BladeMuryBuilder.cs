@@ -25,10 +25,10 @@ namespace LabyrinthOfEndless.Editor.Props
             {
                 ["white_stone"] = Surface("white_stone", Tex + "white_stone_diff_1k.jpg",
                     Tex + "white_stone_nor_gl_1k.jpg", Tex + "white_stone_arm_1k.jpg",
-                    new Color(.56f, .55f, .52f), .16f, .5f),
+                    new Color(.70f, .69f, .66f), .16f, .5f),
                 ["chalk"] = Surface("chalk", Tex + "chalk_diff_1k.jpg",
                     Tex + "chalk_nor_gl_1k.jpg", Tex + "chalk_arm_1k.jpg",
-                    new Color(.72f, .71f, .68f), .07f, .38f),
+                    new Color(.84f, .83f, .80f), .07f, .38f),
                 ["pale_cloth"] = Surface("pale_cloth",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_diff_1k.jpg",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_nor_gl_1k.jpg",
@@ -89,6 +89,7 @@ namespace LabyrinthOfEndless.Editor.Props
             mat.SetFloat("_Saturation", saturation);
             mat.SetFloat("_Metallic", 0f);
             mat.SetFloat("_MossAmount", 0f);
+            if (mat.HasProperty("_SkyOcclusionFloor")) mat.SetFloat("_SkyOcclusionFloor", .52f);
             mat.SetFloat("_Smoothness", smoothness);
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
