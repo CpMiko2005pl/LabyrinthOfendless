@@ -43,14 +43,14 @@ namespace LabyrinthOfEndless.Editor.World
         // Shader slot -> scan. The slot name is the prefix of the shader properties.
         private static readonly (string slot, WorldScan scan)[] s_wallLayers =
         {
-            ("StoneA", WorldScan.PolyHaven("Stone", "large_sandstone_blocks_01", 3.0f)),
+            ("StoneA", WorldScan.PolyHaven("Stone", "large_sandstone_blocks_01", 2.8f)),
             ("StoneB", WorldScan.AmbientCg("Stone", "Rock064", 3.0f)),
             ("Moss", WorldScan.AmbientCg("Stone", "Moss004", 1.5f)),
         };
 
         private static readonly (string slot, WorldScan scan)[] s_groundLayers =
         {
-            ("Cobble", WorldScan.PolyHaven("Ground", "cobblestone_floor_08", 2.0f)),
+            ("Cobble", WorldScan.PolyHaven("Ground", "cobblestone_floor_08", 3.0f)),
             ("Dirt", WorldScan.PolyHaven("Ground", "rocks_ground_02", 2.0f, "col", "height")),
             ("Leaves", WorldScan.PolyHaven("Ground", "forest_leaves_02", 2.0f, "diffuse")),
             ("Mud", WorldScan.PolyHaven("Ground", "brown_mud_03", 1.6f)),

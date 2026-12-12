@@ -102,7 +102,9 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     // ---------------------------------------------------------------------------------
     // Leaf litter: blown against the walls, a few elsewhere. Single leaves show first.
     // ---------------------------------------------------------------------------------
-    half leafAmount = saturate(nearWall * nearWall * _LeavesAtWalls * (0.4 + 1.2 * detail.a)
+    // The wind leaves them in drifts along some stretches of wall and sweeps others bare.
+    half drifts = smoothstep(0.3, 0.7, patchNoise * 0.5 + macro.a * 0.5);
+    half leafAmount = saturate(nearWall * nearWall * _LeavesAtWalls * (0.4 + 1.2 * detail.a) * drifts
         + _LeavesScatter * smoothstep(0.45, 0.9, macro.a) * (0.5 + detail.r));
     half leafWeight = LabyrinthHeightBlend(leafAmount, lerp(1.0 - leaves.height, detail.g, 0.4), 0.2);
     leaves.height = ground.height + 0.1 * leaves.height;
@@ -121,7 +123,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
 
     half soak = smoothstep(0.25, 1.0, wetness);
     half shore = smoothstep(-0.10, 0.0, depth);
-    half wet = saturate(soak * (1.1 - 0.6 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2);
+    half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2);
 
     half wetSmoothness = lerp(_WetSmoothness.x, _WetSmoothness.y, dirtWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.z, mudWeight);
@@ -130,7 +132,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half3 albedo = ground.albedo;
     half3 normalTS = ground.normalTS;
     half smoothness = 1.0 - ground.roughness;
-    LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, _WetDarkening, wetSmoothness);
+    half gloss = LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, _WetDarkening, wetSmoothness, 0.15);
 
     albedo = lerp(albedo, _PuddleColor.rgb, puddle * lerp(0.4, 0.92, deep));
     normalTS = lerp(normalTS, half3(0.0, 0.0, 1.0), puddle * lerp(0.85, 1.0, deep));
@@ -140,9 +142,10 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     occlusion *= lerp(_EdgeOcclusion, 1.0, saturate(clearance * 5.0));
     occlusion = lerp(occlusion, 1.0, puddle);
 
-    // Water mirrors the sky even at the bottom of a corridor, where little of it lights the stone.
+    // Water mirrors the sky even at the bottom of a corridor, where little of it lights the
+    // stone: a puddle fully, a wet film in part.
     half skyOcclusion = lerp(_SkyOcclusionFloor, 1.0, openness);
-    skyOcclusion = lerp(skyOcclusion, max(skyOcclusion, 0.85), puddle);
+    skyOcclusion = lerp(skyOcclusion, max(skyOcclusion, 0.85), max(puddle, gloss * 0.6));
 
     LabyrinthSurfaceOutput output;
     output.albedo = albedo;

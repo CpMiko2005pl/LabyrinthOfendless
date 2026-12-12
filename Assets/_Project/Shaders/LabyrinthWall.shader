@@ -3,12 +3,13 @@
 // streaks under the wall tops and lichen. Textures are projected in world space from the
 // face normal, so the mesh needs no UVs and neighbouring fragments never show a seam.
 //
-// Vertex colour (see FragmentMeshBuilder): r = sky openness, g = tint per wall section,
-// b = low-frequency moss noise, a = metres below the wall top / 16.
-// Global: _LabyrinthWetness (0 dry .. 1 soaked).
+// Vertex colour (see FragmentMeshBuilder): r = sky openness, b = low-frequency moss noise,
+// a = metres below the wall top / 16 (0 on the tops). g (a tint per wall section) is not read.
+// Global: _LabyrinthWetness (0 dry .. 1 soaked), set by WorldWetness.
 //
-// The pass list and keywords follow URP 17.3 Lit.shader. Textures are assigned by
-// Tools/Labyrinth/Setup World Materials, which also fills the calibration vectors.
+// The pass list and keywords follow URP 17.3 Lit.shader. Textures, tile sizes and the
+// calibration vectors are assigned by Tools/Labyrinth/Build World Materials, which resets
+// every other property of the material to the default written below: tune the look here.
 Shader "Labyrinth/Stone Wall"
 {
     Properties
@@ -32,26 +33,26 @@ Shader "Labyrinth/Stone Wall"
         _StoneBSaturation("Saturation kept", Range(0, 1)) = 0.3
         _StoneBNormalStrength("Normal strength", Range(0, 3)) = 1.0
         [HideInInspector] _StoneBCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
-        _SecondStoneAmount("Share of the walls", Range(0, 1)) = 0.4
+        _SecondStoneAmount("Share of the walls", Range(0, 1)) = 0.3
 
         [Header(Moss)]
         [NoScaleOffset] _MossAlbedo("Albedo", 2D) = "grey" {}
         [NoScaleOffset] [Normal] _MossNormal("Normal", 2D) = "bump" {}
         [NoScaleOffset] _MossMask("Mask (AO, roughness, height)", 2D) = "white" {}
         _MossTile("Metres per tile", Float) = 1.5
-        _MossColor("Tint", Color) = (0.36, 0.38, 0.30, 1)
-        _MossSaturation("Saturation kept", Range(0, 1)) = 0.7
-        _MossNormalStrength("Normal strength", Range(0, 4)) = 2.0
+        _MossColor("Tint", Color) = (0.36, 0.40, 0.27, 1)
+        _MossSaturation("Saturation kept", Range(0, 1)) = 0.55
+        _MossNormalStrength("Normal strength", Range(0, 4)) = 1.2
         [HideInInspector] _MossCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.07, 0)
         _MossAmount("Amount", Range(0, 2)) = 1.0
-        _MossBaseHeight("Height it climbs from the ground (m)", Range(0.1, 6)) = 1.2
-        _MossTopReach("Depth it hangs below the top (m)", Range(0.05, 3)) = 0.6
+        _MossBaseHeight("Height it climbs from the ground (m)", Range(0.1, 6)) = 2.2
+        _MossTopReach("Depth it hangs below the top (m)", Range(0.05, 3)) = 1.2
         _MossShadeBoost("Extra in closed corridors", Range(0, 2)) = 0.6
         _MossSoftness("Edge softness", Range(0.02, 1)) = 0.2
 
         [Header(Lichen)]
-        _LichenColor("Colour", Color) = (0.62, 0.65, 0.56, 1)
-        _LichenAmount("Amount", Range(0, 1)) = 0.35
+        _LichenColor("Colour", Color) = (0.68, 0.71, 0.67, 1)
+        _LichenAmount("Amount", Range(0, 1)) = 0.55
 
         [Header(Water)]
         _WetBaseHeight("Height of the damp base (m)", Range(0.1, 6)) = 1.3

@@ -5,10 +5,11 @@
 //
 // Vertex colour (see FragmentMeshBuilder): r = sky openness, b = low-frequency noise,
 // a = clearance from the walls (0 at a wall foot, 1 two metres away or more).
-// Global: _LabyrinthWetness (0 dry .. 1 soaked).
+// Global: _LabyrinthWetness (0 dry .. 1 soaked), set by WorldWetness.
 //
-// The pass list and keywords follow URP 17.3 Lit.shader. Textures are assigned by
-// Tools/Labyrinth/Setup World Materials, which also fills the calibration vectors.
+// The pass list and keywords follow URP 17.3 Lit.shader. Textures, tile sizes and the
+// calibration vectors are assigned by Tools/Labyrinth/Build World Materials, which resets
+// every other property of the material to the default written below: tune the look here.
 Shader "Labyrinth/Ground"
 {
     Properties
@@ -18,7 +19,7 @@ Shader "Labyrinth/Ground"
         [NoScaleOffset] [Normal] _CobbleNormal("Normal", 2D) = "bump" {}
         [NoScaleOffset] _CobbleMask("Mask (AO, roughness, height)", 2D) = "white" {}
         _CobbleTile("Metres per tile", Float) = 2.0
-        _CobbleColor("Average colour", Color) = (0.46, 0.47, 0.47, 1)
+        _CobbleColor("Average colour", Color) = (0.43, 0.44, 0.44, 1)
         _CobbleSaturation("Saturation kept", Range(0, 1)) = 0.35
         [HideInInspector] _CobbleCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
 
@@ -38,8 +39,8 @@ Shader "Labyrinth/Ground"
         [NoScaleOffset] [Normal] _LeavesNormal("Normal", 2D) = "bump" {}
         [NoScaleOffset] _LeavesMask("Mask (AO, roughness, height)", 2D) = "white" {}
         _LeavesTile("Metres per tile", Float) = 3.0
-        _LeavesColor("Average colour", Color) = (0.38, 0.33, 0.26, 1)
-        _LeavesSaturation("Saturation kept", Range(0, 1)) = 0.5
+        _LeavesColor("Average colour", Color) = (0.29, 0.26, 0.22, 1)
+        _LeavesSaturation("Saturation kept", Range(0, 1)) = 0.35
         [HideInInspector] _LeavesCalibration("Calibration (normal tilt xy, average luminance z)", Vector) = (0, 0, 0.25, 0)
         _LeavesAtWalls("Amount along the walls", Range(0, 1)) = 0.8
         _LeavesScatter("Amount scattered elsewhere", Range(0, 1)) = 0.15
@@ -59,7 +60,7 @@ Shader "Labyrinth/Ground"
         _JointMoss("Amount", Range(0, 1)) = 0.5
 
         [Header(Water)]
-        _PuddleLevel("Puddle level when soaked", Range(0, 1)) = 0.48
+        _PuddleLevel("Puddle level when soaked", Range(0, 1)) = 0.40
         _PuddleColor("Puddle colour", Color) = (0.10, 0.11, 0.10, 1)
         _PuddleSmoothness("Puddle smoothness", Range(0, 1)) = 0.95
         _WetDarkening("Albedo of soaked ground", Range(0.2, 1)) = 0.6
@@ -70,7 +71,7 @@ Shader "Labyrinth/Ground"
         _MacroVariation("Large-scale brightness variation", Range(0, 0.5)) = 0.15
         _SkyOcclusionFloor("Ambient light left where no sky is visible", Range(0, 1)) = 0.3
         _OcclusionStrength("Texture occlusion strength", Range(0, 1)) = 1.0
-        _EdgeOcclusion("Ambient light left at a wall foot", Range(0, 1)) = 0.6
+        _EdgeOcclusion("Ambient light left at a wall foot", Range(0, 1)) = 0.7
         [NoScaleOffset] _NoiseMap("Noise (four frequencies)", 2D) = "grey" {}
     }
 

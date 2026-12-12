@@ -78,15 +78,15 @@ Material:
     m_Ints: []
     m_Floats:
     - _CobbleSaturation: 0.35
-    - _CobbleTile: 2
+    - _CobbleTile: 3
     - _DirtAmount: 0.3
     - _DirtInOpen: 0.4
     - _DirtSaturation: 0.6
     - _DirtTile: 2
-    - _EdgeOcclusion: 0.6
+    - _EdgeOcclusion: 0.7
     - _JointMoss: 0.5
     - _LeavesAtWalls: 0.8
-    - _LeavesSaturation: 0.5
+    - _LeavesSaturation: 0.35
     - _LeavesScatter: 0.15
     - _LeavesTile: 2
     - _MacroVariation: 0.15
@@ -95,18 +95,18 @@ Material:
     - _MudTile: 1.6
     - _NormalStrength: 1
     - _OcclusionStrength: 1
-    - _PuddleLevel: 0.48
+    - _PuddleLevel: 0.4
     - _PuddleSmoothness: 0.95
     - _SkyOcclusionFloor: 0.3
     - _WetDarkening: 0.6
     m_Colors:
     - _CobbleCalibration: {r: 0.037085444, g: 0.035057258, b: 0.27891982, a: 0}
-    - _CobbleColor: {r: 0.46, g: 0.47, b: 0.47, a: 1}
+    - _CobbleColor: {r: 0.43, g: 0.44, b: 0.44, a: 1}
     - _DirtCalibration: {r: -0.004776734, g: 0.022709774, b: 0.14004761, a: 0}
     - _DirtColor: {r: 0.36, g: 0.33, b: 0.29, a: 1}
     - _JointMossColor: {r: 0.3, g: 0.37, b: 0.18, a: 1}
     - _LeavesCalibration: {r: 0.011048413, g: 0.013446376, b: 0.19744873, a: 0}
-    - _LeavesColor: {r: 0.38, g: 0.33, b: 0.26, a: 1}
+    - _LeavesColor: {r: 0.29, g: 0.26, b: 0.22, a: 1}
     - _MudCalibration: {r: -0.041654635, g: -0.034244865, b: 0.07663471, a: 0}
     - _MudColor: {r: 0.27, g: 0.24, b: 0.21, a: 1}
     - _PuddleColor: {r: 0.1, g: 0.11, b: 0.1, a: 1}

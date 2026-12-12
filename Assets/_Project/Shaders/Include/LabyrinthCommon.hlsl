@@ -8,11 +8,11 @@
 // Every global of the project is named _Labyrinth...
 // -----------------------------------------------------------------------------------------
 
-// 0 = dry, 1 = soaked. Driven by the weather; WorldWetness.cs sets the default.
+// 0 = dry, 1 = soaked. Driven by the weather; WorldWetness.cs (Scripts/Maze/Runtime) sets the default.
 float _LabyrinthWetness;
 
 // The mesh builder stores "metres below the wall top" in the vertex alpha of wall faces,
-// divided by this range.
+// divided by this range (FragmentMeshBuilder.TopDepthRange).
 #define LABYRINTH_TOP_DEPTH_RANGE 16.0
 
 // -----------------------------------------------------------------------------------------
@@ -132,17 +132,20 @@ half LabyrinthHeightBlend(half amount, half threshold, half softness)
 // -----------------------------------------------------------------------------------------
 
 // A porous surface that holds water gets darker and a little more saturated early, and
-// glossy only once it is nearly soaked. wet is 0..1.
-void LabyrinthApplyWetness(inout half3 albedo, inout half smoothness, inout half3 normalTS,
-    half wet, half darkening, half wetSmoothness)
+// glossy only once it is nearly soaked: from `glossStart` on, complete at wet = 1. Upright
+// stone sheds its water and starts late; the ground keeps a film and starts early.
+// wet is 0..1. Returns how glossy the film is, 0..1.
+half LabyrinthApplyWetness(inout half3 albedo, inout half smoothness, inout half3 normalTS,
+    half wet, half darkening, half wetSmoothness, half glossStart)
 {
     half dark = saturate(wet * 1.6);
-    half gloss = smoothstep(0.3, 1.0, wet);
+    half gloss = smoothstep(glossStart, 1.0, wet);
     half luma = LabyrinthLuma(albedo);
     half3 soaked = lerp(luma.xxx, albedo, 1.2) * darkening;
     albedo = lerp(albedo, soaked, dark);
     smoothness = lerp(smoothness, max(smoothness, wetSmoothness), gloss);
     normalTS.xy *= lerp(1.0, 0.8, gloss);
+    return gloss;
 }
 
 #endif

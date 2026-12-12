@@ -66,22 +66,22 @@ Material:
     m_Ints: []
     m_Floats:
     - _FarVariation: 0.5
-    - _LichenAmount: 0.35
+    - _LichenAmount: 0.55
     - _MacroVariation: 0.18
     - _MossAmount: 1
-    - _MossBaseHeight: 1.2
-    - _MossNormalStrength: 2
-    - _MossSaturation: 0.7
+    - _MossBaseHeight: 2.2
+    - _MossNormalStrength: 1.2
+    - _MossSaturation: 0.55
     - _MossShadeBoost: 0.6
     - _MossSoftness: 0.2
     - _MossTile: 1.5
-    - _MossTopReach: 0.6
+    - _MossTopReach: 1.2
     - _OcclusionStrength: 1
-    - _SecondStoneAmount: 0.4
+    - _SecondStoneAmount: 0.3
     - _SkyOcclusionFloor: 0.3
     - _StoneANormalStrength: 1
     - _StoneASaturation: 0.3
-    - _StoneATile: 3
+    - _StoneATile: 2.8
     - _StoneBNormalStrength: 1
     - _StoneBSaturation: 0.3
     - _StoneBTile: 3
@@ -91,9 +91,9 @@ Material:
     - _WetDarkening: 0.55
     - _WetSmoothness: 0.7
     m_Colors:
-    - _LichenColor: {r: 0.62, g: 0.65, b: 0.56, a: 1}
+    - _LichenColor: {r: 0.68, g: 0.71, b: 0.67, a: 1}
     - _MossCalibration: {r: 0.0068838987, g: -0.007029867, b: 0.06963709, a: 0}
-    - _MossColor: {r: 0.36, g: 0.38, b: 0.3, a: 1}
+    - _MossColor: {r: 0.36, g: 0.4, b: 0.27, a: 1}
     - _StoneACalibration: {r: 0.05518659, g: 0.023017833, b: 0.25135547, a: 0}
     - _StoneAColor: {r: 0.47, g: 0.49, b: 0.51, a: 1}
     - _StoneBCalibration: {r: -0.00091693504, g: -0.034297075, b: 0.16436747, a: 0}

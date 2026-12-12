@@ -3,6 +3,8 @@
 
 // Surface of Labyrinth/Stone Wall. 13 texture reads per pixel:
 //   3 noise (macro, detail, streaks), 3 + 3 for the two stones, 1 far albedo, 3 moss.
+// Measured in the Editor at 2560 x 1440 on an RTX 2080 Ti with walls and ground filling the
+// screen: about 0.5 ms of frame time more than URP Lit without textures.
 // No read depends on another one and there are no loops.
 
 // Noise scales in metres per tile of the 4-channel noise map. Its channels hold patterns
@@ -18,7 +20,6 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     float2 uv = projection.uv;
 
     half openness = input.color.r;
-    half sectionTint = input.color.g;
     half mossNoise = input.color.b;
     half topDepth = input.color.a * LABYRINTH_TOP_DEPTH_RANGE;
     half heightAboveGround = max(input.positionWS.y, 0.0);
@@ -53,10 +54,11 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     albedoA = LabyrinthGrade(albedoA, _StoneACalibration.z, _StoneAColor.rgb, _StoneASaturation);
     albedoB = LabyrinthGrade(albedoB, _StoneBCalibration.z, _StoneBColor.rgb, _StoneBSaturation);
 
-    // The tint is constant over a wall section, so a section is mostly one stone; the noise
-    // lets patches of the other one in, and the height makes them follow the joints.
-    half sectionValue = sectionTint * 0.65 + macro.a * 0.35;
-    half secondAmount = smoothstep(0.94 - _SecondStoneAmount, 1.06 - _SecondStoneAmount, sectionValue) * step(0.001, _SecondStoneAmount);
+    // Stretches of wall some metres long are built of the second stone. The choice follows
+    // the noise and not the wall sections of the mesh, whose straight borders would show as
+    // seams; the height makes the second stone creep in along the joints of the first.
+    half sectionValue = macro.r * 0.55 + macro.a * 0.45;
+    half secondAmount = smoothstep(0.92 - _SecondStoneAmount, 1.08 - _SecondStoneAmount, sectionValue) * step(0.001, _SecondStoneAmount);
     half second = LabyrinthHeightBlend(secondAmount, maskA.b, 0.25);
 
     half3 stoneAlbedo = lerp(albedoA, albedoB, second);
@@ -67,8 +69,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half farBlend = saturate((input.viewDistance - 6.0) / 40.0);
     half farLuma = LabyrinthLuma(albedoFar) / max(_StoneACalibration.z, 0.01);
     stoneAlbedo *= lerp(1.0, farLuma, lerp(0.35, 1.0, farBlend) * _FarVariation);
-    stoneAlbedo *= lerp(1.0 - _MacroVariation, 1.0 + _MacroVariation, macro.r);
-    stoneAlbedo *= lerp(0.92, 1.06, sectionTint);
+    stoneAlbedo *= lerp(1.0 - _MacroVariation, 1.0 + _MacroVariation, macro.b * 0.5 + macro.a * 0.5);
     stoneAlbedo *= lerp(half3(1.04, 1.0, 0.95), half3(0.96, 1.0, 1.05), macro.g);
 
     // ---------------------------------------------------------------------------------
@@ -92,14 +93,16 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half baseTerm = saturate(1.0 - heightAboveGround / _MossBaseHeight);
     baseTerm *= baseTerm;
     half topTerm = saturate(1.0 - topDepth / _MossTopReach);
-    topTerm = lerp(1.0, topTerm * topTerm * 0.6, side);
+    topTerm = lerp(1.0, topTerm * topTerm * 0.9, side);
     half patches = mossNoise * 0.6 + macro.g * 0.4;
+    // Moss grows in clumps: without them the foot of every wall carries one even green band.
+    half clumps = detail.a * 0.6 + macro.a * 0.4;
 
-    half mossPotential = baseTerm * (0.55 + shade * _MossShadeBoost)
+    half mossPotential = baseTerm * (0.55 + shade * _MossShadeBoost) * smoothstep(0.25, 0.6, patches) * 1.3
         + topTerm * 0.8
-        + shade * shade * _MossShadeBoost * 0.35 * smoothstep(0.55, 0.85, patches)
+        + shade * shade * _MossShadeBoost * 0.8 * smoothstep(0.55, 0.85, patches)
         + grime * shade * 0.25;
-    mossPotential *= (0.35 + 1.3 * patches) * _MossAmount * lerp(0.85, 1.2, wetness);
+    mossPotential *= (0.35 + 1.3 * patches) * (0.55 + 0.9 * clumps) * _MossAmount * lerp(0.85, 1.2, wetness);
     mossPotential = saturate(mossPotential);
 
     // A green film stains the stone well before the moss itself closes over it.
@@ -107,16 +110,22 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     stoneAlbedo = lerp(stoneAlbedo, stained, saturate(mossPotential * 1.5) * 0.45);
 
     // ---------------------------------------------------------------------------------
-    // Lichen: pale crusts on the drier, more open faces, on the raised parts of the stone.
+    // Lichen: pale crusts with crisp edges on the raised parts of the stone, in colonies
+    // some metres across, fewer in the dark at the bottom of a corridor and none where
+    // water runs down or stands.
     // ---------------------------------------------------------------------------------
-    half lichenZone = smoothstep(0.35, 0.75, macro.b * 0.5 + macro.a * 0.5) * lerp(0.35, 1.0, openness);
-    half lichenDry = saturate(heightAboveGround / 1.5) * (1.0 - grime);
-    half lichenField = detail.a * 0.6 + detail.g * 0.4;
-    half lichen = LabyrinthHeightBlend(_LichenAmount * lichenZone * lichenDry, lichenField, 0.12);
-    lichen *= smoothstep(0.2, 0.5, stoneHeight);
-    half3 lichenAlbedo = _LichenColor.rgb * (0.7 + 0.6 * detail.b);
-    stoneAlbedo = lerp(stoneAlbedo, lichenAlbedo, lichen * 0.7);
-    half stoneRoughness = lerp(stoneMask.g, 0.95, lichen * 0.7);
+    half lichenZone = smoothstep(0.4, 0.8, macro.g * 0.5 + macro.r * 0.5) * lerp(0.8, 1.0, openness);
+    half lichenDry = saturate(heightAboveGround / 1.2) * (1.0 - grime);
+    half lichenField = detail.a * 0.5 + detail.g * 0.3 + detail.b * 0.2;
+    half lichen = LabyrinthHeightBlend(_LichenAmount * lichenZone * lichenDry, lichenField, 0.1);
+    lichen *= smoothstep(0.15, 0.4, stoneHeight);
+    // Grey-white crusts, some colonies with a green cast. A crust is thin: the grain of the
+    // stone underneath still shows in it.
+    half stoneGrain = LabyrinthLuma(stoneAlbedo) / max(LabyrinthLuma(lerp(_StoneAColor.rgb, _StoneBColor.rgb, second)), 0.01);
+    half3 lichenAlbedo = _LichenColor.rgb * lerp(half3(1.0, 1.0, 1.0), half3(0.95, 1.0, 0.84), macro.a) * (0.8 + 0.4 * detail.r);
+    lichenAlbedo *= lerp(1.0, clamp(stoneGrain, 0.5, 1.5), 0.6);
+    stoneAlbedo = lerp(stoneAlbedo, lichenAlbedo, lichen * 0.8);
+    half stoneRoughness = lerp(stoneMask.g, 0.95, lichen * 0.8);
 
     // ---------------------------------------------------------------------------------
     // Moss layer, height-blended: it fills the joints first and closes over the faces last.
@@ -128,7 +137,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
 
     mossAlbedo = LabyrinthGrade(mossAlbedo, _MossCalibration.z, _MossColor.rgb, _MossSaturation);
     mossAlbedo *= lerp(0.7, 1.3, detail.r);
-    mossAlbedo = lerp(mossAlbedo, LabyrinthLuma(mossAlbedo) * half3(1.25, 1.05, 0.55), detail.a * 0.45 * (1.0 - wetness * 0.6));
+    mossAlbedo = lerp(mossAlbedo, LabyrinthLuma(mossAlbedo) * half3(1.25, 1.05, 0.55), detail.b * 0.3 * (1.0 - wetness * 0.6));
 
     half mossThreshold = lerp(stoneHeight, detail.g * 0.5 + detail.b * 0.5, 0.55);
     half moss = LabyrinthHeightBlend(mossPotential, mossThreshold, _MossSoftness);
@@ -149,12 +158,14 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     damp = damp * damp * saturate(wetness * 2.5);
     half wet = soak * 0.85 + damp + grime * wetness * 0.6 + shade * wetness * 0.25 + (1.0 - side) * wetness * 0.4;
     wet = saturate(wet * (1.25 - 0.5 * stoneHeight));
+    // A lichen crust takes up little water and stays pale.
+    wet *= 1.0 - 0.6 * lichen * (1.0 - moss);
 
     half smoothness = 1.0 - roughness;
-    LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, lerp(_WetDarkening, 0.8, moss), lerp(_WetSmoothness, 0.45, moss));
+    LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, lerp(_WetDarkening, 0.8, moss), lerp(_WetSmoothness, 0.45, moss), 0.3);
 
     // The foot of a wall never sees much sky.
-    half footOcclusion = lerp(0.65, 1.0, saturate(heightAboveGround * 2.0 + (1.0 - side)));
+    half footOcclusion = lerp(0.8, 1.0, saturate(heightAboveGround * 2.0 + (1.0 - side)));
 
     LabyrinthSurfaceOutput output;
     output.albedo = albedo;
