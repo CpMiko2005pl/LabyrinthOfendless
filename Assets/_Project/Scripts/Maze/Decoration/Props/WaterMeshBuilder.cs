@@ -17,6 +17,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Distance from the shore over which the water fades in, metres.</summary>
         public const float ShoreFade = 1.2f;
 
+        // Scratch buffers, kept between calls so that a pool streaming in leaves no garbage.
+        // Pools are built on the main thread only.
+        private static readonly List<Vector3> s_vertices = new List<Vector3>(4096);
+        private static readonly List<Vector3> s_normals = new List<Vector3>(4096);
+        private static readonly List<Color32> s_colors = new List<Color32>(4096);
+        private static readonly List<int> s_indices = new List<int>(16384);
+        private static float[] s_depth = new float[4096];
+        private static int[] s_map = new int[4096];
+
         /// <summary>
         /// Builds the surface of a pool. With <paramref name="mesh"/> given, its content is
         /// replaced and it is returned; otherwise a new mesh is made.
@@ -28,7 +37,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             int columns = Mathf.CeilToInt((max.x - min.x) / Cell);
             int rows = Mathf.CeilToInt((max.y - min.y) / Cell);
 
-            var depth = new float[(columns + 1) * (rows + 1)];
+            int points = (columns + 1) * (rows + 1);
+            if (s_depth.Length < points)
+            {
+                int size = Mathf.NextPowerOfTwo(points);
+                s_depth = new float[size];
+                s_map = new int[size];
+            }
+
+            float[] depth = s_depth;
             for (int z = 0; z <= rows; z++)
             {
                 for (int x = 0; x <= columns; x++)
@@ -37,11 +54,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 }
             }
 
-            var vertices = new List<Vector3>();
-            var colors = new List<Color32>();
-            var indices = new List<int>();
-            var map = new int[depth.Length];
-            for (int i = 0; i < map.Length; i++)
+            List<Vector3> vertices = s_vertices;
+            List<Color32> colors = s_colors;
+            List<int> indices = s_indices;
+            vertices.Clear();
+            colors.Clear();
+            indices.Clear();
+            int[] map = s_map;
+            for (int i = 0; i < points; i++)
             {
                 map[i] = -1;
             }
@@ -101,13 +121,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             mesh.indexFormat = vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
-            var normals = new Vector3[vertices.Count];
-            for (int i = 0; i < normals.Length; i++)
+            s_normals.Clear();
+            for (int i = 0; i < vertices.Count; i++)
             {
-                normals[i] = Vector3.up;
+                s_normals.Add(Vector3.up);
             }
 
-            mesh.normals = normals;
+            mesh.SetNormals(s_normals);
             mesh.SetTriangles(indices, 0, true);
             return mesh;
         }

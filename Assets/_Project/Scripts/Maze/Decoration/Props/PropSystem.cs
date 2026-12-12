@@ -465,10 +465,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             FragmentsBuilt++;
         }
 
+        private static double MillisecondsSince(long timestamp)
+        {
+            return (Stopwatch.GetTimestamp() - timestamp) * 1000.0 / Stopwatch.Frequency;
+        }
+
         private void Build(Vector3 focus)
         {
-            var watch = Stopwatch.StartNew();
-            while (watch.Elapsed.TotalMilliseconds < BuildBudgetMilliseconds)
+            long started = Stopwatch.GetTimestamp(); // a Stopwatch object here would be garbage on every building frame
+            while (MillisecondsSince(started) < BuildBudgetMilliseconds)
             {
                 if (!_builder.IsBuilding)
                 {
@@ -500,9 +505,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     entry.Part = _builder.Begin(entry.Dressing, FieldFor(entry.Dressing.Region), entry.Coordinates, entry.Root);
                 }
 
-                double before = watch.Elapsed.TotalMilliseconds;
+                double before = MillisecondsSince(started);
                 bool more = _builder.Step();
-                double step = watch.Elapsed.TotalMilliseconds - before;
+                double step = MillisecondsSince(started) - before;
                 if (step > LongestStepMilliseconds)
                 {
                     LongestStepMilliseconds = step;
@@ -516,7 +521,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 }
             }
 
-            double spent = watch.Elapsed.TotalMilliseconds;
+            double spent = MillisecondsSince(started);
             BuildMilliseconds += spent;
             LongestFrameMilliseconds = System.Math.Max(LongestFrameMilliseconds, spent);
             if (IsComplete && !_loggedComplete)

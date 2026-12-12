@@ -409,12 +409,17 @@ namespace LabyrinthOfEndless.Maze.Decoration
             LastFrameMilliseconds = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
         }
 
+        private static double MillisecondsSince(long timestamp)
+        {
+            return (Stopwatch.GetTimestamp() - timestamp) * 1000.0 / Stopwatch.Frequency;
+        }
+
         private void Tick()
         {
             Camera viewer = Camera.main;
             Vector3 focus = viewer != null ? viewer.transform.position : _focus;
 
-            var watch = Stopwatch.StartNew();
+            long started = Stopwatch.GetTimestamp(); // a Stopwatch object here would be garbage every frame
             bool uploaded = false;
             while (true)
             {
@@ -433,7 +438,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
                 Finish(job);
                 uploaded = true;
-                if (watch.Elapsed.TotalMilliseconds >= UploadBudgetMilliseconds)
+                if (MillisecondsSince(started) >= UploadBudgetMilliseconds)
                 {
                     break;
                 }
@@ -441,7 +446,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
 
             if (uploaded)
             {
-                double spent = watch.Elapsed.TotalMilliseconds;
+                double spent = MillisecondsSince(started);
                 UploadMilliseconds += spent;
                 LongestUploadMilliseconds = Math.Max(LongestUploadMilliseconds, spent);
 

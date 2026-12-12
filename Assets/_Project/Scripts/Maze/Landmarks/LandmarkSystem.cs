@@ -207,7 +207,7 @@ namespace LabyrinthOfEndless.Maze.Landmarks
 
         private void BuildNext(int pendingIndex)
         {
-            var watch = Stopwatch.StartNew();
+            long started = Stopwatch.GetTimestamp();
             RegionEntry entry = _pending[pendingIndex];
             Landmark landmark = entry.Landmarks[entry.Built++];
             PendingCount--;
@@ -258,7 +258,7 @@ namespace LabyrinthOfEndless.Maze.Landmarks
             ActiveCount++;
             Triangles += made.Triangles;
 
-            double elapsed = watch.Elapsed.TotalMilliseconds;
+            double elapsed = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
             TotalBuildMilliseconds += elapsed;
             LongestBuildMilliseconds = Math.Max(LongestBuildMilliseconds, elapsed);
         }

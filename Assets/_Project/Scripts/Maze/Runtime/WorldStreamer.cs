@@ -356,6 +356,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
             ForgetRegions(viewer);
         }
 
+        private static double MillisecondsSince(long timestamp)
+        {
+            return (Stopwatch.GetTimestamp() - timestamp) * 1000.0 / Stopwatch.Frequency;
+        }
+
         /// <summary>
         /// Main-thread share of the streaming: takes finished work from the worker thread
         /// until <paramref name="budgetMilliseconds"/> have passed (at least one piece).
@@ -363,7 +368,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <returns>How many pieces of finished work were taken.</returns>
         public int Pump(double budgetMilliseconds)
         {
-            var watch = Stopwatch.StartNew();
+            long started = Stopwatch.GetTimestamp(); // a Stopwatch object here would be garbage every frame
             int taken = 0;
             ReportWorkerErrors();
             TakeRegions();
@@ -403,13 +408,13 @@ namespace LabyrinthOfEndless.Maze.Runtime
                     ApplyFill(slot);
                 }
 
-                if (watch.Elapsed.TotalMilliseconds >= budgetMilliseconds)
+                if (MillisecondsSince(started) >= budgetMilliseconds)
                 {
                     break;
                 }
             }
 
-            double spent = watch.Elapsed.TotalMilliseconds;
+            double spent = MillisecondsSince(started);
             PumpMilliseconds += spent;
             LongestPumpMilliseconds = Math.Max(LongestPumpMilliseconds, spent);
             return taken;

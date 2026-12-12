@@ -373,7 +373,16 @@ namespace LabyrinthOfEndless.Maze.Runtime
             if (navMeshDone)
             {
                 RefreshSpots();
-                Raise(WorldEvents.RaiseAreaChanged);
+                try
+                {
+                    WorldEvents.RaiseAreaChanged();
+                }
+                catch (Exception exception)
+                {
+                    // A listener that fails must not take the world down with it.
+                    Debug.LogException(exception);
+                }
+
                 LastSpotsMilliseconds = Lap(ref lap);
             }
 
@@ -466,10 +475,25 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 return;
             }
 
+            EnterRegion(region);
+        }
+
+        // Kept apart from the per-frame check above: a lambda's captured variables are
+        // allocated where the method starts, so there it would cost garbage every frame.
+        private void EnterRegion(Vector2Int region)
+        {
             Vector2Int previous = PlayerRegion;
             PlayerRegion = region;
             Region = _streamer.GetBundleNow(region).Region;
-            Raise(() => WorldEvents.RaiseRegionChanged(new RegionChange(previous, region, RegionDepth)));
+            try
+            {
+                WorldEvents.RaiseRegionChanged(new RegionChange(previous, region, RegionDepth));
+            }
+            catch (Exception exception)
+            {
+                // A listener that fails must not take the world down with it.
+                Debug.LogException(exception);
+            }
         }
 
         // ---- Origin ----
@@ -502,7 +526,16 @@ namespace LabyrinthOfEndless.Maze.Runtime
             double physics = Lap(ref started);
             OriginShiftCount++;
 
-            Raise(() => WorldEvents.RaiseOriginShifted(offset));
+            try
+            {
+                WorldEvents.RaiseOriginShifted(offset);
+            }
+            catch (Exception exception)
+            {
+                // A listener that fails must not take the world down with it.
+                Debug.LogException(exception);
+            }
+
             double listeners = Lap(ref started);
             LastShiftMilliseconds = fragments + navMesh + decoration + physics + listeners;
             LongestShiftMilliseconds = Math.Max(LongestShiftMilliseconds, LastShiftMilliseconds);
@@ -651,19 +684,6 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
                 spots[j + 1] = spot;
                 _spotDistances[j + 1] = distance;
-            }
-        }
-
-        private static void Raise(Action raise)
-        {
-            try
-            {
-                raise();
-            }
-            catch (Exception exception)
-            {
-                // A listener that fails must not take the world down with it.
-                Debug.LogException(exception);
             }
         }
 

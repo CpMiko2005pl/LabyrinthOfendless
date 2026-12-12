@@ -31,10 +31,27 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private readonly List<Vector3> _normals = new List<Vector3>(8192);
         private readonly List<Vector2> _uvs = new List<Vector2>(8192);
         private readonly List<int> _indices = new List<int>(24576);
+
+        // The axis of the branch being grown, one set per level: a branch only grows branches
+        // of the next level, so a set is never needed twice at once and nothing is allocated per branch.
+        private readonly Vector3[][] _points = AxisArrays<Vector3>();
+        private readonly float[][] _radii = AxisArrays<float>();
+        private readonly Vector3[][] _tangents = AxisArrays<Vector3>();
         private MazeRandom _rng;
         private float _height;
 
         public int TriangleCount => _indices.Count / 3;
+
+        private static T[][] AxisArrays<T>()
+        {
+            var arrays = new T[s_rings.Length][];
+            for (int level = 0; level < arrays.Length; level++)
+            {
+                arrays[level] = new T[s_rings[level] + 1];
+            }
+
+            return arrays;
+        }
 
         /// <summary>Radius of the trunk just above its flared foot, metres.</summary>
         public static float TrunkRadius(float height)
@@ -81,9 +98,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             // The axis: each segment turns a little at random, upward for young branches, and
             // long low limbs sag toward their tips.
-            var points = new Vector3[rings + 1];
-            var radii = new float[rings + 1];
-            var tangents = new Vector3[rings + 1];
+            Vector3[] points = _points[level];
+            float[] radii = _radii[level];
+            Vector3[] tangents = _tangents[level];
             points[0] = start;
             Vector3 heading = direction.normalized;
             float segment = length / rings;

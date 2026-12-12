@@ -93,13 +93,13 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 return false;
             }
 
-            var watch = Stopwatch.StartNew();
+            long started = Stopwatch.GetTimestamp();
             _dirty = false;
             _nextStart = now + MinSecondsBetweenBuilds;
             CollectSources(fragments);
             _buildWatch.Restart();
             _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, _settings, _sources, Bounds(centre, halfExtent));
-            LongestStartMilliseconds = Math.Max(LongestStartMilliseconds, watch.Elapsed.TotalMilliseconds);
+            LongestStartMilliseconds = Math.Max(LongestStartMilliseconds, (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency);
             return false;
         }
 
