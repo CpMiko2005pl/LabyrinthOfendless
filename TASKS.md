@@ -23,6 +23,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude2:** Pakiet J, część 1b — woda i błoto Mokradeł (shadery wody, podłoża i murów, `Scripts/Maze/` poza `Decoration/Props/`, `Scripts/Environment/` poza `SmokeSystem.cs`).
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
 - **Cursor:** Pakiet E — kryjówki i zapis gry (`Scripts/Save/`, `Scripts/Hideouts/`). Zostało: wypchnąć `HideoutPlaces.cs` z poprawionym skrzydłem, potem błędy z przeglądu.
 - **Copilot:** Pakiet F — dźwięk tła i muzyka pościgu (`Scripts/Audio/`, `Audio/`). Zostało: wypchnąć i zamknąć.
