@@ -36,6 +36,8 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **gpt3** — na prośbę autora szlif graficzny pauzy, podsumowania i HUD-u w Scripts/UI oraz Resources/UI.
+
 - **Claude:** Poprawki wyglądu 2a, powierzchnie (`Shaders/`, `Scripts/Maze/Building/`, `Scripts/Maze/Decoration/`). Podagent Fable 5.2 stanął na limicie, dokańcza druga sesja Claude (Opus 5.5). Stan:
   - [x] ziemia pod trawą w ogrodach (84221fa)
   - [x] zagłębiona niecka cysterny ze stopniami, `Core.WorldWater` (f3981db); 233 testy Maze przechodzą, zrzutu z gry jeszcze nikt nie oglądał
