@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 124777e8ac2412a4ab98fe3ec7e292dc, type: 3}
+  m_Name: SanityLook
+  m_EditorClassIdentifier: LabyrinthOfEndless.Sanity::LabyrinthOfEndless.Sanity.SanityLook
+  _whispers:
+  - {fileID: 8300000, guid: 660706caba7dcdf4caeb11b511f8ea65, type: 3}
+  - {fileID: 8300000, guid: 7dbe4160d2bab7c46bc59b5b55904e3e, type: 3}
+  _whisperVolume: 0.32
+  _stepVolume: 0.85
