@@ -221,3 +221,5 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
 
 - `Resources/Sketchbook/FieldBook.png` - ImageGen, original field notebook paper, graphite stroke and five hand-drawn map symbols.
+
+- `Assets/_Project/Textures/Items/T_ChalkMarks.png` ? sze?? znak?w kredy, w?asny atlas RGBA 2048 ? 1024, wygenerowane w OpenAI ImageGen.
