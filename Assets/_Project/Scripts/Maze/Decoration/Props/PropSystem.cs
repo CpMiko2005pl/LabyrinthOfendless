@@ -50,6 +50,10 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         private readonly List<Vector3> _crates = new List<Vector3>(64);
         private readonly List<Vector3> _litFires = new List<Vector3>(32);
         private MazeWorld _world;
+        private int _deferredFrames;
+
+        private const double BusyWorldMilliseconds = 1.5;
+        private const int MaxDeferredFrames = 4;
         private ResourceRequest _setRequest;
         private PropSet _set;
         private PropFragmentBuilder _builder;
@@ -391,7 +395,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             if (_pending.Count > 0 || _builder.IsBuilding)
             {
-                Build(_focus);
+                // When the world has had its share of this frame already (a NavMesh build
+                // started, the origin moved), the props wait for a quieter one, but not for long.
+                if (_world != null && _world.LastFrameMilliseconds > BusyWorldMilliseconds && _deferredFrames < MaxDeferredFrames)
+                {
+                    _deferredFrames++;
+                }
+                else
+                {
+                    _deferredFrames = 0;
+                    Build(_focus);
+                }
             }
 
             if (Time.unscaledTime >= _nextCull)

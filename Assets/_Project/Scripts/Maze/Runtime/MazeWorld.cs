@@ -26,6 +26,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
     /// </para>
     /// </summary>
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-100)] // before the decoration systems, which leave a frame alone when the world has been busy in it
     public sealed class MazeWorld : MonoBehaviour, IWorld
     {
         /// <summary>Seed used when nothing overrides it.</summary>
@@ -144,6 +145,21 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         /// <summary>Where the world thinks the viewer is, in the scene.</summary>
         public Vector3 ViewerPosition => _viewerPosition;
+
+        /// <summary>Parts of <see cref="LastFrameMilliseconds"/>: following the viewer and planning what to load.</summary>
+        public double LastPlanMilliseconds { get; private set; }
+
+        /// <summary>Part of the last frame: taking finished fragments from the streaming thread.</summary>
+        public double LastPumpMilliseconds { get; private set; }
+
+        /// <summary>Part of the last frame: building a landmark.</summary>
+        public double LastLandmarkMilliseconds { get; private set; }
+
+        /// <summary>Part of the last frame: starting or finishing a NavMesh build.</summary>
+        public double LastNavMeshMilliseconds { get; private set; }
+
+        /// <summary>Part of the last frame: listing enemy and loot spots and telling the listeners of <c>AreaChanged</c>.</summary>
+        public double LastSpotsMilliseconds { get; private set; }
 
         /// <summary>Main-thread time of the last origin shift, listeners included.</summary>
         public double LastShiftMilliseconds { get; private set; }
@@ -336,20 +352,29 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 return;
             }
 
+            long lap = Stopwatch.GetTimestamp();
             TrackViewer();
+            LastPlanMilliseconds = Lap(ref lap);
+
             // A landmark is built on a frame the streamer leaves free, or after a short wait.
             int pumped = _streamer.Pump(StreamBudgetMilliseconds);
+            LastPumpMilliseconds = Lap(ref lap);
             if (_landmarks.PendingCount > 0 && (pumped == 0 || ++_landmarkWait >= LandmarkPatienceFrames))
             {
                 _landmarkWait = 0;
                 _landmarks.Update();
             }
 
+            LastLandmarkMilliseconds = Lap(ref lap);
             bool shiftWanted = OriginShiftEnabled && PlayerRegion != _streamer.OriginRegion;
-            if (_navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, !shiftWanted))
+            bool navMeshDone = _navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, !shiftWanted);
+            LastNavMeshMilliseconds = Lap(ref lap);
+            LastSpotsMilliseconds = 0d;
+            if (navMeshDone)
             {
                 RefreshSpots();
                 Raise(WorldEvents.RaiseAreaChanged);
+                LastSpotsMilliseconds = Lap(ref lap);
             }
 
             // Meshes of released fragments are rewritten only when no NavMesh build reads them.

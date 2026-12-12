@@ -41,6 +41,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
             public Vector2Int Region;
             public bool Shifted;
             public bool Collected;
+            public float Plan;
+            public float Pump;
+            public float Landmark;
+            public float NavMesh;
+            public float Spots;
 
             public float Work => World + Props + Vegetation;
         }
@@ -384,6 +389,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _pending = new Frame
             {
                 World = (float)_world.LastFrameMilliseconds,
+                Plan = (float)_world.LastPlanMilliseconds,
+                Pump = (float)_world.LastPumpMilliseconds,
+                Landmark = (float)_world.LastLandmarkMilliseconds,
+                NavMesh = (float)_world.LastNavMeshMilliseconds,
+                Spots = (float)_world.LastSpotsMilliseconds,
                 Props = PropSystem.Instance != null ? (float)PropSystem.Instance.LastFrameMilliseconds : 0f,
                 Vegetation = VegetationSystem.Instance != null ? (float)VegetationSystem.Instance.LastFrameMilliseconds : 0f,
                 Seconds = (float)(Time.realtimeSinceStartupAsDouble - _startedAt),
@@ -587,8 +597,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         {
             foreach (Frame frame in frames)
             {
-                report.AppendFormat(CultureInfo.InvariantCulture, "  {0,7:F2} ms at {1,5:F0} s in region {2},{3}: world {4:F2} ms, props {5:F2} ms, vegetation {6:F2} ms{7}{8}\n",
-                    frame.Milliseconds, frame.Seconds, frame.Region.x, frame.Region.y, frame.World, frame.Props, frame.Vegetation, frame.Shifted ? " (origin shift)" : string.Empty, frame.Collected ? " (garbage collection)" : string.Empty);
+                report.AppendFormat(CultureInfo.InvariantCulture, "  {0,7:F2} ms at {1,5:F0} s in region {2},{3}: world {4:F2} ms (plan {9:F2}, pump {10:F2}, landmark {11:F2}, NavMesh {12:F2}, spots and listeners {13:F2}), props {5:F2} ms, vegetation {6:F2} ms{7}{8}\n",
+                    frame.Milliseconds, frame.Seconds, frame.Region.x, frame.Region.y, frame.World, frame.Props, frame.Vegetation, frame.Shifted ? " (origin shift)" : string.Empty, frame.Collected ? " (garbage collection)" : string.Empty,
+                    frame.Plan, frame.Pump, frame.Landmark, frame.NavMesh, frame.Spots);
             }
         }
 
