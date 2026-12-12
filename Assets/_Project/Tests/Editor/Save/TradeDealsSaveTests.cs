@@ -68,7 +68,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             GameSaveFile.Write(_path, save);
             var lines = new List<string>(File.ReadAllLines(_path));
             lines[0] = "LOE-SAVE 4";
-            lines.RemoveAt(lines.Count - 2);
+            // Version 4 ends with the daily line: everything after it up to the footer goes.
+            int deals = lines.IndexOf("1 3 2");
+            lines.RemoveRange(deals, lines.Count - 1 - deals);
             File.WriteAllLines(_path, lines);
 
             Assert.That(GameSaveFile.TryRead(_path, out GameSave old), Is.True);

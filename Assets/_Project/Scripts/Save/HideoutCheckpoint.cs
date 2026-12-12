@@ -93,7 +93,52 @@ namespace LabyrinthOfEndless.Save
             AddMissing(save.Crates, s_pendingCrates);
             EnemyBootstrap.CopyKilled(save.Killed);
             TradeLedger.CopyTo(save.Deals);
+            CopyShift(MazeWorld.Instance != null ? MazeWorld.Instance.Shifts : null, save);
             return save;
+        }
+
+        /// <summary>Puts the Shift of the run (region versions, count, play until the next) into a save.</summary>
+        public static void CopyShift(WorldShifts shifts, GameSave into)
+        {
+            into.RegionVersions.Clear();
+            if (shifts == null)
+            {
+                into.ShiftCount = 0;
+                into.ShiftSecondsToNext = -1f;
+                return;
+            }
+
+            ShiftRecord record = shifts.Capture();
+            into.ShiftCount = record.Count;
+            into.ShiftSecondsToNext = record.SecondsToNext;
+            into.RegionVersions.AddRange(record.Versions);
+        }
+
+        /// <summary>
+        /// The Shift a continued run starts from. The region the save was written in (its
+        /// hideout) never changes; a file older than version 6 starts the Shift clock afresh.
+        /// </summary>
+        public static ShiftRecord ShiftOf(GameSave save)
+        {
+            var record = new ShiftRecord
+            {
+                Count = save.ShiftCount,
+                SecondsToNext = save.ShiftSecondsToNext >= 0f ? save.ShiftSecondsToNext : ShiftSchedule.FirstAt(save.Seed),
+                SafeRegion = new Vector2Int(save.RegionX, save.RegionY),
+            };
+
+            record.Versions.AddRange(save.RegionVersions);
+            return record;
+        }
+
+        /// <summary>The save is on disk: from now on the Shift leaves its hideout's region alone.</summary>
+        public static void OnCheckpointWritten(GameSave save)
+        {
+            WorldShifts shifts = MazeWorld.Instance != null ? MazeWorld.Instance.Shifts : null;
+            if (shifts != null && save != null)
+            {
+                shifts.SafeRegion = new Vector2Int(save.RegionX, save.RegionY);
+            }
         }
 
         public static void ApplyBody(GameSave save, PlayerCharacter player)

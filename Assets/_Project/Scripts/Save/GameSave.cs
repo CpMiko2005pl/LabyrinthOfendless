@@ -22,11 +22,16 @@ namespace LabyrinthOfEndless.Save
     /// files read with empty pockets and no marks. Version 4 adds the daily-maze seed (or none)
     /// so "Kontynuuj" resumes a daily run as a daily run; older files read as normal runs.
     /// Version 5 adds the deals each trader has made, so "Kontynuuj" does not restock them;
-    /// older files read with no deals made.
+    /// older files read with no deals made. Version 6 adds the Shift: how many times the
+    /// labyrinth has rebuilt itself, the play left until the next time and the version of every
+    /// region the run knows; older files read as a run in which it never has.
     /// </summary>
     public sealed class GameSave
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
+
+        /// <summary>More regions than this in one file is damage, not a save.</summary>
+        public const int MaxRegionVersions = 100000;
 
         /// <summary>More marks than this in one file is damage, not a save (100 per region).</summary>
         public const int MaxChalkMarks = 100000;
@@ -63,6 +68,15 @@ namespace LabyrinthOfEndless.Save
 
         /// <summary>More traders than this in one file is damage, not a save.</summary>
         public const int MaxDeals = 100000;
+
+        /// <summary>Shifts so far in the run.</summary>
+        public int ShiftCount;
+
+        /// <summary>Seconds of play until the next Shift; negative when the file does not say (older than version 6).</summary>
+        public float ShiftSecondsToNext = -1f;
+
+        /// <summary>The version of every region the run knew (region → how many times the Shift rebuilt it).</summary>
+        public readonly List<KeyValuePair<Vector2Int, int>> RegionVersions = new List<KeyValuePair<Vector2Int, int>>();
 
         public void Write(TextWriter writer)
         {
@@ -101,6 +115,16 @@ namespace LabyrinthOfEndless.Save
             }
 
             writer.WriteLine(deals.ToString());
+            writer.WriteLine(ShiftCount.ToString(culture) + " " + ShiftSecondsToNext.ToString("R", culture));
+            var versions = new System.Text.StringBuilder(RegionVersions.Count.ToString(culture));
+            for (int i = 0; i < RegionVersions.Count; i++)
+            {
+                Vector2Int region = RegionVersions[i].Key;
+                versions.Append(' ').Append(region.x.ToString(culture)).Append(' ').Append(region.y.ToString(culture))
+                    .Append(' ').Append(RegionVersions[i].Value.ToString(culture));
+            }
+
+            writer.WriteLine(versions.ToString());
             writer.WriteLine(Footer);
         }
 
@@ -193,6 +217,11 @@ namespace LabyrinthOfEndless.Save
                 return false;
             }
 
+            if (version >= 6 && !ReadShift(reader, loaded, culture))
+            {
+                return false;
+            }
+
             if (version >= 2 && reader.ReadLine() != Footer)
             {
                 return false;
@@ -222,6 +251,38 @@ namespace LabyrinthOfEndless.Save
                 }
 
                 loaded.Deals.Add(new KeyValuePair<long, int>(trader, made));
+            }
+
+            return true;
+        }
+
+        private static bool ReadShift(TextReader reader, GameSave loaded, CultureInfo culture)
+        {
+            if (!TrySplit(reader.ReadLine(), out string[] clock) || clock.Length != 2
+                || !int.TryParse(clock[0], NumberStyles.Integer, culture, out loaded.ShiftCount) || loaded.ShiftCount < 0
+                || !float.TryParse(clock[1], NumberStyles.Float, culture, out loaded.ShiftSecondsToNext)
+                || float.IsNaN(loaded.ShiftSecondsToNext) || float.IsInfinity(loaded.ShiftSecondsToNext))
+            {
+                return false;
+            }
+
+            if (!TrySplit(reader.ReadLine(), out string[] parts) || parts.Length < 1
+                || !int.TryParse(parts[0], NumberStyles.Integer, culture, out int count)
+                || count < 0 || count > MaxRegionVersions || parts.Length != 1 + 3 * count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!int.TryParse(parts[1 + 3 * i], NumberStyles.Integer, culture, out int x)
+                    || !int.TryParse(parts[2 + 3 * i], NumberStyles.Integer, culture, out int y)
+                    || !int.TryParse(parts[3 + 3 * i], NumberStyles.Integer, culture, out int regionVersion) || regionVersion < 0)
+                {
+                    return false;
+                }
+
+                loaded.RegionVersions.Add(new KeyValuePair<Vector2Int, int>(new Vector2Int(x, y), regionVersion));
             }
 
             return true;

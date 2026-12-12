@@ -31,7 +31,11 @@ namespace LabyrinthOfEndless.Save
         public static void Write(string path, GameSave save)
         {
             WriteAtomic(path, save);
-            if (path == DefaultPath) CheckpointWritten?.Invoke();
+            if (path == DefaultPath)
+            {
+                HideoutCheckpoint.OnCheckpointWritten(save);
+                CheckpointWritten?.Invoke();
+            }
         }
 
         private static void WriteAtomic(string path, GameSave save)

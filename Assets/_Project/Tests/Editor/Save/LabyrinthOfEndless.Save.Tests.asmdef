@@ -6,6 +6,8 @@
         "LabyrinthOfEndless.Trade",
         "LabyrinthOfEndless.Items",
         "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
