@@ -13,7 +13,7 @@ Per tree:
      without thinning branches. Cached in AgentScripts/dead_trees/cache.
   2. game meshes: collapse-decimate the high mesh to LOD0 (<= 12k triangles), Smart UV
      with more texels for the lower trunk, LOD1 ~30 %, LOD2 ~8 %.
-  3. bake from the high mesh onto LOD0's UVs at 1K: tangent normal (shape plus bark
+  3. bake from the high mesh onto a shared LOD atlas at 1K: tangent normal (shape plus bark
      relief as bump), albedo, and the mask (AO, roughness, metal) of the project's
      prop materials. The bark is the Poly Haven scan bark_brown_01, the bare pale wood
      where the bark fell off is rough_wood (both CC0), box-projected in object space so
@@ -23,7 +23,7 @@ Per tree:
   5. FBX in metres, Y up, pivot on the ground at the trunk axis: <name>_LOD0/1/2.
 
 blender -b --python Tools/blender/props/dead_trees.py -- [oak|ash|all] [preview] [fresh]
-  preview  also renders a control image (540x960) to AgentScripts/dead_trees/
+  preview  also renders a control image (1600x900) to AgentScripts/dead_trees/
   fresh    rebuilds the cached high meshes
 """
 import heapq
@@ -37,8 +37,7 @@ import urllib.request
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector, geometry
-from mathutils.bvhtree import BVHTree
+from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -288,38 +287,32 @@ def uv_islands(bm, uvl):
 
 
 
-def overlap_of(tris, res):
-    """Share of covered texels (sampled at their centres, UVs in 0..1) that more than one
-    of the triangles (array n x 3 x 2) covers."""
-    hits = np.zeros((res, res), np.int16)
-    for P in tris * res - 0.5:
-        x0, y0 = np.floor(P.min(0)).astype(int) + 1
-        x1, y1 = np.floor(P.max(0)).astype(int)
-        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(res - 1, x1), min(res - 1, y1)
-        if x1 < x0 or y1 < y0:
-            continue
-        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
-        a, b, c = P
-        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
-        if abs(d) < 1e-12:
-            continue
-        l1 = ((b[1] - c[1]) * (gx - c[0]) + (c[0] - b[0]) * (gy - c[1])) / d
-        l2 = ((c[1] - a[1]) * (gx - c[0]) + (a[0] - c[0]) * (gy - c[1])) / d
-        inside = (l1 >= 0) & (l2 >= 0) & (l1 + l2 <= 1)
-        hits[gy[inside], gx[inside]] += 1
-    return float((hits > 1).sum()) / max(1, (hits > 0).sum())
-
-
-def uv_overlap(me, res=512):
-    me.calc_loop_triangles()
-    uv = me.uv_layers.active.data
-    return overlap_of(np.array([[uv[i].uv[:] for i in t.loops] for t in me.loop_triangles]), res)
+def overlaps(me):
+    """Sweep UV bounds, then apply separating axes to triangle interiors."""
+    layer = me.uv_layers.active.data
+    t = np.array([[layer[i].uv[:] for i in f.loop_indices] for f in me.polygons])
+    lo, hi = t.min(1), t.max(1)
+    pairs = []
+    active = []
+    for i in lo[:, 0].argsort():
+        active = [j for j in active if hi[j, 0] > lo[i, 0]]
+        pairs.extend((i, j) for j in active if hi[j, 1] > lo[i, 1] and hi[i, 1] > lo[j, 1])
+        active.append(i)
+    if not pairs:
+        return set()
+    a, b = np.array(pairs).T
+    edges = np.roll(t, 1, axis=1) - t
+    axes = np.concatenate((edges[a], edges[b]), axis=1)[:, :, ::-1] * [-1, 1]
+    u, v = axes @ t[a].transpose(0, 2, 1), axes @ t[b].transpose(0, 2, 1)
+    width = np.minimum(u.max(2), v.max(2)) - np.maximum(u.min(2), v.min(2))
+    hit = (width > 1e-14).all(1)
+    return set(a[hit]) | set(b[hit])
 
 
 def unwrap(ob):
     """Smart UV Project (a decimated tree has no long smooth charts to unroll: angle-based
     unwraps of branch pieces fold over at every twig), packed tightly with concave shapes.
-    The islands are small, so the margin is 1.5 texels and the bake extends 4."""
+    The margin is 0.15% of each LOD rectangle and the bake extends 4 pixels."""
     select_only(ob)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -343,6 +336,12 @@ def unwrap(ob):
             l[uvl].uv = c + (l[uvl].uv - c) * s
     bm.to_mesh(ob.data)
     bm.free()
+    # Smart projection sometimes folds at forks. Isolate both sides before packing.
+    uv = ob.data.uv_layers.active.data
+    for i in overlaps(ob.data):
+        for j in ob.data.polygons[int(i)].loop_indices:
+            uv[j].uv.x += 2
+            uv[j].uv.y += i * 0.0001
     select_only(ob)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -356,23 +355,24 @@ def unwrap(ob):
     for t in me.loop_triangles:
         a, b, c = (uv[i].uv for i in t.loops)
         area += abs((b - a).cross(c - a)) / 2
-    log(f"  UV islands: {len(islands)}, atlas coverage {area * 100:.0f} %, overlap {uv_overlap(me) * 100:.2f} %")
+    log(f"  UV islands: {len(islands)}, atlas coverage {area * 100:.0f} %, overlap {len(overlaps(me))} faces")
 
 
 def build_lods(key, V, F):
     high = new_mesh_object(key + "_high", V, F)
-    lod0 = copy_object(high, key + "_LOD0")
-    decimate(lod0, 240000)
+    # Close pinholes before simplification. Otherwise the decimator spends
+    # most of the oak budget on tiny handles instead of branch silhouettes.
+    shell = copy_object(high, "shell")
+    md = shell.modifiers.new("seal", "REMESH")
+    md.mode = "VOXEL"
+    md.voxel_size = 0.020 if key == "dead_oak" else 0.013
+    apply_modifier(shell, md)
+    v, f = keep_largest(*mesh_arrays(shell))
+    bpy.data.meshes.remove(shell.data)
+    lod0 = new_mesh_object(key + "_LOD0", taubin(v, f, 6), f)
+    decimate(lod0, 160000)
     decimate(lod0, LOD0_TRIS)
-    # Decimation can strand a sliver: keep the main body only.
-    v, f = mesh_arrays(lod0)
-    v, f = keep_largest(v, f)
-    bpy.data.meshes.remove(lod0.data)
-    lod0 = new_mesh_object(key + "_LOD0", v, f)
-    for poly in lod0.data.polygons:
-        poly.use_smooth = True
-    # The coarser levels are decimated before the unwrap (UV seams would stop the
-    # decimator) and then take their UVs from LOD0, one island per triangle.
+    # Simplify before generating UVs.
     lods = [lod0]
     for i, r in enumerate(LOD_RATIOS, 1):
         if i < len(LOD_RATIOS):
@@ -392,59 +392,22 @@ def build_lods(key, V, F):
             decimate(lo, 60000)
         decimate(lo, int(triangles(lod0) * r))
         lods.append(lo)
-    unwrap(lod0)
-    for lo in lods[1:]:
-        transfer_uvs(lod0, lo)
+    # Each LOD gets independent charts in the same atlas. Bake all three at once.
+    for i, lo in enumerate(lods):
+        for face in lo.data.polygons:
+            face.use_smooth = True
+        z = [v.co.z for v in lo.data.vertices]
+        base = min(z)
+        scale = (TREES[key]["height"] + SINK) / (max(z) - base)
+        for v in lo.data.vertices:
+            v.co.z = (v.co.z - base) * scale - SINK
+        unwrap(lo)
+        left, bottom, size, sy = ((0, 0, .80, 1), (.80, 0, .20, .55), (.80, .56, .16, .43))[i]
+        for loop in lo.data.uv_layers.active.data:
+            x, y = loop.uv
+            loop.uv = (left + x * size, bottom + y * sy)
+        assert not overlaps(lo.data)
     return high, lods
-
-
-def transfer_uvs(src, dst):
-    """UVs for a decimated copy: every triangle of dst is mapped into the single UV island
-    of src nearest to its centre (corners projected onto that island's surface), so no
-    triangle straddles two islands of the atlas."""
-    sbm = bmesh.new()
-    sbm.from_mesh(src.data)
-    bmesh.ops.triangulate(sbm, faces=sbm.faces)
-    sbm.faces.ensure_lookup_table()
-    suv = sbm.loops.layers.uv.active
-    islands = uv_islands(sbm, suv)
-    island_of = {}
-    for k, isl in enumerate(islands):
-        for f in isl:
-            island_of[f.index] = k
-    whole = BVHTree.FromBMesh(sbm)
-    trees = {}
-
-    def island_tree(k):
-        if k not in trees:
-            faces = islands[k]
-            verts, polys, index = [], [], []
-            for f in faces:
-                polys.append([len(verts) + j for j in range(3)])
-                verts.extend(v.co.copy() for v in f.verts)
-                index.append(f)
-            trees[k] = (BVHTree.FromPolygons(verts, polys), index)
-        return trees[k]
-
-    dbm = bmesh.new()
-    dbm.from_mesh(dst.data)
-    bmesh.ops.triangulate(dbm, faces=dbm.faces)
-    duv = dbm.loops.layers.uv.active or dbm.loops.layers.uv.new("UVMap")
-    for f in dbm.faces:
-        _, _, fi, _ = whole.find_nearest(f.calc_center_median())
-        tree, index = island_tree(island_of[fi])
-        for l in f.loops:
-            loc, _, j, _ = tree.find_nearest(l.vert.co)
-            sf = index[j]
-            a, b, c = (x.vert.co for x in sf.loops)
-            ua, ub, uc = (Vector((x[suv].uv.x, x[suv].uv.y, 0)) for x in sf.loops)
-            uv = geometry.barycentric_transform(loc, a, b, c, ua, ub, uc)
-            l[duv].uv = (uv.x, uv.y)
-    dbm.to_mesh(dst.data)
-    dbm.free()
-    sbm.free()
-    for poly in dst.data.polygons:
-        poly.use_smooth = True
 
 
 # ---------------------------------------------------------------- 3. materials and bake
@@ -747,7 +710,16 @@ def break_limb(ob, gone, keep, seed):
     bm.from_mesh(ob.data)
     uvl = bm.loops.layers.uv.active
     dead = [f for f in bm.faces if kd.find(f.calc_center_median())[1] < len(gone)]
+    patches = [[l[uvl].uv.copy() for l in f.loops] for f in dead]
+    patches.sort(key=lambda t: abs((t[1]-t[0]).cross(t[2]-t[0])))
     bmesh.ops.delete(bm, geom=dead, context="FACES")
+    # A coarse cut can leave two boundary loops meeting at just one vertex.
+    # Open that pinch before filling so each stump has a simple rim.
+    while True:
+        pinches = [v for v in bm.verts if sum(e.is_boundary for e in v.link_edges) > 2]
+        if not pinches:
+            break
+        bmesh.ops.delete(bm, geom=pinches, context="VERTS")
     # Drop anything left hanging, then close the stumps with a splintered point.
     bm.verts.ensure_lookup_table()
     seen, parts = set(), []
@@ -769,13 +741,24 @@ def break_limb(ob, gone, keep, seed):
     for part in parts[1:]:
         bmesh.ops.delete(bm, geom=part, context="VERTS")
     edges = [e for e in bm.edges if e.is_boundary]
-    res = bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+    # Follow the rim explicitly: holes_fill can skip non-planar loops.
+    remaining = set(edges)
+    caps = []
+    for edge in edges:
+        if edge not in remaining:
+            continue
+        remaining.remove(edge)
+        rim = list(edge.verts)
+        while rim[-1] != rim[0]:
+            nxt = next(e for e in rim[-1].link_edges if e in remaining)
+            remaining.remove(nxt)
+            rim.append(nxt.other_vert(rim[-1]))
+        cap = bm.faces.new(rim[:-1])
+        cap.normal_update()
+        caps.append(cap)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     rnd = np.random.default_rng(seed)
-    for f in res["faces"]:
-        for l in f.loops:
-            other = [x for x in l.vert.link_loops if x.face is not f]
-            if other:
-                l[uvl].uv = other[0][uvl].uv
+    for f in caps:
         if len(f.verts) < 3:
             continue
         n = f.normal.copy()
@@ -783,10 +766,15 @@ def break_limb(ob, gone, keep, seed):
         c = sum(rim, Vector()) / len(rim)
         r = sum((v - c).length for v in rim) / len(rim)
         poked = bmesh.ops.poke(bm, faces=[f])
+        # Reuse disjoint patches vacated by the missing limb.
+        for cap in poked["faces"]:
+            for loop, uv in zip(cap.loops, patches.pop()):
+                loop[uvl].uv = uv
         for v in poked["verts"]:
             v.co = c + n * r * rnd.uniform(0.5, 1.1) + Vector(rnd.uniform(-0.25, 0.25, 3)) * r
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    assert all(e.is_manifold for e in bm.edges), ob.name
     bm.to_mesh(ob.data)
     bm.free()
     for poly in ob.data.polygons:
@@ -852,9 +840,9 @@ def preview(key, sets, textures):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
-    sc.cycles.samples = 48
+    sc.cycles.samples = 12
     sc.cycles.use_denoising = True
-    sc.render.resolution_x, sc.render.resolution_y = 540, 960
+    sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     sc.view_settings.view_transform = "AgX"
     world = bpy.data.worlds.new("sky")
     world.use_nodes = True
@@ -874,11 +862,7 @@ def preview(key, sets, textures):
     sp = N.n("ShaderNodeSeparateColor")
     N.link(arm.outputs["Color"], sp.inputs[0])
     bsdf = N.n("ShaderNodeBsdfPrincipled")
-    mul = N.n("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
-    mul.inputs[0].default_value = 1.0
-    N.link(d.outputs["Color"], mul.inputs[6])
-    N.link(sp.outputs[0], mul.inputs[7])
-    N.link(mul.outputs[2], bsdf.inputs["Base Color"])
+    N.link(d.outputs["Color"], bsdf.inputs["Base Color"])
     N.link(sp.outputs[1], bsdf.inputs["Roughness"])
     nmap = N.n("ShaderNodeNormalMap")
     N.link(nm.outputs["Color"], nmap.inputs["Color"])
@@ -888,14 +872,12 @@ def preview(key, sets, textures):
 
     for o in bpy.context.scene.objects:
         o.hide_render = True
-    shown = []
     for i, lods in enumerate(sets):
         o = lods[0]
         o.hide_render = False
         o.data.materials.clear()
         o.data.materials.append(mat)
-        o.location = (i * 9.5 - 4.75 * (len(sets) - 1), 0, 0)
-        shown.append(o)
+        o.location = (i * 8.5 - 4.25 * (len(sets) - 1), i * 2.0, 0)
     bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
     ground = bpy.context.active_object
     gm = bpy.data.materials.new("ground")
@@ -905,16 +887,18 @@ def preview(key, sets, textures):
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 3.2
     sun.data.angle = math.radians(3)
-    sun.rotation_euler = (math.radians(50), 0, math.radians(-35))
-    sc.collection.objects.link(sun)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    cam.data.lens = 28
+    cam.data.lens = 35
     sc.collection.objects.link(cam)
-    target = Vector((0, 0, 3.8))
-    d = Vector((0.8, -1.25, 0.18)).normalized()
-    cam.location = target + d * (12.5 * len(sets))
+    target = Vector((0, 1.0, 4.1))
+    d = Vector((0.55, -1.25, 0.12)).normalized()
+    cam.location = target + d * 17.5
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam
+    # Low afternoon sun over the camera's shoulder.
+    to_sun = Vector((d.x + 0.6, d.y, 0.75)).normalized()
+    sun.rotation_euler = (-to_sun).to_track_quat("-Z", "Y").to_euler()
+    sc.collection.objects.link(sun)
     sc.render.filepath = os.path.join(WORK, f"preview_{key}.png")
     bpy.ops.render.render(write_still=True)
     log("PREVIEW", sc.render.filepath)
@@ -928,8 +912,17 @@ def build(key):
     ensure_scans()
     V, F, _ = build_high(key, p)
     high, lods = build_lods(key, V, F)
-    textures = bake(key, p, high, lods[0])
+    copies = [copy_object(o, "target") for o in lods]
+    select_only(copies)
+    bpy.ops.object.join()
+    textures = bake(key, p, high, copies[0])
+    bpy.data.objects.remove(copies[0])
     variant = make_variant(key, p, lods)
+    for ob in lods + variant:
+        assert not overlaps(ob.data), ob.name
+        assert triangles(ob) <= 12000, ob.name
+        v, f = mesh_arrays(ob)
+        assert len(np.unique(components(len(v), f))) == 1, ob.name
     export(lods, key, key)
     export(variant, p["variant"]["name"], key)
     stats = {key: measure(lods), p["variant"]["name"]: measure(variant)}

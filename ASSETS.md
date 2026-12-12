@@ -287,3 +287,9 @@ Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trelli
 
 - `Assets/_Project/Models/Props/Generated/remains/remains_skeleton.fbx` i `remains_seated.fbx` — lokalny TRELLIS.2 z własnych obrazów ImageGen `Tools/trellis/inputs/skeleton.png` i `seated.png`. Oczyszczenie, wygładzenie, LOD, UV i wypalenie map w Blenderze 5.1 (`Tools/blender/props/remains.py`, claude13 i gpt2).
 - W tym samym katalogu `textures/remains_{skeleton,seated}_{diff,nor_gl,arm}_1k.png` oraz materiały `Assets/_Project/Materials/Props/M_Prop_remains_{skeleton,seated}.mat`. Własne mapy 1024² z wypalonymi normalnymi oraz skanami Poly Haven CC0 [Brown Mud 03](https://polyhaven.com/a/brown_mud_03) i [Hessian 230](https://polyhaven.com/a/hessian_230) w materiale zabrudzeń i tkaniny. ARM zawiera okluzję, szorstkość i metaliczność.
+
+## Martwe drzewa — dąb i jesion
+
+- `Assets/_Project/Models/Props/Generated/dead_trees/{dead_oak,dead_oak_b,dead_ash,dead_ash_b}.fbx` — własne obrazy ImageGen `Tools/trellis/inputs/{dead_oak,dead_ash}.png`, lokalna rekonstrukcja TRELLIS.2, obróbka i warianty w Blenderze 5.1 (`Tools/blender/props/dead_trees.py`).
+- W tym samym katalogu `textures/{dead_oak,dead_ash}_{diff,nor_gl,arm}_1k.png` — wypalenie z wygładzonych siatek i skanów Poly Haven [Bark Brown 01](https://polyhaven.com/a/bark_brown_01) i [Rough Wood](https://polyhaven.com/a/rough_wood), oba CC0. ARM zawiera okluzję, szorstkość i metaliczność.
+- `Assets/_Project/Materials/Props/M_Prop_{dead_oak,dead_ash}.mat` — własne materiały Unity generowane przez `DeadTreeModelBuilder`, współdzielone przez warianty gatunku.
