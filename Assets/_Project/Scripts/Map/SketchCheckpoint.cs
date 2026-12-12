@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Threading;
 using LabyrinthOfEndless.Combat;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Player;
@@ -9,14 +8,10 @@ using UnityEngine;
 
 namespace LabyrinthOfEndless.Map
 {
-    // Observe the checkpoint's atomic rename. File notifications run on a worker;
-    // all access to Unity and the live sketch stays on the main thread.
     public sealed class SketchCheckpoint : MonoBehaviour
     {
-        private FileSystemWatcher _watch;
         private Sketchbook _book;
         private PlayerCharacter _player;
-        private int _changed;
         private bool _restored;
         private string _checkpointPath;
 
@@ -27,29 +22,7 @@ namespace LabyrinthOfEndless.Map
             _player.Health.Died += OnDeath;
             SaveContinue.BarSavedDoor += Restore;
             _checkpointPath = GameSaveFile.DefaultPath;
-            string folder = Path.GetDirectoryName(_checkpointPath);
-            try
-            {
-                Directory.CreateDirectory(folder);
-                _watch = new FileSystemWatcher(folder, Path.GetFileName(_checkpointPath));
-                _watch.NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite;
-                _watch.Changed += OnWrite;
-                _watch.Created += OnWrite;
-                _watch.Renamed += OnRename;
-                _watch.EnableRaisingEvents = true;
-            }
-            catch (Exception e) when (IsFileError(e))
-            {
-                Debug.LogWarning("[Sketchbook] " + e.Message);
-            }
-        }
-
-        private void OnWrite(object sender, FileSystemEventArgs e) => Interlocked.Exchange(ref _changed, 1);
-        private void OnRename(object sender, RenamedEventArgs e) => Interlocked.Exchange(ref _changed, 1);
-
-        private void LateUpdate()
-        {
-            if (Interlocked.Exchange(ref _changed, 0) == 1) Save();
+            GameSaveFile.CheckpointWritten += Save;
         }
 
         private void Save()
@@ -96,7 +69,7 @@ namespace LabyrinthOfEndless.Map
         {
             SaveContinue.BarSavedDoor -= Restore;
             if (_player != null && _player.Health != null) _player.Health.Died -= OnDeath;
-            _watch?.Dispose();
+            GameSaveFile.CheckpointWritten -= Save;
         }
     }
 }

@@ -26,7 +26,15 @@ namespace LabyrinthOfEndless.Save
             return !string.IsNullOrEmpty(path) && File.Exists(path);
         }
 
+        public static event System.Action CheckpointWritten;
+
         public static void Write(string path, GameSave save)
+        {
+            WriteAtomic(path, save);
+            if (path == DefaultPath) CheckpointWritten?.Invoke();
+        }
+
+        private static void WriteAtomic(string path, GameSave save)
         {
             string folder = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(folder))
