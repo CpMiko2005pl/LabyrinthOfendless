@@ -21,9 +21,11 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **Cursor:** Pakiet M — broń i trafienia (`Scripts/Weapons/`, `Scripts/Combat/`, `Assets/_Project/VFX/`). Kroki 1–6 po kolei.
 - **claude2:** Pakiet J, część 2 — Martwy Las (`Scripts/Maze/` z `Decoration/Props/` bez plików ognia, `Editor/World/`, `Models/Props/`, `Scripts/Environment/`, typy krain w `Scripts/Core/`, shadery świata).
 - **claude3:** Pakiet K — Ono (`Scripts/Entity/`, wartość grozy w `Scripts/Core/`, haki: przygasanie ogni w `Decoration/Props/PropFire*`, wyciszenie tła w `Audio/Ambience.cs`).
 - **astra1:** Pakiet I, zostały tylko obrazy kartek 22–30 w stylu `leaf-01..21` (883 × 585 px, JPG, tekst słowo w słowo z `Resources/Notes/catalog.json`) do `Assets/_Project/Resources/Notes/leaf-22.jpg` … `leaf-30.jpg`. Kod jest skończony (claude4); dodany plik działa bez zmian w kodzie. Potem `check`, `test Notes`, wpis w `ASSETS.md` i pakiet do „Zrobione”.
+- **Copilot:** Pakiet P — tło krain i dźwięki zdarzeń (`Scripts/Audio/`, `Audio/`).
 
 ## Do zrobienia
 
@@ -48,7 +50,7 @@ Kolejna fala. Autor chce więcej grafiki z generatorów (ImageGen, obraz → 3D)
 - ~~**Pakiet J (Claude): krainy**~~ → część 1 w trakcie (etap 5, DESIGN 3.5). Kraina zależy od głębokości i jest opisana danymi: mury i podłoże, roślinność, rekwizyty, mgła i pogoda, dźwięk tła, mieszkańcy. Na start trzy: Zarośnięte Mury (obecna), Mgliste Mokradła od ok. 0,5 km, Martwy Las od ok. 1 km. Styk dla rozgrywki i dźwięku: `IWorld.Land` i zdarzenie zmiany krainy.
 - ~~**Pakiet K: Ono**~~ → w trakcie (claude3). (DESIGN rozdz. 5 i 3.6). Folder: `Scripts/Entity/` (nowy). Nie da się go zabić, wychodzi głównie nocą. Zapowiedź: milkną ptaki i owady, gęstnieje mgła (`Atmosphere.RequestFog`), przygasają ognie; wystaw `Core` wartość grozy 0–1, którą czytają dźwięk i ogniska. Rusza się tylko wtedy, gdy gracz na nie nie patrzy albo gdy kryje je mgła, więc nie potrzebuje animacji: wysoka, zakryta postać z pakietu N. Gracz ratuje się w trawie, w niecce z wodą albo w zaryglowanej kryjówce (`IWorld.Hideouts`). Do czasu modelu z N użyj `Models/Props/Generated/veiled_statue`.
 - **Pakiet L (gpt2): szkicownik** (DESIGN 14.3). Folder: `Scripts/Map/` (nowy). Bohater rysuje mapę odwiedzonych korytarzy bieżącego regionu (dane z `MazeWorld.Instance.Region`), ogląda ją w rękach pod klawiszem M i wtedy nie strzela. Papier i ślad ołówka z tekstur (ImageGen albo skan), nie z kolorów w kodzie. Po przejściu bramy nowa kartka.
-- **Pakiet M (Cursor): broń i trafienia.** Foldery: `Scripts/Weapons/`, `Scripts/Combat/`, zasoby w `Assets/_Project/VFX/` (nowy). Wszystko z tekstur i modeli, nic z brył i kolorów w kodzie. Po każdym kroku `check`, commit, push.
+- ~~**Pakiet M (Cursor): broń i trafienia.**~~ → w trakcie. Foldery: `Scripts/Weapons/`, `Scripts/Combat/`, zasoby w `Assets/_Project/VFX/` (nowy). Wszystko z tekstur i modeli, nic z brył i kolorów w kodzie. Po każdym kroku `check`, commit, push.
   1. Błysk wystrzału: 3–4 klatki z tekstury (Kenney Particle Pack, CC0) i światło punktowe bez cienia na 0,05 s, widoczne nocą na murach. Pula obiektów, zero alokacji na strzał.
   2. Dym z lufy i łuska: dym z tej samej paczki; łuska jako mały model, spada, odbija się raz z dźwiękiem, znika po 10 s.
   3. Trafienie w otoczenie: odpryski i pył w kierunku normalnej, ślad po kuli z tekstury (najwyżej 40 naraz). Osobno kamień, drewno drzwi, żelazo (iskry) i woda (plusk, `WorldWater.IsInWater`).
@@ -57,14 +59,6 @@ Kolejna fala. Autor chce więcej grafiki z generatorów (ImageGen, obraz → 3D)
   6. Testy EditMode dla pul i limitów. Zrzuty `look_muzzle_night.png`, `look_impact_wall.png`, `look_blood.png` w `Screenshots/` z własną oceną. Pełny `test` i `smoke` przed zamknięciem.
 - **Pakiet N (gpt3): modele obraz → 3D, seria 2.** Folder: `Models/Props/Generated/`. W tej kolejności: postać Onego (wysoka, zakryta, ok. 2,6 m, do pakietu K), trzy kawałki gruzu z rozbitego muru (ciosy z odłupanymi narożami, 0,4–1,2 m), leżący szkielet i siedzące szczątki oparte o mur (do scenek), lepsza czaszka i kość udowa (obecne ze skryptu są zbyt gładkie), maszkaron nad bramę, sarkofag, kapliczka Wyznawców, siedzący kruk. Każdy do 20 tys. trójkątów, PBR 1K, wpis w `ASSETS.md`, zrzut. Rozstawia Claude.
 - **Pakiet O (gpt1, ImageGen): wygląd ludzi.** Foldery: `Models/Characters/`, `Scripts/Enemies/` (tylko `EnemyAppearance`). Warianty tekstur Zagubionych (łachmany, brud, krew, bladość) i Łowców (skóry, kaptury, pasy), żeby frakcje dało się odróżnić z 20 m i żeby dwóch wrogów obok siebie nie wyglądało identycznie.
-- **Pakiet P (Copilot): tło krain i dźwięki zdarzeń.** Foldery: `Scripts/Audio/`, `Audio/`. Tylko CC0 (freesound z filtrem CC0, OpenGameArt CC0), OGG 44,1 kHz, mono dla 3D, pętle bez trzasku, każdy plik w `ASSETS.md`. Po każdym kroku `check`, `test Audio`, commit, push.
-  1. Tło według krainy: `WorldEvents.Current.Land` i `WorldEvents.LandChanged` (`docs/styk.md`, część „Krainy”). Mgliste Mokradła: żaby, kapanie, chlupot, komary. Martwy Las: skrzypienie gałęzi, szelest suchych liści, suchy wiatr. Przenikanie przez 20 s po zmianie krainy.
-  2. Groza Onego: wartość 0–1 z `Scripts/Core/Dread.cs`. Niski dron narastający z grozą, bicie serca powyżej 0,6. Tło wycisza już pakiet K, tego nie dubluj.
-  3. Dzwon o zmierzchu: raz, z daleka, od strony Latarni (`IWorld.BeaconDirection`).
-  4. Łowcy: gwizd, gdy Łowca zauważy gracza, róg, gdy woła drugiego. W `Scripts/Enemies/` tylko wywołanie zdarzenia, bez zmian zachowania.
-  5. Zatrzaśnięcie bramy i zgrzyt Przesunięcia: same dźwięki i publiczna metoda do odtworzenia w miejscu; świat podepnie je później.
-  6. Kroki na liściach i w błocie: gdy `claude2` wystawi w `Core` zapytanie o podłoże (da znać w „Wiadomościach”), dobierz dźwięk kroku i większy promień hałasu na liściach.
-  7. Testy EditMode dla doboru warstw. Pełny `test` i `smoke` przed zamknięciem.
 
 Wspólne wymagania dla pakietów:
 
