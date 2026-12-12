@@ -146,6 +146,24 @@ namespace LabyrinthOfEndless.Items
             Seed = seed;
         }
 
+        /// <summary>
+        /// Wipes the marks of one region (its walls were rebuilt by the Shift) with one
+        /// <see cref="Changed"/>; returns how many went. Marks of other regions are untouched.
+        /// </summary>
+        public int RemoveRegion(Vector2Int region)
+        {
+            if (!_regions.TryGetValue(region, out List<ChalkMark> list))
+            {
+                return 0;
+            }
+
+            int removed = list.Count;
+            _regions.Remove(region);
+            Count -= removed;
+            Changed?.Invoke(region);
+            return removed;
+        }
+
         public void Clear()
         {
             var regions = new List<Vector2Int>(_regions.Keys);

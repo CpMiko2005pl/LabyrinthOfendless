@@ -36,7 +36,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
             Assert.That(marks.In(kept)[1].Shape, Is.EqualTo(3));
             Assert.That(marks.Count, Is.EqualTo(2));
             Assert.That(marks.Seed, Is.EqualTo(1977));
-            Assert.That(changed, Has.Member(rebuilt), "the wall meshes of the rebuilt region are redrawn");
+            Assert.That(changed, Is.EqualTo(new[] { rebuilt }), "only the rebuilt region is redrawn, once");
 
             changed.Clear();
             Assert.That(ChalkShift.Forget(marks, new[] { new Vector2Int(9, 9) }), Is.Zero);

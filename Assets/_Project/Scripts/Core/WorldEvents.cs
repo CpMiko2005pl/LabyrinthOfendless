@@ -134,10 +134,30 @@ namespace LabyrinthOfEndless.Core
             s_shiftComing?.Invoke(seconds);
         }
 
-        /// <summary>Called by the world when it has rebuilt the given regions.</summary>
+        /// <summary>
+        /// Called by the world when it has rebuilt the given regions. Every listener is called
+        /// even if one before it throws: a fault in one system (the chalk, say) must not leave
+        /// traps, barriers or the rumble on the old layout.
+        /// </summary>
         public static void RaiseShifted(IReadOnlyList<Vector2Int> regions)
         {
-            s_shifted?.Invoke(regions);
+            Action<IReadOnlyList<Vector2Int>> listeners = s_shifted;
+            if (listeners == null)
+            {
+                return;
+            }
+
+            foreach (Delegate listener in listeners.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<IReadOnlyList<Vector2Int>>)listener)(regions);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
         }
 
         /// <summary>Called by the world when the player's region belongs to another land than the one before.</summary>

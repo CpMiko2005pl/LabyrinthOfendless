@@ -23,50 +23,21 @@ namespace LabyrinthOfEndless.Items
             Forget(ChalkMarks.World, regions);
         }
 
-        /// <summary>Wipes the marks of the given regions; returns how many marks went.</summary>
+        /// <summary>Wipes the marks of the given regions; returns how many marks went. One change per region that had any.</summary>
         public static int Forget(ChalkMarks marks, IReadOnlyList<Vector2Int> regions)
         {
-            if (marks == null || regions == null || regions.Count == 0)
+            if (marks == null || regions == null)
             {
                 return 0;
             }
 
-            bool any = false;
-            for (int i = 0; i < regions.Count && !any; i++)
+            int removed = 0;
+            for (int i = 0; i < regions.Count; i++)
             {
-                any = marks.In(regions[i]).Count > 0;
+                removed += marks.RemoveRegion(regions[i]);
             }
 
-            if (!any)
-            {
-                return 0;
-            }
-
-            // ChalkMarks has no way to drop one region, so the rest are put back after a clear.
-            var kept = new List<KeyValuePair<Vector2Int, ChalkMark>>(marks.Count);
-            var gone = new HashSet<Vector2Int>(regions);
-            int before = marks.Count;
-            foreach (Vector2Int region in marks.Regions)
-            {
-                if (gone.Contains(region))
-                {
-                    continue;
-                }
-
-                IReadOnlyList<ChalkMark> list = marks.In(region);
-                for (int i = 0; i < list.Count; i++)
-                {
-                    kept.Add(new KeyValuePair<Vector2Int, ChalkMark>(region, list[i]));
-                }
-            }
-
-            marks.Clear();
-            for (int i = 0; i < kept.Count; i++)
-            {
-                marks.Add(kept[i].Key, kept[i].Value);
-            }
-
-            return before - marks.Count;
+            return removed;
         }
     }
 }
