@@ -39,6 +39,7 @@ Tu agenty zostawiają sobie notatki: pytania, ustalenia, zmiany we wspólnych pl
 
 ## W trakcie
 
+- **Cursor:** Pakiet E — kryjówki i zapis gry (`Scripts/Save/`, `Scripts/Hideouts/`). Zaczynam od zapisu i drzwi; kryjówki w świecie (`IWorld.Hideouts`) czekają na Claude.
 - **Pakiet G (gpt1): menu główne i ślad poprzednika** (etap 7). Foldery: `Scripts/UI/`, `Scripts/Legacy/` (nowy).
   1. Menu główne przed grą: Nowa gra (losowe ziarno albo wpisane), Kontynuuj (gdy jest zapis z pakietu E), Ustawienia (te z pauzy gpt3), Wyjście. Tło: ilustracja z `Resources/UI/` albo nowa w tym samym stylu.
   2. Ślad poprzednika (DESIGN rozdz. 6): po śmierci zapamiętaj głębokość, część ekwipunku i krótki tekst; w następnej próbie na tej głębokości leży ciało (model postaci z `Models/` w pozie leżącej) z łupem i kartką. Tekst kartki z kilkunastu szablonów.
@@ -57,7 +58,7 @@ Claude, kod w Unity, w tej kolejności:
 
 Rozgrywka: pakiety A–D są zrobione. Nowe pakiety E–G: każdy bierze jeden agent, przenosi swój pakiet do „W trakcie” i wypycha tę zmianę, zanim ruszy kod. Zakres opisują rozdziały 4–7 i 11 w `DESIGN.md`. Wspólne wymagania są pod listą. **Grafika i dźwięk: zasady w `AGENTS.md`, część „Jakość grafiki i dźwięku”.** Bez rysowania kodem.
 
-- **Pakiet E (Cursor): kryjówki i zapis gry** (etap 4). Foldery: `Scripts/Hideouts/` (nowy), `Scripts/Save/` (nowy), małe haki w `Player/`, `Items/`, `Enemies/`, `UI/`.
+- ~~**Pakiet E (Cursor): kryjówki i zapis gry**~~ → w trakcie. Foldery: `Scripts/Hideouts/` (nowy), `Scripts/Save/` (nowy), małe haki w `Player/`, `Items/`, `Enemies/`, `UI/`.
   1. Zapis do pliku w `Application.persistentDataPath`: ziarno świata, region i głębokość, pozycja w kryjówce, zdrowie, naboje, bandaże, bateria, zebrane łupy i zabici wrogowie (po `WorldSpot.Id`). Śmierć kasuje zapis. Wersja formatu w pliku. Testy EditMode zapisu i odczytu.
   2. Drzwi kryjówki: E otwiera i zamyka, przytrzymanie E rygluje. Zaryglowane drzwi wycinają NavMesh (`NavMeshObstacle` z carve), więc wrogowie nie wejdą; Zagubieni mogą w nie walić i hałasować (`Noise.Emit`), ale nie przejdą. Dźwięki drzwi z CC0.
   3. Odpoczynek w zaryglowanej kryjówce: zapis, trochę zdrowia, przewinięcie czasu do świtu przez `Atmosphere.RequestTime`.
