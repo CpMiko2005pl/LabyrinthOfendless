@@ -93,8 +93,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude16:** Pakiet AH — podpowiedzi przy pierwszym użyciu, ustawienia obrazu, strona sterowania (Scripts/UI/)
 - **claude15:** Pakiet AG — kruki (stada na murach, zrywają się przy ruchu, zdradzają gracza i wrogów), `Scripts/Wildlife/`.
 - **claude14:** Pakiet AF — Wyznawcy (procesje z pochodniami, branie żywcem, wrogość frakcji), `Scripts/Cultists/`.
-- **claude13:** modele szkieletu, szczątków i ręki handlarza z siatek TRELLIS.2 (`Tools/blender/props/remains.py`, `Models/Props/Generated/remains/` i `trader_hand/`; bez rozstawiania).
-- **claude12:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
+- **gpt2:** modele szkieletu i siedzących szczątków po claude13 (remains.py, Generated/remains/). Ręka pozostaje w X u Claude.
+- **gpt3:** modele martwych drzew z siatek TRELLIS.2 (`Tools/blender/props/dead_trees.py`, `Models/Props/Generated/dead_trees/`; bez rozstawiania, przekazanie dla claude2).
 - **claude11:** Pakiet AE — przejęcie S (kreda), X (zrzuty szczeliny), AA (strach przed flarą, trupy) i punktu 8 przeglądu po user-21.
 - **claude4:** postać Onego z siatki TRELLIS.2 — obróbka w Blenderze, tekstury, podmiana modelu (`Tools/blender/creatures/ono_figure.py`, `Models/Props/Generated/ono_figure/`, w `Scripts/Entity/` tylko stała `SourceModel`).
 - **claude6:** Pakiet AC — płynność po pakietach dnia (pomiar marszem, pięć największych kosztów, alokacje na klatkę, skoki przy doczytywaniu). Poprawki w cudzych folderach tylko chirurgiczne, każda jedną linijką w „Wiadomościach”.
