@@ -1,24 +1,26 @@
-// Still, dark water of a cistern: a flat sheet a few centimetres above the floor. It mirrors
-// the sky (the sky reflection cubemap the atmosphere sets as the environment reflection),
-// shows its colour more when seen from above than at a glancing angle, ripples with the world
-// wind (_LabyrinthWind, _LabyrinthWindPhase) and catches the sun or moon. It fades out
-// where it meets the shore (vertex alpha) and where it meets anything standing in it (depth),
-// and fogs itself at the end, as every transparent surface must (Include/LabyrinthFog.hlsl).
+// Still, dark water in the basin of a cistern: a flat sheet a little below the coping. It
+// mirrors the sky (the sky reflection cubemap the atmosphere sets as the environment
+// reflection), ripples with the world wind (_LabyrinthWind, _LabyrinthWindPhase) and catches
+// the sun or moon. How much of the steps and the bottom shows through depends on how much
+// water the line of sight crosses, read from the depth buffer: the first step under the
+// coping is seen from above, the bottom is not. It fogs itself at the end, as every
+// transparent surface must (Include/LabyrinthFog.hlsl).
 //
-// Vertex colour (WaterMeshBuilder): r = sky openness of the ground below, a = shore fade,
-// 0 at the edge of the water and 1 a little way in.
+// Vertex colour (WaterMeshBuilder): r = sky openness of the ground below, a = 1.
 Shader "Labyrinth/Water"
 {
     Properties
     {
-        _DeepColor("Colour seen from above", Color) = (0.035, 0.045, 0.04, 1)
-        _Opacity("Opacity seen from above", Range(0, 1)) = 0.78
+        _DeepColor("Colour of deep water", Color) = (0.028, 0.037, 0.032, 1)
+        _ShallowColor("Colour of shallow water", Color) = (0.09, 0.11, 0.07, 1)
+        _Opacity("Opacity of deep water seen from above", Range(0, 1)) = 0.97
+        _Absorption("Opacity gained per metre of water crossed", Range(0, 20)) = 3.5
         _Smoothness("Smoothness", Range(0, 1)) = 0.93
         _ReflectionStrength("Sky reflection", Range(0, 2)) = 0.6
         _RippleScale("Ripple size (m)", Range(0.2, 10)) = 2.2
         _RippleStrength("Ripple strength", Range(0, 2)) = 0.35
         _SpecularStrength("Sun glint", Range(0, 8)) = 3.0
-        _SoftDepth("Depth over which it fades where something stands in it (m)", Range(0.01, 1)) = 0.12
+        _SoftDepth("Depth over which it fades where something stands in it (m)", Range(0.01, 1)) = 0.03
         _SkyOcclusionFloor("Reflection left where the walls hide the sky", Range(0, 1)) = 0.25
     }
 
@@ -60,7 +62,9 @@ Shader "Labyrinth/Water"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _DeepColor;
+                half4 _ShallowColor;
                 half _Opacity;
+                half _Absorption;
                 half _Smoothness;
                 half _ReflectionStrength;
                 half _RippleScale;
@@ -143,8 +147,16 @@ Shader "Labyrinth/Water"
                 half3 reflection = GlossyEnvironmentReflection(reflectVector, positionWS, 1.0 - _Smoothness, 1.0, screenUV)
                     * _ReflectionStrength * skyShare;
 
+                // How much water the line of sight crosses before it meets a step or the bottom:
+                // the depth buffer gives the distance along the camera axis, the view ray turns
+                // it into a length. The water takes the light with that length.
+                float sceneDepth = LinearEyeDepth(SampleSceneDepth(screenUV), _ZBufferParams);
+                float thickness = max(sceneDepth - input.eyeDepth, 0.0);
+                float path = thickness * distance(GetCameraPositionWS(), positionWS) / max(input.eyeDepth, 0.001);
+                half murk = 1.0 - exp(-_Absorption * path);
+
                 // What little light the dark body of the water sends back.
-                half3 body = _DeepColor.rgb * SampleSH(half3(0.0, 1.0, 0.0)) * skyShare;
+                half3 body = lerp(_ShallowColor.rgb, _DeepColor.rgb, murk) * SampleSH(half3(0.0, 1.0, 0.0)) * skyShare;
 
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(positionWS));
                 half3 halfDir = normalize(mainLight.direction + viewDirWS);
@@ -153,11 +165,11 @@ Shader "Labyrinth/Water"
 
                 half3 color = lerp(body, reflection, fresnel) + specular;
 
-                // Opaque at a glancing angle, partly clear from above; faded at the shore and
-                // where a stone or a boot stands in it.
-                half alpha = lerp(_Opacity, 1.0, fresnel) * input.color.a;
-                float sceneDepth = LinearEyeDepth(SampleSceneDepth(screenUV), _ZBufferParams);
-                alpha *= saturate((sceneDepth - input.eyeDepth) / _SoftDepth);
+                // A mirror at a glancing angle; from above clear where it is shallow and closed
+                // where it is deep. A thin line fades out where a step, a stone or a boot
+                // breaks the surface.
+                half alpha = lerp(murk * _Opacity, 1.0, fresnel) * input.color.a;
+                alpha *= saturate(thickness / _SoftDepth);
 
                 color = LabyrinthApplyFog(color, positionWS);
                 return half4(color, saturate(alpha));

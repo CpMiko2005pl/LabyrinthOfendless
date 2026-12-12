@@ -55,17 +55,17 @@ namespace LabyrinthOfEndless.Maze.Decoration
         private readonly Props.WaterPool[] _pools;
 
         /// <summary>
-        /// True where the pool of a cistern covers the floor at least <paramref name="depth"/>
-        /// metres in from its shore; plants do not grow there.
+        /// True inside the basin of a cistern and within <paramref name="margin"/> metres of
+        /// its rim; plants do not grow there.
         /// </summary>
-        public bool IsUnderWater(float x, float z, int chamberIndex, float depth)
+        public bool IsInBasin(float x, float z, int chamberIndex, float margin)
         {
             if (chamberIndex < 0 || chamberIndex >= _pools.Length || _pools[chamberIndex] == null)
             {
                 return false;
             }
 
-            return _pools[chamberIndex].ShoreDistance(new Vector2(x, z)) > depth;
+            return _pools[chamberIndex].RimDistance(new Vector2(x, z)) > -margin;
         }
 
         public RegionData Region => _region;
@@ -452,7 +452,7 @@ namespace LabyrinthOfEndless.Maze.Decoration
             }
 
             Props.WaterPool pool = _pools[chamber];
-            if (pool != null && pool.ShoreDistance(new Vector2(x, z)) > -0.01f)
+            if (pool != null && pool.RimDistance(new Vector2(x, z)) > -0.01f)
             {
                 return 0f;
             }

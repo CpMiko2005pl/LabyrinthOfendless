@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Maze.Building;
+using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
 using NUnit.Framework;
 using UnityEngine;
@@ -36,6 +37,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             _meshes.Clear();
         }
 
+        // The floor is flat at zero everywhere but in the basin of a cistern (fragment 3,0 holds
+        // one), which has its own tests in CisternBasinTests.
         [Test]
         public void Ground_IsFlatSubdividedAndFacesUp([Values(0, 3, 7)] int fragmentX, [Values(0, 4, 7)] int fragmentY)
         {
@@ -52,6 +55,13 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             for (int i = 0; i < positions.Length; i++)
             {
+                if (InBasin(positions[i] + origin) && colors[i].g == 0)
+                {
+                    Assert.That(positions[i].y, Is.InRange(-WaterPool.Depth - Tolerance, Tolerance), "the basin steps down from the floor");
+                    Assert.That(colors[i].a, Is.EqualTo(255), "the basin counts as clear of the walls");
+                    continue;
+                }
+
                 Assert.That(positions[i].y, Is.Zero);
                 Assert.That(normals[i], Is.EqualTo(Vector3.up));
                 Assert.That(uvs[i].x, Is.EqualTo(positions[i].x + origin.x).Within(Tolerance), "uv0.x is world x");
@@ -140,11 +150,22 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Mesh mesh = Track(_builder.BuildGround(fragmentX, fragmentY));
             Color32[] colors = mesh.colors32;
             Vector2[] uvs = mesh.uv;
+            Vector3[] positions = mesh.vertices;
+            Vector3 origin = _region.GetFragmentOrigin(fragmentX, fragmentY);
             int[] indices = mesh.triangles;
             int diagonals = 0;
+            int floorTriangles = 0;
 
             for (int i = 0; i < indices.Length; i += 3)
             {
+                // The pieces of a basin are not quads of the lattice.
+                Vector3 centre = (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3f + origin;
+                if (InBasin(centre))
+                {
+                    continue;
+                }
+
+                floorTriangles++;
                 for (int e = 0; e < 3; e++)
                 {
                     int a = indices[i + e];
@@ -164,7 +185,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 }
             }
 
-            Assert.That(diagonals, Is.EqualTo(indices.Length / 3), "every triangle has exactly one diagonal");
+            Assert.That(diagonals, Is.EqualTo(floorTriangles), "every triangle has exactly one diagonal");
         }
 
         [Test]
@@ -341,6 +362,19 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             int u = Mathf.RoundToInt(point[(axis + 1) % 3] * 100f);
             int v = Mathf.RoundToInt(point[(axis + 2) % 3] * 100f);
             return ((long)u << 32) ^ (uint)v;
+        }
+
+        // True for a point inside or on the rim of the basin of a cistern, in region metres.
+        private bool InBasin(Vector3 point)
+        {
+            int chamber = _region.GetChamberIndexAtTile(MazeMetrics.WorldToTile(point.x), MazeMetrics.WorldToTile(point.z));
+            if (chamber < 0)
+            {
+                return false;
+            }
+
+            WaterPool pool = WaterPool.ForChamber(_region, _region.Chambers[chamber]);
+            return pool != null && pool.RimDistance(new Vector2(point.x, point.z)) > -Tolerance;
         }
 
         // True when a wall tile touches the point (a point of the 2 m lattice, in region metres).

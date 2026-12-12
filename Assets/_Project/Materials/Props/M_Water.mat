@@ -25,15 +25,17 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Opacity: 0.78
+    - _Absorption: 3.5
+    - _Opacity: 0.97
     - _ReflectionStrength: 0.6
     - _RippleScale: 2.2
     - _RippleStrength: 0.35
     - _SkyOcclusionFloor: 0.25
     - _Smoothness: 0.93
-    - _SoftDepth: 0.12
+    - _SoftDepth: 0.03
     - _SpecularStrength: 3
     m_Colors:
-    - _DeepColor: {r: 0.035, g: 0.045, b: 0.04, a: 1}
+    - _DeepColor: {r: 0.028, g: 0.037, b: 0.032, a: 1}
+    - _ShallowColor: {r: 0.09, g: 0.11, b: 0.07, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

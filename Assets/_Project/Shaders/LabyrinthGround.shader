@@ -88,6 +88,7 @@ Shader "Labyrinth/Ground"
         _PuddleSmoothness("Puddle smoothness", Range(0, 1)) = 0.95
         _WetDarkening("Albedo of soaked ground", Range(0.2, 1)) = 0.6
         _WetSmoothness("Soaked smoothness (cobbles, dirt, mud, leaves)", Vector) = (0.7, 0.4, 0.75, 0.5)
+        _BasinTint("Tint of the stone under the water of a cistern", Color) = (0.80, 0.90, 0.68, 1)
 
         [Header(Variation and light)]
         _NormalStrength("Normal strength", Range(0, 3)) = 1.0

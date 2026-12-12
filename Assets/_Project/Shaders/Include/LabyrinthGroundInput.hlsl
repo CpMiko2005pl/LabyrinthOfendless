@@ -19,6 +19,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _PuddleColor;
     half4 _WetSmoothness;       // x: cobbles, y: dirt, z: mud, w: leaves
     half4 _SoilColor;
+    half4 _BasinTint;
     half _SlabTile;
     half _SlabSaturation;
     half _SlabWetSmoothness;

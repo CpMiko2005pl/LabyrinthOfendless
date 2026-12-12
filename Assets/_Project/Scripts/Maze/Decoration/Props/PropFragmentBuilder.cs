@@ -796,7 +796,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             Count(water);
 
             Vector2 centre = pool.Center;
-            PropInstance sound = Acquire(DripKey, "Drip", new Vector3(centre.x, 0.3f, centre.y) - _origin, Quaternion.identity, out bool createdSound);
+            PropInstance sound = Acquire(DripKey, "Drip", new Vector3(centre.x, WaterPool.SurfaceHeight + 0.3f, centre.y) - _origin, Quaternion.identity, out bool createdSound);
             if (createdSound)
             {
                 sound.gameObject.layer = 0;

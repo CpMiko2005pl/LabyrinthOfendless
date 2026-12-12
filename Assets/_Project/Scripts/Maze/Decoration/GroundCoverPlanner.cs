@@ -72,8 +72,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         continue;
                     }
 
-                    // Nothing grows in a cistern's pool but a few blades along its shore.
-                    if (_field.IsUnderWater(x, z, chamberIndex, 0.25f))
+                    // Nothing grows in the basin of a cistern or on its coping.
+                    if (_field.IsInBasin(x, z, chamberIndex, 0.1f))
                     {
                         continue;
                     }
@@ -195,8 +195,8 @@ namespace LabyrinthOfEndless.Maze.Decoration
                         continue;
                     }
 
-                    // Nothing grows in a cistern's pool but a few blades along its shore.
-                    if (_field.IsUnderWater(x, z, chamberIndex, -0.3f))
+                    // Ferns keep a little further back, so their fronds only reach over the coping.
+                    if (_field.IsInBasin(x, z, chamberIndex, 0.3f))
                     {
                         continue;
                     }

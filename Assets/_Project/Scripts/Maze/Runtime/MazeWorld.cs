@@ -212,9 +212,61 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return new Vector2Int(origin.x + Mathf.FloorToInt(worldPosition.x / grid.PitchX), origin.y + Mathf.FloorToInt(worldPosition.z / grid.PitchZ));
         }
 
+        /// <summary>
+        /// The basin of a cistern under a scene position, or null on ordinary floor; with it
+        /// the position in the metres of its region.
+        /// </summary>
+        public WaterPool PoolAt(Vector3 worldPosition, out Vector2 regionPoint)
+        {
+            regionPoint = default;
+            RegionBundle bundle = _streamer?.GetBundle(RegionAt(worldPosition));
+            if (bundle == null)
+            {
+                return null;
+            }
+
+            RegionData region = bundle.Region;
+            Vector3 local = region.WorldToRegion(worldPosition);
+            regionPoint = new Vector2(local.x, local.z);
+            int chamber = region.GetChamberIndexAtTile(MazeMetrics.WorldToTile(local.x), MazeMetrics.WorldToTile(local.z));
+            if (chamber < 0)
+            {
+                return null;
+            }
+
+            IReadOnlyList<WaterPool> pools = bundle.Dressing.Pools;
+            for (int i = 0; i < pools.Count; i++)
+            {
+                if (pools[i].Chamber == chamber)
+                {
+                    return pools[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Depth of the standing water at a scene position, metres; 0 on dry ground. See <see cref="WorldWater"/>.</summary>
+        public float WaterDepthAt(Vector3 worldPosition)
+        {
+            WaterPool pool = PoolAt(worldPosition, out Vector2 point);
+            return pool != null ? pool.WaterDepth(point) : 0f;
+        }
+
+        /// <summary>Height of the ground at a scene position, metres: 0, or below it in the basin of a cistern.</summary>
+        public float GroundHeightAt(Vector3 worldPosition)
+        {
+            WaterPool pool = PoolAt(worldPosition, out Vector2 point);
+            return pool != null ? pool.FloorHeight(point) : 0f;
+        }
+
+        private Func<Vector3, float> _waterDepthSource;
+
         private void Awake()
         {
             Instance = this;
+            _waterDepthSource = WaterDepthAt;
+            WorldWater.SetSource(_waterDepthSource, GroundHeightAt);
         }
 
         private IEnumerator Start()
@@ -694,6 +746,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 WorldEvents.RaiseUnloaded();
             }
 
+            WorldWater.ClearSource(_waterDepthSource);
             if (Instance == this)
             {
                 Instance = null;

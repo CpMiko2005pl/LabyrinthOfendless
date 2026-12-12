@@ -1,4 +1,5 @@
 using LabyrinthOfEndless.Maze.Decoration;
+using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
 using UnityEngine;
 
@@ -31,6 +32,11 @@ namespace LabyrinthOfEndless.Maze.Building
     /// and 0 on wall tops. On the ground it is the clearance from the walls: 0 where a vertex
     /// touches a wall and 1 elsewhere, which between the vertices of the 2 m lattice comes out
     /// as the distance to the nearest wall divided by two metres.
+    /// </para>
+    /// <para>
+    /// The ground is flat at height zero except in the basin of a cistern
+    /// (<see cref="WaterPool"/>), where it steps down from a coping to the bottom; those faces
+    /// are part of the ground mesh, so the collider and the NavMesh follow them.
     /// </para>
     /// <para>
     /// The ground also carries uv1, because its four colour channels are taken: x is the soil
@@ -96,6 +102,17 @@ namespace LabyrinthOfEndless.Maze.Building
         private readonly float[] _soilCache = new float[SoilCacheSide * SoilCacheSide];
         private int _soilCacheX;
         private int _soilCacheZ;
+
+        // The basin cell being built: its lower corner, the openness at its four corners, the
+        // local frame of its steps and the points of the piece being added.
+        private readonly Vector3[] _basinPoints = new Vector3[6];
+        private readonly float[] _basinOpenness = new float[4];
+        private float _basinX;
+        private float _basinZ;
+        private Vector3 _basinCorner;
+        private Vector3 _basinU;
+        private Vector3 _basinV;
+        private Vector3 _basinOrigin;
 
         public FragmentMeshBuilder(RegionData region)
         {
@@ -431,6 +448,33 @@ namespace LabyrinthOfEndless.Maze.Building
             float z0 = MazeMetrics.TileMin(ty);
             int columns = Mathf.CeilToInt(MazeMetrics.TileSize(tx) / MaxQuadSize);
             int rows = Mathf.CeilToInt(MazeMetrics.TileSize(ty) / MaxQuadSize);
+
+            // A tile the basin of a cistern reaches into is built cell by cell: the cells
+            // inside the rim step down, the others are ordinary floor.
+            WaterPool pool = _field.PoolOf(_region.GetChamberIndexAtTile(tx, ty));
+            if (pool != null && x0 < pool.Max.x && MazeMetrics.TileMax(tx) > pool.Min.x && z0 < pool.Max.y && MazeMetrics.TileMax(ty) > pool.Min.y)
+            {
+                for (int row = 0; row < rows; row++)
+                {
+                    for (int column = 0; column < columns; column++)
+                    {
+                        float cellX = x0 + column * MaxQuadSize;
+                        float cellZ = z0 + row * MaxQuadSize;
+                        bool inside = cellX > pool.Min.x - LevelEpsilon && cellX + MaxQuadSize < pool.Max.x + LevelEpsilon
+                            && cellZ > pool.Min.y - LevelEpsilon && cellZ + MaxQuadSize < pool.Max.y + LevelEpsilon;
+                        if (inside)
+                        {
+                            AddBasinCell(cellX, cellZ, pool, origin);
+                        }
+                        else
+                        {
+                            AddGroundCell(cellX, cellZ, origin);
+                        }
+                    }
+                }
+
+                return;
+            }
             float stepX = MazeMetrics.TileSize(tx) / columns;
             float stepZ = MazeMetrics.TileSize(ty) / rows;
 
@@ -448,6 +492,176 @@ namespace LabyrinthOfEndless.Maze.Building
             }
 
             _buffer.AddGridQuads(first, columns, rows);
+        }
+
+        // One 2 m cell of ordinary floor with its own four vertices.
+        private void AddGroundCell(float x0, float z0, Vector3 origin)
+        {
+            int first = _buffer.VertexCount;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = x0 + (i & 1) * MaxQuadSize;
+                float z = z0 + (i >> 1) * MaxQuadSize;
+                var color = new Color32(ToByte(SampleOpenness(x, z)), ToByte(SampleChamber(x, z)), Moss(x, 0f, z), Clearance(x, z));
+                _buffer.AddVertex(new Vector3(x - origin.x, 0f, z - origin.z), Vector3.up, s_tangentX, new Vector2(x, z), color,
+                    new Vector2(Soil(x, z), 0f));
+            }
+
+            _buffer.AddGridQuads(first, 1, 1);
+        }
+
+        // ---- The basin of a cistern ----
+
+        // One 2 m cell inside the rim of a basin. Away from the rim it is a piece of the flat
+        // bottom. A cell at the rim holds, from the rim inward, the coping at floor level and
+        // the steps down, as strips along the rim; a corner cell holds them as nested L shapes.
+        // Every edge of these pieces ends on a vertex of the neighbouring piece or cell, so
+        // the basin has no T-junctions with itself or with the floor around it.
+        private void AddBasinCell(float x0, float z0, WaterPool pool, Vector3 origin)
+        {
+            float x1 = x0 + MaxQuadSize;
+            float z1 = z0 + MaxQuadSize;
+            bool west = x0 < pool.Min.x + LevelEpsilon;
+            bool east = x1 > pool.Max.x - LevelEpsilon;
+            bool south = z0 < pool.Min.y + LevelEpsilon;
+            bool north = z1 > pool.Max.y - LevelEpsilon;
+
+            _basinX = x0;
+            _basinZ = z0;
+            _basinOpenness[0] = SampleOpenness(x0, z0);
+            _basinOpenness[1] = SampleOpenness(x1, z0);
+            _basinOpenness[2] = SampleOpenness(x0, z1);
+            _basinOpenness[3] = SampleOpenness(x1, z1);
+            _basinOrigin = origin;
+
+            // Local axes: u runs inward from the west or east rim, v from the south or north rim.
+            bool stepsU = west || east;
+            bool stepsV = south || north;
+            _basinCorner = new Vector3(east ? x1 : x0, 0f, north ? z1 : z0);
+            _basinU = east ? Vector3.left : Vector3.right;
+            _basinV = north ? Vector3.back : Vector3.forward;
+
+            if (!stepsU && !stepsV)
+            {
+                BasinPoint(0, 0f, -WaterPool.Depth, 0f);
+                BasinPoint(1, MaxQuadSize, -WaterPool.Depth, 0f);
+                BasinPoint(2, MaxQuadSize, -WaterPool.Depth, MaxQuadSize);
+                BasinPoint(3, 0f, -WaterPool.Depth, MaxQuadSize);
+                AddBasinFace(4, Vector3.up);
+                return;
+            }
+
+            const float end = MaxQuadSize;
+            for (int level = 0; level <= WaterPool.Steps; level++)
+            {
+                // The band of this level starts `near` from the rim and ends `far` from it.
+                float near = level == 0 ? 0f : WaterPool.CopingWidth + (level - 1) * WaterPool.StepDepth;
+                float far = level == WaterPool.Steps ? end : WaterPool.CopingWidth + level * WaterPool.StepDepth;
+                float y = -level * WaterPool.StepHeight;
+
+                // The riser down to this level from the one above.
+                if (level > 0)
+                {
+                    float above = y + WaterPool.StepHeight;
+                    if (stepsV)
+                    {
+                        float start = stepsU ? near : 0f;
+                        BasinPoint(0, start, y, near);
+                        BasinPoint(1, end, y, near);
+                        BasinPoint(2, end, above, near);
+                        BasinPoint(3, start, above, near);
+                        AddBasinFace(4, _basinV);
+                    }
+
+                    if (stepsU)
+                    {
+                        float start = stepsV ? near : 0f;
+                        BasinPoint(0, near, y, start);
+                        BasinPoint(1, near, y, end);
+                        BasinPoint(2, near, above, end);
+                        BasinPoint(3, near, above, start);
+                        AddBasinFace(4, _basinU);
+                    }
+                }
+
+                if (stepsU && stepsV)
+                {
+                    if (level == WaterPool.Steps)
+                    {
+                        BasinPoint(0, near, y, near);
+                        BasinPoint(1, end, y, near);
+                        BasinPoint(2, end, y, end);
+                        BasinPoint(3, near, y, end);
+                        AddBasinFace(4, Vector3.up);
+                    }
+                    else
+                    {
+                        // An L around the corner, fanned from its outer corner.
+                        BasinPoint(0, near, y, near);
+                        BasinPoint(1, end, y, near);
+                        BasinPoint(2, end, y, far);
+                        BasinPoint(3, far, y, far);
+                        BasinPoint(4, far, y, end);
+                        BasinPoint(5, near, y, end);
+                        AddBasinFace(6, Vector3.up);
+                    }
+                }
+                else if (stepsU)
+                {
+                    BasinPoint(0, near, y, 0f);
+                    BasinPoint(1, far, y, 0f);
+                    BasinPoint(2, far, y, end);
+                    BasinPoint(3, near, y, end);
+                    AddBasinFace(4, Vector3.up);
+                }
+                else
+                {
+                    BasinPoint(0, 0f, y, near);
+                    BasinPoint(1, end, y, near);
+                    BasinPoint(2, end, y, far);
+                    BasinPoint(3, 0f, y, far);
+                    AddBasinFace(4, Vector3.up);
+                }
+            }
+        }
+
+        private void BasinPoint(int index, float u, float y, float v)
+        {
+            _basinPoints[index] = _basinCorner + _basinU * u + _basinV * v + new Vector3(0f, y, 0f);
+        }
+
+        // A flat convex piece (or an L fanned from its first point) of a basin, in region
+        // space, facing `normal`. The basin is paved with the slabs of the corridors (chamber
+        // weight 0), carries no soil and counts as clear of the walls.
+        private void AddBasinFace(int count, Vector3 normal)
+        {
+            bool top = normal.y > 0.5f;
+            Vector3 right = top ? Vector3.right : Vector3.Cross(normal, Vector3.up);
+            var tangent = new Vector4(right.x, right.y, right.z, -1f);
+            int first = _buffer.VertexCount;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 point = _basinPoints[i];
+                float fx = Mathf.Clamp01((point.x - _basinX) / MaxQuadSize);
+                float fz = Mathf.Clamp01((point.z - _basinZ) / MaxQuadSize);
+                float openness = Mathf.Lerp(Mathf.Lerp(_basinOpenness[0], _basinOpenness[1], fx), Mathf.Lerp(_basinOpenness[2], _basinOpenness[3], fx), fz);
+                var color = new Color32(ToByte(openness), 0, Moss(point.x, point.y, point.z), 255);
+                Vector2 uv = top ? new Vector2(point.x, point.z) : new Vector2(Vector3.Dot(point, right), point.y);
+                _buffer.AddVertex(point - _basinOrigin, normal, tangent, uv, color, Vector2.zero);
+            }
+
+            bool flip = Vector3.Dot(Vector3.Cross(_basinPoints[1] - _basinPoints[0], _basinPoints[2] - _basinPoints[0]), normal) < 0f;
+            for (int i = 1; i < count - 1; i++)
+            {
+                if (flip)
+                {
+                    _buffer.AddTriangle(first, first + i + 1, first + i);
+                }
+                else
+                {
+                    _buffer.AddTriangle(first, first + i, first + i + 1);
+                }
+            }
         }
 
         private void AddWallTile(int tx, int ty, Vector3 origin)

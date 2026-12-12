@@ -157,7 +157,12 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     // ---------------------------------------------------------------------------------
     // Mud: in the hollows of the terrain, where the puddles will stand.
     // ---------------------------------------------------------------------------------
-    half mudAmount = saturate((_MudAmount - terrain) * 4.0 + 0.5 + (shade - 0.5) * 0.2 + (wetness - 0.5) * 0.2) * step(0.001, _MudAmount);
+    // The ground only lies below zero in the basin of a cistern: its steps and bottom stand
+    // in water, so they are soaked, silted and green with algae.
+    half sunk = saturate(-input.positionWS.y * 8.0 - 0.2);
+    half silt = saturate(-input.positionWS.y * 4.0 - 1.4) * 0.5;
+
+    half mudAmount = saturate((_MudAmount - terrain) * 4.0 + 0.5 + (shade - 0.5) * 0.2 + (wetness - 0.5) * 0.2 + silt) * step(0.001, _MudAmount);
     half mudWeight = LabyrinthHeightBlend(mudAmount, ground.height, 0.3) * (1.0 - soilWeight);
     BlendGroundLayer(ground, mud, mudWeight);
 
@@ -195,7 +200,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
 
     half soak = smoothstep(0.25, 1.0, wetness);
     half shore = smoothstep(-0.10, 0.0, depth);
-    half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2);
+    half wet = saturate(soak * (1.5 - 0.9 * terrain) + shore + shade * wetness * 0.3 + nearWall * wetness * 0.2 + sunk);
 
     half wetSmoothness = lerp(_SlabWetSmoothness, _WetSmoothness.x, cobbleWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, dirtWeight);
@@ -203,7 +208,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.y, soilWeight);
     wetSmoothness = lerp(wetSmoothness, _WetSmoothness.w, leafWeight);
 
-    half3 albedo = ground.albedo;
+    half3 albedo = lerp(ground.albedo, ground.albedo * _BasinTint.rgb, sunk);
     half3 normalTS = ground.normalTS;
     half smoothness = 1.0 - ground.roughness;
     half gloss = LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, _WetDarkening, wetSmoothness, 0.15);

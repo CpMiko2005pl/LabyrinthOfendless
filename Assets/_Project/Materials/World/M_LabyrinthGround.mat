@@ -120,6 +120,7 @@ Material:
     - _SoilMoss: 0.55
     - _WetDarkening: 0.6
     m_Colors:
+    - _BasinTint: {r: 0.8, g: 0.9, b: 0.68, a: 1}
     - _CobbleCalibration: {r: 0.037085444, g: 0.035057258, b: 0.27891982, a: 0}
     - _CobbleColor: {r: 0.43, g: 0.44, b: 0.44, a: 1}
     - _DirtCalibration: {r: -0.004776734, g: 0.022709774, b: 0.14004761, a: 0}

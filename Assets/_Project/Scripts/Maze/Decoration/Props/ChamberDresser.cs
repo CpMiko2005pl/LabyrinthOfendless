@@ -234,7 +234,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             AtWalls(PropKind.Branches, 1, 0.9f, 1.1f);
 
-            // Stones along the shore and a few out in the water.
+            // Stones along the rim, on the steps and a few out in the water.
             int shore = Mathf.RoundToInt(_layout.Perimeter / 6f);
             for (int i = 0; i < shore; i++)
             {
@@ -598,7 +598,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             var position = new Vector3(basePosition.x, basePosition.y - entry.Sink * size.y, basePosition.z);
-            Commit(kind, position, rotation, Vector3.one * scale, size, footprint, entry.Solid, lit);
+            Commit(kind, position, rotation, Vector3.one * scale, size, footprint, entry.Solid, lit, allowOverlap);
             return true;
         }
 
@@ -612,7 +612,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return false;
             }
 
-            Commit(PropKind.RubbleBlock, centre, rotation, Vector3.one, size, footprint, solid, false);
+            Commit(PropKind.RubbleBlock, centre, rotation, Vector3.one, size, footprint, solid, false, allowOverlap);
             return true;
         }
 
@@ -668,10 +668,36 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return false;
         }
 
-        private void Commit(PropKind kind, Vector3 position, Quaternion rotation, Vector3 scale, Vector3 size, PropFootprint footprint, bool solid, bool lit)
+        // `stacked`: the prop rests on another one, which has already found its ground.
+        private void Commit(PropKind kind, Vector3 position, Quaternion rotation, Vector3 scale, Vector3 size, PropFootprint footprint, bool solid, bool lit,
+            bool stacked = false)
         {
+            if (!stacked)
+            {
+                position.y += GroundDrop(footprint);
+            }
+
             _props.Add(new PropPlacement(kind, _layout.Chamber.Index, position, rotation, scale, size, footprint, solid, lit, _rng.NextUInt()));
             _taken.Add(footprint);
+        }
+
+        // In a cistern the ground steps down into the basin. A prop there stands on the lowest
+        // ground under it, so nothing hangs over a step; elsewhere the ground is at zero.
+        private float GroundDrop(in PropFootprint footprint)
+        {
+            if (_pool == null)
+            {
+                return 0f;
+            }
+
+            float lowest = _pool.FloorHeight(footprint.Center);
+            Vector2 along = footprint.Axis * (footprint.HalfLength * 0.8f);
+            Vector2 across = footprint.Side * (footprint.HalfWidth * 0.8f);
+            lowest = Mathf.Min(lowest, _pool.FloorHeight(footprint.Center + along + across));
+            lowest = Mathf.Min(lowest, _pool.FloorHeight(footprint.Center + along - across));
+            lowest = Mathf.Min(lowest, _pool.FloorHeight(footprint.Center - along + across));
+            lowest = Mathf.Min(lowest, _pool.FloorHeight(footprint.Center - along - across));
+            return lowest;
         }
 
         // ---- Small helpers ----
@@ -688,7 +714,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             return new Vector2(Mathf.Lerp(min.x, max.x, _rng.NextFloat()), Mathf.Lerp(min.y, max.y, _rng.NextFloat()));
         }
 
-        // A point near the shore of the pool, or near a wall when there is no pool.
+        // A point near the rim of the basin, on either side of it, or near a wall when there is no pool.
         private Vector2 ShorePoint()
         {
             if (_pool == null)
@@ -703,19 +729,19 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             float angle = t * Mathf.PI * 2f;
             var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 
-            // Walk out from the middle to where the water ends.
-            float reach = Mathf.Max(half.x, half.y) + WaterPool.ShoreWander + 1f;
+            // Walk out from the middle to the rim.
+            float reach = Mathf.Max(half.x, half.y) * 1.5f + 1f;
             Vector2 shore = centre;
             for (float r = 0f; r <= reach; r += 0.25f)
             {
                 shore = centre + direction * r;
-                if (_pool.ShoreDistance(shore) <= 0f)
+                if (_pool.RimDistance(shore) <= 0f)
                 {
                     break;
                 }
             }
 
-            return shore + direction * RandomRange(-0.6f, 0.4f);
+            return shore + direction * RandomRange(-1.3f, 0.9f);
         }
 
         private PropKind RandomBoulder()
