@@ -127,7 +127,7 @@ LOCK_Z = 1.05
 
 
 def _bars(mb, xs, y, z0, z1, rnd, seed):
-    bar = prof_bar(0.011, 0.011, 0.3)
+    bar = prof_bar(0.016, 0.016, 0.3)   # square bars, 32 mm across (judged too thin at 22 mm)
     for i, x in enumerate(xs):
         pts = [V(x, y, z0)] + [V(x, y, z0 + (z1 - z0) * k / 4) for k in range(1, 4)] + [V(x, y, z1)]
         pts = wobble(pts, 0.004, 2.0, seed + i, pin_ends=True)
@@ -135,7 +135,7 @@ def _bars(mb, xs, y, z0, z1, rnd, seed):
 
 
 def _side_bars(mb, ys, x, z0, z1, rnd, seed):
-    bar = prof_bar(0.011, 0.011, 0.3)
+    bar = prof_bar(0.016, 0.016, 0.3)
     for i, y in enumerate(ys):
         pts = [V(x, y, z0)] + [V(x, y, z0 + (z1 - z0) * k / 4) for k in range(1, 4)] + [V(x, y, z1)]
         pts = wobble(pts, 0.004, 2.0, seed + i, pin_ends=True)
@@ -177,7 +177,7 @@ def build_captive(seed=7):
     _side_bars(iron, _spread(-hy + 0.03, hy - 0.03, 0.14), hx, DECK - 0.05, CH, rnd, 300)
     _bars(iron, _spread(-hx + 0.03, DOOR_X0 - 0.05, 0.14), -hy, DECK - 0.05, CH, rnd, 400)
     _bars(iron, _spread(DOOR_X0 + DOOR_W + 0.07, hx - 0.03, 0.14), -hy, DECK - 0.05, CH, rnd, 500)
-    bar = prof_bar(0.011, 0.011, 0.3)
+    bar = prof_bar(0.015, 0.015, 0.3)
     for i, x in enumerate(_spread(-hx + 0.03, hx - 0.03, 0.2)):
         pts = wobble([V(x, -hy, CH), V(x, 0, CH + 0.012), V(x, hy, CH)], 0.004, 2.0, 600 + i, pin_ends=True)
         iron.sweep(pts, bar, up=V(0, 0, 1))
