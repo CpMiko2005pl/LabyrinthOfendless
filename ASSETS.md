@@ -1,3 +1,14 @@
+# Wygląd Zagubionych i Łowców
+
+Pliki w `Assets/_Project/Models/Characters/Resources/People/`
+
+| Pliki | Źródło i prawa |
+| --- | --- |
+| `Lost0.jpg` … `Lost3.jpg`, `Hunter0.jpg` … `Hunter3.jpg` | Stroje 1K wygenerowane w OpenAI ImageGen na podstawie `T_Peasant_BaseColor.png` Quaterniusa (CC0, źródła poniżej). |
+| `LostMale.jpg`, `LostFemale.jpg`, `HunterMale.jpg`, `HunterFemale.jpg` | Skóra 1K z ImageGen na atlasach `T_Superhero_Male_Ligh.png` i `T_Superhero_Female_Light_BaseColor.png` Quaterniusa (CC0). |
+| `M_Lost*.mat`, `M_Hunter*.mat` | 12 własnych materiałów URP Lit na bazie materiałów postaci Quaterniusa z projektu, z powyższymi teksturami. |
+| `Cowl.fbx`, `Wool.mat` | Własny kaptur z Blendera 5.1 i materiał URP Lit. Skan tkaniny CC0 z istniejącego posłania, `Models/Props/bedroll/textures/dirty_cloth_{diff,nor_gl}_1k.png`. |
+
 # Zapasy w labiryncie
 
 Pliki w `Assets/_Project/Resources/Supplies/`
@@ -188,6 +199,11 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Audio/Items/flare_burn_loop_01.ogg` | OpenGameArt: Fireplace Sound loop, filtr 350 Hz, wzmocniony syk, miękko ścięte trzaski, pętla z 1-sekundowym przenikaniem | https://opengameart.org/content/fireplace-sound-loop | CC0 | palenie flary |
 | `Assets/_Project/Audio/Items/chalk_stroke_01.ogg`, `_02.ogg` | OpenGameArt: drawing with chalk (sinny), `chalk_drawing_01`, `chalk_drawing_02`, przycięte, filtr 150 Hz | https://opengameart.org/content/drawing-with-chalk | CC0 | kreda po murze |
 | `Assets/_Project/VFX/Resources/muzzle_01.png` … `muzzle_04.png` | Kenney Particle Pack: cztery klatki błysku wylotowego (512 px, czarne tło, dodawanie) | https://kenney.nl/assets/particle-pack | CC0 | błysk strzału |
+| `Assets/_Project/VFX/Resources/smoke_01.png`, `smoke_04.png`, `smoke_08.png` | Kenney Particle Pack | https://kenney.nl/assets/particle-pack | CC0 | dym |
+| `Assets/_Project/VFX/Shell/shell_casing.fbx`, `VFX/Resources/Shell.prefab` | własny model z Blendera, skan mosiądzu Brass Pot 02 | https://polyhaven.com/a/brass_pot_02 | własny + CC0 | łuska |
+| `Assets/_Project/VFX/Resources/shell_tick.ogg` | Bell dings/chimes (PWL), skrócony, przyspieszony i filtrowany fragment bell_ding4 | https://opengameart.org/content/bell-dingschimes | CC0 | odbicie łuski |
+| `Assets/_Project/VFX/Resources/dirt_02.png`, `dirt_01.png`, `scorch_01.png` | Kenney Particle Pack | https://kenney.nl/assets/particle-pack | CC0 | odpryski, iskry, ślad |
+| `Assets/_Project/VFX/Resources/ShotMask.shader` | własny shader URP | projekt | własny | maski efektów |
 | `Assets/_Project/Audio/Ambience/marsh_frogs_insects_01.ogg` | Freesound: Lilipads and frogs at night (Danjocross), wysokiej jakości podgląd znormalizowany i przekonwertowany do OGG | https://freesound.org/s/503206/ | CC0 (Creative Commons 0) | OGG 44,1 kHz stereo; żaby i owady Mglistych Mokradeł |
 | `Assets/_Project/Audio/Ambience/forest_branch_creak_01.ogg` | OpenGameArt: Tree Creaking (AntumDeluge), oczyszczony i znormalizowany plik OGG | https://opengameart.org/content/tree-creaking | CC0 | OGG 44,1 kHz mono; skrzypiące gałęzie Martwego Lasu |
 | `Assets/_Project/Audio/Ambience/forest_leaves_rustle_01.ogg` | Freesound: Ext-amb Leaves-Rustle-in-tree (nmscher), wysokiej jakości podgląd znormalizowany i przekonwertowany do OGG | https://freesound.org/s/85570/ | CC0 (Creative Commons 0) | OGG 44,1 kHz mono; krótka warstwa zapętlana z crossfade |
@@ -203,3 +219,5 @@ Wszystkie zasoby poniżej pochodzą z bibliotek CC0 (Poly Haven i ambientCG), ma
 | `Assets/_Project/Audio/WorldEvents/shift_scrape_01.ogg` | OpenGameArt: `stone_rock_or_wood_moved_no_tick` (omegagreg, pauliuw), źródłowy MP3 przekonwertowany do mono OGG | https://opengameart.org/content/stonerockorwoodmovednotick | CC0 | OGG 44,1 kHz mono; krótki zgrzyt Przesunięcia |
 
 Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G i metaliczność w B, a `nor_gl` to mapa normalnych w konwencji OpenGL. W plikach z ambientCG każda mapa jest osobnym plikiem, a `NormalGL` to również konwencja OpenGL.
+
+- `Resources/Sketchbook/FieldBook.png` - ImageGen, original field notebook paper, graphite stroke and five hand-drawn map symbols.
