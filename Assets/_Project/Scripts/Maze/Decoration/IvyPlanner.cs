@@ -275,6 +275,12 @@ namespace LabyrinthOfEndless.Maze.Decoration
             Vector3 position = at + face.Normal * standOff + lateral * (side * 0.01f);
             float sway = 0.04f + 0.25f * Mathf.Clamp01(standOff / 0.25f);
 
+            // At the foot of the wall a sagging or rolled leaf would end up in the ground.
+            if (Mathf.Min(position.y, position.y + axis.y * size) < size * 0.7f)
+            {
+                return;
+            }
+
             _plan.IvyLeaves.Add(new IvyLeaf(position, axis, normal.normalized, face.Normal, size,
                 random.Range(0, FoliageAtlas.IvyLeaves.Length), sway, openness, random.NextFloat(), 0.75f * random.NextFloat()));
         }
