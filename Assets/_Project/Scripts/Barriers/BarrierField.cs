@@ -4,6 +4,8 @@ using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Player;
+using LabyrinthOfEndless.Save;
+using LabyrinthOfEndless.Weapons;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Barriers
@@ -19,7 +21,11 @@ namespace LabyrinthOfEndless.Barriers
         private readonly List<RegionData> _stale = new();
         private readonly List<long> _removed = new();
         private BarrierKit _kit;
-        private GameObject _gate;
+        private GameObject _gate, _collapse;
+        private readonly Dictionary<long, BarrierCollapse> _supports = new();
+        private readonly HashSet<long> _fallen = new();
+        private PistolController _pistol;
+        private bool _restored;
         private PlayerCharacter _player;
         private bool _dirty = true, _announced;
         private string _prompt;
@@ -53,18 +59,52 @@ namespace LabyrinthOfEndless.Barriers
         {
             _kit = Resources.Load<BarrierKit>("Barriers/Kit");
             _gate = Resources.Load<GameObject>("Barriers/Gate");
+            _collapse = Resources.Load<GameObject>("Barriers/Collapse");
+            GameSaveFile.CheckpointWritten += Save;
+
             WorldEvents.AreaChanged += Refresh;
             WorldEvents.OriginShifted += Shift;
             WorldEvents.Shifted += Rebuild;
         }
 
+        // Hideouts assigns its callback after scene load. Chain after that assignment.
+        private void Start() => SaveContinue.BarSavedDoor += Restore;
+
         private void OnDestroy()
         {
+            GameSaveFile.CheckpointWritten -= Save;
+            SaveContinue.BarSavedDoor -= Restore;
+            if (_pistol) _pistol.Fired -= OnShot;
             WorldEvents.AreaChanged -= Refresh;
             WorldEvents.OriginShifted -= Shift;
             WorldEvents.Shifted -= Rebuild;
+            ClearModels();
+        }
+
+        private void Save()
+        {
+            if (_player && !_player.Health.IsDead && MazeWorld.Instance)
+                BarrierCheckpoint.Write(MazeWorld.Instance.Seed, _fallen, _states);
+        }
+
+        private void Restore(long hideout)
+        {
+            if (_restored || !MazeWorld.Instance) return;
+            _restored = true;
+            BarrierCheckpoint.Read(MazeWorld.Instance.Seed, _fallen, _states);
+            _announced = _states.Count > 0;
+            ClearModels();
+            Refresh();
+        }
+
+        private void ClearModels()
+        {
+            foreach (var support in _supports.Values)
+                if (support) Destroy(support.gameObject);
+            _supports.Clear();
             foreach (var gate in _gates.Values)
                 if (gate) Destroy(gate.gameObject);
+            _gates.Clear();
         }
 
         private void Refresh() => _dirty = true;
@@ -74,6 +114,8 @@ namespace LabyrinthOfEndless.Barriers
         {
             foreach (var gate in _gates.Values)
                 if (gate) gate.transform.position += delta;
+            foreach (var support in _supports.Values)
+                if (support) support.transform.position += delta;
             Refresh();
         }
 
@@ -92,8 +134,15 @@ namespace LabyrinthOfEndless.Barriers
                 {
                     if (!streamer.IsLoaded(site.Fragment)) continue;
                     _present.Add(site.Id);
-                    if (_gates.ContainsKey(site.Id)) continue;
+                    if (_gates.ContainsKey(site.Id) || _supports.ContainsKey(site.Id)) continue;
                     var rotation = Quaternion.LookRotation(MazeDirections.ToVector3(site.Direction));
+                    if (site.Collapse)
+                    {
+                        var support = Instantiate(_collapse, site.Position(region), rotation).AddComponent<BarrierCollapse>();
+                        support.Setup(_kit, _fallen.Contains(site.Id));
+                        _supports.Add(site.Id, support);
+                        continue;
+                    }
                     var gate = Instantiate(_gate, site.Position(region), rotation).AddComponent<PassageGate>();
                     if (!_states.TryGetValue(site.Id, out var state)) state = new GateState();
                     gate.Setup(state, _kit);
@@ -108,8 +157,16 @@ namespace LabyrinthOfEndless.Barriers
             _removed.Clear();
             foreach (var pair in _gates)
                 if (!_present.Contains(pair.Key)) _removed.Add(pair.Key);
+            foreach (var pair in _supports)
+                if (!_present.Contains(pair.Key)) _removed.Add(pair.Key);
             foreach (long id in _removed)
             {
+                if (_supports.TryGetValue(id, out var support))
+                {
+                    Destroy(support.gameObject);
+                    _supports.Remove(id);
+                    continue;
+                }
                 Destroy(_gates[id].gameObject);
                 _gates.Remove(id);
             }
@@ -124,6 +181,16 @@ namespace LabyrinthOfEndless.Barriers
             if (_dirty) Sync(world.Streamer);
             bool control = _player.ControlEnabled && !_player.Health.IsDead && Time.timeScale > 0;
             var eye = _player.Camera.transform;
+            if (_pistol != PistolController.Instance)
+            {
+                if (_pistol) _pistol.Fired -= OnShot;
+                _pistol = PistolController.Instance;
+                if (_pistol) _pistol.Fired += OnShot;
+            }
+            if (control && _supports.Count > 0 && Physics.Raycast(eye.position, eye.forward, out var hit,
+                2.8f, GameLayers.WorldMask, QueryTriggerInteraction.Ignore))
+                TrySupport(hit.collider, InteractKey.WasPressed, true);
+
             foreach (var pair in _gates)
             {
                 var gate = pair.Value;
@@ -142,6 +209,23 @@ namespace LabyrinthOfEndless.Barriers
                 }
                 gate.Advance(Time.deltaTime, local.z, focus && InteractKey.IsPressed);
                 if (!gate.State.Closed) _states.Remove(pair.Key);
+            }
+        }
+
+        private void OnShot(ShotResult shot)
+        {
+            if (shot.HitSomething) TrySupport(shot.Collider, true, false);
+        }
+
+        private void TrySupport(Collider hit, bool strike, bool showPrompt)
+        {
+            foreach (var pair in _supports)
+            {
+                var support = pair.Value;
+                if (!support.IsSupport(hit)) continue;
+                if (showPrompt) _prompt = "[E]  Wybij podporę";
+                if (strike && support.Strike()) _fallen.Add(pair.Key);
+                return;
             }
         }
 

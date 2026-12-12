@@ -40,7 +40,53 @@ namespace LabyrinthOfEndless.Barriers
                 sites.Add(new BarrierSite(region, a, dir));
                 if (sites.Count == 6) break;
             }
+            // Remove an edge permanently only when a detour still exists with every
+            // previously chosen collapse blocked. Keep at least half the sites as gates.
+            int remaining = sites.Count / 2;
+            for (int i = sites.Count - 1; i >= 0 && remaining > 0; i--)
+            {
+                var site = sites[i];
+                if (!HasDetour(region, sites, site)) continue;
+                sites[i] = new BarrierSite(region, site.Node, site.Direction, true);
+                remaining--;
+            }
             return sites;
+        }
+
+        public static bool HasDetour(RegionData region, List<BarrierSite> sites, BarrierSite candidate)
+        {
+            var target = MazeDirections.Step(candidate.Node, candidate.Direction);
+            var seen = new bool[region.NodesX, region.NodesY];
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(candidate.Node);
+            seen[candidate.Node.x, candidate.Node.y] = true;
+            while (queue.Count > 0)
+            {
+                var node = queue.Dequeue();
+                for (int d = 0; d < 4; d++)
+                {
+                    var direction = (MazeDirection)d;
+                    if (!region.IsOpen(node, direction)) continue;
+                    var next = MazeDirections.Step(node, direction);
+                    if (!region.ContainsNode(next.x, next.y) || seen[next.x, next.y]) continue;
+                    bool blocked = false;
+                    foreach (var site in sites)
+                    {
+                        if (!site.Collapse && site.Id != candidate.Id) continue;
+                        if ((node == site.Node && direction == site.Direction) ||
+                            (next == site.Node && MazeDirections.Opposite(direction) == site.Direction))
+                        {
+                            blocked = true;
+                            break;
+                        }
+                    }
+                    if (blocked) continue;
+                    if (next == target) return true;
+                    seen[next.x, next.y] = true;
+                    queue.Enqueue(next);
+                }
+            }
+            return false;
         }
 
         private static bool Clear(RegionData region, Vector2Int node)

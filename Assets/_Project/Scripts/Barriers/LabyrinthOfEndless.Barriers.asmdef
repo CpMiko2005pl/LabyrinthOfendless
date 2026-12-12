@@ -8,6 +8,7 @@
         "LabyrinthOfEndless.Enemies",
         "LabyrinthOfEndless.Combat",
         "LabyrinthOfEndless.Items",
-        "LabyrinthOfEndless.Weapons"
+        "LabyrinthOfEndless.Weapons",
+        "LabyrinthOfEndless.Save"
     ]
 }
