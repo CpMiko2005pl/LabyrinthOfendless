@@ -116,6 +116,21 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
             Assert.IsFalse(FlareFear.HunterDrawnTo(new Vector3(0f, 0f, -200f), flares, out _), "too far to see it");
         }
 
+        [Test]
+        public void PublishedFlares_MoveWithTheOrigin()
+        {
+            WorldFlares.Publish(OneFlare());
+            try
+            {
+                WorldEvents.RaiseOriginShifted(new Vector3(-384f, 0f, 0f));
+                Assert.AreEqual(FlareAt.x - 384f, WorldFlares.Burning[0].Position.x, 1e-3f, "readers in the frame of a shift see the flare where it is");
+            }
+            finally
+            {
+                WorldFlares.Reset();
+            }
+        }
+
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }
 }

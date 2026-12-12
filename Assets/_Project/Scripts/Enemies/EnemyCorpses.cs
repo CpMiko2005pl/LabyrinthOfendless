@@ -234,12 +234,12 @@ namespace LabyrinthOfEndless.Enemies
                     }
                 }
 
-                StirTheLiving(body);
+                StirTheLiving(body, age < FreshFor);
             }
         }
 
         // The Lost come to look at a body once each; a hunter who finds one of its own searches round it.
-        private static void StirTheLiving(Body body)
+        private static void StirTheLiving(Body body, bool fresh)
         {
             Vector3 position = body.Enemy.transform.position;
             IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
@@ -255,13 +255,14 @@ namespace LabyrinthOfEndless.Enemies
                 Vector3 at = living.transform.position;
                 if (living.Faction == EnemyFaction.Lost)
                 {
-                    if ((at - position).sqrMagnitude <= LostDrawRadius * LostDrawRadius)
+                    // Only a fresh body draws them; an old battlefield is no lasting magnet.
+                    if (fresh && (at - position).sqrMagnitude <= LostDrawRadius * LostDrawRadius)
                     {
                         body.Drawn.Add(living.GetInstanceID());
                         living.Brain.AlertTo(position);
                     }
                 }
-                else if (body.Faction == EnemyFaction.Hunter && (at - position).sqrMagnitude <= HunterSightOfBody * HunterSightOfBody)
+                else if (living.Faction == EnemyFaction.Hunter && body.Faction == EnemyFaction.Hunter && (at - position).sqrMagnitude <= HunterSightOfBody * HunterSightOfBody)
                 {
                     Vector3 eye = at + Vector3.up * living.Config.EyeHeight;
                     bool clearView = !Physics.Linecast(eye, position + Vector3.up * 0.4f, GameLayers.WallMask, QueryTriggerInteraction.Ignore);

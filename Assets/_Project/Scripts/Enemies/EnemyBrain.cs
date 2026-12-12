@@ -405,6 +405,13 @@ namespace LabyrinthOfEndless.Enemies
                 return false;
             }
 
+            // A path asked for is not walked yet: keep the last decision until it is, or the check
+            // below would see no stretch into the light and let go (review 12-12c, item 6).
+            if (_flareEngaged && _agent.pathPending)
+            {
+                return true;
+            }
+
             Vector3 position = transform.position;
             Vector3 goal = Machine.IsMoving ? Machine.MoveTarget : position;
             Vector3 steering = _agent.hasPath && !_agent.pathPending ? _agent.steeringTarget : position;
