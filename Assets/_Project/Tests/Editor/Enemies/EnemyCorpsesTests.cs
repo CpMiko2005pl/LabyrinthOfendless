@@ -27,7 +27,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Enemies
             Assert.IsTrue(EnemyCorpses.WantsCrows(EnemyCorpses.CrowsAfter + 1f));
             Assert.IsFalse(EnemyCorpses.WantsCrows(EnemyCorpses.FreshFor + 1f));
             Assert.That(EnemyCorpses.CrowsAfter, Is.InRange(45f, 90f), "about a minute");
-            Assert.That(CorpseCrows.MinHeight, Is.GreaterThan(12f), "above the highest walls, so they are seen from the next corridor");
+            Assert.AreNotEqual(EnemyCorpses.GatherKey(5), EnemyCorpses.GatherKey(6));
+            Assert.That(EnemyCorpses.GatherKey(-3), Is.GreaterThan(0L), "keys stay apart from small ids other callers use");
         }
 
         [Test]

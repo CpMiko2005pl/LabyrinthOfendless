@@ -253,7 +253,6 @@ Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G 
 
 - `Assets/_Project/Textures/Items/T_ChalkMarks.png` — sześć znaków kredy, własny atlas RGBA 2048 × 1024, wygenerowane w OpenAI ImageGen.
 - `Assets/_Project/Textures/Vignettes/T_ChalkTally.png` — kreski kredy liczące dni (winiety, kamienie przy bramach): własny atlas RGBA 2048 × 1024 (4 × 2: od jednej do czterech kresek i cztery piątki), złożony skryptem `Tools/vignettes/tally_atlas.py` z prawdziwych pociągnięć kredy z `T_ChalkMarks.png` (wycięte, wygładzone na końcach, pocienione, obrócone); bez nowych źródeł.
-- `Assets/_Project/Resources/Crows/raven.fbx`, `raven.png` — kruk nad zwłokami (pakiet AA): OpenGameArt „Raven” (Teh_Bucket), https://opengameart.org/content/raven-0, CC0; eksport skryptem `Tools/blender/creatures/raven_oga_export.py` (siatka 1190 tr., szkielet, pętla lotu „fly”, rozpiętość 1,1 m, tekstura 1K).
 
 ## Obrazy wejściowe pakietu N
 

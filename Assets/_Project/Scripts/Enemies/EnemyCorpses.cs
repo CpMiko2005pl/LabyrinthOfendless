@@ -8,7 +8,8 @@ namespace LabyrinthOfEndless.Enemies
     /// The dead stay where they fell (DESIGN 14.1 "Bodies leave a mark"). A killed enemy lies in its
     /// region for the rest of the run and goes with it when the region is let go (the
     /// bootstraps destroy it then); at most <see cref="MaxBodies"/> lie at once. Over a fresh body
-    /// ravens circle after about a minute, seen over the walls; a body draws the Lost from
+    /// ravens circle after about a minute, seen over the walls: the one raven system of the game
+    /// (Scripts/Wildlife) is asked through <see cref="Ravens.GatherOver"/>. A body draws the Lost from
     /// <see cref="LostDrawRadius"/> m, and hunters who come upon one of their own search round it.
     /// The pose is frozen once the fall is over, so a body costs no animation.
     /// </summary>
@@ -21,9 +22,6 @@ namespace LabyrinthOfEndless.Enemies
 
         /// <summary>A body stops being fresh and the ravens go after this long, seconds.</summary>
         public const float FreshFor = 600f;
-
-        /// <summary>Most flocks in the sky at once.</summary>
-        public const int MaxFlocks = 4;
 
         /// <summary>The Lost this close come to look at a body, metres.</summary>
         public const float LostDrawRadius = 60f;
@@ -41,9 +39,10 @@ namespace LabyrinthOfEndless.Enemies
         private sealed class Body
         {
             public EnemyCharacter Enemy;
+            public int Id;
             public float DiedAt;
             public EnemyFaction Faction;
-            public CorpseCrows Crows;
+            public bool RavensCalled;
             public bool Frozen;
             public readonly HashSet<int> Drawn = new HashSet<int>();
         }
@@ -59,7 +58,7 @@ namespace LabyrinthOfEndless.Enemies
         /// <summary>Bodies lying in the world right now.</summary>
         public static int Count => s_bodies.Count;
 
-        /// <summary>Flocks of ravens circling right now.</summary>
+        /// <summary>Bodies the ravens have been called to right now.</summary>
         public static int Flocks
         {
             get
@@ -67,12 +66,15 @@ namespace LabyrinthOfEndless.Enemies
                 int count = 0;
                 for (int i = 0; i < s_bodies.Count; i++)
                 {
-                    if (s_bodies[i].Crows != null && !s_bodies[i].Crows.Leaving) count++;
+                    if (s_bodies[i].RavensCalled) count++;
                 }
 
                 return count;
             }
         }
+
+        /// <summary>Key of a body's gathering in <see cref="Ravens"/>, apart from every other caller's.</summary>
+        public static long GatherKey(int bodyId) => 0x7AA0_0000_0000L | (uint)bodyId;
 
         /// <summary>
         /// Which body goes when there are too many: the oldest the player cannot see, or the
@@ -92,7 +94,10 @@ namespace LabyrinthOfEndless.Enemies
         }
 
         /// <summary>Whether a body <paramref name="age"/> seconds old should have ravens over it.</summary>
-        public static bool WantsCrows(float age) => age >= CrowsAfter && age < FreshFor;
+        public static bool WantsCrows(float age) => age >= CrowsDelay && age < FreshFor;
+
+        /// <summary>How long after a death the ravens come, seconds; <see cref="CrowsAfter"/> unless a trial shortens it.</summary>
+        public static float CrowsDelay { get; set; } = CrowsAfter;
 
         /// <summary>Whether a hunter at <paramref name="hunter"/> notices a dead ally at <paramref name="body"/>.</summary>
         public static bool HunterNotices(Vector3 hunter, Vector3 body, bool clearView)
@@ -114,6 +119,7 @@ namespace LabyrinthOfEndless.Enemies
         {
             s_bodies.Clear();
             s_host = null;
+            CrowsDelay = CrowsAfter;
         }
 
         private static void OnSpawned(EnemyCharacter enemy)
@@ -133,7 +139,7 @@ namespace LabyrinthOfEndless.Enemies
                 s_host = new GameObject("Corpses").AddComponent<EnemyCorpses>();
             }
 
-            s_bodies.Add(new Body { Enemy = enemy, DiedAt = Time.time, Faction = enemy.Faction });
+            s_bodies.Add(new Body { Enemy = enemy, Id = enemy.GetInstanceID(), DiedAt = Time.time, Faction = enemy.Faction });
             // Its own kind start from it at once, not only at the next check.
             s_bodies[s_bodies.Count - 1].Drawn.Add(enemy.GetInstanceID());
             Trim();
@@ -172,9 +178,9 @@ namespace LabyrinthOfEndless.Enemies
         {
             Body body = s_bodies[index];
             s_bodies.RemoveAt(index);
-            if (body.Crows != null)
+            if (body.RavensCalled)
             {
-                body.Crows.Leave();
+                Ravens.Disperse(GatherKey(body.Id));
             }
 
             if (destroyBody && body.Enemy != null)
@@ -193,7 +199,6 @@ namespace LabyrinthOfEndless.Enemies
 
             _timer = CheckInterval;
             float now = Time.time;
-            int flocks = Flocks;
             for (int i = s_bodies.Count - 1; i >= 0; i--)
             {
                 Body body = s_bodies[i];
@@ -215,15 +220,18 @@ namespace LabyrinthOfEndless.Enemies
                 }
 
                 bool wantsCrows = WantsCrows(age);
-                if (wantsCrows && body.Crows == null && flocks < MaxFlocks)
+                if (wantsCrows != body.RavensCalled)
                 {
-                    body.Crows = CorpseCrows.Create(body.Enemy.transform, body.Enemy.GetInstanceID());
-                    if (body.Crows != null) flocks++;
-                }
-                else if (!wantsCrows && body.Crows != null && !body.Crows.Leaving)
-                {
-                    body.Crows.Leave();
-                    flocks--;
+                    body.RavensCalled = wantsCrows;
+                    if (wantsCrows)
+                    {
+                        // The gathering place follows origin shifts by itself, as the body does.
+                        Ravens.GatherOver(GatherKey(body.Id), body.Enemy.transform.position);
+                    }
+                    else
+                    {
+                        Ravens.Disperse(GatherKey(body.Id));
+                    }
                 }
 
                 StirTheLiving(body);
@@ -271,6 +279,11 @@ namespace LabyrinthOfEndless.Enemies
             if (s_host == this)
             {
                 s_host = null;
+                for (int i = 0; i < s_bodies.Count; i++)
+                {
+                    if (s_bodies[i].RavensCalled) Ravens.Disperse(GatherKey(s_bodies[i].Id));
+                }
+
                 s_bodies.Clear();
             }
         }
