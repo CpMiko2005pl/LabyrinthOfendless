@@ -23,13 +23,6 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private const float MinStrength = 0.18f;
         private const float FallSpeedMin = 0.55f;
         private const float FallSpeedMax = 0.95f;
-        private const string TextureName = "shift_dust_2x2";
-        private const string LitShader = "Universal Render Pipeline/Particles/Simple Lit";
-        private const string FallbackShader = "Universal Render Pipeline/Particles/Lit";
-
-        // Light, unsaturated grey of crushed limestone; the light of the scene does the rest.
-        private static readonly Color Tint = new Color(0.82f, 0.82f, 0.81f, 1f);
-
         private ParticleSystem _falling;
         private ParticleSystem _settling;
         private Material _material;
@@ -157,36 +150,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return particles;
         }
 
-        private static Material MakeMaterial()
-        {
-            Shader shader = Shader.Find(LitShader);
-            if (shader == null)
-            {
-                shader = Shader.Find(FallbackShader);
-            }
-
-            if (shader == null)
-            {
-                return null;
-            }
-
-            var material = new Material(shader) { name = "Shift dust" };
-            material.SetTexture("_BaseMap", Resources.Load<Texture2D>(TextureName));
-            material.SetColor("_BaseColor", Tint);
-            material.SetColor("_EmissionColor", Color.black);
-            material.DisableKeyword("_EMISSION");
-            // Transparent, alpha blended, no depth writes, in the shadows of the walls.
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_ZWrite", 0f);
-            material.SetFloat("_ReceiveShadows", 1f);
-            material.DisableKeyword("_RECEIVE_SHADOWS_OFF");
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)RenderQueue.Transparent;
-            return material;
-        }
+        private static Material MakeMaterial() => ShiftDustLook.Create();
 
         private void Stream(Vector3 viewer, float strength)
         {

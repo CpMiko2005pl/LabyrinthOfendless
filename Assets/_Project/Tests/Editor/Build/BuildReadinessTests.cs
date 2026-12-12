@@ -56,6 +56,30 @@ namespace LabyrinthOfEndless.Tests.Editor.Build
             }
         }
 
+        [Test]
+        public void ShadersFoundByName_AreInTheBuild()
+        {
+            var inBuild = new System.Collections.Generic.HashSet<string>(
+                BuildAudit.ShadersInBuild().Where(s => s != null).Select(s => s.name));
+            List<BuildAudit.Use> missing = BuildAudit.ShaderNames(Sources)
+                .Where(u => !inBuild.Contains(u.Value)).ToList();
+            Assert.That(missing, Is.Empty,
+                "Shader.Find names no asset brings into a build:\n" + string.Join("\n", missing));
+        }
+
+        [Test]
+        public void ResourcePaths_ExistInResourcesFolders()
+        {
+            // Paths worked out at run time (a variable, not a literal or constant) cannot be
+            // checked here; they are listed in docs/gotowosc-builda.md instead.
+            var unresolved = new List<BuildAudit.Use>();
+            List<BuildAudit.Use> paths = BuildAudit.ResourcePaths(Sources, unresolved);
+            Assert.That(paths.Count, Is.GreaterThan(40), "the scan found too little to be trusted");
+            List<BuildAudit.Use> missing = paths.Where(u => !BuildAudit.ResourceExists(u.Value)).ToList();
+            Assert.That(missing, Is.Empty,
+                "Resources.Load paths with no asset in a Resources folder:\n" + string.Join("\n", missing));
+        }
+
         /// <summary>The real thing: compiles the player scripts for Windows (about half a minute).</summary>
         [Test, Explicit("compiles the player scripts, ~30 s; run by hand or before a build")]
         public void PlayerScripts_CompileForWindows()

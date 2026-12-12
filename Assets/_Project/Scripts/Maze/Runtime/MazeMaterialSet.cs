@@ -90,11 +90,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 shader = Shader.Find("Universal Render Pipeline/Lit");
             }
 
-            if (shader == null)
-            {
-                shader = Shader.Find("Standard");
-            }
-
+            // No "Standard" fallback: that built-in shader is not part of a URP build.
             var material = new Material(shader) { name = name, color = color };
             if (material.HasProperty("_Smoothness"))
             {
