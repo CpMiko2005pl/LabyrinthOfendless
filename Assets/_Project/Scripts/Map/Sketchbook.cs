@@ -24,7 +24,11 @@ namespace LabyrinthOfEndless.Map
             PlayerCharacter.Spawned += Attach;
         }
 
-        private static void Attach(PlayerCharacter player) => player.gameObject.AddComponent<Sketchbook>();
+        private static void Attach(PlayerCharacter player)
+        {
+            player.gameObject.AddComponent<Sketchbook>();
+            player.gameObject.AddComponent<HeldSketchbook>();
+        }
 
         private void OnEnable()
         {
