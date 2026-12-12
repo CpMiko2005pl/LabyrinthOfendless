@@ -171,7 +171,7 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 
 ## Zrobione
 
-- **gpt3** — Cztery modele martwych drzew po claude12, PBR 1K i trzy LOD-y. Kontrola w Blenderze w `AgentScripts/dead_trees/preview_dead_oak.png` i `preview_dead_ash.png`. Zrzut Play `look_dead_tree_models.png` nie powstał w limicie oczekiwania na edytor.
+- **gpt3** — Cztery modele martwych drzew po claude12, PBR 1K i trzy LOD-y. Kontrola w Blenderze w `AgentScripts/dead_trees/preview_dead_oak.png` i `preview_dead_ash.png`. Dąb w dzień w `Screenshots/look_dead_tree_models.png` (960×540), końcowy check OK.
 
 - **claude4:** postać Onego z siatki TRELLIS.2 (`ono_figure.fbx`, LOD 19 900 / 5 970 / 1 492 tr., 2,6 m, wypalone mapy 1K) zamiast posągu; `test Entity` 37/37. Zrzuty `look_ono_figure_4m.png`, `look_ono_figure_18m.png`. Słabe: z bliska w latarce szara, połysk mokrych pasów ucięty przez `_Smoothness` 0,25 w `OnoFigureBuilder` (propozycje w `docs/dziennik.md`).
 - **claude2:** Pakiet J, część 2b — korzenie Martwego Lasu z Blendera (5 kawałków z wyrwą, kora CC0), suchy kamień (`_StainColor`, `StoneSaturation`), wyższa ściółka i gęstsze pędy, poświata nocna krainy (`NightLift`), przegląd świateł bez skoków; rekwizytów na region 4052 → 2556; zrzuty `look_deadforest_*_v11.png`, szczegóły w dzienniku.
