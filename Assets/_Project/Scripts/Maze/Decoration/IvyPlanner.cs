@@ -344,8 +344,10 @@ namespace LabyrinthOfEndless.Maze.Decoration
                     continue;
                 }
 
-                // Rooted on the edge, arching out and over it: up and outward, outward, or down the face.
-                float pitch = -0.9f + 2.2f * random.NextFloat();
+                // Rooted on the edge, arching out and over it.
+                // Mostly outward and down: sprays standing straight up would make a comb of the skyline.
+                float lift = random.NextFloat();
+                float pitch = -1f + 1.7f * lift * lift;
                 Vector3 outward = (face.Normal + face.Right * ((random.NextFloat() - 0.5f) * 1.2f)).normalized;
                 Vector3 sprayAxis = (outward * Mathf.Cos(pitch) * 0.7f + Vector3.up * Mathf.Sin(pitch)).normalized;
                 Vector3 sprayToward = face.Normal * 0.6f + Vector3.up + face.Right * ((random.NextFloat() - 0.5f) * 0.6f);
