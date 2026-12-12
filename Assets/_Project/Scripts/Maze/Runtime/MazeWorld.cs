@@ -7,6 +7,7 @@ using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Decoration;
 using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Landmarks;
 using UnityEngine;
 using UnityEngine.AI;
 using Debug = UnityEngine.Debug;
@@ -41,6 +42,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private const float ViewerTurnCosine = 0.966f;
         private const float ViewerInterval = 0.5f;
 
+        private const int LandmarkPatienceFrames = 20;
+
         /// <summary>The player still counts as inside a region this far south or west of its corner, metres.</summary>
         public const float BorderBefore = 1.5f;
 
@@ -54,6 +57,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private MazeMaterialSet _materials;
         private WorldStreamer _streamer;
         private WorldNavMesh _navMesh;
+        private LandmarkSystem _landmarks;
+        private int _landmarkWait;
         private RegionSettings _settings;
         private Vector3 _spawnLocal;
         private Vector3 _viewerPosition;
@@ -107,6 +112,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         /// <summary>The NavMesh of the loaded area. Null until the world starts building.</summary>
         public WorldNavMesh Navigation => _navMesh;
+
+        /// <summary>The towers and great trees of every region the world knows.</summary>
+        public LandmarkSystem Landmarks => _landmarks;
 
         /// <summary>True once the surroundings of the spawn point and their NavMesh exist and <see cref="WorldEvents"/> has announced the world.</summary>
         public bool IsReady { get; private set; }
@@ -202,6 +210,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _streamer = new WorldStreamer(transform, Seed, _settings, _materials.Wall, _materials.Ground);
             _streamer.Loaded += OnFragmentLoaded;
             _streamer.Unloading += OnFragmentUnloading;
+            _landmarks = new LandmarkSystem(transform, _materials.Wall, () => PropSystem.Instance != null ? PropSystem.Instance.BarkMaterial : null);
+            _streamer.RegionAdded += bundle => _landmarks.Add(bundle.Region, bundle.Landmarks, _streamer.RegionPosition(bundle.Coordinates));
+            _streamer.RegionRemoved += bundle => _landmarks.Remove(bundle.Coordinates);
             _navMesh = new WorldNavMesh();
 
             var watch = Stopwatch.StartNew();
@@ -226,8 +237,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
             // This is loading time, so the main thread waits on the worker instead of idling
             // through whole frames, and only comes up for air now and then.
             var slice = Stopwatch.StartNew();
+            double otherMilliseconds = 0d;
             while (!_streamer.IsCompleteWithin(ReadyRadius))
             {
+                _landmarks.Update();
                 if (_streamer.Pump(StartBudgetMilliseconds) == 0)
                 {
                     _streamer.WaitForWork(5);
@@ -235,7 +248,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
                 if (slice.Elapsed.TotalMilliseconds >= StartSliceMilliseconds)
                 {
+                    // What the rest of the game does with its frames during loading is not the world's time.
+                    slice.Restart();
                     yield return null;
+                    otherMilliseconds += slice.Elapsed.TotalMilliseconds;
                     slice.Restart();
                 }
             }
@@ -273,9 +289,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _streamer.ResetStatistics();
             Debug.Log(string.Format(
                 CultureInfo.InvariantCulture,
-                "[MazeWorld] Ready in {0:F0} ms. World seed {1}: home region {2:F1} ms, {3} fragments within {4:F0} m standing after {5:F0} ms (main thread {6:F0} ms of that), NavMesh {7:F0} ms, prop pools {10:F0} ms, enemy spots {8}, loot spots {9}.",
+                "[MazeWorld] Ready in {0:F0} ms. World seed {1}: home region {2:F1} ms, {3} fragments within {4:F0} m standing after {5:F0} ms (main thread {6:F0} ms of that, frames of the rest of the game {11:F0} ms), NavMesh {7:F0} ms, prop pools {10:F0} ms, enemy spots {8}, loot spots {9}.",
                 ReadyMilliseconds, Seed, GenerationMilliseconds, startFragments, ReadyRadius, surroundingsAt, MeshBuildMilliseconds,
-                NavMeshBuildMilliseconds, _enemySpots.Count, _lootSpots.Count, prewarmMilliseconds));
+                NavMeshBuildMilliseconds, _enemySpots.Count, _lootSpots.Count, prewarmMilliseconds, otherMilliseconds));
 
             try
             {
@@ -300,7 +316,13 @@ namespace LabyrinthOfEndless.Maze.Runtime
             }
 
             TrackViewer();
-            _streamer.Pump(StreamBudgetMilliseconds);
+            // A landmark is built on a frame the streamer leaves free, or after a short wait.
+            int pumped = _streamer.Pump(StreamBudgetMilliseconds);
+            if (_landmarks.PendingCount > 0 && (pumped == 0 || ++_landmarkWait >= LandmarkPatienceFrames))
+            {
+                _landmarkWait = 0;
+                _landmarks.Update();
+            }
 
             bool shiftWanted = OriginShiftEnabled && PlayerRegion != _streamer.OriginRegion;
             if (_navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, !shiftWanted))
@@ -423,6 +445,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             VegetationSystem.Instance?.Shift(offset);
             PropSystem.Instance?.Shift(offset);
+            _landmarks.Shift(offset);
             WorldOrigin.Publish(_streamer.OriginRegion, _streamer.Grid.PitchX, _streamer.Grid.PitchZ);
             Physics.SyncTransforms();
             OriginShiftCount++;
@@ -575,6 +598,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             IsReady = false;
             _streamer?.Dispose();
+            _landmarks?.Dispose();
+            _landmarks = null;
             _navMesh?.Dispose();
             _navMesh = null;
             WorldOrigin.Publish(Vector2Int.zero, 0f, 0f);

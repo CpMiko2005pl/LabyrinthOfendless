@@ -1,24 +1,27 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using LabyrinthOfEndless.Maze.Building;
 using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Landmarks;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Maze.Runtime
 {
     /// <summary>
     /// Everything the world knows about one region before any of it is built: the generated
-    /// data and the planned chamber dressing. Made in one go, usually on a worker thread,
+    /// data, the planned chamber dressing and the landmarks. Made in one go, usually on a worker thread,
     /// from the world seed and the region's coordinates alone.
     /// </summary>
     public sealed class RegionBundle
     {
         private FragmentMeshBuilder _mainBuilder;
 
-        private RegionBundle(RegionData region, RegionDressing dressing, double milliseconds)
+        private RegionBundle(RegionData region, RegionDressing dressing, List<Landmark> landmarks, double milliseconds)
         {
             Region = region;
             Dressing = dressing;
+            Landmarks = landmarks;
             GenerationMilliseconds = milliseconds;
             WorkerBuilder = new FragmentMeshBuilder(region);
         }
@@ -26,6 +29,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         public RegionData Region { get; }
 
         public RegionDressing Dressing { get; }
+
+        /// <summary>What rises above the walls of the region; shown as soon as the region is known.</summary>
+        public IReadOnlyList<Landmark> Landmarks { get; }
 
         public Vector2Int Coordinates => Region.Coordinates;
 
@@ -47,7 +53,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
             var watch = Stopwatch.StartNew();
             RegionData region = RegionGenerator.Generate(worldSeed, coordinates, settings);
             RegionDressing dressing = ChamberDresser.Plan(region);
-            return new RegionBundle(region, dressing, watch.Elapsed.TotalMilliseconds);
+            List<Landmark> landmarks = LandmarkPlanner.Plan(region);
+            return new RegionBundle(region, dressing, landmarks, watch.Elapsed.TotalMilliseconds);
         }
     }
 }

@@ -391,6 +391,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
         }
 
+        /// <summary>Bark of the dead trees; null while the prop set is still loading or when it is missing.</summary>
+        public Material BarkMaterial => EnsureBuilder(false) && _set != null ? _set.BarkMaterial : null;
+
         private bool EnsureBuilder(bool now)
         {
             if (_builder != null)

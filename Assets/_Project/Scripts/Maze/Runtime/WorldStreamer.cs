@@ -125,6 +125,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <summary>Raised on the main thread just before a loaded fragment is taken apart.</summary>
         public event Action<MazeFragment> Unloading;
 
+        /// <summary>Raised on the main thread when a region has become known: generated, none of it built yet.</summary>
+        public event Action<RegionBundle> RegionAdded;
+
+        /// <summary>Raised on the main thread when a region the viewer has left far behind is forgotten.</summary>
+        public event Action<RegionBundle> RegionRemoved;
+
         /// <summary>
         /// When true nothing is left to the worker thread or to later frames: every fragment
         /// the viewer wants is complete, decorations included, when <see cref="SetViewer"/>
@@ -619,7 +625,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             for (int i = 0; i < _regionScratch.Count; i++)
             {
+                RegionBundle forgotten = _bundles[_regionScratch[i]];
                 _bundles.Remove(_regionScratch[i]);
+                RegionRemoved?.Invoke(forgotten);
             }
         }
 
@@ -652,6 +660,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             bundle.Region.WorldOrigin = RegionPosition(bundle.Coordinates);
             _bundles.Add(bundle.Coordinates, bundle);
             RegionsGenerated++;
+            RegionAdded?.Invoke(bundle);
         }
 
         // ---- Fragments ----
