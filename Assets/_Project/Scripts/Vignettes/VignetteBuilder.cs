@@ -21,6 +21,7 @@ namespace LabyrinthOfEndless.Vignettes
         private const float WallProbe = 1.2f;
         private const float WallHung = 0.3f;
         private const float TallyGap = 0.006f;
+        private const float StoneGap = 0.025f;
         private const float TallyQuad = 0.3f;
         private const float TallyStep = 0.2f;
         private const float TallyRow = 0.32f;
@@ -116,7 +117,7 @@ namespace LabyrinthOfEndless.Vignettes
         /// five groups, from <paramref name="topLeft"/> (the middle of the first group) to the
         /// right and down as seen from in front; <paramref name="size"/> scales the strokes.
         /// </summary>
-        public GameObject BuildTally(Transform parent, Vector3 topLeft, Vector3 outward, int count, uint seed, float size)
+        public GameObject BuildTally(Transform parent, Vector3 topLeft, Vector3 outward, int count, uint seed, float size, float gap = TallyGap)
         {
             if (_set == null || _set.Tally == null || count <= 0)
             {
@@ -144,7 +145,7 @@ namespace LabyrinthOfEndless.Vignettes
                 float tilt = (((look >> 24) & 0xFF) / 255f - 0.5f) * 8f;
                 Vector3 up = Vector3.Cross(right, outward).normalized;
                 Vector3 centre = topLeft + (right * (column * TallyStep + jitterX) - up * (row * TallyRow + jitterY)) * size;
-                AddQuad(centre, right, up, outward, TallyQuad * size, tile, tilt, (byte)(look & 0xFF));
+                AddQuad(centre + outward * gap, right, up, outward, TallyQuad * size, tile, tilt, (byte)(look & 0xFF));
             }
 
             var mesh = new Mesh { name = "Tally" };
@@ -214,14 +215,16 @@ namespace LabyrinthOfEndless.Vignettes
             // The strokes go on the stone where a hand would put them: on the front face, up near
             // the top, found by a ray onto the block itself.
             int strokes = Mathf.Min(stone.Count, 20);
-            float size = strokes > 10 ? 0.45f : 0.6f;
+            float size = strokes > 10 ? 0.75f : 1f;
             float across = (Mathf.Min((strokes + 4) / 5, TallyPerRow) - 1) * TallyStep * size;
             Vector3 aim = world + Vector3.up * (target.y * 0.62f) - Vector3.Cross(inward, Vector3.up).normalized * (across * 0.5f);
             Vector3 from = aim + inward * 1.2f;
             Collider own = shape.GetComponent<Collider>();
             if (own.Raycast(new Ray(from, -inward), out RaycastHit hit, 2.4f))
             {
-                BuildTally(root.transform, hit.point, hit.normal, strokes, (uint)stone.Id, size);
+                // The face of a dressed block is rough: the strokes keep a little off it and
+                // follow the face as a whole, not the normal of one chip of it.
+                BuildTally(root.transform, hit.point, inward, strokes, (uint)stone.Id, size, StoneGap);
             }
 
             return root;
@@ -284,7 +287,7 @@ namespace LabyrinthOfEndless.Vignettes
             Quaternion turn = Quaternion.AngleAxis(tilt, outward);
             Vector3 r = turn * right * (quad * 0.5f);
             Vector3 u = turn * up * (quad * 0.5f);
-            Vector3 c = centre + outward * TallyGap;
+            Vector3 c = centre;
             int start = _vertices.Count;
             _vertices.Add(c - r - u);
             _vertices.Add(c - r + u);
