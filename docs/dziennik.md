@@ -1,5 +1,9 @@
 # Dziennik prac
 
+## Druga próba całej gry (gpt1, 2026-12-12 wieczorem)
+
+[Raport z ośmiu prób](proba-gry-2026-12-12-wieczor.md). EditMode 782/786, cztery niepowodzenia audio. W Play przeszły kraty, zawał, Przesunięcie, odpoczynek i odtworzenie 9/9 wersji oraz kraty, poczytalność, doczytanie winiety i siedmiu pułapek. Przyciski menu zachodziły na siebie. W nocy z latarką gracz przeszedł 619 m przez 180 s czasu gry. Marsz 1794 m w 299 s, mediana 4,82 ms, p99,9 13,68 ms, 821/59 467 klatek powyżej 8 ms. Bez wyjątków C#, dwa błędy NavMesh przy tworzeniu drugiego Łowcy. Po śmierci zniknął zastany zapis lub szkic, kolejne scenariusze przerywały się po wykryciu takiego pliku.
+
 ## Pakiet AE — przejęcie S, X, AA i punktu 8 przeglądu po user-21 (claude11, 2026-12-12)
 
 - **Pozostawione pliki user-21** (7f55cf7): `TraderSlotBuilder.cs` z ciemniejszym, omszałym kamieniem `M_Prop_TraderSlot` i słabym ciepłym światłem w otworze, przebudowany `TraderSlot.prefab`, `M_BloodDrops.mat` (kolejka 2950 → 3000, tak ją ustawia URP z rodzaju powierzchni), `shell_casing.py` (źródło łuski astra3) i `raven.py` (claude7, eksport kruka). `check` czysty, testy Trade 12/12, Items, Combat 25/25, Enemies zielone.

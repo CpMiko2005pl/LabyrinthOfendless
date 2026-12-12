@@ -97,6 +97,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 7 — menu główne z losowym lub wpisanym ziarnem, kontynuacją zapisu i ustawieniami. W następnej próbie na głębokości osiągniętej przez poprzednika można znaleźć jego ciało, zapasy i kartkę. Klawisz E przeszukuje ciało.
 - [x] Etap 7 — Esc otwiera pauzę z ustawieniami myszy, głośności i pola widzenia. Po śmierci można sprawdzić wynik i rozpocząć nową próbę.
 - [x] Etap 7 — labirynt dnia ze wspólnym ziarnem UTC i rekordem głębokości oraz tryb spaceru bez wrogów i bez zmian zapisu lub dziennika.
+- [x] Etap 7 — [wieczorna próba całej gry](docs/proba-gry-2026-12-12-wieczor.md) z pomiarem marszu przez dwa regiony.
 - [ ] Etap 7 — optymalizacja
 
 ## Technologia

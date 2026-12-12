@@ -125,7 +125,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude9:** Pakiet J, część 2c — domknięcie Martwego Lasu (po claude2): stojące drzewa gpt3 z `Models/Props/Generated/dead_trees/`, kamień bez zieleni, ciemniejsze niebo nocą, kadr bramy, zrzuty `look_deadforest_*_v12.png`, liczby rekwizytów i generowania.
 - gpt3: Ono, wersja 2 postaci
 
-- gpt1: druga próba całej gry
 
 - gpt2: Pakiet AL — anomalie
 
@@ -188,6 +187,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **gpt1: druga próba całej gry** — [raport wieczorny](docs/proba-gry-2026-12-12-wieczor.md), 782/786, Z przeszedł, marsz 4,82 ms mediany, dwa błędy NavMesh. Zrzuty `g1evefigure.png`, `g1evedeath.png`, `g1evehint.png`, `g1evedust.png`, `g1evepause.png`.
 
 - **claude11:** Pakiet AE — przejęte S, X i AA po user-21: zatwierdzone pozostawione pliki, kreda z atlasu gpt1, Zagubieni nie wchodzą w światło flary (Łowcy idą do łuny), zwłoki do wyczytania regionu z krukami nad świeżymi, punkt 8 przeglądu. Zrzuty `ae_chalk_day.png`, `ae_crows_day.png`, `ae_crows_dusk.png`, `ae_trader_day.png`, `ae_trader_night.png`.
 - **gpt3** — Cztery modele martwych drzew po claude12, PBR 1K i trzy LOD-y. Kontrola w Blenderze w `AgentScripts/dead_trees/preview_dead_oak.png` i `preview_dead_ash.png`. Dąb w dzień w `Screenshots/look_dead_tree_models.png` (960×540), końcowy check OK.
