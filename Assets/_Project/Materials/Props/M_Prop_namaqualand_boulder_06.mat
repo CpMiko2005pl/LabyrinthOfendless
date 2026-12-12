@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Prop_namaqualand_boulder_06
+  m_Shader: {fileID: 4800000, guid: ba361ec87901a1b429133db6c0f50d0b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 3c7edc86592453a47a6d14732b63d017, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: db4e39cebaec38f4fb6af4738e13d2d1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 279df4949439c5a4696ca786213d84e1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Metallic: 0
+    - _MossAmount: 0.9
+    - _NormalStrength: 1
+    - _OcclusionStrength: 1
+    - _Porosity: 1
+    - _Saturation: 0.3
+    - _SkyOcclusionFloor: 0.36
+    - _Smoothness: 0.8
+    - _Variation: 0.12
+    - _WetDarkening: 0.55
+    - _WetSmoothness: 0.62
+    m_Colors:
+    - _Calibration: {r: 0.11904329, g: 0, b: 0, a: 0}
+    - _MossColor: {r: 0.24, g: 0.31, b: 0.15, a: 1}
+    - _Tint: {r: 0.43, g: 0.44, b: 0.43, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

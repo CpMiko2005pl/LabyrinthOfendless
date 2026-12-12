@@ -1,0 +1,208 @@
+#ifndef LABYRINTH_PROP_FORWARD_PASS_INCLUDED
+#define LABYRINTH_PROP_FORWARD_PASS_INCLUDED
+
+// The lit pass of Labyrinth/Prop: a scanned model with its own UVs and textures, graded to
+// the cold palette of the walls, darkened and glossed by the world wetness, with moss on
+// what faces up. Modelled on URP 17.3 LitForwardPass.hlsl like the wall and ground pass,
+// without lightmaps and without URP's fog (the labyrinth's fog pass fogs opaque pixels).
+//
+// Per renderer the prop system packs three bytes into Renderer.SetShaderUserValue
+// (PropShading.Pack): bits 0-7 sky openness where the prop stands, 8-15 a random brightness
+// variation, 16-23 a moss bias; bit 31 marks the value as set. Unset means open sky.
+
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "LabyrinthCommon.hlsl"
+#include "LabyrinthFog.hlsl"
+
+struct PropAttributes
+{
+    float4 positionOS : POSITION;
+    float3 normalOS   : NORMAL;
+    float4 tangentOS  : TANGENT;
+    float2 uv         : TEXCOORD0;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct PropVaryings
+{
+    float2 uv         : TEXCOORD0;
+    float3 positionWS : TEXCOORD1;
+    half3 normalWS    : TEXCOORD2;
+    half4 tangentWS   : TEXCOORD3;
+
+#ifdef _ADDITIONAL_LIGHTS_VERTEX
+    half3 vertexLight : TEXCOORD4;
+#endif
+
+#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
+    float4 shadowCoord : TEXCOORD5;
+#endif
+
+    DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 6);
+
+    float4 positionCS : SV_POSITION;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+    UNITY_VERTEX_OUTPUT_STEREO
+};
+
+// x: sky openness, y: variation, z: moss bias, each 0..1.
+half3 LabyrinthPropUserValues()
+{
+    uint packed = unity_RendererUserValue;
+    if ((packed & 0x80000000u) == 0u)
+    {
+        return half3(1.0, 0.5, 0.5);
+    }
+
+    return half3(packed & 0xFFu, (packed >> 8) & 0xFFu, (packed >> 16) & 0xFFu) / 255.0;
+}
+
+PropVaryings LabyrinthPropVertex(PropAttributes input)
+{
+    PropVaryings output = (PropVaryings)0;
+
+    UNITY_SETUP_INSTANCE_ID(input);
+    UNITY_TRANSFER_INSTANCE_ID(input, output);
+    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);
+    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);
+
+    output.uv = input.uv;
+    output.positionWS = vertexInput.positionWS;
+    output.normalWS = normalInput.normalWS;
+    real sign = input.tangentOS.w * GetOddNegativeScale();
+    output.tangentWS = half4(normalInput.tangentWS.xyz, sign);
+
+    OUTPUT_SH4(vertexInput.positionWS, output.normalWS, GetWorldSpaceNormalizeViewDir(vertexInput.positionWS), output.vertexSH, output.probeOcclusion);
+
+#ifdef _ADDITIONAL_LIGHTS_VERTEX
+    output.vertexLight = VertexLighting(vertexInput.positionWS, output.normalWS);
+#endif
+
+#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
+    output.shadowCoord = GetShadowCoord(vertexInput);
+#endif
+
+    output.positionCS = vertexInput.positionCS;
+    return output;
+}
+
+void LabyrinthPropFragment(
+    PropVaryings input
+    , out half4 outColor : SV_Target0
+#ifdef _WRITE_RENDERING_LAYERS
+    , out uint outRenderingLayers : SV_Target1
+#endif
+)
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
+    half3 user = LabyrinthPropUserValues();
+    half openness = user.x;
+    half wetness = saturate(_LabyrinthWetness);
+
+    half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
+    half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_BaseMap, input.uv), _NormalStrength);
+    half3 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, input.uv).rgb;
+
+    albedo = LabyrinthGrade(albedo, _Calibration.x, _Tint.rgb, _Saturation);
+    albedo *= lerp(1.0 - _Variation, 1.0 + _Variation, user.y);
+
+    half3 geometricNormal = normalize(input.normalWS);
+    half sgn = input.tangentWS.w;
+    half3 tangentWS = normalize(input.tangentWS.xyz);
+    half3 bitangentWS = sgn * cross(geometricNormal, tangentWS);
+    half3x3 tangentToWorld = half3x3(tangentWS, bitangentWS, geometricNormal);
+    half3 detailNormal = normalize(TransformTangentToWorld(normalTS, tangentToWorld));
+
+    // Moss and green stain on whatever faces the sky, in patches of the world noise; the
+    // noise is read in world space, so a row of props does not repeat one pattern.
+    half4 noise = SAMPLE_TEXTURE2D(_LabyrinthNoise, sampler_LinearRepeat, input.positionWS.xz / 9.0 + input.positionWS.y * 0.05);
+    half facingUp = saturate((detailNormal.y * 0.6 + geometricNormal.y * 0.4 - 0.2) / 0.55);
+    half patches = noise.g * 0.55 + noise.b * 0.25 + user.z * 0.4;
+    half heightAboveGround = max(input.positionWS.y, 0.0);
+    half nearGround = saturate(1.0 - heightAboveGround / 0.35);
+    half mossPotential = (facingUp * (0.55 + 0.45 * (1.0 - openness)) + nearGround * 0.35) * _MossAmount * lerp(0.85, 1.2, wetness);
+    half moss = saturate((mossPotential * (0.4 + patches) - 0.45) * 3.0);
+    half3 mossAlbedo = _MossColor.rgb * lerp(0.7, 1.25, noise.b);
+    half stain = saturate(mossPotential * 1.4) * 0.35;
+    albedo = lerp(albedo, albedo * half3(0.78, 0.95, 0.66), stain);
+    albedo = lerp(albedo, mossAlbedo, moss);
+
+    half smoothness = (1.0 - mask.g) * _Smoothness;
+    smoothness = lerp(smoothness, 0.08, moss);
+    half metallic = mask.b * _Metallic * (1.0 - moss);
+
+    // Water: a film everywhere in proportion to the world wetness, more at the foot where the
+    // ground keeps it damp and in the shade. Porosity says how readily the material takes it.
+    half wet = wetness * (0.75 + 0.25 * (1.0 - openness)) + nearGround * wetness * 0.4;
+    wet = saturate(wet * _Porosity);
+    LabyrinthApplyWetness(albedo, smoothness, normalTS, wet, lerp(_WetDarkening, 0.8, moss), lerp(_WetSmoothness, 0.4, moss), 0.3);
+
+    half occlusion = lerp(1.0, mask.r, _OcclusionStrength);
+    // The foot of a prop sits in its own contact shadow.
+    occlusion *= lerp(0.65, 1.0, saturate(heightAboveGround / 0.25));
+    half skyOcclusion = lerp(_SkyOcclusionFloor, 1.0, openness);
+
+    SurfaceData surfaceData = (SurfaceData)0;
+    surfaceData.albedo = albedo;
+    surfaceData.metallic = metallic;
+    surfaceData.specular = half3(0.0, 0.0, 0.0);
+    surfaceData.smoothness = smoothness;
+    surfaceData.normalTS = normalTS;
+    surfaceData.occlusion = occlusion;
+    surfaceData.emission = half3(0.0, 0.0, 0.0);
+    surfaceData.alpha = 1.0;
+
+    InputData inputData = (InputData)0;
+    inputData.positionWS = input.positionWS;
+#if defined(DEBUG_DISPLAY)
+    inputData.positionCS = input.positionCS;
+#endif
+    inputData.tangentToWorld = tangentToWorld;
+    inputData.normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, tangentToWorld));
+    inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
+
+#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
+    inputData.shadowCoord = input.shadowCoord;
+#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+    inputData.shadowCoord = TransformWorldToShadowCoord(inputData.positionWS);
+#else
+    inputData.shadowCoord = float4(0, 0, 0, 0);
+#endif
+
+#ifdef _ADDITIONAL_LIGHTS_VERTEX
+    inputData.vertexLighting = input.vertexLight;
+#endif
+
+    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+    inputData.shadowMask = half4(1, 1, 1, 1);
+#if defined(DEBUG_DISPLAY)
+    inputData.vertexSH = input.vertexSH;
+#endif
+
+#if defined(_DBUFFER)
+    ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);
+#endif
+
+#if defined(_SCREEN_SPACE_IRRADIANCE)
+    inputData.bakedGI = SAMPLE_GI(_ScreenSpaceIrradiance, input.positionCS.xy);
+#else
+    inputData.bakedGI = SAMPLE_GI(0, input.vertexSH, inputData.normalWS);
+#endif
+
+    // As in the world pass: SSAO, texture occlusion and sky occlusion are multiplied.
+    AmbientOcclusionFactor screenSpaceOcclusion = GetScreenSpaceAmbientOcclusion(inputData.normalizedScreenSpaceUV);
+    surfaceData.occlusion = screenSpaceOcclusion.indirectAmbientOcclusion * surfaceData.occlusion * skyOcclusion;
+
+    half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    outColor = half4(color.rgb, 1.0);
+
+#ifdef _WRITE_RENDERING_LAYERS
+    outRenderingLayers = EncodeMeshRenderingLayer();
+#endif
+}
+
+#endif

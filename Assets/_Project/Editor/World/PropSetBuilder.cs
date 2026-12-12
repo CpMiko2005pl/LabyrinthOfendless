@@ -1,0 +1,502 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using LabyrinthOfEndless.Maze.Decoration.Props;
+using UnityEditor;
+using UnityEngine;
+
+namespace LabyrinthOfEndless.Editor.World
+{
+    /// <summary>
+    /// Builds what the chamber dressing needs: import settings of the prop models and their
+    /// textures (1K at most), one Labyrinth/Prop material per scanned model, the bark and
+    /// charred-log materials of the generated props, the fire and water materials, and the
+    /// <see cref="PropSet"/> asset in Resources/World that references all of them together
+    /// with the measured parts and bounds of every model and the fire and water sounds.
+    /// <para>
+    /// Safe to run again: it overwrites what it made before. As with the world materials, a
+    /// material is rebuilt from the shader's defaults plus the values in
+    /// <see cref="s_families"/>, so the look is tuned there and in the shaders, not in the
+    /// Inspector.
+    /// </para>
+    /// </summary>
+    public static class PropSetBuilder
+    {
+        public const string MenuPath = "Tools/Labyrinth/Build Prop Set";
+
+        public const string ModelRoot = "Assets/_Project/Models";
+        public const string PropFolder = ModelRoot + "/Props";
+        public const string MaterialFolder = "Assets/_Project/Materials/Props";
+        public const string AudioFolder = "Assets/_Project/Audio/Ambience";
+        public const string PropShaderName = "Labyrinth/Prop";
+        public const string FireShaderName = "Labyrinth/Fire";
+        public const string WaterShaderName = "Labyrinth/Water";
+        public const string SettingsPath = WorldMaterialBuilder.SettingsFolder + "/" + PropSet.ResourceName + ".asset";
+
+        /// <summary>Props are seen from a few metres at most; 1K keeps their texture memory small.</summary>
+        public const int TextureSize = 1024;
+
+        private static readonly Regex s_lodSuffix = new Regex(@"_LOD(\d+)$", RegexOptions.Compiled);
+
+        private enum Family
+        {
+            Stone,
+            Wood,
+            Bark,
+            Metal,
+            Glass,
+            Charred,
+        }
+
+        private sealed class Source
+        {
+            public PropKind Kind;
+            public string Folder;
+            public Family Family;
+            public int FirstLod;
+        }
+
+        // Kind -> folder with one FBX and a textures/ folder, and how its surface behaves.
+        private static readonly Source[] s_sources =
+        {
+            new Source { Kind = PropKind.Boulder, Folder = PropFolder + "/boulder_01", Family = Family.Stone },
+            new Source { Kind = PropKind.BoulderLong, Folder = PropFolder + "/namaqualand_boulder_02", Family = Family.Stone },
+            new Source { Kind = PropKind.BoulderFlat, Folder = PropFolder + "/namaqualand_boulder_05", Family = Family.Stone },
+            new Source { Kind = PropKind.BoulderUpright, Folder = PropFolder + "/namaqualand_boulder_06", Family = Family.Stone },
+            new Source { Kind = PropKind.Rock, Folder = PropFolder + "/rock_07", Family = Family.Stone },
+            new Source { Kind = PropKind.Stone, Folder = PropFolder + "/stone_01", Family = Family.Stone },
+            new Source { Kind = PropKind.StoneRow, Folder = PropFolder + "/namaqualand_stones_01", Family = Family.Stone },
+            new Source { Kind = PropKind.FirePit, Folder = PropFolder + "/stone_fire_pit", Family = Family.Stone },
+            new Source { Kind = PropKind.Crate, Folder = PropFolder + "/wooden_crate_01", Family = Family.Wood },
+            new Source { Kind = PropKind.CrateLarge, Folder = PropFolder + "/wooden_crate_02", Family = Family.Wood },
+            new Source { Kind = PropKind.Bucket, Folder = PropFolder + "/wooden_bucket_01", Family = Family.Wood },
+            new Source { Kind = PropKind.OilLamp, Folder = PropFolder + "/vintage_oil_lamp", Family = Family.Metal },
+            new Source { Kind = PropKind.Lantern, Folder = PropFolder + "/wooden_lantern_01", Family = Family.Wood },
+            new Source { Kind = PropKind.DeadTrunk, Folder = PropFolder + "/dead_quiver_trunk", Family = Family.Bark },
+            new Source { Kind = PropKind.Stump, Folder = PropFolder + "/tree_stump_01", Family = Family.Bark },
+            new Source { Kind = PropKind.StumpWide, Folder = PropFolder + "/tree_stump_02", Family = Family.Bark },
+            new Source { Kind = PropKind.Branches, Folder = PropFolder + "/dry_branches_medium_01", Family = Family.Bark },
+            new Source { Kind = PropKind.Ladder, Folder = PropFolder + "/wooden_ladder", Family = Family.Wood },
+
+            // The most detailed level has 83 thousand triangles; the next one is plenty.
+            new Source { Kind = PropKind.FallenTrunk, Folder = ModelRoot + "/dead_tree_trunk_02", Family = Family.Bark, FirstLod = 1 },
+        };
+
+        // The look of each family: graded to the walls' cold palette, wood and bark a little warmer.
+        private static readonly Dictionary<Family, (string property, object value)[]> s_families = new Dictionary<Family, (string, object)[]>
+        {
+            [Family.Stone] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.43f, 0.44f, 0.43f)), ("_Saturation", 0.3f), ("_MossAmount", 0.9f), ("_Porosity", 1f),
+                ("_Smoothness", 0.8f), ("_WetDarkening", 0.55f), ("_WetSmoothness", 0.62f),
+            },
+            [Family.Wood] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.27f, 0.245f, 0.215f)), ("_Saturation", 0.42f), ("_MossAmount", 0.35f), ("_Porosity", 0.9f),
+                ("_Smoothness", 0.7f), ("_WetDarkening", 0.6f), ("_WetSmoothness", 0.45f),
+            },
+            [Family.Bark] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.31f, 0.295f, 0.27f)), ("_Saturation", 0.32f), ("_MossAmount", 0.6f), ("_Porosity", 0.9f),
+                ("_Smoothness", 0.6f), ("_WetDarkening", 0.6f), ("_WetSmoothness", 0.42f),
+            },
+            [Family.Metal] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.30f, 0.27f, 0.22f)), ("_Saturation", 0.45f), ("_MossAmount", 0f), ("_Porosity", 0.35f),
+                ("_Smoothness", 0.9f), ("_Metallic", 1f), ("_WetSmoothness", 0.7f),
+            },
+            [Family.Glass] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.10f, 0.11f, 0.10f)), ("_Saturation", 0.3f), ("_MossAmount", 0f), ("_Porosity", 0.1f),
+                ("_Smoothness", 1f), ("_NormalStrength", 0.3f), ("_Variation", 0f),
+            },
+            [Family.Charred] = new (string, object)[]
+            {
+                ("_Tint", new Color(0.035f, 0.032f, 0.03f)), ("_Saturation", 0.15f), ("_MossAmount", 0f), ("_Porosity", 0.5f),
+                ("_Smoothness", 0.35f), ("_Variation", 0.25f),
+            },
+        };
+
+        [MenuItem(MenuPath, priority = 22)]
+        public static void BuildFromMenu()
+        {
+            Debug.Log(Build());
+        }
+
+        /// <summary>Builds or refreshes the prop set and returns a short report.</summary>
+        public static string Build()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return "[Labyrinth] Stop Play Mode before building the prop set.";
+            }
+
+            Shader propShader = Shader.Find(PropShaderName);
+            Shader fireShader = Shader.Find(FireShaderName);
+            Shader waterShader = Shader.Find(WaterShaderName);
+            if (propShader == null || fireShader == null || waterShader == null)
+            {
+                return $"[Labyrinth] Shaders '{PropShaderName}', '{FireShaderName}' and '{WaterShaderName}' are needed; nothing built.";
+            }
+
+            WorldMaterialBuilder.EnsureFolder(MaterialFolder);
+            WorldMaterialBuilder.EnsureFolder(WorldMaterialBuilder.SettingsFolder);
+
+            var report = new StringBuilder("[Labyrinth] Prop set built.\n");
+            int reimported = 0;
+            var models = new List<PropModel>(s_sources.Length);
+            int totalTriangles = 0;
+
+            foreach (Source source in s_sources)
+            {
+                string fbx = FindSingle(source.Folder, "*.fbx");
+                reimported += ApplyModelImport(fbx) ? 1 : 0;
+                reimported += ApplyTextureImport(source.Folder + "/textures");
+
+                string baseName = Regex.Replace(Path.GetFileNameWithoutExtension(fbx), @"_\dk$", string.Empty);
+                Material body = BuildMaterial(propShader, source.Folder, baseName, string.Empty, source.Family);
+                Material glass = HasTextures(source.Folder, baseName, "_glass")
+                    ? BuildMaterial(propShader, source.Folder, baseName, "_glass", Family.Glass)
+                    : null;
+
+                PropModel model = BuildModel(source, fbx, body, glass);
+                models.Add(model);
+                totalTriangles += model.Triangles;
+
+                Bounds b = model.Bounds;
+                report.Append(string.Format(CultureInfo.InvariantCulture,
+                    "  {0}: {1} parts, {2} triangles, size {3:F2} x {4:F2} x {5:F2} m{6}\n",
+                    source.Kind, model.Parts.Length, model.Triangles, b.size.x, b.size.y, b.size.z, glass != null ? ", with glass" : string.Empty));
+            }
+
+            // The generated props reuse the fallen trunk's bark scan.
+            const string barkFolder = ModelRoot + "/dead_tree_trunk_02";
+            Material bark = BuildMaterial(propShader, barkFolder, "dead_tree_trunk_02", string.Empty, Family.Bark, "M_Prop_DeadTreeBark");
+            Material charred = BuildMaterial(propShader, barkFolder, "dead_tree_trunk_02", string.Empty, Family.Charred, "M_Prop_Charred");
+
+            Material flame = BuildEffectMaterial(fireShader, "M_Fire_Flame", ("_Mode", 0f));
+            Material ember = BuildEffectMaterial(fireShader, "M_Fire_Ember", ("_Mode", 1f), ("_Intensity", 1.6f));
+            Material water = BuildEffectMaterial(waterShader, "M_Water");
+
+            var fireLoops = new List<AudioClip>(3);
+            foreach (string name in new[] { "fire_crackle_loop_01", "fire_crackle_loop_02", "fire_crackle_loop_03" })
+            {
+                AudioClip clip = LoadClip(name);
+                if (clip != null)
+                {
+                    fireLoops.Add(clip);
+                }
+            }
+
+            AudioClip waterLoop = LoadClip("water_drip_stone_loop_01");
+
+            PropSet set = AssetDatabase.LoadAssetAtPath<PropSet>(SettingsPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<PropSet>();
+                AssetDatabase.CreateAsset(set, SettingsPath);
+            }
+
+            set.SetModels(models.ToArray());
+            set.BarkMaterial = bark;
+            set.CharredMaterial = charred;
+            set.FlameMaterial = flame;
+            set.EmberMaterial = ember;
+            set.WaterMaterial = water;
+            set.FireLoops = fireLoops.ToArray();
+            set.WaterLoop = waterLoop;
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+
+            report.Append(string.Format(CultureInfo.InvariantCulture,
+                "{0} models, {1} triangles at full detail in all; {2} imports changed; {3} fire loops, water loop {4}.\nSettings: {5} (complete: {6}).",
+                models.Count, totalTriangles, reimported, fireLoops.Count, waterLoop != null ? "found" : "missing", SettingsPath, set.IsComplete));
+            return report.ToString();
+        }
+
+        // ---- Models ----
+
+        private static PropModel BuildModel(Source source, string fbx, Material body, Material glass)
+        {
+            GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (root == null)
+            {
+                throw new FileNotFoundException($"Model not found: {fbx}");
+            }
+
+            // Parts by name; the levels of detail of one part share the name up to "_LODn".
+            var groups = new SortedDictionary<string, SortedDictionary<int, MeshFilter>>(StringComparer.Ordinal);
+            foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh == null || filter.name.IndexOf("flame", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+
+                Match match = s_lodSuffix.Match(filter.name);
+                string key = match.Success ? filter.name.Substring(0, match.Index) : filter.name;
+                int lod = match.Success ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
+                if (lod < source.FirstLod && match.Success)
+                {
+                    continue;
+                }
+
+                if (!groups.TryGetValue(key, out SortedDictionary<int, MeshFilter> levels))
+                {
+                    levels = new SortedDictionary<int, MeshFilter>();
+                    groups.Add(key, levels);
+                }
+
+                levels[lod] = filter;
+            }
+
+            // Every part in the model's space as the file places it (the files carry a 100x
+            // scale and a -90 degree turn about X on their nodes), then the whole model moved
+            // so that it stands centred on the origin.
+            var raw = new List<(Mesh[] lods, Material[] materials, Matrix4x4 matrix)>();
+            var bounds = new Bounds();
+            bool first = true;
+            int triangles = 0;
+
+            foreach (KeyValuePair<string, SortedDictionary<int, MeshFilter>> group in groups)
+            {
+                var lods = new List<Mesh>(group.Value.Count);
+                MeshFilter detailed = null;
+                foreach (KeyValuePair<int, MeshFilter> level in group.Value)
+                {
+                    lods.Add(level.Value.sharedMesh);
+                    if (detailed == null)
+                    {
+                        detailed = level.Value;
+                    }
+                }
+
+                Matrix4x4 matrix = detailed.transform.localToWorldMatrix;
+                Mesh mesh = detailed.sharedMesh;
+                var renderer = detailed.GetComponent<MeshRenderer>();
+                var materials = new Material[mesh.subMeshCount];
+                for (int s = 0; s < materials.Length; s++)
+                {
+                    string sourceName = renderer != null && s < renderer.sharedMaterials.Length && renderer.sharedMaterials[s] != null
+                        ? renderer.sharedMaterials[s].name
+                        : detailed.name;
+                    bool isGlass = sourceName.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0
+                        || (mesh.subMeshCount == 1 && detailed.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0);
+                    materials[s] = isGlass && glass != null ? glass : body;
+                }
+
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                {
+                    triangles += (int)(mesh.GetIndexCount(s) / 3);
+                }
+
+                Bounds local = mesh.bounds;
+                for (int c = 0; c < 8; c++)
+                {
+                    Vector3 corner = local.center + Vector3.Scale(local.extents,
+                        new Vector3((c & 1) == 0 ? -1f : 1f, (c & 2) == 0 ? -1f : 1f, (c & 4) == 0 ? -1f : 1f));
+                    Vector3 point = matrix.MultiplyPoint3x4(corner);
+                    if (first)
+                    {
+                        bounds = new Bounds(point, Vector3.zero);
+                        first = false;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(point);
+                    }
+                }
+
+                raw.Add((lods.ToArray(), materials, matrix));
+            }
+
+            var offset = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
+            var parts = new PropPart[raw.Count];
+            for (int i = 0; i < raw.Count; i++)
+            {
+                Matrix4x4 matrix = raw[i].matrix;
+                parts[i] = new PropPart(raw[i].lods, raw[i].materials, matrix.GetPosition() + offset, matrix.rotation, matrix.lossyScale);
+            }
+
+            bounds.center += offset;
+            return new PropModel(source.Kind, parts, bounds, triangles);
+        }
+
+        private static bool ApplyModelImport(string fbx)
+        {
+            if (!(AssetImporter.GetAtPath(fbx) is ModelImporter importer))
+            {
+                return false;
+            }
+
+            string before = EditorJsonUtility.ToJson(importer);
+            importer.importAnimation = false;
+            importer.importBlendShapes = false;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importVisibility = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.isReadable = false;
+            importer.generateSecondaryUV = false;
+            importer.meshCompression = ModelImporterMeshCompression.Off;
+            importer.importNormals = ModelImporterNormals.Import;
+            importer.importTangents = ModelImporterTangents.CalculateMikk;
+            if (EditorJsonUtility.ToJson(importer) == before)
+            {
+                return false;
+            }
+
+            importer.SaveAndReimport();
+            return true;
+        }
+
+        // ---- Textures and materials ----
+
+        private static int ApplyTextureImport(string folder)
+        {
+            int changed = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
+                {
+                    continue;
+                }
+
+                string name = Path.GetFileNameWithoutExtension(path);
+                bool normal = name.Contains("_nor_gl");
+                bool data = name.Contains("_arm") || name.Contains("_alpha") || name.Contains("_opacity");
+
+                string before = EditorJsonUtility.ToJson(importer);
+                importer.textureShape = TextureImporterShape.Texture2D;
+                importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                importer.sRGBTexture = !normal && !data;
+                importer.alphaSource = TextureImporterAlphaSource.None;
+                importer.mipmapEnabled = true;
+                importer.isReadable = false;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.filterMode = FilterMode.Trilinear;
+                importer.anisoLevel = 4;
+                importer.maxTextureSize = TextureSize;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.crunchedCompression = false;
+                if (EditorJsonUtility.ToJson(importer) != before)
+                {
+                    importer.SaveAndReimport();
+                    changed++;
+                }
+            }
+
+            return changed;
+        }
+
+        private static bool HasTextures(string folder, string baseName, string variant)
+        {
+            return FindTexture(folder, baseName + variant, "diff") != null;
+        }
+
+        private static Material BuildMaterial(Shader shader, string folder, string baseName, string variant, Family family, string materialName = null)
+        {
+            string prefix = baseName + variant;
+            string albedo = FindTexture(folder, prefix, "diff");
+            string normal = FindTexture(folder, prefix, "nor_gl");
+            string mask = FindTexture(folder, prefix, "arm");
+            if (albedo == null || normal == null || mask == null)
+            {
+                throw new FileNotFoundException($"Textures of {prefix} not found in {folder}/textures.");
+            }
+
+            string path = MaterialFolder + "/" + (materialName ?? "M_Prop_" + prefix) + ".mat";
+            Material material = WorldMaterialBuilder.LoadOrCreateMaterial(path, shader);
+            WorldMaterialBuilder.ResetToShaderDefaults(material);
+            material.SetTexture("_BaseMap", WorldMaterialBuilder.LoadTexture(albedo));
+            material.SetTexture("_NormalMap", WorldMaterialBuilder.LoadTexture(normal));
+            material.SetTexture("_MaskMap", WorldMaterialBuilder.LoadTexture(mask));
+            material.SetVector("_Calibration", new Vector4(WorldMaskPacker.AverageLinearLuminance(albedo), 0f, 0f, 0f));
+
+            foreach ((string property, object value) in s_families[family])
+            {
+                if (value is Color color)
+                {
+                    material.SetColor(property, color);
+                }
+                else
+                {
+                    material.SetFloat(property, (float)value);
+                }
+            }
+
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Material BuildEffectMaterial(Shader shader, string name, params (string property, float value)[] floats)
+        {
+            Material material = WorldMaterialBuilder.LoadOrCreateMaterial(MaterialFolder + "/" + name + ".mat", shader);
+            WorldMaterialBuilder.ResetToShaderDefaults(material);
+            foreach ((string property, float value) in floats)
+            {
+                material.SetFloat(property, value);
+            }
+
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        // textures/<prefix>_<map>_<1k|2k>.<jpg|png>
+        private static string FindTexture(string folder, string prefix, string map)
+        {
+            string textures = folder + "/textures";
+            if (!Directory.Exists(textures))
+            {
+                return null;
+            }
+
+            foreach (string file in Directory.GetFiles(textures))
+            {
+                string name = Path.GetFileNameWithoutExtension(file);
+                if (file.EndsWith(".meta", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (Regex.IsMatch(name, "^" + Regex.Escape(prefix) + "_" + Regex.Escape(map) + @"_\dk$"))
+                {
+                    return file.Replace('\\', '/');
+                }
+            }
+
+            return null;
+        }
+
+        private static string FindSingle(string folder, string pattern)
+        {
+            string[] files = Directory.GetFiles(folder, pattern);
+            if (files.Length != 1)
+            {
+                throw new FileNotFoundException($"Expected one {pattern} in {folder}, found {files.Length}.");
+            }
+
+            return files[0].Replace('\\', '/');
+        }
+
+        private static AudioClip LoadClip(string name)
+        {
+            foreach (string guid in AssetDatabase.FindAssets(name + " t:AudioClip", new[] { AudioFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (Path.GetFileNameWithoutExtension(path) == name)
+                {
+                    return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                }
+            }
+
+            return null;
+        }
+    }
+}
