@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: ash
+    second: {fileID: 2100000, guid: 0c3bef73ea2ce4a4fbdba8e2261c9ba9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: charred_wood
     second: {fileID: 2100000, guid: 14ed8d07af1ab6a4c82c8d030214dba9, type: 2}
   - first:

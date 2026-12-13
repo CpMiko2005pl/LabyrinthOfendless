@@ -17,6 +17,7 @@ MonoBehaviour:
   _standingWaterMaterial: {fileID: 2100000, guid: efd7772329a4c9d4bbc0600d4497ef08, type: 2}
   _wetGroundMaterial: {fileID: 2100000, guid: 283e3f47ff154de47b11aceacc0e0e7d, type: 2}
   _dryGroundMaterial: {fileID: 2100000, guid: c38ee486165786348b0f595c1b4c1137, type: 2}
+  _ashGroundMaterial: {fileID: 2100000, guid: 60fe8c3f12d8f7649aa042032f6bff02, type: 2}
   _waterRipplesA: {fileID: 2800000, guid: da180424820df8845aae266db43aac80, type: 3}
   _waterRipplesB: {fileID: 2800000, guid: 1742fa30277262c47b19dc6a89a8b608, type: 3}
   _waterRainRings: {fileID: 2800000, guid: 8a8367ced9daefd498693cc0c921d31f, type: 3}
