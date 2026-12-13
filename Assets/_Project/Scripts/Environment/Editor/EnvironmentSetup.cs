@@ -20,6 +20,7 @@ namespace LabyrinthOfEndless.Environment.Editor
         public const string ResourcesFolderName = "Environment";
         public const string ResourcesAssetPath = ResourcesParent + "/" + ResourcesFolderName + "/" + EnvironmentResources.ResourceName + ".asset";
         public const string NoisePath = "Assets/_Project/Textures/World/T_World_Noise.png";
+        public const string GlebiaSkyPath = "Assets/_Project/Materials/World/M_Glebia_Sky.mat";
         public const string FeatureName = "LabyrinthFog";
 
         // Four cascades to 100 m (DESIGN.md 7.2). The first ends at 7 m, so the corridor
@@ -68,14 +69,16 @@ namespace LabyrinthOfEndless.Environment.Editor
             Shader sky = Shader.Find(EnvironmentResources.SkyShaderName);
             Shader skyCube = Shader.Find(EnvironmentResources.SkyCubeShaderName);
             Texture2D noise = AssetDatabase.LoadAssetAtPath<Texture2D>(NoisePath);
-            if (resources.SkyShader != sky || resources.SkyCubeShader != skyCube || resources.FogShader != fogShader || resources.Noise != noise)
+            Material glebiaSky = AssetDatabase.LoadAssetAtPath<Material>(GlebiaSkyPath);
+            if (resources.SkyShader != sky || resources.SkyCubeShader != skyCube || resources.FogShader != fogShader || resources.Noise != noise || resources.GlebiaSky != glebiaSky)
             {
                 resources.SkyShader = sky;
                 resources.SkyCubeShader = skyCube;
                 resources.FogShader = fogShader;
                 resources.Noise = noise;
+                resources.GlebiaSky = glebiaSky;
                 EditorUtility.SetDirty(resources);
-                report.AppendLine("resources: sky=" + Name(sky) + " cube=" + Name(skyCube) + " fog=" + Name(fogShader) + " noise=" + Name(noise));
+                report.AppendLine("resources: sky=" + Name(sky) + " cube=" + Name(skyCube) + " fog=" + Name(fogShader) + " noise=" + Name(noise) + " glebiaSky=" + Name(glebiaSky));
             }
             else
             {

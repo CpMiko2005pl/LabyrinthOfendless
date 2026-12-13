@@ -70,6 +70,10 @@ namespace LabyrinthOfEndless.Environment
 
         private Light _light;
         private Material _skyMaterial;
+
+        // The fixed sky of Glebia (an asset, never destroyed here); null when the
+        // resources have none, and the procedural sky then stays in every land.
+        private Material _glebiaSkyMaterial;
         private SkyReflection _reflection;
         private ImageGrade _grade;
         private AtmosphereState _state;
@@ -190,13 +194,13 @@ namespace LabyrinthOfEndless.Environment
                 _reflection = null;
             }
 
+            if (RenderSettings.skybox == _skyMaterial || RenderSettings.skybox == _glebiaSkyMaterial)
+            {
+                RenderSettings.skybox = null;
+            }
+
             if (_skyMaterial != null)
             {
-                if (RenderSettings.skybox == _skyMaterial)
-                {
-                    RenderSettings.skybox = null;
-                }
-
                 Destroy(_skyMaterial);
             }
 
@@ -278,6 +282,7 @@ namespace LabyrinthOfEndless.Environment
 
             // A new world starts in its land at once; only walking into another one fades.
             _land.Snap(world.Land);
+            ApplySky(world.Land);
             if (_weather != null)
             {
                 _weather.Bias = LandAtmospheres.Of(world.Land).Weather;
@@ -287,6 +292,7 @@ namespace LabyrinthOfEndless.Environment
         private void OnLandChanged(LandKind previous, LandKind now)
         {
             _land.MoveTo(now);
+            ApplySky(now);
             if (_weather != null)
             {
                 _weather.Bias = LandAtmospheres.Of(now).Weather;
@@ -307,8 +313,22 @@ namespace LabyrinthOfEndless.Environment
             RenderSettings.sun = _light;
         }
 
+        // Glebia's sky is not ours (docs/krainy/glebia.md §2): a fixed panorama with a
+        // second moon, swapped in whole at the gate while fog and light fade over the
+        // usual 20 s. Every other land keeps the procedural sky, unchanged. Ambient
+        // light and the reflection cubemap keep following the day cycle either way.
+        private void ApplySky(LandKind land)
+        {
+            Material wanted = land == LandKind.Glebia && _glebiaSkyMaterial != null ? _glebiaSkyMaterial : _skyMaterial;
+            if (wanted != null && RenderSettings.skybox != wanted)
+            {
+                RenderSettings.skybox = wanted;
+            }
+        }
+
         private void CreateSky(EnvironmentResources resources)
         {
+            _glebiaSkyMaterial = resources.GlebiaSky;
             if (resources.SkyShader != null)
             {
                 _skyMaterial = new Material(resources.SkyShader)

@@ -24,6 +24,7 @@ namespace LabyrinthOfEndless.Environment
         [SerializeField] private Shader _skyCubeShader;
         [SerializeField] private Shader _fogShader;
         [SerializeField] private Texture2D _noise;
+        [SerializeField] private Material _glebiaSky;
 
         /// <summary>The skybox shader, Labyrinth/Sky.</summary>
         public Shader SkyShader { get => _skyShader; set => _skyShader = value; }
@@ -36,6 +37,13 @@ namespace LabyrinthOfEndless.Environment
 
         /// <summary>The tiling 4-channel world noise (T_World_Noise) that shapes clouds and fog banks.</summary>
         public Texture2D Noise { get => _noise; set => _noise = value; }
+
+        /// <summary>
+        /// The fixed, wrong sky of Głębia (docs/krainy/glebia.md §2): a panoramic skybox
+        /// material that replaces the procedural sky in that land only. Null when the
+        /// asset has none; the procedural sky then stays everywhere.
+        /// </summary>
+        public Material GlebiaSky { get => _glebiaSky; set => _glebiaSky = value; }
 
         /// <summary>
         /// Loads the asset. Without it, returns a temporary object whose shaders are found

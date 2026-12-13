@@ -16,3 +16,4 @@ MonoBehaviour:
   _skyCubeShader: {fileID: 4800000, guid: 465f34578ade4ea4eb4da84b64b01f0f, type: 3}
   _fogShader: {fileID: 4800000, guid: ad056901e8d945743a015cd0704fd909, type: 3}
   _noise: {fileID: 2800000, guid: 91563bf14f7a26740b44d6c28c33ef41, type: 3}
+  _glebiaSky: {fileID: 2100000, guid: 9028550cb822ede40b6f39aa32f8212b, type: 2}
