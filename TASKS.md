@@ -242,6 +242,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse25:** Popielisko drugie spojrzenie: popiół zamiast liści, nowe propsy żaru (3 warianty), okopcenie ścian; pliki wspólne tylko wiersze Popieliska; zrzuty `look_popielisko_v3_*`.
+
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
