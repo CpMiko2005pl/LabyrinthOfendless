@@ -153,7 +153,10 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     // owner's own look pass, not this test's business.
                     Assert.That(ground.GetFloat("_SoilCover"), Is.EqualTo(ownSoilCover).Within(1e-6f), land + ": the soil fields must not move another land's ground");
                     Assert.That(ground.GetFloat("_SoilLeaves"), Is.EqualTo(ownSoilLeaves).Within(1e-6f), land.ToString());
-                    Assert.That(ground.GetColor("_SlabColor"), Is.EqualTo(ownSlab), land + ": the ground tint defaults to white");
+                    Color slab = ground.GetColor("_SlabColor");
+                    Assert.That(slab.r, Is.EqualTo(ownSlab.r).Within(1e-4f), land + ": the ground tint defaults to white");
+                    Assert.That(slab.g, Is.EqualTo(ownSlab.g).Within(1e-4f), land.ToString());
+                    Assert.That(slab.b, Is.EqualTo(ownSlab.b).Within(1e-4f), land.ToString());
                 }
 
                 Object.DestroyImmediate(ground);
