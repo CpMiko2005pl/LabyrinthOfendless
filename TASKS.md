@@ -237,6 +237,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse23:** diagnoza i naprawa hików 1194/722 ms przy wejściu do Głębi w buildzie (rozgrzewanie wariantów shaderów przy ładowaniu).
+
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
