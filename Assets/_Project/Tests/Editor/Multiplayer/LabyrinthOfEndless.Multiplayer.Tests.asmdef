@@ -7,6 +7,12 @@
         "LabyrinthOfEndless.Player",
         "LabyrinthOfEndless.Enemies",
         "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Barriers",
+        "LabyrinthOfEndless.Captives",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Notes",
+        "LabyrinthOfEndless.Trade",
+        "LabyrinthOfEndless.Traps",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

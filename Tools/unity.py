@@ -294,6 +294,26 @@ def print_errors(mark=None):
     return truth.get("compilationFailed", False), len(seen)
 
 
+def print_last_compile_errors():
+    """Print the compiler errors listed last in the Editor log."""
+    log = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Unity", "Editor", "Editor.log")
+    try:
+        with open(log, "rb") as stream:
+            stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, stream.tell() - 400000))
+            lines = stream.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return
+    last = []
+    for line in reversed(lines):
+        if "): error CS" in line:
+            if line in last:
+                break  # the log repeats the list, one copy is enough
+            last.append(line)
+    for line in reversed(last[:MAX_LINES]):
+        print("  " + line.strip())
+
+
 def cmd_check():
     other = busy_with_other(status().get("playMode"))
     if other:
@@ -305,8 +325,12 @@ def cmd_check():
         print("TIMEOUT: the editor is still busy")
         return 1
     if run("console", "status", timeout=60).get("groundTruth", {}).get("compilationFailed"):
-        _, errors = print_errors()
-        print("COMPILE FAILED (%s console errors)" % errors)
+        _, errors = print_errors(mark)
+        if not errors:
+            # Nothing was recompiled just now: show the last compilation, not the whole console,
+            # which still holds errors that were fixed long ago.
+            print_last_compile_errors()
+        print("COMPILE FAILED (files written since then are not compiled yet if they are not listed)")
         return 1
     # Errors already in the console before this check belong to earlier runs, so they are skipped.
     _, errors = print_errors(mark)
