@@ -148,13 +148,18 @@ namespace LabyrinthOfEndless.Environment
             FogScale = 3.4f,
             FogResponse = 0.70f,
             GroundFogShare = 0.50f,
-            FogTint = new Color(0.62f, 0.72f, 0.85f, 1f),
+            FogTint = new Color(0.88f, 0.93f, 1.00f, 1f),
             FogGroundShade = 0.35f,
             LightTint = new Color(0.82f, 0.88f, 1.00f, 1f),
             // The sheet's 0.72 left the day as dark as the night against the black
-            // stone (muse13, day screenshot); lifted so the day reads as day, still
-            // dim and wrong under the fixed sky.
-            LightIntensity = 0.95f,
+            // stone (muse13, day screenshot); 0.95 still read as night in a corridor
+            // (gpt2's fourth trial): lifted with a paler fog so the day reads as a
+            // day frame (mean luminance in the other lands' day range), still dim
+            // and wrong under the fixed sky (muse21). Round 1 (1.35) lifted the
+            // wall crop only from 36.7 to 42.5 mean luminance and the full frame
+            // stayed near 33 (black alien sky above the wall), so round 2 lifts
+            // the light and the fog tint again.
+            LightIntensity = 2.0f,
             //                    overcast clearing fog   drizzle rain  storm
             Weather = new WeatherBias(2.2f, 0.5f, 1.6f, 0.4f, 0.25f, 0.9f),
             WindScale = 0.60f,

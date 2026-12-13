@@ -126,7 +126,7 @@ Dekale i cząsteczki: `soot_decal_1k.png` (w `Popielisko/textures/`) na murach n
 
 - Od 2,5 km, Wyznawcy jak w pakiecie AF (procesje od zmierzchu, rytuały w komorach kaplicznych z `CultBrazier`).
 - Ślady stóp w popiele (osobny pakiet `muse4`): grunt `M_Popielisko_AshGround`, kolor (0,62; 0,60; 0,57); ślad gracza i wrogów, trop urywa się na kamieniu bez popiołu i po deszczu.
-- Żar w szczelinach nie świeci: nie jest światłem, nie wchodzi w `FireLightBudget`, nie zdradza pozycji jak flara; nocą widać go z ok. 25 m.
+- Żar w szczelinach nie świeci: nie jest światłem, nie wchodzi w `FireLightBudget`, nie zdradza pozycji jak flara; nocą widać go z ok. 25 m. (Poprawka muse21 po czwartej próbie gpt2: listwy były czarne, bo `PopieliskoBuilder` ustawiał flagę GI `EmissiveIsBlack`, a edytor przy zapisie zdejmuje z nią słowo kluczowe `_EMISSION` — ta sama pułapka co monolit Głębi. Jest `RealtimeEmissive`, kolor emisji `(1,8; 0,55; 0,14)` zamiast `(2,6; 0,85; 0,22)`, żeby żar był przygaszony jak tlący się popiół, nie neon. Z 2,2 m czytelny bez latarki (`look_popielisko_ember_v2_dark.png`, wiązka wyłączona); z ok. 10 m listwa leżąca płasko przy murze jest prawie niewidoczna, widać tylko błysk — obrót listew do pionu na murze dalej nie jest zrobiony.)
 - Popiół tłumi kroki o ok. połowę wobec kamienia, ale ślad zostaje: ciszej, za to widać.
 
 ## 6. Czego generator jeszcze nie umie (dla integratora)

@@ -75,6 +75,19 @@ neonową siecią w dzień i w nocy, więc w profilu jest `_VeinTile = 8`
 i `_VeinIntensity = 0,8` (kolor bez zmian). Teksturę podpina
 `WorldMaterialBuilder` na wszystkie materiały ścian i podłoża.
 
+Korekta muse21 po czwartej próbie gpt2: przy 8 m i 0,8 nocny mur nadal czytał
+się jak ściana esów (ten sam wzór na obu ścianach i posadzce), a dzień jak noc.
+Dwie rundy liczb: runda 1 (`_VeinTile = 16`, `0,5`, światło 1,35) tylko
+pogrubiła żyły (próbka `uv / _VeinTile` skaluje szerokość linii z kafelkiem),
+więc runda 2 poszła w drugą stronę: `_VeinTile = 5`, `_VeinIntensity = 0,30`
+(kolor bez zmian) — nocą zostają nad czarnym kamieniem tylko najjaśniejsze
+rdzenie żył (pokrycie mapy powyżej 60/255 to ok. 3%), dzień: `LightIntensity`
+atmosfery 2,0 i `FogTint (0,88; 0,93; 1,00)`. Pomiar na tym samym stanowisku
+co para `look_glebia_{day,night}.png`: mur dzienny 36,7 → 49,1 średniej
+luminancji, cała klatka 34,4 → 37,9 (górny pas to czarne obce niebo,
+poza tymi liczbami), nocny mur 16,6 → 16,2 przy wyraźnie cieńszych żyłach.
+Zrzuty: `look_glebia_day_v2.png`, `look_glebia_night_v2.png`.
+
 ## 2. Pola krainy — wartości do wpisania
 
 ### `LandKind` i `LandMap` (integrator)
@@ -93,7 +106,10 @@ cztery głębokie krainy (Blade Mury, Popielisko, Dzielnica Łowców, Martwy Las
 Dwie liczby profilu zmieniły się po zrzutach dziennych: `StoneTint` z arkusza
 mnoży bazowy kolor skanu (ok. 0,47), więc dzień czytał się jak noc — w grze
 jest `(0,42, 0,48, 0,60)`, a `LightIntensity` atmosfery 0,95 zamiast 0,72;
-dzień jest teraz przygaszony i obcy, ale czytelny jako dzień.
+dzień jest teraz przygaszony i obcy, ale czytelny jako dzień. (muse21: 0,95
+dalej czytało się jak noc w korytarzu — czwarta próba gpt2 — więc po dwóch
+rundach jest 2,0 przy `FogTint (0,88; 0,93; 1,00)`; pomiar muru 36,7 → 49,1,
+patrz dopisek w rozdz. 1. `StoneTint` bez zmian.)
 
 ### `LandProfile` (nowy wpis `Glebia`, wzór pól z `LandProfiles.cs`)
 

@@ -41,9 +41,13 @@ namespace LabyrinthOfEndless.Editor.Props
             ember.SetTexture("_BaseMap", Map(Folder + "/textures/dark_wooden_planks_diff_1k.jpg", true));
             ember.SetColor("_BaseColor", new Color(0.03f, 0.026f, 0.024f, 1f));
             ember.SetTexture("_EmissionMap", Map(Folder + "/textures/ember_cracks_1k.png", true));
-            ember.SetColor("_EmissionColor", new Color(2.6f, 0.85f, 0.22f, 1f));
+            // Dim smoulder, not neon: the map is already orange, so this only lifts it.
+            ember.SetColor("_EmissionColor", new Color(1.8f, 0.55f, 0.14f, 1f));
             ember.EnableKeyword("_EMISSION");
-            ember.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            // EmissiveIsBlack made the Editor strip _EMISSION off the saved material
+            // (the strips rendered pure black at night, gpt2's fourth trial); the
+            // monolith's vein stone had the same trap (GlebiaBuilder.VeinStone).
+            ember.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             ember.enableInstancing = true;
             EditorUtility.SetDirty(ember);
             BuildAshGround();

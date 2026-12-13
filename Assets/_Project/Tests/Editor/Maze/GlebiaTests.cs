@@ -56,9 +56,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(profile.Forest, Is.Null, "the dressing is the deep dressing, not the forest's");
             Assert.That(profile.EnemySpotScale, Is.EqualTo(1.8f).Within(1e-6f), "all threats at once");
             Assert.That(profile.GreatTreeScale, Is.EqualTo(0f).Within(1e-6f));
-            Assert.That(profile.VeinIntensity, Is.EqualTo(0.8f).Within(1e-6f), "vein strength; the sheet's 1.35 at a 3 m tile webbed every wall (sheet §1 note)");
+            Assert.That(profile.VeinIntensity, Is.EqualTo(0.30f).Within(1e-6f), "vein strength; the sheet's 1.35 at a 3 m tile webbed every wall (sheet §1 note), 0.8 at 8 m and 0.5 at 16 m still a wall of squiggles (gpt2, fourth trial; muse21 rounds 1-2)");
             Assert.That(profile.VeinColor, Is.EqualTo(new Color(0.55f, 1.5f, 1.7f, 1f)));
-            Assert.That(profile.VeinTile, Is.EqualTo(8f).Within(1e-6f));
+            Assert.That(profile.VeinTile, Is.EqualTo(5f).Within(1e-6f), "metres per tile; a wider tile only thickens the lines (uv / VeinTile), so round 2 goes narrower for hair-thin veins");
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             foreach (LandKind land in System.Enum.GetValues(typeof(LandKind)))
             {
                 LandProfile profile = LandProfiles.Of(land);
-                float expected = land == LandKind.Glebia ? 0.8f : 0f;
+                float expected = land == LandKind.Glebia ? 0.3f : 0f;
 
                 var wall = new Material(settings.WallMaterial) { hideFlags = HideFlags.HideAndDontSave };
                 profile.ApplyToWall(wall);

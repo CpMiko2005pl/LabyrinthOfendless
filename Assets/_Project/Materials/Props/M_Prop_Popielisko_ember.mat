@@ -24,9 +24,10 @@ Material:
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _EMISSION
   m_InvalidKeywords: []
-  m_LightmapFlags: 4
+  m_LightmapFlags: 1
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
@@ -156,7 +157,7 @@ Material:
     - _BaseColor: {r: 0.03, g: 0.026, b: 0.024, a: 1}
     - _Calibration: {r: 0.07192829, g: 0, b: 0, a: 0}
     - _Color: {r: 0.03, g: 0.026, b: 0.024, a: 1}
-    - _EmissionColor: {r: 2.6, g: 0.85, b: 0.22, a: 1}
+    - _EmissionColor: {r: 1.8, g: 0.55, b: 0.14, a: 1}
     - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
     - _MossAverage: {r: 0.034, g: 0.082, b: 0.009, a: 0}
     - _MossColor: {r: 0.24, g: 0.31, b: 0.15, a: 1}

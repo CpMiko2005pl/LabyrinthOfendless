@@ -302,11 +302,19 @@ namespace LabyrinthOfEndless.Maze.Lands
             MossSaturation = 0f,
             StreakAmount = 0.35f,
             // At the sheet's 3 m tile and 1.35 the veins covered every wall in a
-            // dense neon web, day and night (muse13, screenshots): the map is tiled
-            // wider and dimmer so the veins stay thin lines in the stone (sheet §1).
-            VeinIntensity = 0.8f,
+            // dense neon web, day and night (muse13, screenshots); at 8 m and 0.8
+            // gpt2's fourth trial still read the night wall as a wall of squiggles
+            // (the same branching repeated over both walls and the floor). A wider
+            // tile (muse21 round 1, 16 m) only made the same web's lines thicker,
+            // because the shader samples uv / VeinTile: the lines' world width
+            // grows with the tile. Round 2 therefore goes the other way: a
+            // smaller tile for hair-thin lines and a much lower intensity, so at
+            // night only the brightest cores of the veins stay above the black
+            // stone (map coverage above a quarter of full white is ~15%, above
+            // 60/255 only ~3%) and most of a wall stays black (sheet §1).
+            VeinIntensity = 0.30f,
             VeinColor = new Color(0.55f, 1.5f, 1.7f, 1f),
-            VeinTile = 8f,
+            VeinTile = 5f,
 
             UsesDryGround = false,
             MudAmount = 0.15f,
