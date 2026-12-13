@@ -23,7 +23,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             Dressing = dressing;
             Landmarks = landmarks;
             GenerationMilliseconds = milliseconds;
-            WorkerBuilder = new FragmentMeshBuilder(region);
+            WorkerBuilder = new FragmentMeshBuilder(region, dressing);
         }
 
         public RegionData Region { get; }
@@ -48,7 +48,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         internal FragmentMeshBuilder WorkerBuilder { get; }
 
         /// <summary>Fills fragment meshes on the main thread, for fragments that cannot wait.</summary>
-        internal FragmentMeshBuilder MainBuilder => _mainBuilder ??= new FragmentMeshBuilder(Region);
+        internal FragmentMeshBuilder MainBuilder => _mainBuilder ??= new FragmentMeshBuilder(Region, Dressing);
 
         /// <summary>
         /// Props and great trees stand on the dry floor (height 0): where the region has

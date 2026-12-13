@@ -175,9 +175,12 @@ namespace LabyrinthOfEndless.Maze.Building
         private byte _doorTint;
         private Vector3 _doorOrigin;
 
-        public FragmentMeshBuilder(RegionData region)
+        private readonly WallCrownBuilder _crowns;
+
+        public FragmentMeshBuilder(RegionData region, RegionDressing dressing = null)
         {
             _region = region ?? throw new System.ArgumentNullException(nameof(region));
+            _crowns = new WallCrownBuilder(region, dressing?.Props);
             _field = new VegetationField(region, VegetationSettings.Default);
             _water = region.Water;
             _litterDrift = Lands.LandProfiles.Of(region.Land).LitterDrift;
@@ -230,6 +233,7 @@ namespace LabyrinthOfEndless.Maze.Building
             data.Ground.Clear();
             data.Water.Clear();
             FillWalls(fragmentX, fragmentY, data.Walls);
+            _crowns.Fill(fragmentX, fragmentY, data.Crowns);
             FillGround(fragmentX, fragmentY, data.Ground);
             FillWater(fragmentX, fragmentY, data.Water);
         }

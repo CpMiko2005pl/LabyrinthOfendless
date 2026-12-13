@@ -434,6 +434,36 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             return floor > 0 ? inChamber / (float)floor : 0f;
         }
 
+        [Test]
+        public void CrownsRepeatAcrossPoolReuseAndLeaveTheCollisionMeshIntact()
+        {
+            var data = new FragmentMeshData();
+            var cap = Track(new Mesh());
+            var walls = Track(new Mesh());
+            Mesh reference = Track(_builder.BuildWalls(3, 3));
+            _builder.Fill(3, 3, data);
+            data.ApplyWalls(walls);
+            data.ApplyCrowns(cap);
+            Assert.That(walls.vertices, Is.EqualTo(reference.vertices));
+            Assert.That(walls.triangles, Is.EqualTo(reference.triangles));
+            Assert.That(data.CrownTriangleCount, Is.Positive);
+            AssertStreamsAreComplete(cap);
+            Vector3[] first = cap.vertices;
+            Vector3 origin = _region.GetFragmentOrigin(3, 3);
+            foreach (Vector3 v in first)
+            {
+                int x = MazeMetrics.WorldToTile(v.x + origin.x);
+                int z = MazeMetrics.WorldToTile(v.z + origin.z);
+                Assert.That(_region.IsWallTile(x, z), Is.True);
+                Assert.That(v.y - _region.GetWallHeight(x, z), Is.InRange(-.03f, .65f));
+            }
+
+            _builder.Fill(0, 0, data);
+            _builder.Fill(3, 3, data);
+            data.ApplyCrowns(cap);
+            Assert.That(cap.vertices, Is.EqualTo(first));
+        }
+
         private Mesh Track(Mesh mesh)
         {
             if (mesh != null)

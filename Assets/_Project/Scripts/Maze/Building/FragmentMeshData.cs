@@ -9,9 +9,18 @@ namespace LabyrinthOfEndless.Maze.Building
     /// </summary>
     public sealed class FragmentMeshData
     {
+        internal readonly MeshBuffer Crowns = new MeshBuffer();
         internal readonly MeshBuffer Walls = new MeshBuffer();
         internal readonly MeshBuffer Ground = new MeshBuffer();
         internal readonly MeshBuffer Water = new MeshBuffer();
+
+        // Visual LOD only. Keep the existing totals for the persistent base geometry.
+        public int CrownTriangleCount => Crowns.TriangleCount;
+
+        public void ApplyCrowns(Mesh mesh)
+        {
+            Crowns.ApplyTo(mesh);
+        }
 
         public bool HasWalls => !Walls.IsEmpty;
 

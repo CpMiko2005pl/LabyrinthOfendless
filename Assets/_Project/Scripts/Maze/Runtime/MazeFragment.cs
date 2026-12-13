@@ -17,6 +17,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
     [DisallowMultipleComponent]
     public sealed class MazeFragment : MonoBehaviour
     {
+        private Mesh _crowns;
+        private MeshRenderer _crownRenderer;
+        private MaterialPropertyBlock _crownSurface;
         private MeshCollider _wallsCollider;
         private MeshCollider _groundCollider;
 
@@ -84,6 +87,19 @@ namespace LabyrinthOfEndless.Maze.Runtime
             fragment.Walls = fragment.CreatePart("Walls", GameLayers.Wall, fragment.WallsMesh, wallMaterial, out MeshRenderer wallsRenderer, out fragment._wallsCollider);
             fragment.WallsRenderer = wallsRenderer;
 
+            var crowns = new GameObject("Crowns") { layer = GameLayers.Wall };
+            crowns.transform.SetParent(root.transform, false);
+            fragment._crowns = new Mesh { name = "Crowns" };
+            fragment._crowns.MarkDynamic();
+            crowns.AddComponent<MeshFilter>().sharedMesh = fragment._crowns;
+            fragment._crownRenderer = crowns.AddComponent<MeshRenderer>();
+            fragment._crownRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            fragment._crownSurface = new MaterialPropertyBlock();
+            var lod = crowns.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(.39f, new Renderer[] { fragment._crownRenderer }) });
+            lod.localReferencePoint = new Vector3(.5f, .2f, .5f) * MazeMetrics.FragmentSize;
+            lod.size = MazeMetrics.FragmentSize;
+
             fragment.GroundMesh = new Mesh { name = "Ground" };
             fragment.GroundMesh.MarkDynamic();
             fragment.Ground = fragment.CreatePart("Ground", GameLayers.Ground, fragment.GroundMesh, groundMaterial, out MeshRenderer groundRenderer, out fragment._groundCollider);
@@ -137,6 +153,27 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 SetMaterial(GroundRenderer, materials.Ground(region.Land));
                 waterMaterial = materials.Water(region.Land);
                 SetMaterial(WaterRenderer, waterMaterial);
+            }
+
+            SetActive(_crownRenderer.gameObject, data.CrownTriangleCount > 0);
+            if (data.CrownTriangleCount > 0)
+            {
+                data.ApplyCrowns(_crowns);
+                SetMaterial(_crownRenderer, WallsRenderer.sharedMaterial);
+                // Reuse the wall's height-blended scan for clumped moss, ash and chalk.
+                WallsRenderer.GetPropertyBlock(_crownSurface);
+                if (region.Land == LandKind.Popielisko || region.Land == LandKind.BladeMury)
+                {
+                    _crownSurface.SetFloat("_MossAmount", 1.65f);
+                    _crownSurface.SetFloat("_MossSaturation", 0f);
+                    _crownSurface.SetColor("_MossColor", region.Land == LandKind.Popielisko
+                        ? new Color(.45f, .42f, .39f) : new Color(.79f, .79f, .76f));
+                }
+                else if (region.Land == LandKind.MistyMarshes || region.Land == LandKind.OvergrownWalls)
+                {
+                    _crownSurface.SetFloat("_MossAmount", 1.8f);
+                }
+                _crownRenderer.SetPropertyBlock(_crownSurface);
             }
 
             HasWater = data.HasWater && waterMaterial != null;
@@ -241,9 +278,11 @@ namespace LabyrinthOfEndless.Maze.Runtime
             DestroyMesh(WallsMesh);
             DestroyMesh(GroundMesh);
             DestroyMesh(WaterMesh);
+            DestroyMesh(_crowns);
             WallsMesh = null;
             GroundMesh = null;
             WaterMesh = null;
+            _crowns = null;
         }
 
         private void OnDestroy()
@@ -251,6 +290,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             DestroyMesh(WallsMesh);
             DestroyMesh(GroundMesh);
             DestroyMesh(WaterMesh);
+            DestroyMesh(_crowns);
         }
 
         private static void DestroyMesh(Mesh mesh)
