@@ -90,6 +90,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude27:** pierwsze 10 minut gry oczami nowego gracza (menu, start, podpowiedzi, przedmiot, wróg, zmierzch, kryjówka, śmierć, powrót); poprawki liczb, tekstów i kolejności podpowiedzi, raport `docs/pierwsze-10-minut.md`.
+
 - **claude25:** (1) dokończenie szlifu szat Wyznawców po claude7 (splot, brud i krew przy rąbku; `CultistAssetBuilder.cs`, `cultist_textures.py`, materiały i tekstury szat); (2) sprzątanie wspólnego drzewa, naprawa polskich znaków w `docs/dziennik.md`, porządek na tablicy.
 - **claude24:** ręce gracza na pistolecie (widok z pierwszej osoby): dłonie i rękawy w Blenderze, pozy i przeładowanie, poza spoczynkowa lufą do przodu; tylko `Scripts/Weapons/`, `Map/HeldSketchbook.cs` w razie potrzeby.
 
