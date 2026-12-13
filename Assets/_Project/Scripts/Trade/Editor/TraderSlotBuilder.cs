@@ -109,14 +109,15 @@ namespace LabyrinthOfEndless.Trade.Editor
             trigger.size = new Vector3(0.9f, 0.7f, 0.3f);
 
             // Someone keeps a small fire behind the wall: a faint warm glow deep in the opening,
-            // enough to find the slot at night, never enough to show who is there.
+            // enough to find the slot at night, never enough to show who is there. It hangs under the
+            // lintel near the front, so the hand that comes out is lit from above, not only outlined.
             var glow = new GameObject("Glow", typeof(Light));
             glow.transform.SetParent(root.transform, false);
-            glow.transform.localPosition = new Vector3(0f, 1.24f, 0.17f);
+            glow.transform.localPosition = new Vector3(0f, 1.26f, 0.29f);
             var light = glow.GetComponent<Light>();
             light.type = LightType.Point;
             light.range = 1.6f;
-            light.intensity = 0.16f;
+            light.intensity = 0.2f;
             light.color = new Color(1f, 0.52f, 0.26f);
             light.shadows = LightShadows.None;
 

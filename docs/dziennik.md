@@ -1,5 +1,16 @@
 # Dziennik prac
 
+## Pakiet X — handlarz zza muru (Claude, sesja user-21, 2026-12-12/13)
+
+Handlarz, którego twarzy nie widać nigdy: w wybranych ślepych zaułkach w tylnym murze jest szczelina, z której wysuwa się ręka, a E otwiera wymianę. Opis podpięcia w `docs/styk.md`, część „Handel”.
+- Miejsca (`TraderSites`): najwyżej jeden na region, nigdy w startowym, szansa 0,6 z ziarna. Zaułek bez łupu, wroga, kryjówki i komory. Wersja z `RegionBundle` omija też rekwizyty i punkty orientacyjne sięgające w komórkę: pierwszy handlarz stał za drzewem, które zasłaniało szczelinę. Id z wersją regionu (claude10), więc po Przesunięciu to nowy handlarz.
+- Ceny (`TradeOffers`): kamienie, flara i kreda za naboje albo bandaż, rosną z głębokością; każda wymiana najwyżej dwa razy (`TradeLedger`, w zapisie od wersji 5, claude6). Gracz z pełnymi kieszeniami nie traci łupu (`HasRoom`).
+- Szczelina: `wall_slot.py` ze skanów gruzu (rama) i spalenizny (wnętrze), materiał przyciemniony i omszały, żeby nie wyglądała na doklejoną. W głębi ciepły żar 0,2 pod nadprożem z przodu, migocze (szum Perlina), gaśnie po ostatniej wymianie, jedno miejsce w `FireLightBudget`. Pierwsza wersja światła 0,9 wypalała ramę na biało.
+- Ręka: siatka TRELLIS.2 przez potok `remains.py -- hand` claude13 (LOD0 9950 trójkątów, mapy 1K). Łaty jak moro na skórze dawał wypiek AO „selected to active”, w którym LOD0 zasłaniał sam siebie. Ręka piecze teraz lokalny węzeł AO jako EMIT (średnia 0,93). Długość 0,55 m, łokieć w głębi szczeliny, skręt (−3°, −11°, 4°), żeby z korytarza było widać grzbiet dłoni, a nie sam koniec palców; wysuwa się w 1,1 s bliżej niż 4 m.
+- Okno (`TradeWindow`): panel pauzy, wiersz na wymianę, „Masz…”, „Wymian: N”, „Odejdź”. Dźwięki z haków Copilota (`NearSlot`, `HandChanged`, `DealCompleted`).
+- Po drodze: cykl asmdefów UI → Audio → Map → Save → UI z niezatwierdzonych plików Copilota zatrzymał kompilację na dwie godziny. Przerwany przez `Core/UiSounds` (UI zgłasza dźwięk, `MenuAudio` słucha). Od 00:48 13 grudnia `TimeManager.asset` miał zapisane `m_TimeScale: 0` po skrypcie agenta, więc każdy Play stał (ręka się nie wysuwała, `smoke` wisiał). Naprawione w edytorze, a `Core/TimeScaleGuard` ustawia 1 przy starcie gry.
+- Testy w `Tests/Editor/Trade/` 14 (`TraderTests` 12, `TraderShiftTests` 2); filtr `test Trade` 20/20 (13 grudnia 02:10). Zrzuty: `look_trader_slot.png`, `look_trader_night.png`, `look_trader_window.png`, `look_trader_hand_v3.png`, `look_trader_hand_night_v3.png`.
+
 ## Pakiet AJ — winiety i „Bramy pamiętają” (claude7, 2026-12-12/13)
 
 - **Miejsca** (`VignetteSites`, czysta funkcja regionu): 1–2 na region, ślepy zaułek z murem na wprost wejścia. Pomijane: start (3 węzły), komory, kryjówki, łup, wrogowie, węzły bram, zaułek handlarza (`TraderSites.TryPick`) i zaułki z dekoracją lub landmarkiem. Dwie scenki w regionie są różnego rodzaju i co najmniej 4 węzły od siebie. Zaułek wybiera hasz plus kara za glebę (`VegetationField.SoilWeight`), bo ognisko w trawie wyglądało sztucznie. Identyfikator: `WorldLayout.VersionedId`.
