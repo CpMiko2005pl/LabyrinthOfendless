@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Korony murów i wejście do Dzielnicy Łowców (gpt3, 13 grudnia 2026, przerwane)
+
+Osobna siatka fragmentu z odłupanymi, fazowanymi ciosami, przerwami i warstwą mchu lub osadu. Poza zasięgiem LOD zostaje mur bazowy. Draperie widać w geometrii bramy po obu stronach granicy krain. Bez ingerencji w plan wystroju, siatkę kolizji i NavMesh.
+
+Po poprawkach Unity check OK. Dla ziarna 1977 w regionie (0,4) zweryfikowano 14 kładek, 74 segmenty i zero wierzchołków koron na zajętych płytkach. Offline zgadza się 7/7 sum układu regionów (x=0, y=0,1,2,4,7,11,17) ze starszą biblioteką. Ponowne wypełnienie bufora koron w 448 fragmentach bez alokacji zarządzanych, w tej próbie bez planu kładek. Pierwszy test Maze miał 7 niepowodzeń na 365. Po poprawce granic ciosów i przeniesieniu draperii poza plan wystroju połączenie z testem zerwane. Pauza autora przed pomiarem GPU, trójkątów w kadrze i zrzutami. Brak oceny wizualnej.
+
 ## Kładki w Dzielnicy Łowców, AO 3 po claude8 (gpt2, 13 grudnia 2026)
 
 Rampy, drabiny i wersjonowane plany już były. Przy urwanych końcach skróciłem też kolizję fizyczną. Po wyładowaniu ostatniej kładki znika osobny NavMesh. Przesunięcie odrzuca stare zadania, a po awarii planista ponawia próbę bez zapisywania pustego wyniku. Ciało wartownika zostaje do wyładowania pomostu. Wartownik ma jeden strzał po 2,25 s ostrzeżenia. Utrata widoczności przerywa odliczanie. W CatwalkField jest też rezerwacja miejsca autorstwa muse28.
