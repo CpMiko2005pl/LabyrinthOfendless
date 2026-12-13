@@ -131,11 +131,13 @@ Dekale i cząsteczki: `soot_decal_1k.png` (w `Popielisko/textures/`) na murach n
 
 ## 6. Czego generator jeszcze nie umie (dla integratora)
 
-1. `GroundCover.Ash` i osobny `_AshCover` w `Labyrinth/Ground` (dziś popiół grają pola liści na suchej kopii materiału).
-2. Wysokość zasp popiołu z `LitterDrift` 0,22 tak jak zaspy liści Martwego Lasu, ale zaspą jest popiół (ten sam mechanizm siatki).
-3. Opad popiołu zamiast liści: nowe pole atmosfery (np. `FallingAsh`) i atlas `falling_ash_2x2.png`; dziś `FallingLeaves` = 0.
-4. `PropKind` dla 12 modeli z §4 plus reguły `AshenDressing` wzorem `ForestDressing` (`ChamberDresser`): pas 1,6 m, belki tylko przy murze.
-5. Dekal sadzy na murach (dziś dekale to tylko krew, kreda i trafienia).
+Stan po integracji (muse10, 13 grudnia 2026):
+
+1. [x] `GroundCover.Ash` jest; osobnego `_AshCover` w `Labyrinth/Ground` nie ma — popiół grają pola liści na suchej kopii materiału (szary kolor, saturacja 0,08), bo tak inne krainy renderują się bez zmian.
+2. [x] Wysokość zasp popiołu z `LitterDrift` 0,22 tak jak zaspy liści Martwego Lasu, ale zaspą jest popiół (ten sam mechanizm siatki).
+3. [x] Opad popiołu zamiast liści: pole atmosfery `FallingAsh` i atlas `falling_ash_2x2.png` na ścieżce spadających liści; `FallingLeaves` = 0.
+4. [x] `PropKind` dla 12 modeli z §4 plus reguły `AshenDressing` wzorem `ForestDressing` (`ChamberDresser`): pas 1,6 m, belki tylko przy murze.
+5. [ ] Dekal sadzy na murach (dziś dekale to tylko krew, kreda i trafienia) — nie zrobione, zostało na później.
 
 ## 7. Podgląd
 
