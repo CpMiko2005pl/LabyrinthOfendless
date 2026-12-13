@@ -124,6 +124,32 @@ namespace LabyrinthOfEndless.Player
             _mantleTo += offset;
         }
 
+        /// <summary>
+        /// A remote player's body (co-op): the network says where it is and how it moves, nothing
+        /// is simulated here. Stance and speed are kept so enemies, footprints and sound read them
+        /// the same way as for the local player.
+        /// </summary>
+        public void ApplyRemote(Vector3 feetPosition, float yaw, Vector3 velocity, bool sprinting, bool crouching)
+        {
+            bool wasEnabled = _controller.enabled;
+            _controller.enabled = false;
+            transform.SetPositionAndRotation(feetPosition, Quaternion.Euler(0f, yaw, 0f));
+            _controller.enabled = wasEnabled;
+
+            _mantling = false;
+            Velocity = velocity;
+            IsSprinting = sprinting;
+            float height = crouching ? _settings.CrouchHeight : _settings.StandingHeight;
+            if (!Mathf.Approximately(height, _height))
+            {
+                _height = height;
+                ApplyHeight();
+            }
+
+            IsCrouching = crouching;
+            IsGrounded = true;
+        }
+
         // A wet first step costs little. Knee-deep water halves ground speed.
         public static float WadingMultiplier(float depth) => Mathf.Lerp(1f, .5f, depth / .52f);
 

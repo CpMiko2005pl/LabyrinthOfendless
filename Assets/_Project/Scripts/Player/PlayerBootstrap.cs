@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -83,12 +84,17 @@ namespace LabyrinthOfEndless.Player
             WorldEvents.OriginShifted += OnOriginShifted;
         }
 
-        // The world re-centres itself on the player's region; the player moves with it.
+        // The world re-centres itself on the player's region; every body moves with it (co-op:
+        // remote bodies too, until the network places them again from absolute positions).
         private static void OnOriginShifted(Vector3 offset)
         {
-            if (PlayerCharacter.Instance != null)
+            IReadOnlyList<PlayerCharacter> players = PlayerCharacter.All;
+            for (int i = 0; i < players.Count; i++)
             {
-                PlayerCharacter.Instance.Motor.Shift(offset);
+                if (players[i] != null)
+                {
+                    players[i].Motor.Shift(offset);
+                }
             }
         }
 
