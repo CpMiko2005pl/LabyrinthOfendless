@@ -18,7 +18,9 @@ namespace LabyrinthOfEndless.Audio
         private float _bleedTimer;
         private float _bleedSeverity;
         private float _sprintSeconds;
-        private float _lowHealthBreathTimer;
+        private float _breathCooldown;
+        private AudioSource _breath;
+        private float _breathRemaining;
         private bool _bleeding;
 
         public void Initialize(PlayerCharacter player, AudioConfig config)
@@ -30,6 +32,9 @@ namespace LabyrinthOfEndless.Audio
             _localSource.spatialBlend = 0f;
             _localSource.dopplerLevel = 0f;
             _localSource.ignoreListenerPause = false;
+            _breath = gameObject.AddComponent<AudioSource>();
+            _breath.playOnAwake = false;
+            _breath.spatialBlend = 0f;
             _bleedTimer = config.BloodDripInterval;
             PlayerThrowing.StoneThrown += PlayStoneThrow;
             ThrownStone.Impacted += PlayStoneImpact;
@@ -121,39 +126,33 @@ namespace LabyrinthOfEndless.Audio
 
         private void Update()
         {
-            if (_player == null || _player.Health.IsDead || Time.deltaTime <= 0f)
+            if (_player == null || _player.Health.IsDead)
+            {
+                if (_breathRemaining > 0f) _breath.Stop();
+                _breathRemaining = 0f;
+                return;
+            }
+            if (Time.deltaTime <= 0f)
             {
                 return;
             }
 
             float delta = Time.deltaTime;
             bool sprinting = _player.Motor != null && _player.Motor.IsSprinting;
-            if (sprinting)
-            {
-                _sprintSeconds += delta;
-            }
-            else if (_sprintSeconds >= 6f)
+            bool recovering = !sprinting && _sprintSeconds > 6f;
+            _sprintSeconds = sprinting ? _sprintSeconds + delta : 0f;
+            _breathCooldown -= delta;
+            if (recovering || (_player.Health.Normalized <= 0.3f && _breathCooldown <= 0f))
             {
                 PlayBreath();
-                _sprintSeconds = 0f;
-            }
-            else
-            {
-                _sprintSeconds = 0f;
+                _breathCooldown = 5f;
             }
 
-            if (_player.Health.Normalized <= 0.3f)
+            if (_breathRemaining > 0f)
             {
-                _lowHealthBreathTimer -= delta;
-                if (_lowHealthBreathTimer <= 0f)
-                {
-                    PlayBreath();
-                    _lowHealthBreathTimer = 5f;
-                }
-            }
-            else
-            {
-                _lowHealthBreathTimer = 0f;
+                _breathRemaining = Mathf.Max(0f, _breathRemaining - delta);
+                _breath.volume = _config.BreathingVolume * Mathf.Clamp01(_breathRemaining / 0.4f);
+                if (_breathRemaining <= 0f) _breath.Stop();
             }
 
             if (!_bleeding)
@@ -179,7 +178,14 @@ namespace LabyrinthOfEndless.Audio
 
         private void PlayBreath()
         {
-            PlayLocal(Pick(_config.BreathingClips), _config.BreathingVolume);
+            // Even the longest recording (48 s) gets just one short phrase per trigger.
+            if (_breathRemaining > 0f) return;
+            AudioClip clip = Pick(_config.BreathingClips);
+            if (clip == null) return;
+            _breathRemaining = Mathf.Min(3.2f, clip.length);
+            _breath.clip = clip;
+            _breath.volume = _config.BreathingVolume;
+            _breath.Play();
         }
 
         private void PlayLocal(AudioClip clip, float volume)
