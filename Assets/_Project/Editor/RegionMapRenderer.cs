@@ -49,6 +49,7 @@ namespace LabyrinthOfEndless.Editor
                 case LandKind.DeadForest: return new Color32(222, 178, 128, 255);
                 case LandKind.Popielisko: return new Color32(158, 152, 145, 255);
                 case LandKind.BladeMury: return new Color32(238, 236, 228, 255);
+                case LandKind.Glebia: return new Color32(38, 120, 140, 255);
                 default: return new Color32(255, 255, 255, 255);
             }
         }

@@ -24,6 +24,7 @@ namespace LabyrinthOfEndless.Editor
         private const string ForestItem = Root + "Start Region: Dead Forest";
         private const string AshItem = Root + "Start Region: Popielisko";
         private const string PaleItem = Root + "Start Region: Blade Mury";
+        private const string DeepItem = Root + "Start Region: Glebia";
 
         static LandMenu()
         {
@@ -68,6 +69,12 @@ namespace LabyrinthOfEndless.Editor
 
         [MenuItem(PaleItem, priority = 66)]
         private static void ForcePale() => HomeOverride = LandKind.BladeMury;
+
+        [MenuItem(DeepItem, priority = 67)]
+        private static void ForceDeep() => HomeOverride = LandKind.Glebia;
+
+        [MenuItem(DeepItem, true)]
+        private static bool CheckDeep() => Check(DeepItem, HomeOverride == LandKind.Glebia);
 
         [MenuItem(PaleItem, true)]
         private static bool CheckPale() => Check(PaleItem, HomeOverride == LandKind.BladeMury);

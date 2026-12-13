@@ -87,6 +87,17 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>Multiplies how much of the stone scans' own colour stays: below 1 the stone turns greyer.</summary>
         public float StoneSaturation { get; set; } = 1f;
 
+        /// <summary>
+        /// Strength of the glowing veins in the stone (Głębia, docs/krainy/glebia.md §1):
+        /// the wall and ground shaders add the vein emissive map times
+        /// <see cref="VeinColor"/> times this as emission. 0 (the default) leaves every
+        /// other land's stone exactly as before: no emission at all.
+        /// </summary>
+        public float VeinIntensity { get; set; }
+
+        /// <summary>Colour the veins glow with (HDR allowed); only read where <see cref="VeinIntensity"/> is above 0.</summary>
+        public Color VeinColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
         // ---- Ground ----
 
         /// <summary>
@@ -293,6 +304,7 @@ namespace LabyrinthOfEndless.Maze.Lands
             Set(material, "_LichenAmount", LichenAmount);
             Set(material, "_StreakAmount", StreakAmount);
             Set(material, "_MossSaturation", MossSaturation);
+            ApplyVeins(material);
         }
 
         /// <summary>Changes a copy of the ground material into this land's ground.</summary>
@@ -319,6 +331,7 @@ namespace LabyrinthOfEndless.Maze.Lands
                 material.SetColor("_BasinTint", SunkTint);
             }
 
+            ApplyVeins(material);
             Set(material, "_SoilEdge", SoilEdge);
             if (HasStandingWater && material.HasProperty("_WaterLine"))
             {
@@ -355,6 +368,18 @@ namespace LabyrinthOfEndless.Maze.Lands
             if (WaterWallColor.a > 0f && material.HasProperty("_WallColor"))
             {
                 material.SetColor("_WallColor", WaterWallColor);
+            }
+        }
+
+        // The veins of Głębia (sheet §1): written on every land's copy, zero everywhere
+        // but there, so the other lands render exactly as before. Guarded like
+        // _TideHeight, so a material without the vein properties is left alone.
+        private void ApplyVeins(Material material)
+        {
+            if (material.HasProperty("_VeinIntensity"))
+            {
+                material.SetFloat("_VeinIntensity", VeinIntensity);
+                material.SetColor("_VeinColor", VeinColor);
             }
         }
 

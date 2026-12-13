@@ -80,6 +80,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             int[] ash = new int[LandMap.Count];
             int[] deep = new int[LandMap.Count];
             int[] pale = new int[LandMap.Count];
+            int[] abyss = new int[LandMap.Count];
             foreach (int seed in s_seeds)
             {
                 for (int x = -100; x < 100; x++)
@@ -90,7 +91,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                     quarter[(int)LandMap.Of(seed, new Vector2Int(x, 4 + (x + 100) % 3))]++;
                     ash[(int)LandMap.Of(seed, new Vector2Int(x, 7 + (x + 100) % 3))]++;
                     deep[(int)LandMap.Of(seed, new Vector2Int(x, 10))]++;
-                    pale[(int)LandMap.Of(seed, new Vector2Int(x, 11 + (x & 7)))]++;
+                    pale[(int)LandMap.Of(seed, new Vector2Int(x, 11 + (x & 3)))]++;
+                    abyss[(int)LandMap.Of(seed, new Vector2Int(x, 16 + (x & 7)))]++;
                 }
             }
 
@@ -120,14 +122,24 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             Assert.That(deep[(int)LandKind.OvergrownWalls] + deep[(int)LandKind.MistyMarshes] + deep[(int)LandKind.BladeMury], Is.Zero);
 
-            // From row 11 (about 4 km) Blade Mury take 55%; the deep lands share the rest.
-            Assert.That(pale[(int)LandKind.BladeMury] / rowOneCount, Is.InRange(0.48f, 0.62f), "rows 11+ are mostly Blade Mury");
+            // Rows 11-14 keep muse11's mapping exactly: Blade Mury take 55%, the deep
+            // lands share the rest, and Głębia does not occur yet.
+            Assert.That(pale[(int)LandKind.BladeMury] / rowOneCount, Is.InRange(0.48f, 0.62f), "rows 11-14 are mostly Blade Mury");
             foreach (LandKind land in new[] { LandKind.Popielisko, LandKind.HunterQuarter, LandKind.DeadForest })
             {
                 Assert.That(pale[(int)land] / rowOneCount, Is.InRange(0.09f, 0.21f), $"the deep lands still occur past row 11: {land}");
             }
 
-            Assert.That(pale[(int)LandKind.OvergrownWalls] + pale[(int)LandKind.MistyMarshes], Is.Zero);
+            Assert.That(pale[(int)LandKind.OvergrownWalls] + pale[(int)LandKind.MistyMarshes] + pale[(int)LandKind.Glebia], Is.Zero);
+
+            // From row 16 (about 6 km) Głębia takes 55%; the four deep lands share the rest.
+            Assert.That(abyss[(int)LandKind.Glebia] / rowOneCount, Is.InRange(0.48f, 0.62f), "rows 16+ are mostly Głębia");
+            foreach (LandKind land in new[] { LandKind.BladeMury, LandKind.Popielisko, LandKind.HunterQuarter, LandKind.DeadForest })
+            {
+                Assert.That(abyss[(int)land] / rowOneCount, Is.InRange(0.06f, 0.17f), $"the deep lands still occur past row 16: {land}");
+            }
+
+            Assert.That(abyss[(int)LandKind.OvergrownWalls] + abyss[(int)LandKind.MistyMarshes], Is.Zero);
         }
 
         [Test]
@@ -214,6 +226,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(LandMap.DisplayName(LandKind.HunterQuarter), Is.EqualTo("Dzielnica Łowców"));
             Assert.That(LandMap.DisplayName(LandKind.Popielisko), Is.EqualTo("Popielisko"));
             Assert.That(LandMap.DisplayName(LandKind.BladeMury), Is.EqualTo("Blade Mury"));
+            Assert.That(LandMap.DisplayName(LandKind.Glebia), Is.EqualTo("Głębia"));
         }
 
         private static Vector2Int FindRegion(int seed, int row, LandKind land)

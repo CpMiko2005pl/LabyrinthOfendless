@@ -12,14 +12,16 @@ namespace LabyrinthOfEndless.Core
     /// about 0.4 km toward the Beacon, is mostly Misty Marshes with some columns still
     /// overgrown; rows 2 and 3 are mostly Dead Forest with pockets of marsh; rows 4 to 6 belong mostly
     /// to the hunters. Rows 7 to 9 (from about 2.7 km) are mostly Popielisko, every fourth region
-    /// staying with the hunters; row 10 mixes the three deep lands evenly. From row 11 (about
-    /// 4 km) Blade Mury take most regions, the rest staying with those three deep lands.
+    /// staying with the hunters; row 10 mixes the three deep lands evenly. Rows 11 to 15
+    /// (from about 4 km) are mostly Blade Mury, the rest staying with those three deep lands.
+    /// From row 16 (about 6 km) Głębia takes most regions, the rest staying with the four
+    /// deep lands above it; Głębia never occurs shallower than that.
     /// </para>
     /// </summary>
     public static class LandMap
     {
         /// <summary>Number of lands in <see cref="LandKind"/>.</summary>
-        public const int Count = 6;
+        public const int Count = 7;
 
         /// <summary>Share of the columns of row 1 that stay Overgrown Walls.</summary>
         public const float RowOneOvergrownShare = 0.25f;
@@ -79,15 +81,32 @@ namespace LabyrinthOfEndless.Core
                 return roll < 1f / 3f ? LandKind.Popielisko : roll < 2f / 3f ? LandKind.HunterQuarter : LandKind.DeadForest;
             }
 
-            // Blade Mury (docs/krainy/blade_mury.md §4): from row 11 (about 4 km) the pale
-            // walls take 55% of the regions; the rest is split evenly over the three deep
-            // lands of the row-10 mix (15% each).
-            if (roll < 0.55f)
+            // Blade Mury (docs/krainy/blade_mury.md §4): rows 11 to 15 (from about 4 km)
+            // are 55% pale walls; the rest is split evenly over the three deep lands of
+            // the row-10 mix (15% each). Rows up to 15 must stay exactly as muse11 left
+            // them (regression hashes).
+            if (region.y <= 15)
             {
-                return LandKind.BladeMury;
+                if (roll < 0.55f)
+                {
+                    return LandKind.BladeMury;
+                }
+
+                return roll < 0.70f ? LandKind.Popielisko : roll < 0.85f ? LandKind.HunterQuarter : LandKind.DeadForest;
             }
 
-            return roll < 0.70f ? LandKind.Popielisko : roll < 0.85f ? LandKind.HunterQuarter : LandKind.DeadForest;
+            // Głębia (docs/krainy/glebia.md §2): from row 16 (a row spans 384 m, so the
+            // sixteenth begins at about 6.1 km) the black stone takes 55% of the regions;
+            // the rest is split evenly over the four deep lands above it (11.25% each).
+            if (roll < 0.55f)
+            {
+                return LandKind.Glebia;
+            }
+
+            return roll < 0.6625f ? LandKind.BladeMury
+                : roll < 0.775f ? LandKind.Popielisko
+                : roll < 0.8875f ? LandKind.HunterQuarter
+                : LandKind.DeadForest;
         }
 
         /// <summary>The name of a land as the player reads it.</summary>
@@ -100,6 +119,7 @@ namespace LabyrinthOfEndless.Core
                 case LandKind.DeadForest: return "Martwy Las";
                 case LandKind.Popielisko: return "Popielisko";
                 case LandKind.BladeMury: return "Blade Mury";
+                case LandKind.Glebia: return "Głębia";
                 default: return "Zarośnięte Mury";
             }
         }

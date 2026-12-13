@@ -270,6 +270,61 @@ namespace LabyrinthOfEndless.Maze.Lands
             GreatTreeScale = 0f,
         };
 
+        /// <summary>
+        /// Głębia (docs/krainy/glebia.md §2): black, wet, almost colourless stone with a
+        /// cold film instead of greenery, frequent black puddles in the paving and nothing
+        /// growing at all. The glowing veins ride on the vein fields below (sheet §1); the
+        /// black props come from the deep dressing in ChamberDresser, so
+        /// <see cref="LandProfile.Forest"/> stays null. All threats at once: the enemy
+        /// spots scale up.
+        /// </summary>
+        public static readonly LandProfile Glebia = new LandProfile(LandKind.Glebia)
+        {
+            FloodShare = 0f,
+            IslandChance = 0f,
+
+            StoneTint = new Color(0.20f, 0.23f, 0.29f, 1f),
+            StoneSaturation = 0.05f,
+            StainColor = new Color(0.07f, 0.10f, 0.14f, 1f),
+            MossAmount = 0.05f,
+            MossTopReach = 0.30f,
+            WetBase = 1.80f,
+            TideHeight = 0f,
+            MossColor = new Color(0.05f, 0.08f, 0.07f, 1f),
+            LichenColor = new Color(0.30f, 0.38f, 0.40f, 1f),
+            LichenAmount = 0.06f,
+            MossSaturation = 0f,
+            StreakAmount = 0.35f,
+            VeinIntensity = 1.35f,
+            VeinColor = new Color(0.55f, 1.5f, 1.7f, 1f),
+
+            UsesDryGround = false,
+            MudAmount = 0.15f,
+            PuddleLevel = 0.60f,
+            LeavesAtWalls = 0f,
+            LeavesScatter = 0f,
+            LeavesCover = 0f,
+            DirtAmount = 0.25f,
+            DirtColor = new Color(0.030f, 0.035f, 0.042f, 1f),
+            JointMoss = 0.02f,
+            SoilMoss = 0f,
+            SoilEdge = 0.6f,
+            LitterDrift = 0f,
+            Underfoot = GroundCover.Paving,
+            SunkTint = new Color(0.010f, 0.012f, 0.014f, 1f),
+            ShoreStones = 0f,
+
+            GrassAmount = 0f,
+            IvyThresholdShift = 0.50f,
+            ReedRate = 0f,
+            FernAmount = 0f,
+            IvyLeafShare = 0f,
+            FoliageDryness = 1.0f,
+
+            EnemySpotScale = 1.8f,
+            GreatTreeScale = 0f,
+        };
+
         /// <summary>The profile of a land.</summary>
         public static LandProfile Of(LandKind land)
         {
@@ -283,6 +338,8 @@ namespace LabyrinthOfEndless.Maze.Lands
                     return Popielisko;
                 case LandKind.BladeMury:
                     return BladeMury;
+                case LandKind.Glebia:
+                    return Glebia;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

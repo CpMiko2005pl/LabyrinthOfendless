@@ -23,6 +23,9 @@ namespace LabyrinthOfEndless.Core
         Popielisko,
 
         /// <summary>Bleached white stone, bones and pale flowers in silence; the land of Ono.</summary>
-        BladeMury
+        BladeMury,
+
+        /// <summary>Black wet stone with glowing veins under a sky that is not ours; the deepest land.</summary>
+        Glebia
     }
 }

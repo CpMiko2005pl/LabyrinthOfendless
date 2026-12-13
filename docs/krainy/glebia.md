@@ -74,6 +74,13 @@ nocny wystarczą. Do czasu tej zmiany żyły widać na rekwizytach (materiał
   poniżej 6 km Głębia nie występuje. Wszystkie zagrożenia naraz: mnożniki miejsc
   wrogów jak niżej, anomalie dozwolone (to kraina anomalii, por. `glebia-geometria.md`).
 
+Uwaga integratora (muse13): arkusz powstał przed wpięciem Popieliska (muse10)
+i Bladych Murów (muse11). Enum dopisany na końcu (po `BladeMury`, kolejność
+istniejących bez zmian), `Count = 7`. Rząd regionu to 384 m, więc 6 km wypada
+na rząd 16: rzędy do 15 zostają dokładnie jak u muse11 (hasze regresji),
+a od rzędu 16 Głębia bierze 55% regionów, reszta dzieli się po równo między
+cztery głębokie krainy (Blade Mury, Popielisko, Dzielnica Łowców, Martwy Las).
+
 ### `LandProfile` (nowy wpis `Glebia`, wzór pól z `LandProfiles.cs`)
 
 | Pole | Wartość | Uwaga |

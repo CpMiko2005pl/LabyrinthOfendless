@@ -138,6 +138,31 @@ namespace LabyrinthOfEndless.Environment
             NightTint = new Color(0.62f, 0.66f, 0.74f, 1f),
         };
 
+        /// <summary>
+        /// Głębia (docs/krainy/glebia.md §2): cold blue fog, one sees 25 to 40 m by day;
+        /// an alien, dim light; the air almost stands still and the stone is always wet.
+        /// The night stays dark: only the veins glow.
+        /// </summary>
+        public static readonly LandAtmosphere Glebia = new LandAtmosphere
+        {
+            FogScale = 3.4f,
+            FogResponse = 0.70f,
+            GroundFogShare = 0.50f,
+            FogTint = new Color(0.62f, 0.72f, 0.85f, 1f),
+            FogGroundShade = 0.35f,
+            LightTint = new Color(0.82f, 0.88f, 1.00f, 1f),
+            LightIntensity = 0.72f,
+            //                    overcast clearing fog   drizzle rain  storm
+            Weather = new WeatherBias(2.2f, 0.5f, 1.6f, 0.4f, 0.25f, 0.9f),
+            WindScale = 0.60f,
+            WetnessScale = 1.20f,
+            FallingLeaves = 0f,
+            FallingAsh = 0f,
+            Dryness = 0f,
+            NightLift = 0.05f,
+            NightTint = new Color(0.45f, 0.75f, 0.85f, 1f),
+        };
+
         /// <summary>The atmosphere of a land.</summary>
         public static LandAtmosphere Of(LandKind land)
         {
@@ -151,6 +176,8 @@ namespace LabyrinthOfEndless.Environment
                     return Popielisko;
                 case LandKind.BladeMury:
                     return BladeMury;
+                case LandKind.Glebia:
+                    return Glebia;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:
