@@ -92,6 +92,9 @@ namespace LabyrinthOfEndless.Weapons
         /// <summary>0 to 1 through the current reload, 0 when not reloading.</summary>
         public float ReloadProgress => IsReloading ? Mathf.Clamp01(_reloadElapsed / _reloadDuration) : 0f;
 
+        /// <summary>The current or last reload started with an empty magazine, so it ends by releasing the slide.</summary>
+        public bool IsReloadingFromEmpty => _reloadFromEmpty;
+
         /// <summary>True while the player looks at the magazine; the HUD shows the rounds left.</summary>
         public bool IsCheckingAmmo => !IsReloading && ((_reloadKeyDown && _reloadKeyHeld >= Config.AmmoCheckHoldTime) || _ammoCheckTimer > 0f);
 

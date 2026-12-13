@@ -51,7 +51,7 @@ namespace LabyrinthOfEndless.Weapons.Editor
             return log.ToString();
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path))
             {
