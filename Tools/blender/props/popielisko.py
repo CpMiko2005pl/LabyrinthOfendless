@@ -185,11 +185,162 @@ def ash_drift(name, sx, sy, h, seed):
     return finish([ob], name, 1500)
 
 
+def _plate(name, loc, sx, sy, h, seed, mat, yaw=0.0, tilt=0.0):
+    # A thin, noise-broken crust plate (flattened displaced sphere).
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=9, location=loc)
+    ob = bpy.context.active_object
+    ob.name = name
+    rnd = random.Random(seed)
+    for v in ob.data.vertices:
+        n = noise.noise(Vector((v.co.x * 2.3 + seed, v.co.y * 2.3, v.co.z * 1.4)))
+        v.co.x *= sx * (1 + 0.22 * n)
+        v.co.y *= sy * (1 + 0.22 * n)
+        v.co.z = v.co.z * h + 0.35 * n * h
+    ob.rotation_euler = (tilt, tilt * 0.6, yaw)
+    p.select_only(ob)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    ob.data.materials.append(mat)
+    return ob
+
+
+def _chunk(name, loc, s, seed, mat):
+    # A charred crumb: a small displaced icosphere, never a clean box.
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0, location=loc)
+    ob = bpy.context.active_object
+    ob.name = name
+    rnd = random.Random(seed)
+    for v in ob.data.vertices:
+        n = noise.noise(Vector((v.co.x * 1.8 + seed, v.co.y * 1.8, v.co.z)))
+        k = s * (0.75 + 0.35 * abs(n))
+        v.co.x *= k * rnd.uniform(0.8, 1.25)
+        v.co.y *= k * rnd.uniform(0.7, 1.1)
+        v.co.z *= k * 0.62
+    ob.rotation_euler = (rnd.uniform(0, 3), rnd.uniform(0, 3), rnd.uniform(0, 3))
+    p.select_only(ob)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    ob.data.materials.append(mat)
+    return ob
+
+
+def _ember_bed(name, size_x, size_y, mound, seed, crack):
+    """A low ash bed with sunken crack channels. Faces deep in a channel take the
+    ember material, the rest ash with charred patches, so the glow only shows
+    down in the cracks under the crust. `crack(x, y)` returns the distance in
+    metres to the nearest crack line."""
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=34, y_subdivisions=20, size=1.0, location=(0, 0, 0))
+    ob = bpy.context.active_object
+    ob.name = name
+    rnd = random.Random(seed)
+    width = 0.062
+    depth = mound * 0.82
+    for v in ob.data.vertices:
+        # Jagged outline: push the rim in and out with noise, never a rectangle.
+        gu, gv = v.co.x * 2, v.co.y * 2
+        r = math.hypot(gu, gv)
+        rim = 1.0 + 0.16 * noise.noise(Vector((v.co.x * 3.1 + seed, v.co.y * 3.1, 0.7))) * r * r
+        x = v.co.x * size_x * rim + rnd.uniform(-0.008, 0.008)
+        y = v.co.y * size_y * rim + rnd.uniform(-0.008, 0.008)
+        dome = max(0.0, 1.0 - gu * gu) * max(0.0, 1.0 - gv * gv)
+        n = noise.noise(Vector((x * 2.6 + seed, y * 2.6, 1.3)))
+        fine = noise.noise(Vector((x * 9.0 + seed, y * 9.0, 4.1)))
+        # Feather the rim right down to the ground so the bed never ends in a slab edge.
+        edge = min(1.0, max(0.0, (1.12 - r) / 0.22))
+        z = mound * dome ** 0.65 * (0.82 + 0.30 * n) * edge + 0.012 * fine * edge
+        d = crack(x, y)
+        z -= depth * math.exp(-(d / width) ** 2) * min(1.0, dome * 3.0) * edge
+        v.co.x, v.co.y, v.co.z = x, y, max(0.004, z)
+    ob.data.materials.append(M["ash"])
+    ob.data.materials.append(M["ember"])
+    ob.data.materials.append(M["charred_wood"])
+    for poly in ob.data.polygons:
+        cx, cy, cz = poly.center
+        if crack(cx, cy) < width * 1.15 and cz < mound * 0.68:
+            poly.material_index = 1
+        elif noise.noise(Vector((cx * 3.4 + seed, cy * 3.4, 8.2))) > 0.34:
+            poly.material_index = 2
+        else:
+            poly.material_index = 0
+    p.select_only(ob)
+    sol = ob.modifiers.new("sol", "SOLIDIFY")
+    sol.thickness = 0.035
+    sol.offset = -1.0
+    bpy.ops.object.modifier_apply(modifier=sol.name)
+    return ob
+
+
+def _dist_to_segments(x, y, segs):
+    best = 1e9
+    for (ax, ay), (bx, by) in segs:
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / max(1e-9, dx * dx + dy * dy)))
+        best = min(best, math.hypot(x - (ax + t * dx), y - (ay + t * dy)))
+    return best
+
+
 def ember_strip():
-    o = [box("bed", (0, 0, 0.035), (2.3, 0.34, 0.07), (0, 0, 0.04), M["ember"], 0.02),
-         box("lip1", (-0.4, 0.20, 0.05), (1.2, 0.07, 0.10), (0, 0, 0.10), M["charred_wood"]),
-         box("lip2", (0.5, -0.20, 0.05), (1.1, 0.07, 0.10), (0, 0, -0.06), M["charred_wood"])]
-    return finish(o, "EmberStrip", 700)
+    # A long wandering fissure at a wall foot: ash bed, one sunken crack line,
+    # crust plates along both rims half-covering the glow, charred crumbs.
+    seed = 41
+    rnd = random.Random(seed)
+    path = [(-1.15 + 0.23 * i, 0.13 * math.sin(i * 1.35 + seed) + rnd.uniform(-0.03, 0.03)) for i in range(11)]
+    segs = list(zip(path, path[1:]))
+    o = [_ember_bed("bed", 2.3, 0.62, 0.085, seed, lambda x, y: _dist_to_segments(x, y, segs))]
+    for i in range(7):
+        px = -0.95 + 0.30 * i + rnd.uniform(-0.05, 0.05)
+        py = 0.13 * math.sin((i + 0.5) * 1.35 + seed) + (0.17 if i % 2 else -0.18) + rnd.uniform(-0.03, 0.03)
+        o.append(_plate(f"crust{i}", (px, py, 0.055), rnd.uniform(0.13, 0.22), rnd.uniform(0.08, 0.13),
+                        0.035, seed + i, M["ash"], yaw=rnd.uniform(0, 3), tilt=rnd.uniform(-0.10, 0.10)))
+    for i in range(7):
+        o.append(_chunk(f"crumb{i}", (rnd.uniform(-1.15, 1.15), rnd.uniform(-0.30, 0.30), 0.03),
+                        rnd.uniform(0.035, 0.075), seed + 30 + i, M["charred_wood"]))
+    return finish(o, "EmberStrip", 2800)
+
+
+def ember_pile():
+    # A smouldering mound: domed ash pile, three crack branches running out
+    # from a hot centre, crust plates on the dome, crumbs spilt at the skirt.
+    seed = 73
+    rnd = random.Random(seed)
+    segs = []
+    for a in (0.4, 2.5, 4.4):
+        pts = [(0.0, 0.0)]
+        for k in (1, 2, 3):
+            r = 0.16 * k
+            wob = a + rnd.uniform(-0.35, 0.35)
+            pts.append((r * math.cos(wob), r * math.sin(wob)))
+        segs += list(zip(pts, pts[1:]))
+    o = [_ember_bed("pile", 1.18, 1.10, 0.24, seed, lambda x, y: _dist_to_segments(x, y, segs))]
+    for i in range(6):
+        a = i * 1.05 + 0.3
+        r = rnd.uniform(0.16, 0.36)
+        o.append(_plate(f"crust{i}", (r * math.cos(a), r * math.sin(a), 0.24 * (1 - (r / 0.55) ** 2) + 0.02),
+                        rnd.uniform(0.11, 0.18), rnd.uniform(0.08, 0.13), 0.04, seed + i, M["ash"],
+                        yaw=rnd.uniform(0, 3), tilt=rnd.uniform(-0.28, 0.28)))
+    for i in range(10):
+        a = rnd.uniform(0, 6.28)
+        r = rnd.uniform(0.42, 0.62)
+        o.append(_chunk(f"crumb{i}", (r * math.cos(a), r * math.sin(a), 0.025),
+                        rnd.uniform(0.03, 0.08), seed + 40 + i, M["charred_wood"]))
+    return finish(o, "EmberPile", 3200)
+
+
+def ember_fissure():
+    # A cracked hearth patch: two crossing fissures in a low bed, bigger tilted
+    # crust plates bridging the gaps so the glow is mostly hidden from above.
+    seed = 97
+    rnd = random.Random(seed)
+    p1 = [(-0.85 + 0.21 * i, -0.28 + 0.07 * i + rnd.uniform(-0.03, 0.03)) for i in range(9)]
+    p2 = [(-0.55 + 0.14 * i, 0.42 - 0.10 * i + rnd.uniform(-0.03, 0.03)) for i in range(9)]
+    segs = list(zip(p1, p1[1:])) + list(zip(p2, p2[1:]))
+    o = [_ember_bed("bed", 1.7, 1.05, 0.075, seed, lambda x, y: _dist_to_segments(x, y, segs))]
+    for i, (px, py) in enumerate(((-0.55, -0.08), (-0.1, 0.12), (0.38, -0.16), (0.05, -0.30), (-0.35, 0.30), (0.55, 0.18))):
+        o.append(_plate(f"slab{i}", (px + rnd.uniform(-0.05, 0.05), py + rnd.uniform(-0.04, 0.04), 0.055),
+                        rnd.uniform(0.18, 0.28), rnd.uniform(0.12, 0.19), 0.045, seed + i,
+                        M["ash"] if i % 2 else M["charred_wood"], yaw=rnd.uniform(0, 3), tilt=rnd.uniform(-0.16, 0.16)))
+    for i in range(6):
+        o.append(_chunk(f"crumb{i}", (rnd.uniform(-0.8, 0.8), rnd.uniform(-0.45, 0.45), 0.03),
+                        rnd.uniform(0.035, 0.07), seed + 50 + i, M["charred_wood"]))
+    return finish(o, "EmberFissure", 3000)
 
 
 def burnt_cart():
@@ -286,11 +437,13 @@ def bake_maps():
         for x in range(w):
             n = noise.noise(Vector((x * 0.012, y * 0.012, 3.7)))
             n2 = noise.noise(Vector((x * 0.045, y * 0.045, 9.1)))
-            glow = max(0.0, 1.0 - abs(n * 2.6 + n2 * 0.7)) ** 6
-            hot = max(0.0, glow - 0.55) * 2.2
+            glow = max(0.0, 1.0 - abs(n * 3.0 + n2 * 0.8)) ** 8
+            hot = max(0.0, glow - 0.60) * 2.4
             i = (y * w + x) * 4
-            px[i] = min(1.0, glow * 0.95 + hot * 0.9)
-            px[i + 1] = glow * 0.32 + hot * 0.55
+            # A dim red floor everywhere, so an ember face is never a black hole;
+            # only the crack lines on top of it really glow.
+            px[i] = min(1.0, 0.09 + glow * 0.90 + hot * 0.9)
+            px[i + 1] = 0.015 + glow * 0.30 + hot * 0.55
             px[i + 2] = hot * 0.16
             px[i + 3] = 1.0
     im.pixels = px
@@ -340,7 +493,8 @@ MODELS = {
     "AshDriftSmall": lambda: ash_drift("AshDriftSmall", 0.62, 0.50, 0.20, 11),
     "AshDriftMedium": lambda: ash_drift("AshDriftMedium", 1.10, 0.85, 0.34, 22),
     "AshDriftLarge": lambda: ash_drift("AshDriftLarge", 1.70, 1.30, 0.52, 33),
-    "EmberStrip": ember_strip, "BurntCart": burnt_cart, "BurntFurniture": burnt_furniture,
+    "EmberStrip": ember_strip, "EmberPile": ember_pile, "EmberFissure": ember_fissure,
+    "BurntCart": burnt_cart, "BurntFurniture": burnt_furniture,
     "ScorchedStump": scorched_stump, "FallenTrunkScorched": fallen_trunk,
     "CultBrazier": cult_brazier, "GateFrameBurnt": gate_frame,
 }
