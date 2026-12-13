@@ -1,4 +1,4 @@
-namespace LabyrinthOfEndless.Maze.Decoration.Props
+﻿namespace LabyrinthOfEndless.Maze.Decoration.Props
 {
     /// <summary>
     /// Everything the chamber dressing can put down. The first groups are models from
@@ -199,7 +199,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A wandering fissure of embers under an ash crust (EmberStrip); emissive, never a light.</summary>
         AshEmberStrip = 63,
 
-        /// <summary>A smouldering ash mound with crack branches from a hot centre (EmberPile); emissive, never a light. Added in the second look pass, hence the number after Głębia's.</summary>
+        /// <summary>A smouldering ash mound with crack branches from a hot centre (EmberPile); emissive, never a light. Added in the second look pass, hence the number after GĹ‚Ä™bia's.</summary>
         AshEmberPile = 90,
 
         /// <summary>A cracked hearth patch: two crossing ember fissures under tilted crust plates (EmberFissure); emissive, never a light.</summary>
@@ -285,6 +285,22 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         /// <summary>A flat disc of black water (BlackPool); shallow, no collider, does not slow the walker.</summary>
         GlebiaPool = 89,
+
+        // Second look (muse26): the fractured-obsidian variants, three silhouettes
+        // each for the spike cluster and the monolith, appended after 93 (90-93 belong to muse25/muse27) so no
+        // existing kind moves.
+
+        /// <summary>Spikes fanning from one knotted base (SpikeFan). Solid, only its middle spike.</summary>
+        GlebiaSpikeFan = 94,
+
+        /// <summary>Snapped stumps and a fallen spike (SpikeBroken). Solid, only its middle spike.</summary>
+        GlebiaSpikeBroken = 95,
+
+        /// <summary>A leaning broken monolith (MonolithLean). Solid.</summary>
+        GlebiaMonolithLean = 96,
+
+        /// <summary>A monolith split down its height (MonolithSplit). Solid.</summary>
+        GlebiaMonolithSplit = 97,
 
         // ---- Generated from code ----
 
