@@ -78,3 +78,17 @@ Builds\Windows\LabyrinthOfEndless.exe -labyrinth-march 18 12 -screen-width 960 -
 - Gra pomija menu, świat generuje się na ziarnie domyślnym (te same reguły co marsz edytorowy), ten sam `WorldMarch` idzie 18 regionów z prędkością 12 m/s, a po zakończeniu marszu proces sam wychodzi kodem 0. Raport (ta sama treść co edytorowy) ląduje w `C:\Users\user\AppData\LocalLow\CpMiko2005pl\LabyrinthOfendless\world-march-last.txt`, obok niego kopia z sygnaturą czasu `world-march-RRRRMMDD-ggmmss.txt`; `fps.csv` rośnie w tym samym folderze jak dotąd. Gdy świat nie wstanie w 600 s albo marsz nie ruszy, w `world-march-last.txt` staje jedna linia `ERROR` z przyczyną, a proces wychodzi kodem 1.
 - **Uwaga przed przebudową:** w drzewie roboczym leży niezatwierdzona zmiana `ProjectSettings/ProjectSettings.asset` z `companyName: DefaultCompany` (HEAD: `CpMiko2005pl`). Z nią build zapisze raport, `fps.csv` i zapisy pod `AppData\LocalLow\DefaultCompany\LabyrinthOfendless\`, a test `CompanyName_IsSetForFirstBuild` będzie czerwony. To decyzja koordynatora/właściciela zmiany, nie muse20.
 - Dowód muse20 jest edytorowy (to samo wejście runtime wywołane skryptem w Play: marsz niósł gracza, HUD 110 m, zrzut `look_buildmarch_editor.png`). Sama ścieżka exe będzie udowodniona dopiero pierwszym biegiem po przebudowie.
+
+## Hiki przy wejściu do Głębi: rozgrzewanie wariantów shaderów (muse23, 13 grudnia)
+
+Po przebudowie koordynator powtarza głęboki marsz w exe dokładnie tak:
+
+```
+Builds\Windows\LabyrinthOfEndless.exe -labyrinth-march 18 12 -screen-width 960 -screen-height 540 -screen-fullscreen 0
+```
+
+Co ma zobaczyć w `world-march-last.txt` i w logu:
+
+- Żadnej klatki powyżej 150 ms w regionach 16-17 (przed naprawą: 1193,84 ms i 722,01 ms w regionie (0,16) oraz 203,76 ms w (0,17), przy ok. 0,1 ms pracy świata).
+- W `Player.log` jedną linię `[ShaderWarmup] Warmed 16 variants of 6 shaders in ... ms.` z czasu startu; to jest koszt przeniesiony z wejścia do Głębi na okno czarnej kamery ładowania.
+- Reszta raportu jak dotąd: mediana ok. 2-3 ms, zero klatek bez gruntu.

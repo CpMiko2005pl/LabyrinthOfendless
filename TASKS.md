@@ -237,8 +237,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse23:** diagnoza i naprawa hików 1194/722 ms przy wejściu do Głębi w buildzie (rozgrzewanie wariantów shaderów przy ładowaniu).
-
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
@@ -304,6 +302,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse23:** hiki 1194/722 ms przy wejściu do Głębi w buildzie naprawione: przyczyna to pierwsze użycie shaderów tylko Głębi (panoramiczne niebo i emisyjny Lit monolitów) bez żadnej kolekcji wariantów w projekcie; hipoteza o wariantach żył odrzucona (emisja żył to gałąź na uniformie). Kolekcja `GlebiaVariants` (16 wariantów, 6 shaderów, builder edytorowy) rozgrzewa się przy czarnej kamerze ładowania w `PlayerBootstrap`. Dowód w Play: marsz 2 regiony ze startu w Głębi, max klatka 95,82 ms, zrzut `look_glebia_entry_after.png`; pełny `test` 984/984, `smoke` 1/1. Ostateczny dowód w exe po przebudowie: komenda i próg 150 ms dla regionów 16-17 w `docs/gotowosc-builda.md`.
 
 - **muse22:** przywrócone `ProjectSettings.asset` do HEAD kodem edytora (bez `checkout`, bez ręcznej edycji): firma `CpMiko2005pl`, logo splash i 8 ikon Standalone (menu gpt3), Linear, GPU skinning, GPUBatched, nowy Input System, `bundleVersion` 0.1.0, tło splash. Nowy `Editor/Build/PlayerSettingsRestore.cs` + 3 testy; `test Build` 49/49, `smoke` 1/1, sonda `colorSpace=Linear`. Świadomie zostawione dla koordynatora (grupa c w dzienniku): nowy `productGUID`, ekran 1920×1080, puste sloty ikon platform, identyfikatory aplikacji, metadane szablonu/chmury i drobiazgi platform — resztowy diff to tylko one.
 
