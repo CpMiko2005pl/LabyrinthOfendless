@@ -1,0 +1,23 @@
+{
+    "name": "LabyrinthOfEndless.Net",
+    "rootNamespace": "LabyrinthOfEndless.Net",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Weapons",
+        "LabyrinthOfEndless.Items",
+        "LabyrinthOfEndless.Enemies",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Audio"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
