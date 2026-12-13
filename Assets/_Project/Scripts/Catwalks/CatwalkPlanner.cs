@@ -50,6 +50,22 @@ namespace LabyrinthOfEndless.Catwalks
 
         private const int Salt = 0x43415457; // "CATW"
 
+        /// <summary>Retry a failed worker once. Never turn a failure into an empty plan.</summary>
+        public static List<CatwalkRun> PlanWithRetry(RegionBundle bundle,
+            System.Func<RegionBundle, List<CatwalkRun>> build, out System.Exception firstFailure)
+        {
+            firstFailure = null;
+            try
+            {
+                return build(bundle);
+            }
+            catch (System.Exception failure)
+            {
+                firstFailure = failure;
+                return build(bundle);
+            }
+        }
+
         /// <summary>The runs of one region, in the order of their seed decks.</summary>
         public static List<CatwalkRun> Plan(RegionBundle bundle)
         {

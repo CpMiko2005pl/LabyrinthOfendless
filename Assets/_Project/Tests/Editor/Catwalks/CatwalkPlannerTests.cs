@@ -57,6 +57,30 @@ namespace LabyrinthOfEndless.Tests.Editor.Catwalks
         }
 
         [Test]
+        public void WorkerRetriesTransientFailureAndNeverCachesFailureAsEmpty()
+        {
+            RegionBundle bundle = Bundle(new Vector2Int(0, 4));
+            int calls = 0;
+            List<CatwalkRun> Recover(RegionBundle source)
+            {
+                if (++calls == 1) throw new System.OperationCanceledException();
+                return CatwalkPlanner.Plan(source);
+            }
+
+            var runs = CatwalkPlanner.PlanWithRetry(bundle, Recover, out var failure);
+            Assert.That(failure, Is.TypeOf<System.OperationCanceledException>());
+            Assert.That(calls, Is.EqualTo(2));
+            Assert.That(runs, Is.Not.Empty);
+            calls = 0;
+            Assert.Throws<System.InvalidOperationException>(() => CatwalkPlanner.PlanWithRetry(bundle, _ =>
+            {
+                calls++;
+                throw new System.InvalidOperationException();
+            }, out _));
+            Assert.That(calls, Is.EqualTo(2));
+        }
+
+        [Test]
         public void OnlyTheHunterQuarterHasCatwalks()
         {
             foreach (Vector2Int region in new[] { new Vector2Int(0, 0), new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(1, 3) })

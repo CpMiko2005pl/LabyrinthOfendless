@@ -195,6 +195,81 @@ namespace LabyrinthOfEndless.Tests.Editor.Catwalks
         }
 
         // A metre and a half in from each end of the run, on the planks (past the ragged part of a broken end).
+        [Test]
+        public void DeckCollidersFollowSlopesAndStopBeforeBrokenEnds()
+        {
+            int broken = 0;
+            foreach (var (region, run, stand) in StandAll())
+            {
+                int i = 0;
+                foreach (BoxCollider box in stand.GetComponentsInChildren<BoxCollider>())
+                {
+                    if (box.name != "Deck Collider") continue;
+                    CatwalkSegment part = run.Segments[i];
+                    Vector3 a = region.RegionToWorld(part.Start);
+                    Vector3 b = region.RegionToWorld(part.End);
+                    Vector3 cut = (b - a).normalized * CatwalkShape.BrokenShort;
+                    if (i == 0 && run.BrokenStart) { a += cut; broken++; }
+                    if (i == run.Segments.Count - 1 && run.BrokenEnd) { b -= cut; broken++; }
+                    Assert.That(box.size.x, Is.EqualTo(Vector3.Distance(a, b)).Within(0.001f));
+                    Assert.That(box.transform.position, Is.EqualTo((a + b) / 2 + Vector3.up * CatwalkShape.SurfaceRise)
+                        .Using(Vector3Comparer(0.001f)));
+                    Assert.That(Mathf.Abs(Vector3.Dot(box.transform.right, (b - a).normalized)), Is.GreaterThan(0.999f));
+                    i++;
+                }
+                Assert.That(i, Is.EqualTo(run.Segments.Count));
+            }
+            Assert.That(broken, Is.Positive);
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator ShiftDuringBakeAndUnloadLastDeck()
+        {
+            using var mesh = new CatwalkNavMesh();
+            var point = new Vector3(80, 31, 80);
+            var offset = new Vector3(-384, 0, 0);
+            var boxes = new List<NavMeshBuildSource> { CatwalkNavMesh.Box(point, Quaternion.identity, 8, 3) };
+            mesh.MarkDirty();
+            mesh.Update(boxes);
+            mesh.Shift(offset);
+            double end = Time.realtimeSinceStartupAsDouble + 10;
+            while (mesh.IsBuilding && Time.realtimeSinceStartupAsDouble < end)
+            {
+                yield return null;
+                mesh.Update(boxes);
+            }
+            Assert.That(mesh.IsBuilding, Is.False);
+            Assert.That(NavMesh.SamplePosition(point, out _, 1, CatwalkNavMesh.AreaMask), Is.False);
+            Assert.That(NavMesh.SamplePosition(point + offset, out _, 1, CatwalkNavMesh.AreaMask), Is.True);
+            boxes.Clear();
+            mesh.MarkDirty();
+            mesh.Update(boxes);
+            Assert.That(NavMesh.SamplePosition(point + offset, out _, 1, CatwalkNavMesh.AreaMask), Is.False);
+        }
+
+        [Test]
+        public void BreakingSightRequiresAnotherFullWarningAndOnlyOneShot()
+        {
+            var warning = new AmbushWarning();
+            warning.Begin(0);
+            Assert.That(warning.TryFinish(AmbushWarning.Duration - 0.1f), Is.False);
+            warning.Cancel(AmbushWarning.Duration - 0.1f);
+            Assert.That(warning.TryFinish(5), Is.False);
+            warning.Begin(5);
+            Assert.That(warning.TryFinish(5 + AmbushWarning.Duration - 0.1f), Is.False);
+            Assert.That(warning.TryFinish(5 + AmbushWarning.Duration), Is.True);
+            warning.Begin(20);
+            Assert.That(warning.TryFinish(30), Is.False);
+        }
+
+        [Test]
+        public void WarningAndShotAreBothAssigned()
+        {
+            CatwalkResources kit = CatwalkResources.Load();
+            Assert.That(kit.BoardCrack, Is.Not.Null);
+            Assert.That(kit.Shot, Is.Not.Null);
+        }
+
         private static IEnumerable<Vector3> Ends(CatwalkRun run)
         {
             CatwalkSegment first = run.Segments[0];

@@ -35,6 +35,10 @@ namespace LabyrinthOfEndless.Catwalks
         public CatwalkNavMesh()
         {
             _settings = BuildSettings();
+        }
+
+        private void Allocate()
+        {
             _data = new NavMeshData(_settings.agentTypeID) { name = "Catwalk NavMesh" };
             _instance = NavMesh.AddNavMeshData(_data, _position, Quaternion.identity);
         }
@@ -71,6 +75,12 @@ namespace LabyrinthOfEndless.Catwalks
         /// </summary>
         public void Update(IReadOnlyList<NavMeshBuildSource> boxes)
         {
+            if (_dirty && boxes.Count == 0)
+            {
+                Dispose();
+                return;
+            }
+
             if (_build != null)
             {
                 if (!_build.isDone)
@@ -90,6 +100,11 @@ namespace LabyrinthOfEndless.Catwalks
                 return;
             }
 
+            if (_data == null)
+            {
+                Allocate();
+            }
+
             _dirty = false;
             _nextStart = now + MinSecondsBetweenBuilds;
             _sources.Clear();
@@ -105,6 +120,7 @@ namespace LabyrinthOfEndless.Catwalks
         /// <summary>The world moved by <paramref name="offset"/>: the surface moves along (after a running build).</summary>
         public void Shift(Vector3 offset)
         {
+            if (_data == null) return;
             _last.center += offset;
             _pendingShift += offset;
             if (_build == null)
@@ -115,9 +131,20 @@ namespace LabyrinthOfEndless.Catwalks
 
         public void Dispose()
         {
-            NavMesh.RemoveNavMeshData(_instance);
+            if (_build != null)
+            {
+                NavMeshBuilder.Cancel(_data);
+                _build = null;
+            }
+
+            _sources.Clear();
+            _dirty = false;
+            _hasLast = false;
+            _position = _pendingShift = Vector3.zero;
+            _nextStart = 0;
             if (_data != null)
             {
+                NavMesh.RemoveNavMeshData(_instance);
                 if (Application.isPlaying)
                 {
                     UnityEngine.Object.Destroy(_data);
@@ -146,7 +173,7 @@ namespace LabyrinthOfEndless.Catwalks
 
         private void ApplyShift()
         {
-            if (_pendingShift == Vector3.zero)
+            if (_data == null || _pendingShift == Vector3.zero)
             {
                 return;
             }

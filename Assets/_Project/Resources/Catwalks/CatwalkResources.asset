@@ -52,3 +52,5 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 86196f0c1c38b324e99f7bc633ff8d74, type: 2}
   - {fileID: 2100000, guid: 339f18e5191da7146a9564159e737222, type: 2}
   ClimbClip: {fileID: 4767187060131454731, guid: 2f3464bcf19aeab4db760aacd3c6ba93, type: 3}
+  _boardCrack: {fileID: 8300000, guid: 10ae1e94f41a74b4883b934b6f4cd649, type: 3}
+  _shot: {fileID: 8300000, guid: cb77abe3fb465d34e800e60d4415cc95, type: 3}

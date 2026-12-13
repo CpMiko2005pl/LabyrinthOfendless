@@ -28,6 +28,19 @@ namespace LabyrinthOfEndless.Catwalks
         /// <summary>Played on a hunter while it goes up or down a ladder; may be null.</summary>
         public AnimationClip ClimbClip;
 
+        [SerializeField] private AudioClip _boardCrack;
+        [SerializeField] private AudioClip _shot;
+        public AudioClip BoardCrack => _boardCrack;
+        public AudioClip Shot => _shot;
+
+#if UNITY_EDITOR
+        public void SetAmbushAudio(AudioClip warning, AudioClip shot)
+        {
+            _boardCrack = warning;
+            _shot = shot;
+        }
+#endif
+
         private static CatwalkResources s_loaded;
 
         public bool IsComplete => Full(Walk) && Full(Break) && Full(Span) && Full(SpanOpen) && Full(Ramp05) && Full(Ramp10)

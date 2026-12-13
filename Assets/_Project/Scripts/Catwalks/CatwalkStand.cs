@@ -149,8 +149,8 @@ namespace LabyrinthOfEndless.Catwalks
             Vector3 surfaceStart = start + Vector3.up * CatwalkShape.SurfaceRise;
             Vector3 surfaceEnd = end + Vector3.up * CatwalkShape.SurfaceRise;
             bool first = index == 0, last = index == run.Segments.Count - 1;
-            Vector3 navStart = surfaceStart - (first ? Vector3.zero : along * JointOverlap);
-            Vector3 navEnd = surfaceEnd + (last ? Vector3.zero : along * JointOverlap);
+            Vector3 navStart = surfaceStart;
+            Vector3 navEnd = surfaceEnd;
             if (first && run.BrokenStart)
             {
                 navStart += along * CatwalkShape.BrokenShort;
@@ -164,11 +164,14 @@ namespace LabyrinthOfEndless.Catwalks
             Quaternion tilt = SurfaceRotation(segment.Rotation * Vector3.forward, (surfaceEnd - surfaceStart).normalized);
             var deck = new GameObject("Deck Collider") { layer = GameLayers.Prop };
             deck.transform.SetParent(transform, false);
-            deck.transform.SetPositionAndRotation((surfaceStart + surfaceEnd) * 0.5f, tilt);
+            deck.transform.SetPositionAndRotation((navStart + navEnd) * 0.5f, tilt);
             var box = deck.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, -CatwalkShape.DeckThickness * 0.5f, 0f);
-            box.size = new Vector3(Vector3.Distance(surfaceStart, surfaceEnd), CatwalkShape.DeckThickness, CatwalkShape.DeckWidth);
+            box.size = new Vector3(Vector3.Distance(navStart, navEnd), CatwalkShape.DeckThickness, CatwalkShape.DeckWidth);
 
+            // Only the bake needs overlap at interior seams.
+            navStart -= first ? Vector3.zero : along * JointOverlap;
+            navEnd += last ? Vector3.zero : along * JointOverlap;
             Quaternion navTilt = SurfaceRotation(segment.Rotation * Vector3.forward, (navEnd - navStart).normalized);
             _boxes.Add((transform.InverseTransformPoint((navStart + navEnd) * 0.5f), navTilt, Vector3.Distance(navStart, navEnd), NavStrip));
         }

@@ -54,11 +54,19 @@ namespace LabyrinthOfEndless.Catwalks.Editor
             resources.ClimbClip = new[] { ClipLibrary, ClipLibrary2 }
                 .SelectMany(p => AssetDatabase.LoadAllAssetsAtPath(p).OfType<AnimationClip>())
                 .FirstOrDefault(c => c.name == ClipName);
+            SetAmbushAudio(resources);
             EditorUtility.SetDirty(resources);
             AssetDatabase.SaveAssets();
             log.AppendLine("climb clip: " + (resources.ClimbClip != null ? resources.ClimbClip.name + " " + resources.ClimbClip.length.ToString("F2") + " s" : "none"));
             log.AppendLine("Wrote " + ResourcesPath + (resources.IsComplete ? " (complete)" : " (INCOMPLETE)"));
             return log.ToString();
+        }
+
+        public static void SetAmbushAudio(CatwalkResources resources)
+        {
+            resources.SetAmbushAudio(
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Barriers/beam_crack_01.ogg"),
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Weapons/pistol_gunshot_01.wav"));
         }
 
         private static Mesh[] Lods(string path, string name, StringBuilder log)
