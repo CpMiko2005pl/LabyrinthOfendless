@@ -217,18 +217,53 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>A burnt door frame with a door hanging in it (GateFrameBurnt); the opening stays passable, so not solid.</summary>
         AshGateFrame = 69,
 
+        // ---- Blade Mury (Tools/blender/props/blade_mury.py, Models/Props/BladeMury) ----
+        // Bleached bone piles, an ossuary panel set into the wall face, pale flowers,
+        // sarcophagi, a shrine stele, chalk drifts and cloth strips; three levels of
+        // detail per model. Pivot on the ground in the middle; the panel, the stele and
+        // the cloth have their back in the model's XZ origin plane, front toward +Z.
+
+        /// <summary>A small heap of bleached bones (BonePileSmall); decoration, no collider.</summary>
+        BladeBonePileSmall = 70,
+
+        BladeBonePileMedium = 71,
+
+        /// <summary>The large bone heap with a skeleton in it (BonePileLarge); not a separate prop.</summary>
+        BladeBonePileLarge = 72,
+
+        /// <summary>Skulls and bones set into a white stone panel (OssuaryPanel); stands flush on a wall face, the wall gives the collision.</summary>
+        BladeOssuaryPanel = 73,
+
+        /// <summary>A tuft of pale flowers on crossed alpha cards (PaleFlowers); rigid, no wind data, no collider.</summary>
+        BladePaleFlowers = 74,
+
+        /// <summary>A closed white stone sarcophagus (SarcophagusClosed). Solid.</summary>
+        BladeSarcophagusClosed = 75,
+
+        /// <summary>An open sarcophagus with its lid on the ground in front of it (SarcophagusOpen). Solid.</summary>
+        BladeSarcophagusOpen = 76,
+
+        /// <summary>A shrine stele with a shallow relief of a veiled figure (ShrineStele). Solid.</summary>
+        BladeShrineStele = 77,
+
+        /// <summary>A drift of chalk and bone dust against a wall (DustDrift); decoration, no collider.</summary>
+        BladeDustDrift = 78,
+
+        /// <summary>Strips of pale cloth hanging from a beam on a wall face (ClothStrips); frozen geometry, no collider.</summary>
+        BladeClothStrips = 79,
+
         // ---- Generated from code ----
 
         /// <summary>
         /// A block fallen from a wall: one of the modelled pieces of masonry (Models/Props/rubble),
         /// turned and stretched to the planned box and merged with the other blocks of its fragment.
         /// </summary>
-        RubbleBlock = 70,
+        RubbleBlock = 80,
 
         /// <summary>A standing, leafless tree.</summary>
-        DeadTree = 71,
+        DeadTree = 81,
 
         /// <summary>A drum of a fallen column, lying along its x axis; merged like the rubble blocks.</summary>
-        RubbleDrum = 72,
+        RubbleDrum = 82,
     }
 }

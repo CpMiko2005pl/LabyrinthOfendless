@@ -129,6 +129,23 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.AshFallenTrunk: return new Entry(new Vector3(3.63f, 0.89f, 1.33f), 0.1f, false, true, s_fullBox, 0.008f);
                 case PropKind.AshCultBrazier: return new Entry(new Vector3(0.98f, 0.99f, 0.98f), 0f, true, true, new Vector2(0.6f, 1f), 0.008f);
                 case PropKind.AshGateFrame: return new Entry(new Vector3(3.37f, 2.62f, 1.56f), 0f, false, true, s_fullBox, 0.005f);
+
+                // Blade Mury, sizes measured by Build Prop Set. The bone piles, flowers,
+                // chalk drifts and cloth strips claim no box; the ossuary panel stands in
+                // the wall face and the wall gives its collision; only the sarcophagi and
+                // the stele are solid (sheet §5).
+                case PropKind.BladeBonePileSmall: return new Entry(new Vector3(0.91f, 0.21f, 0.62f), 0.05f, false, false, s_fullBox, 0.02f);
+                case PropKind.BladeBonePileMedium: return new Entry(new Vector3(1.45f, 0.24f, 1.31f), 0.05f, false, false, s_fullBox, 0.015f);
+                case PropKind.BladeBonePileLarge: return new Entry(new Vector3(1.59f, 0.27f, 1.74f), 0.05f, false, false, s_fullBox, 0.01f);
+                case PropKind.BladeOssuaryPanel: return new Entry(new Vector3(2.40f, 2.30f, 0.36f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.BladePaleFlowers: return new Entry(new Vector3(0.49f, 0.67f, 0.51f), 0f, false, false, s_fullBox, 0.02f);
+                case PropKind.BladeSarcophagusClosed: return new Entry(new Vector3(2.35f, 1.14f, 1.10f), 0f, true, true, new Vector2(0.92f, 1f), 0.005f);
+                case PropKind.BladeSarcophagusOpen: return new Entry(new Vector3(2.90f, 1.05f, 2.22f), 0f, true, true, new Vector2(0.92f, 1f), 0.005f);
+                case PropKind.BladeShrineStele: return new Entry(new Vector3(1.15f, 2.02f, 0.55f), 0f, true, true, new Vector2(0.85f, 1f), 0.005f);
+                case PropKind.BladeDustDrift: return new Entry(new Vector3(1.70f, 0.36f, 1.10f), 0.2f, false, false, s_fullBox, 0.015f);
+                // The beam was modelled at 1.92 m with the hems at about 0.6 m; the built
+                // bounds stand on the ground (1.33 m tall), so the dressing lifts it back.
+                case PropKind.BladeClothStrips: return new Entry(new Vector3(1.50f, 1.33f, 0.29f), 0f, false, true, s_fullBox, 0.008f);
                 case PropKind.DeadOak: return new Entry(new Vector3(7.43f, 8.10f, 5.81f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadOakSmall: return new Entry(new Vector3(5.54f, 6.68f, 4.79f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadAsh: return new Entry(new Vector3(3.77f, 7.10f, 4.14f), 0f, true, true, s_fullBox, 0.003f);
