@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Kładki w Dzielnicy Łowców, AO 3 po claude8 (gpt2, 13 grudnia 2026)
+
+Rampy, drabiny i wersjonowane plany już były. Przy urwanych końcach skróciłem też kolizję fizyczną. Po wyładowaniu ostatniej kładki znika osobny NavMesh. Przesunięcie odrzuca stare zadania, a po awarii planista ponawia próbę bez zapisywania pustego wyniku. Ciało wartownika zostaje do wyładowania pomostu. Wartownik ma jeden strzał po 2,25 s ostrzeżenia. Utrata widoczności przerywa odliczanie. W CatwalkField jest też rezerwacja miejsca autorstwa muse28.
+
+Check OK, Catwalks 13/13, Enemies 69/69. Testy obejmują zmianę początku układu w trakcie budowy, usunięcie powierzchni, kształt kolizji, awarię planisty i czas ostrzeżenia. W poprzedniej próbie w Play widziałem przejście po deskach i zejście po drabinie. Tym razem scenariusz przerwał wyjątek przy skoku do regionu, potem autor zatrzymał pracę. Brak oceny zasadzek, trafień, zwłok i słyszalności w Play oraz pomiarów i zrzutów. Profil przywrócony.
+
 ## Dźwięki siedmiu krain (gpt1, 13 grudnia 2026)
 
 58 plików CC0, kroki postaci lokalnych i zdalnych, kładki, klatki, osypka podczas wstrząsu, żar, monolity i oddech. Kompilacja OK, Audio 40/40. [Przegląd i bilans z plików](audio-pomiar.md). Autor zatrzymał pracę przed Play, więc brak pomiaru na słuchaczu i odsłuchu.
