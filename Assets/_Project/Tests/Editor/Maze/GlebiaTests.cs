@@ -235,7 +235,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             foreach (PropKind kind in s_deepKinds)
             {
-                if (kind == PropKind.GlebiaMonolithLean || kind == PropKind.GlebiaMonolithSplit)
+                bool monolith = false;
+                foreach (PropKind m in s_monolithKinds) monolith |= m == kind;
+                if (monolith)
                 {
                     continue; // the rare monolith silhouettes are covered as a family below
                 }
@@ -244,11 +246,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             }
 
             int monolithVariants = 0;
+            int monoliths = 0;
             foreach (PropKind kind in s_monolithKinds)
             {
+                monoliths += total[kind];
                 if (total[kind] > 0) monolithVariants++;
             }
 
+            Assert.That(monoliths, Is.Positive, "monoliths placed over the three regions");
             Assert.That(monolithVariants, Is.GreaterThanOrEqualTo(2), "more than one monolith silhouette is in use over the three regions");
         }
 
