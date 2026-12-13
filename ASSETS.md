@@ -335,3 +335,8 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 ## Pakiet AI — nagrania CC0
 
 - `Assets/_Project/Audio/Human/whisper_01.wav` i `whisper_02.wav` — [Ghost Whispers, IENBA](https://freesound.org/people/IENBA/sounds/656439/), CC0. Dwa wycinki podglądu HQ, mono, łagodne wejście i wyjście.
+- `Assets/_Project/Audio/Interactions/flashlight_switch_01.wav` — [Light Switch Turn On And Off SFX, FunnyDude](https://opengameart.org/content/light-switch-turn-on-and-off-sfx-0), CC0. Pojedynczy przełącznik z `light_switch_turn_off.mp3`.
+- `Assets/_Project/Audio/Interactions/bandage_rustle_01.wav` — [Fabric Rustling, Iochi Glaucus](https://opengameart.org/content/fabric-rustling), CC0. Fragment 2,335–3,575 s.
+- `Assets/_Project/Audio/Interactions/ui_hover_01.wav` i `ui_click_01.wav` — [51 UI sound effects, Kenney](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks), CC0. Źródła `rollover2.wav` i `click1.wav`.
+
+Skrypt `python Tools/audio/cues.py` odtwarza sześć plików w `Logs/audio-cues`. Pozostałe 161 nagrań zachowuje dotychczasowe źródła i licencje. Obróbkę opisuje [raport pomiarów](docs/audio-pomiar.md).

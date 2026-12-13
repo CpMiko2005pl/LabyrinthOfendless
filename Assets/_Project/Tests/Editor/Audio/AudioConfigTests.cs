@@ -226,7 +226,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             CollectionAssert.DoesNotContain(config.BreathingClips, null);
             CollectionAssert.DoesNotContain(config.PainGrunts, null);
             Assert.That(config.FlashlightClick, Is.Not.Null);
-            Assert.That(config.BandageRustle, Is.Not.Null);
+            Assert.That(config.BandageRustle.name, Is.EqualTo("bandage_rustle_01"));
+            Assert.That(config.FlashlightClick.name, Is.EqualTo("flashlight_switch_01"));
+            Assert.That(MenuAudio.Cue(config, UiSound.Hover).name, Is.EqualTo("ui_hover_01"));
+            Assert.That(MenuAudio.Cue(config, UiSound.Click).name, Is.EqualTo("ui_click_01"));
+            Assert.That(config.ShiftRumble, Is.Not.Null);
 
             AssertReady(config.StoneThrowWhooshes);
             AssertReady(config.ThrownStoneImpacts(GroundSurface.Stone));

@@ -18,8 +18,8 @@ namespace LabyrinthOfEndless.Audio
             if (config == null) return null;
             switch (sound)
             {
-                case UiSound.Hover: return First(config.SketchbookPencilWrites);
-                case UiSound.Click: return config.TraderCoinClink;
+                case UiSound.Hover: return config.UiHover;
+                case UiSound.Click: return config.UiClick;
                 case UiSound.PauseOpen: return First(config.SketchbookPageFlips);
                 case UiSound.PauseClose:
                     AudioClip[] pages = config.SketchbookPageFlips;

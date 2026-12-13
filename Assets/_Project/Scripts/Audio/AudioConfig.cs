@@ -84,6 +84,8 @@ namespace LabyrinthOfEndless.Audio
         [Header("Player")]
         [SerializeField] private AudioClip[] _breathingClips = new AudioClip[0];
         [SerializeField] private AudioClip[] _painGrunts = new AudioClip[0];
+        [SerializeField] private AudioClip _uiHover;
+        [SerializeField] private AudioClip _uiClick;
         [SerializeField] private AudioClip _flashlightClick;
         [SerializeField] private AudioClip _bandageRustle;
         [SerializeField, Range(0f, 1f)] private float _breathingVolume = 0.34f;
@@ -281,6 +283,8 @@ namespace LabyrinthOfEndless.Audio
         public float BloodDripDistance => _bloodDripDistance;
         public AudioClip[] BreathingClips => _breathingClips;
         public AudioClip[] PainGrunts => _painGrunts;
+        public AudioClip UiHover => _uiHover;
+        public AudioClip UiClick => _uiClick;
         public AudioClip FlashlightClick => _flashlightClick;
         public AudioClip BandageRustle => _bandageRustle;
         public float BreathingVolume => _breathingVolume;
@@ -448,6 +452,12 @@ namespace LabyrinthOfEndless.Audio
             _traderCoinClink = traderCoinClink;
             _traderShutterSlide = traderShutterSlide;
             _bloodDrip = bloodDrip;
+        }
+
+        public void SetMenuAudioContent(AudioClip hover, AudioClip click)
+        {
+            _uiHover = hover;
+            _uiClick = click;
         }
 
         public void SetPlayerAudioContent(

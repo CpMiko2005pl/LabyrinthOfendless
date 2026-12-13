@@ -1,6 +1,6 @@
 # Pomiary audio przed i po obróbce
 
-Zmierzono 161 plików po dekodowaniu. Strzałka prowadzi od źródła do wyniku.
+Zmierzono 167 plików po dekodowaniu. Strzałka prowadzi od źródła do wyniku.
 Głośność zintegrowana BS.1770 (zdarzenia krótsze niż 400 ms dopełnione ciszą). Cisza do pierwszej próbki ≥ −60 dBFS. Szczyt próbkowy, bez miksu Unity.
 Pętle mają przenikanie sin/cos (200 ms, w rytmicznych 4 ms z zachowaniem okresu). Szew to RMS różnicy skrajnych 5 ms, widmo to odległość TV widm amplitudowych 200 ms. Różnica okien szumu występuje także w ciągłym nagraniu.
 
@@ -93,6 +93,8 @@ Odtwarzanie z plików źródłowych w Git LFS sprzed obróbki (c7bb1c4) wymaga n
 | `Assets/_Project/Audio/Human/melee_punch_04.ogg` | -20 | 0.431 | 2 → 1 | -16.7 → -20.0 | -17.2 → -17.4 | -1.1 → -2.0 | 0.0 | — | — |
 | `Assets/_Project/Audio/Human/melee_punch_05.ogg` | -20 | 0.405 | 2 → 1 | -16.5 → -20.2 | -16.9 → -17.5 | -1.1 → -1.9 | 0.0 | — | — |
 | `Assets/_Project/Audio/Human/melee_punch_06.mp3` | -20 | 1.418 → 1.379 | 2 → 1 | -16.7 → -20.1 | -26.8 → -25.1 | 0.8 → -1.6 | 42.2 → 2.8 | — | — |
+| `Assets/_Project/Audio/Human/whisper_01.wav` | -20 | 5.000 | 1 | -20.0 | -23.3 | -1.9 | 0.4 | — | — |
+| `Assets/_Project/Audio/Human/whisper_02.wav` | -20 | 4.357 | 1 | -20.0 | -23.8 | -5.3 | 0.3 | — | — |
 | `Assets/_Project/Audio/Impacts/bullet_ground_01.mp3` | -20 | 0.949 | 2 → 1 | -14.0 → -20.0 | -20.6 → -23.6 | 0.7 → -2.0 | 1.5 → 1.9 | — | — |
 | `Assets/_Project/Audio/Impacts/bullet_stone_01.mp3` | -20 | 1.100 | 1 | -27.3 → -20.1 | -29.4 → -23.1 | -3.3 → -1.6 | 13.2 → 3.8 | — | — |
 | `Assets/_Project/Audio/Impacts/bullet_stone_02.ogg` | -20 | 0.937 | 2 → 1 | -21.8 → -20.0 | -20.6 → -16.4 | -1.1 → -1.8 | 0.0 | — | — |
@@ -100,7 +102,9 @@ Odtwarzanie z plików źródłowych w Git LFS sprzed obróbki (c7bb1c4) wymaga n
 | `Assets/_Project/Audio/Impacts/ricochet_01.mp3` | -20 | 2.359 | 1 | -26.2 → -20.1 | -30.2 → -24.0 | -1.5 → -1.6 | 0.3 → 0.0 | — | — |
 | `Assets/_Project/Audio/Impacts/ricochet_02.mp3` | -20 | 2.115 | 1 | -29.2 → -21.3 | -37.6 → -28.3 | 0.7 → -1.9 | 1.5 → 0.0 | — | — |
 | `Assets/_Project/Audio/Impacts/ricochet_03.mp3` | -20 | 2.630 | 2 → 1 | -21.9 → -20.0 | -23.5 → -18.8 | -5.4 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Interactions/bandage_rustle_01.wav` | -20 | 1.240 | 1 | -20.0 | -14.6 | -2.6 | 0.1 | — | — |
 | `Assets/_Project/Audio/Interactions/blood_drip_01.ogg` | -20 | 1.054 | 1 | -18.9 → -20.0 | -21.4 → -22.5 | -1.3 → -2.0 | 0.6 | — | — |
+| `Assets/_Project/Audio/Interactions/flashlight_switch_01.wav` | -20 | 0.269 | 1 | -20.1 | -19.6 | -1.9 | 0.0 | — | — |
 | `Assets/_Project/Audio/Interactions/sketchbook_page_flip_01.ogg` | -24 | 0.405 | 1 | -24.1 → -24.2 | -27.2 → -27.3 | -1.4 → -3.0 | 2.1 | — | — |
 | `Assets/_Project/Audio/Interactions/sketchbook_page_flip_02.ogg` | -24 | 0.960 | 1 | -28.6 → -24.5 | -32.9 → -28.1 | -1.9 → -2.0 | 5.0 → 2.0 | — | — |
 | `Assets/_Project/Audio/Interactions/sketchbook_page_flip_03.ogg` | -24 | 0.818 | 1 | -26.7 → -24.3 | -31.0 → -28.8 | -1.8 → -2.4 | 4.0 → 3.6 | — | — |
@@ -119,6 +123,8 @@ Odtwarzanie z plików źródłowych w Git LFS sprzed obróbki (c7bb1c4) wymaga n
 | `Assets/_Project/Audio/Interactions/trader_coin_clink_01.ogg` | -20 | 0.568 | 1 | -25.9 → -20.6 | -27.9 → -21.3 | -1.0 → -1.7 | 0.9 → 0.7 | — | — |
 | `Assets/_Project/Audio/Interactions/trader_shutter_slide_01.ogg` | -20 | 0.804 | 1 | -19.2 → -20.0 | -20.0 → -20.9 | -7.8 → -8.5 | 1.7 → 2.2 | — | — |
 | `Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg` | -20 | 0.541 | 1 | -24.1 → -19.7 | -26.1 → -22.0 | -1.2 → -2.0 | 1.0 | — | — |
+| `Assets/_Project/Audio/Interactions/ui_click_01.wav` | -24 | 0.094 | 1 | -24.1 | -16.8 | -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Interactions/ui_hover_01.wav` | -24 | 0.057 | 1 | -24.0 | -15.6 | -1.9 | 0.0 | — | — |
 | `Assets/_Project/Audio/Items/chalk_stroke_01.ogg` | -20 | 0.586 | 1 | -19.6 → -20.1 | -23.3 → -23.8 | -3.1 → -3.7 | 0.0 | — | — |
 | `Assets/_Project/Audio/Items/chalk_stroke_02.ogg` | -20 | 0.677 | 1 | -19.5 → -20.3 | -22.9 → -23.7 | -3.1 → -4.5 | 0.0 | — | — |
 | `Assets/_Project/Audio/Items/flare_burn_loop_01.ogg` | -20 | 28.264 → 28.064 | 1 | -22.9 → -20.3 | -25.5 → -22.7 | -2.4 → -1.8 | 0.0 | -26.6 → -28.3 | 0.342 → 0.316 |

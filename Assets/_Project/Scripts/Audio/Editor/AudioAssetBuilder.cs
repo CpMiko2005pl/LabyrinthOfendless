@@ -94,8 +94,9 @@ namespace LabyrinthOfEndless.Audio.Editor
             config.SetPlayerAudioContent(
                 new[] { Find("breathing_heavy_01", log), Find("breathing_heavy_02", log), Find("breathing_tired_01", log) },
                 new[] { Find("grunt_pain_male_01", log), Find("grunt_pain_male_02", log) },
-                Find("trap_bell_tink_01", log),
-                Find("sketchbook_page_flip_03", log));
+                Find("flashlight_switch_01", log),
+                Find("bandage_rustle_01", log));
+            config.SetMenuAudioContent(Find("ui_hover_01", log), Find("ui_click_01", log));
             config.SetCultistAudioContent(Find("cultist_ritual_chant_loop_01", log));
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssetIfDirty(config);
