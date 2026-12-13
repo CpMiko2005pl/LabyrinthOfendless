@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LabyrinthOfEndless.Sanity.Editor
 {
     /// <summary>
-    /// Builds <c>Resources/Sanity/SanityLook.asset</c> from the breathing recordings in
+    /// Builds <c>Resources/Sanity/SanityLook.asset</c> from the whisper recordings in
     /// <c>Audio/Human</c>, and in Play Mode holds the sanity at a chosen value to see and hear
     /// the hallucinations.
     /// </summary>
@@ -16,8 +16,8 @@ namespace LabyrinthOfEndless.Sanity.Editor
 
         private static readonly string[] WhisperFiles =
         {
-            "breathing_heavy_01.mp3",
-            "breathing_heavy_02.mp3",
+            "whisper_01.wav",
+            "whisper_02.wav",
         };
 
         [MenuItem("Tools/Labyrinth/Sanity/Build Sanity Assets")]

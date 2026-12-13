@@ -130,6 +130,7 @@ namespace LabyrinthOfEndless.Audio
         [SerializeField, Range(0f, 1f)] private float _duskBellVolume = 0.46f;
         [SerializeField] private AudioClip _gateSlam;
         [SerializeField] private AudioClip _shiftScrape;
+        [SerializeField] private AudioClip _shiftRumble;
         [SerializeField, Range(0f, 1f)] private float _gateSlamVolume = 0.68f;
         [SerializeField, Range(0f, 1f)] private float _shiftScrapeVolume = 0.54f;
         [SerializeField, Min(1f)] private float _worldEventDistance = 75f;
@@ -320,6 +321,7 @@ namespace LabyrinthOfEndless.Audio
         public float DuskBellVolume => _duskBellVolume;
         public AudioClip GateSlam => _gateSlam;
         public AudioClip ShiftScrape => _shiftScrape;
+        public AudioClip ShiftRumble => _shiftRumble;
         public float GateSlamVolume => _gateSlamVolume;
         public float ShiftScrapeVolume => _shiftScrapeVolume;
         public float WorldEventDistance => _worldEventDistance;
@@ -417,11 +419,12 @@ namespace LabyrinthOfEndless.Audio
             _heartbeatLoop = heartbeat;
         }
 
-        public void SetWorldEventContent(AudioClip duskBell, AudioClip gateSlam, AudioClip shiftScrape)
+        public void SetWorldEventContent(AudioClip duskBell, AudioClip gateSlam, AudioClip shiftScrape, AudioClip rumble)
         {
             _duskBell = duskBell;
             _gateSlam = gateSlam;
             _shiftScrape = shiftScrape;
+            _shiftRumble = rumble;
         }
 
         public void SetHunterSignalContent(AudioClip whistle, AudioClip horn)

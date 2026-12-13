@@ -36,6 +36,8 @@ namespace LabyrinthOfEndless.Audio
         private float _nextWildlifeTime;
         private float _flockReadyTime;
         private Vector3 _pendingFlockPosition;
+        private Coroutine _distantFlock;
+        private AudioSource _rumble;
         private bool _inChamber;
         private bool _sprintingNearChamber;
 
@@ -94,6 +96,12 @@ namespace LabyrinthOfEndless.Audio
 
             _nextWildlifeTime = Time.time + NextWildlifeDelay();
             Noise.Emitted += OnNoise;
+            _rumble = gameObject.AddComponent<AudioSource>();
+            _rumble.playOnAwake = false;
+            _rumble.spatialBlend = 0f;
+            _rumble.pitch = 0.62f;
+            _rumble.clip = config.ShiftRumble;
+            WorldEvents.ShiftComing += OnShiftComing;
             Ravens.FlockTookOff += OnFlockTookOff;
             WorldEvents.OriginShifted += OnOriginShifted;
         }
@@ -117,6 +125,8 @@ namespace LabyrinthOfEndless.Audio
             transform.position = position;
 
             Openness = Mathf.MoveTowards(Openness, SampleOpenness(position), OpennessSmoothing * Time.deltaTime);
+            if (_rumble.isPlaying)
+                _rumble.volume = Mathf.Lerp(0.055f, 0.35f, WorldTremor.Strength);
             float darkness = Mathf.Clamp01(Atmosphere.Darkness);
             // Ono's dread: insects and birds fall silent, the wind drops to a dead calm.
             float wildlife = Dread.WildlifeVolume(Dread.Value);
@@ -148,7 +158,7 @@ namespace LabyrinthOfEndless.Audio
             if (Time.time >= _nextWildlifeTime)
             {
                 _nextWildlifeTime = Time.time + NextWildlifeDelay();
-                if (Dread.Value > 0.15f)
+                if (Dread.Value > 0.15f || AnomalyPresence.Inside)
                 {
                     // Birds keep quiet while Ono is about.
                 }
@@ -173,16 +183,20 @@ namespace LabyrinthOfEndless.Audio
             BeginFlock(noise.Position);
         }
 
+        // ShiftBridge handles the moving stone scrapes. Under them, a low distant roll.
+        private void OnShiftComing(float seconds)
+        {
+            if (_rumble.clip == null || seconds <= 0f) return;
+            _rumble.volume = 0f;
+            _rumble.Play();
+        }
+
         private void OnFlockTookOff(Vector3 perch, bool abovePlayer)
         {
-            if (_config.CrowFlock == null || Time.time < _flockReadyTime)
-            {
-                return;
-            }
-
+            // RavenField owns the physical flock. Cancel even a pending noise-triggered fallback.
+            if (_distantFlock != null) StopCoroutine(_distantFlock);
+            _distantFlock = null;
             _flockReadyTime = Time.time + _config.FlockCooldown;
-            PlayFromAbove(_config.CrowFlock, perch, FlockDistance,
-                _config.FlockVolume * (abovePlayer ? 1f : 0.72f));
         }
 
         private void BeginFlock(Vector3 position)
@@ -194,12 +208,14 @@ namespace LabyrinthOfEndless.Audio
 
             _flockReadyTime = Time.time + _config.FlockCooldown;
             _pendingFlockPosition = position;
-            StartCoroutine(FlockAfter(RandomRange(FlockMinDelay, FlockMaxDelay)));
+            _distantFlock = StartCoroutine(FlockAfter(RandomRange(FlockMinDelay, FlockMaxDelay)));
         }
 
         private IEnumerator FlockAfter(float delay)
         {
             yield return new WaitForSeconds(delay);
+            _distantFlock = null;
+            if (AnomalyPresence.Inside || Dread.Value > 0.15f) yield break;
             PlayFromAbove(_config.CrowFlock, _pendingFlockPosition, FlockDistance, _config.FlockVolume);
         }
 
@@ -296,6 +312,7 @@ namespace LabyrinthOfEndless.Audio
         private void OnDestroy()
         {
             Noise.Emitted -= OnNoise;
+            WorldEvents.ShiftComing -= OnShiftComing;
             Ravens.FlockTookOff -= OnFlockTookOff;
             WorldEvents.OriginShifted -= OnOriginShifted;
         }

@@ -75,7 +75,8 @@ namespace LabyrinthOfEndless.Audio.Editor
             config.SetWorldEventContent(
                 Find("dusk_bell_01", log),
                 Find("gate_slam_01", log),
-                Find("shift_scrape_01", log));
+                Find("shift_scrape_01", log),
+                Find("thunder_far_01", log));
             config.SetHunterSignalContent(
                 Find("hunter_whistle_01", log),
                 Find("hunter_horn_01", log));
@@ -163,6 +164,13 @@ namespace LabyrinthOfEndless.Audio.Editor
             List<Vector2Int> longBursts = bursts.FindAll(b => b.y - b.x >= SlideBurstSeconds * clip.frequency);
             if (longBursts.Count < 2)
             {
+                // Re-encoding can move a transient below the slicer's relative threshold.
+                // This master keeps the original timeline and its authored cue points.
+                if (clip.name == "pistol_slide_rack_01" && Mathf.Abs(clip.length - 4.063f) < 0.1f)
+                {
+                    log.AppendLine("Using the original 1.255–1.690 s cue for the mastered recording.");
+                    return (1.255f, 0.435f);
+                }
                 log.AppendLine($"slide release: expected two long bursts, found {longBursts.Count}");
                 return (0f, 0f);
             }

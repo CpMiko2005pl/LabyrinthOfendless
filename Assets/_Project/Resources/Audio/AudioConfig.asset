@@ -175,6 +175,7 @@ MonoBehaviour:
   _duskBellVolume: 0.46
   _gateSlam: {fileID: 8300000, guid: 214caf82d3390f74997e0f1c10d00ac3, type: 3}
   _shiftScrape: {fileID: 8300000, guid: 4c6c4f52b66cdb4458555686043be891, type: 3}
+  _shiftRumble: {fileID: 8300000, guid: aa3b76ff3dd457e44b0074a4aa6f0531, type: 3}
   _gateSlamVolume: 0.68
   _shiftScrapeVolume: 0.54
   _worldEventDistance: 75

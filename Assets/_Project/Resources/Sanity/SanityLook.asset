@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SanityLook
   m_EditorClassIdentifier: LabyrinthOfEndless.Sanity::LabyrinthOfEndless.Sanity.SanityLook
   _whispers:
-  - {fileID: 8300000, guid: 660706caba7dcdf4caeb11b511f8ea65, type: 3}
-  - {fileID: 8300000, guid: 7dbe4160d2bab7c46bc59b5b55904e3e, type: 3}
+  - {fileID: 8300000, guid: faf7e36414686694eb462a50a38cb78c, type: 3}
+  - {fileID: 8300000, guid: bb7c7430ac88af8449dd4cf59ba1ccbc, type: 3}
   _whisperVolume: 0.32
   _stepVolume: 0.85
