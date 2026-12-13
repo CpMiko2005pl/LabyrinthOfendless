@@ -181,7 +181,7 @@ namespace LabyrinthOfEndless.Audio
                 case GroundSurface.Leaves:
                     return _leafSteps;
                 case GroundSurface.Water:
-                    return PreparedClips.WadingSteps(_mudSteps);
+                    return PreparedClips.WadingSteps(_stoneWaterImpacts);
                 case GroundSurface.Mud:
                     return _mudSteps;
                 default:

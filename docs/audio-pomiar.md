@@ -1,176 +1,171 @@
-# Pomiary audio
+# Pomiary audio przed i po obróbce
 
-Automatyczny pomiar źródeł w `Assets/_Project/Audio/` i `Assets/_Project/Resources/`.
-Poziom RMS/peak w dBFS; cisza początkowa liczona do progu −60 dBFS.
-Dla plików z `loop` w nazwie: RMS różnicy końcowych/początkowych 5 ms i różnica
-znormalizowanych widm (total variation 0–1) końcowych/początkowych 200 ms.
+Zmierzono 161 plików po dekodowaniu. Strzałka prowadzi od źródła do wyniku.
+Głośność zintegrowana BS.1770 (zdarzenia krótsze niż 400 ms dopełnione ciszą). Cisza do pierwszej próbki ≥ −60 dBFS. Szczyt próbkowy, bez miksu Unity.
+Pętle mają przenikanie sin/cos (200 ms, w rytmicznych 4 ms z zachowaniem okresu). Szew to RMS różnicy skrajnych 5 ms, widmo to odległość TV widm amplitudowych 200 ms. Różnica okien szumu występuje także w ciągłym nagraniu.
 
-Zmierzone klipy: 161; błędy dekodowania: 0.
+Odtwarzanie z plików źródłowych w Git LFS sprzed obróbki (c7bb1c4) wymaga numpy, scipy, pyloudnorm, soundfile i FFmpeg. Użyj `python Tools/audio/measure.py --apply` na kopii źródeł. Bez --apply skrypt tylko mierzy i zapisuje wynik w Logs.
 
-| Plik | s | kanały | RMS dBFS | peak dBFS | cisza pocz. s | szew 5 ms dBFS | różnica widma 200 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `Assets/_Project/Audio/Ambience/drone_dark_01.mp3` | 71.760 | 2 | -16.0 | -0.6 | 0.001 | — | — |
-| `Assets/_Project/Audio/Ambience/dusk_bell_01.ogg` | 2.316 | 1 | -20.9 | 1.9 | 0.011 | — | — |
-| `Assets/_Project/Audio/Ambience/fire_crackle_loop_01.mp3` | 35.000 | 2 | -33.3 | -5.5 | 0.000 | -31.8 | 0.280 |
-| `Assets/_Project/Audio/Ambience/fire_crackle_loop_02.mp3` | 8.569 | 2 | -41.5 | -14.4 | 0.000 | -50.5 | 0.276 |
-| `Assets/_Project/Audio/Ambience/fire_crackle_loop_03.ogg` | 3.545 | 1 | -29.2 | -6.4 | 0.004 | -37.8 | 0.332 |
-| `Assets/_Project/Audio/Ambience/forest_branch_creak_01.ogg` | 6.581 | 1 | -35.9 | -6.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Ambience/forest_leaves_rustle_01.ogg` | 12.940 | 1 | -17.4 | -3.6 | 0.002 | — | — |
-| `Assets/_Project/Audio/Ambience/heartbeat_dread_loop_01.ogg` | 1.800 | 2 | -22.9 | -5.6 | 0.001 | -20.8 | 0.500 |
-| `Assets/_Project/Audio/Ambience/horde_war_drums_loop_01.ogg` | 14.769 | 2 | -14.2 | -2.2 | 0.000 | -12.8 | 0.339 |
-| `Assets/_Project/Audio/Ambience/marsh_frogs_insects_01.ogg` | 111.872 | 2 | -29.3 | -11.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Ambience/night_insects_loop_01.ogg` | 222.580 | 2 | -40.9 | -17.7 | 0.000 | -40.7 | 0.324 |
-| `Assets/_Project/Audio/Ambience/rain_loop_01.mp3` | 73.415 | 2 | -53.4 | -29.7 | 0.000 | -49.4 | 0.318 |
-| `Assets/_Project/Audio/Ambience/rain_loop_02.ogg` | 27.000 | 2 | -22.3 | -4.9 | 0.000 | -18.8 | 0.285 |
-| `Assets/_Project/Audio/Ambience/thunder_distant_01.mp3` | 51.000 | 2 | -46.5 | -12.6 | 0.043 | — | — |
-| `Assets/_Project/Audio/Ambience/thunder_rain_02.ogg` | 44.373 | 2 | -22.8 | -2.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Ambience/war_drum_loop_01.ogg` | 7.389 | 2 | -15.1 | 0.2 | 0.000 | -12.0 | 0.376 |
-| `Assets/_Project/Audio/Ambience/water_drip_stone_loop_01.mp3` | 64.113 | 2 | -59.8 | -22.3 | 0.788 | -89.1 | 0.343 |
-| `Assets/_Project/Audio/Ambience/wind_calm_loop_01.mp3` | 175.008 | 2 | -52.6 | -32.9 | 0.373 | -240.0 | 0.000 |
-| `Assets/_Project/Audio/Ambience/wind_gusty_loop_01.mp3` | 71.094 | 1 | -24.2 | -5.9 | 0.000 | -24.5 | 0.294 |
-| `Assets/_Project/Audio/Ambience/wind_strong_loop_01.mp3` | 24.006 | 2 | -32.1 | -12.6 | 0.000 | -34.6 | 0.311 |
-| `Assets/_Project/Audio/Ambience/wind_whoosh_loop_01.ogg` | 5.959 | 2 | -30.3 | -17.3 | 0.000 | -31.1 | 0.008 |
-| `Assets/_Project/Audio/Barriers/beam_crack_01.ogg` | 0.425 | 1 | -18.7 | -1.4 | 0.001 | — | — |
-| `Assets/_Project/Audio/Barriers/beam_crack_02.ogg` | 0.393 | 1 | -20.9 | -1.5 | 0.001 | — | — |
-| `Assets/_Project/Audio/Barriers/collapse_01.ogg` | 3.428 | 1 | -21.0 | -1.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Barriers/collapse_settle_01.ogg` | 1.751 | 1 | -40.6 | -7.9 | 0.002 | — | — |
-| `Assets/_Project/Audio/Barriers/gate_lift_loop_01.ogg` | 2.621 | 1 | -19.5 | -3.6 | 0.000 | -14.4 | 0.333 |
-| `Assets/_Project/Audio/Barriers/gate_pry_loop_01.ogg` | 4.975 | 1 | -20.6 | -2.8 | 0.000 | -32.3 | 0.404 |
-| `Assets/_Project/Audio/Barriers/gate_raised_01.ogg` | 1.598 | 1 | -25.8 | -3.0 | 0.002 | — | — |
-| `Assets/_Project/Audio/Barriers/gate_release_01.ogg` | 0.500 | 1 | -27.4 | -4.2 | 0.001 | — | — |
-| `Assets/_Project/Audio/Barriers/gate_slam_01.ogg` | 1.669 | 1 | -14.6 | -0.7 | 0.000 | — | — |
-| `Assets/_Project/Audio/Barriers/gate_slam_02.ogg` | 1.795 | 1 | -15.1 | -0.7 | 0.000 | — | — |
-| `Assets/_Project/Audio/Barriers/gate_slam_03.ogg` | 1.560 | 1 | -14.7 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_caw_01.mp3` | 0.385 | 1 | -11.4 | -0.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_caw_02.mp3` | 0.424 | 1 | -13.3 | -0.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_caw_03.mp3` | 0.632 | 1 | -12.8 | -0.3 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_caw_04.mp3` | 0.432 | 2 | -20.0 | -6.1 | 0.051 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_caw_05.ogg` | 0.603 | 1 | -19.2 | -3.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_caw_06.wav` | 0.546 | 2 | -27.4 | -14.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_flock_01.mp3` | 107.524 | 2 | -37.7 | -18.6 | 0.060 | — | — |
-| `Assets/_Project/Audio/Creatures/crow_flock_02.ogg` | 9.344 | 1 | -25.2 | -6.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/hunter_horn_01.ogg` | 5.147 | 1 | -22.1 | -10.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/hunter_whistle_01.ogg` | 2.111 | 1 | -20.4 | -8.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Creatures/owl_hoot_01.ogg` | 6.600 | 1 | -34.4 | -14.0 | 0.051 | — | — |
-| `Assets/_Project/Audio/Cultists/cultist_ritual_chant_loop_01.ogg` | 41.185 | 2 | -30.2 | -10.9 | 1.599 | -101.4 | 0.500 |
-| `Assets/_Project/Audio/Footsteps/footstep_grass_01.ogg` | 0.778 | 2 | -29.9 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_grass_02.ogg` | 0.674 | 2 | -28.8 | -1.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_grass_03.ogg` | 0.692 | 2 | -29.5 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_grass_04.ogg` | 0.669 | 2 | -29.5 | -0.9 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_grass_05.ogg` | 0.590 | 2 | -28.5 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_gravel_01.ogg` | 0.704 | 2 | -42.5 | -15.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_leaves_01.ogg` | 0.391 | 2 | -46.1 | -22.6 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_leaves_02.ogg` | 0.474 | 2 | -51.9 | -29.9 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_mud_01.wav` | 1.120 | 2 | -53.4 | -24.7 | 0.005 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_mud_02.wav` | 0.700 | 2 | -51.1 | -22.1 | 0.015 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_mud_03.wav` | 0.800 | 2 | -50.8 | -23.7 | 0.005 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_mud_04.wav` | 1.000 | 2 | -52.7 | -25.2 | 0.004 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_mud_05.wav` | 1.200 | 2 | -51.5 | -23.6 | 0.018 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_mud_06.ogg` | 0.260 | 2 | -48.8 | -24.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_01.ogg` | 0.106 | 2 | -21.0 | -0.9 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_02.ogg` | 0.108 | 2 | -22.5 | -1.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_03.ogg` | 0.113 | 2 | -22.8 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_04.ogg` | 0.110 | 2 | -21.8 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_05.ogg` | 0.114 | 2 | -21.3 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_06.ogg` | 0.373 | 2 | -20.3 | 0.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_07.ogg` | 0.357 | 2 | -21.5 | -0.9 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_08.ogg` | 0.332 | 2 | -19.7 | -0.1 | 0.001 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_09.ogg` | 0.323 | 2 | -19.2 | 0.1 | 0.001 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_10.ogg` | 0.331 | 2 | -19.1 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_11.ogg` | 0.342 | 2 | -19.8 | 0.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Footsteps/footstep_stone_12.ogg` | 0.293 | 2 | -36.3 | -11.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/body_fall_01.mp3` | 1.634 | 1 | -24.6 | -0.7 | 0.013 | — | — |
-| `Assets/_Project/Audio/Human/body_fall_02.ogg` | 0.505 | 2 | -17.2 | -0.9 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/body_fall_03.ogg` | 0.572 | 2 | -17.5 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/breathing_heavy_01.mp3` | 47.680 | 2 | -28.3 | -0.6 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/breathing_heavy_02.mp3` | 11.556 | 2 | -54.0 | -30.2 | 0.963 | — | — |
-| `Assets/_Project/Audio/Human/breathing_tired_01.wav` | 3.170 | 2 | -43.9 | -26.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/grunt_male_compilation_01.mp3` | 7.947 | 2 | -16.5 | -0.1 | 0.002 | — | — |
-| `Assets/_Project/Audio/Human/grunt_pain_male_01.mp3` | 0.320 | 2 | -18.3 | -1.5 | 0.011 | — | — |
-| `Assets/_Project/Audio/Human/grunt_pain_male_02.mp3` | 0.574 | 2 | -20.2 | -4.3 | 0.070 | — | — |
-| `Assets/_Project/Audio/Human/melee_punch_01.ogg` | 0.649 | 2 | -18.0 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/melee_punch_02.ogg` | 0.536 | 2 | -17.5 | -1.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/melee_punch_03.ogg` | 0.457 | 2 | -16.6 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/melee_punch_04.ogg` | 0.431 | 2 | -17.2 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/melee_punch_05.ogg` | 0.405 | 2 | -16.9 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Human/melee_punch_06.mp3` | 1.418 | 2 | -26.8 | 0.8 | 0.042 | — | — |
-| `Assets/_Project/Audio/Impacts/bullet_ground_01.mp3` | 0.949 | 2 | -20.6 | 0.7 | 0.001 | — | — |
-| `Assets/_Project/Audio/Impacts/bullet_stone_01.mp3` | 1.100 | 1 | -29.4 | -3.3 | 0.013 | — | — |
-| `Assets/_Project/Audio/Impacts/bullet_stone_02.ogg` | 0.937 | 2 | -20.6 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Impacts/bullet_stone_03.ogg` | 0.869 | 2 | -21.1 | -1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Impacts/ricochet_01.mp3` | 2.359 | 1 | -30.2 | -1.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Impacts/ricochet_02.mp3` | 2.115 | 1 | -37.6 | 0.7 | 0.001 | — | — |
-| `Assets/_Project/Audio/Impacts/ricochet_03.mp3` | 2.630 | 2 | -23.5 | -5.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Interactions/blood_drip_01.ogg` | 1.054 | 1 | -21.4 | -1.3 | 0.001 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_01.ogg` | 0.405 | 1 | -27.2 | -1.4 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_02.ogg` | 0.960 | 1 | -32.9 | -1.9 | 0.005 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_03.ogg` | 0.818 | 1 | -31.0 | -1.8 | 0.004 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_04.ogg` | 0.593 | 1 | -24.3 | -2.9 | 0.004 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_05.ogg` | 0.647 | 1 | -24.3 | -4.2 | 0.004 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_06.ogg` | 0.570 | 1 | -24.1 | -1.4 | 0.003 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_07.ogg` | 0.910 | 1 | -26.4 | -1.5 | 0.004 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_08.ogg` | 0.574 | 1 | -25.5 | -1.8 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_09.ogg` | 0.799 | 1 | -25.5 | -1.3 | 0.004 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_10.ogg` | 0.836 | 1 | -26.2 | -1.7 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/sketchbook_pencil_write_01.ogg` | 1.341 | 1 | -24.1 | -2.8 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/stone_gravel_impact_01.ogg` | 0.128 | 1 | -22.5 | -2.2 | 0.001 | — | — |
-| `Assets/_Project/Audio/Interactions/stone_throw_whoosh_01.ogg` | 0.650 | 1 | -20.1 | -7.1 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/stone_water_impact_01.ogg` | 0.605 | 1 | -24.5 | -1.5 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/stone_water_impact_02.ogg` | 0.688 | 1 | -30.1 | -1.4 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/trader_coin_clink_01.ogg` | 0.568 | 1 | -27.9 | -1.0 | 0.001 | — | — |
-| `Assets/_Project/Audio/Interactions/trader_shutter_slide_01.ogg` | 0.804 | 1 | -20.0 | -7.8 | 0.002 | — | — |
-| `Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg` | 0.541 | 1 | -26.1 | -1.2 | 0.001 | — | — |
-| `Assets/_Project/Audio/Items/chalk_stroke_01.ogg` | 0.586 | 1 | -23.3 | -3.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Items/chalk_stroke_02.ogg` | 0.677 | 1 | -22.9 | -3.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Items/flare_burn_loop_01.ogg` | 28.264 | 1 | -25.5 | -2.4 | 0.000 | -26.6 | 0.342 |
-| `Assets/_Project/Audio/Items/flare_ignite_01.ogg` | 1.169 | 1 | -23.9 | -2.4 | 0.001 | — | — |
-| `Assets/_Project/Audio/Items/stone_impact_01.ogg` | 0.352 | 1 | -26.6 | -1.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Items/stone_impact_02.ogg` | 0.265 | 1 | -28.2 | -1.2 | 0.003 | — | — |
-| `Assets/_Project/Audio/Items/stone_impact_03.ogg` | 0.327 | 1 | -28.0 | -1.5 | 0.001 | — | — |
-| `Assets/_Project/Audio/Items/stone_impact_04.ogg` | 0.297 | 1 | -30.2 | -1.6 | 0.002 | — | — |
-| `Assets/_Project/Audio/Items/stone_impact_05.ogg` | 0.332 | 1 | -30.2 | -1.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Items/stone_impact_06.ogg` | 0.123 | 1 | -24.9 | -1.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Traps/trap_bell_tink_01.ogg` | 0.700 | 1 | -26.3 | -6.0 | 0.001 | — | — |
-| `Assets/_Project/Audio/Traps/trap_bells_01.ogg` | 2.200 | 1 | -19.5 | -1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Traps/trap_bells_02.ogg` | 2.400 | 1 | -20.3 | -1.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/Traps/trap_bells_03.ogg` | 1.850 | 1 | -18.8 | -0.8 | 0.001 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_dry_fire_01.mp3` | 0.287 | 1 | -22.5 | -0.3 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_dry_fire_02.mp3` | 0.325 | 2 | -11.0 | 0.2 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_dry_fire_03.mp3` | 0.987 | 2 | -21.4 | 0.5 | 0.330 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_gunshot_01.wav` | 2.164 | 2 | -26.2 | 0.0 | 0.201 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_gunshot_02.wav` | 2.131 | 2 | -29.6 | -2.0 | 0.117 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_gunshot_03.mp3` | 1.453 | 2 | -15.3 | 0.6 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_gunshot_04.mp3` | 1.514 | 2 | -12.4 | 2.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_gunshot_05.mp3` | 1.184 | 2 | -6.1 | 0.6 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_mag_change_01.mp3` | 1.500 | 2 | -19.2 | 1.1 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_mag_in_01.mp3` | 2.334 | 1 | -28.2 | 1.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_mag_in_02.mp3` | 2.826 | 1 | -36.7 | -3.0 | 0.005 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_mag_out_01.mp3` | 1.602 | 1 | -39.9 | -4.7 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_mag_out_02.mp3` | 2.936 | 1 | -51.3 | -22.9 | 0.002 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_reload_full_01.mp3` | 3.135 | 1 | -21.9 | 0.8 | 0.324 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_reload_full_02.wav` | 1.579 | 2 | -19.0 | 0.0 | 0.015 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_reload_full_03.wav` | 1.591 | 2 | -18.4 | 0.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Weapons/pistol_slide_rack_01.mp3` | 4.063 | 1 | -29.2 | -0.5 | 0.005 | — | — |
-| `Assets/_Project/Audio/Weather/rain_heavy_loop_01.ogg` | 100.000 | 2 | -25.2 | -0.2 | 0.000 | -17.7 | 0.305 |
-| `Assets/_Project/Audio/Weather/rain_light_loop_01.ogg` | 73.415 | 2 | -29.1 | -2.8 | 0.000 | -23.7 | 0.301 |
-| `Assets/_Project/Audio/Weather/thunder_close_01.ogg` | 5.265 | 2 | -23.1 | -1.0 | 0.003 | — | — |
-| `Assets/_Project/Audio/Weather/thunder_close_02.ogg` | 23.173 | 2 | -19.2 | -0.9 | 0.004 | — | — |
-| `Assets/_Project/Audio/Weather/thunder_close_03.ogg` | 18.500 | 2 | -23.6 | -1.1 | 0.004 | — | — |
-| `Assets/_Project/Audio/Weather/thunder_far_01.ogg` | 13.500 | 2 | -18.9 | -0.9 | 0.068 | — | — |
-| `Assets/_Project/Audio/Weather/thunder_far_02.ogg` | 20.000 | 2 | -21.8 | -1.0 | 0.251 | — | — |
-| `Assets/_Project/Audio/Weather/thunder_far_03.ogg` | 27.807 | 2 | -18.6 | -0.9 | 0.077 | — | — |
-| `Assets/_Project/Audio/Wildlife/raven_call_01.ogg` | 0.632 | 1 | -20.2 | -8.1 | 0.001 | — | — |
-| `Assets/_Project/Audio/Wildlife/raven_call_02.ogg` | 0.385 | 1 | -20.0 | -9.0 | 0.001 | — | — |
-| `Assets/_Project/Audio/Wildlife/raven_call_03.ogg` | 0.372 | 1 | -20.3 | -7.0 | 0.000 | — | — |
-| `Assets/_Project/Audio/Wildlife/raven_wings_01.ogg` | 1.700 | 1 | -20.1 | -2.8 | 0.001 | — | — |
-| `Assets/_Project/Audio/Wildlife/raven_wings_02.ogg` | 0.842 | 1 | -20.1 | -1.5 | 0.000 | — | — |
-| `Assets/_Project/Audio/WorldEvents/gate_slam_01.ogg` | 1.625 | 2 | -31.2 | -16.5 | 0.066 | — | — |
-| `Assets/_Project/Audio/WorldEvents/shift_scrape_01.ogg` | 0.415 | 1 | -15.1 | -2.0 | 0.000 | — | — |
-| `Assets/_Project/Resources/Hideouts/door_bang.ogg` | 0.328 | 1 | -20.6 | -1.0 | 0.001 | — | — |
-| `Assets/_Project/Resources/Hideouts/door_bar.ogg` | 0.391 | 1 | -18.0 | -0.0 | 0.000 | — | — |
-| `Assets/_Project/Resources/Hideouts/door_close.ogg` | 0.830 | 1 | -20.6 | -0.0 | 0.000 | — | — |
-| `Assets/_Project/Resources/Hideouts/door_open.ogg` | 0.841 | 1 | -21.5 | -0.8 | 0.000 | — | — |
-
-## Przed i po
-
-Uruchom `python Tools/audio/measure.py --apply`, aby zastosować wyrównanie RMS, ograniczenie peaków, crossfade pętli i skrócenie początkowej ciszy zdarzeń.
+| Plik | cel LUFS | s | kanały | LUFS | RMS dBFS | szczyt dBFS | cisza ms | szew dBFS | widmo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Assets/_Project/Audio/Ambience/drone_dark_01.mp3` | -30 | 71.760 → 71.560 | 2 | -14.3 → -30.0 | -16.0 → -31.7 | -0.6 → -16.2 | 0.5 → 0.0 | -23.3 → -39.0 | 0.480 → 0.264 |
+| `Assets/_Project/Audio/Ambience/dusk_bell_01.ogg` | -20 | 2.316 | 1 | -20.1 → -20.2 | -20.9 → -21.4 | 1.9 → -1.7 | 10.6 → 10.7 | — | — |
+| `Assets/_Project/Audio/Ambience/fire_crackle_loop_01.mp3` | -30 | 35.000 → 34.800 | 2 → 1 | -29.3 → -30.0 | -33.3 → -30.6 | -5.5 → -4.4 | 0.2 → 0.0 | -31.8 → -38.9 | 0.280 → 0.306 |
+| `Assets/_Project/Audio/Ambience/fire_crackle_loop_02.mp3` | -30 | 8.569 → 8.369 | 2 → 1 | -43.1 → -30.0 | -41.5 → -25.3 | -14.4 → -2.2 | 0.0 | -50.5 → -35.9 | 0.276 → 0.326 |
+| `Assets/_Project/Audio/Ambience/fire_crackle_loop_03.ogg` | -30 | 3.545 → 3.345 | 1 | -30.3 → -30.1 | -29.2 → -29.1 | -6.4 → -6.8 | 3.6 → 0.0 | -37.8 → -43.2 | 0.332 → 0.382 |
+| `Assets/_Project/Audio/Ambience/forest_branch_creak_01.ogg` | -30 | 6.581 → 6.381 | 1 | -32.0 → -30.2 | -35.9 → -33.8 | -6.4 → -4.8 | 0.0 | -53.3 → -47.0 | 0.381 → 0.214 |
+| `Assets/_Project/Audio/Ambience/forest_leaves_rustle_01.ogg` | -30 | 12.940 → 12.740 | 1 | -22.9 → -30.0 | -17.4 → -24.5 | -3.6 → -10.6 | 1.7 → 0.0 | -66.3 → -43.2 | 0.365 → 0.310 |
+| `Assets/_Project/Audio/Ambience/heartbeat_dread_loop_01.ogg` | -30 | 1.800 | 2 | -21.2 → -29.9 | -22.9 → -30.9 | -5.6 → -13.6 | 0.7 → 29.1 | -20.8 → -102.8 | 0.500 |
+| `Assets/_Project/Audio/Ambience/horde_war_drums_loop_01.ogg` | -18 | 14.769 | 2 | -13.9 → -18.0 | -14.2 → -18.4 | -2.2 → -6.3 | 0.0 | -12.8 → -23.2 | 0.339 → 0.349 |
+| `Assets/_Project/Audio/Ambience/marsh_frogs_insects_01.ogg` | -30 | 111.872 → 111.672 | 2 | -23.4 → -30.2 | -29.3 → -36.1 | -11.5 → -18.4 | 0.0 | -29.9 → -38.3 | 0.364 → 0.303 |
+| `Assets/_Project/Audio/Ambience/night_insects_loop_01.ogg` | -30 | 222.580 → 222.380 | 2 | -37.3 → -30.2 | -40.9 → -33.6 | -17.7 → -10.3 | 0.0 | -40.7 → -39.4 | 0.324 → 0.310 |
+| `Assets/_Project/Audio/Ambience/rain_loop_01.mp3` | -30 | 73.415 → 73.215 | 2 | -52.0 → -30.0 | -53.4 → -31.4 | -29.7 → -7.7 | 0.1 → 0.0 | -49.4 → -34.7 | 0.318 → 0.291 |
+| `Assets/_Project/Audio/Ambience/rain_loop_02.ogg` | -30 | 27.000 → 26.800 | 2 | -17.6 → -30.2 | -22.3 → -34.8 | -4.9 → -17.4 | 0.0 | -18.8 → -35.2 | 0.285 → 0.294 |
+| `Assets/_Project/Audio/Ambience/thunder_distant_01.mp3` | -20 | 51.000 → 50.956 | 2 → 1 | -43.9 → -20.1 | -46.5 → -19.7 | -12.6 → -1.8 | 42.6 → 0.0 | — | — |
+| `Assets/_Project/Audio/Ambience/thunder_rain_02.ogg` | -20 | 44.373 | 2 → 1 | -19.7 → -20.1 | -22.8 → -20.2 | -2.5 → -1.6 | 0.0 | — | — |
+| `Assets/_Project/Audio/Ambience/war_drum_loop_01.ogg` | -18 | 7.389 | 2 | -13.7 → -18.0 | -15.1 → -19.5 | 0.2 → -4.2 | 0.0 | -12.0 → -22.3 | 0.376 → 0.453 |
+| `Assets/_Project/Audio/Ambience/water_drip_stone_loop_01.mp3` | -30 | 64.113 → 63.913 | 2 → 1 | -50.0 → -30.1 | -59.8 → -36.8 | -22.3 → -1.9 | 787.7 → 2.4 | -89.1 → -67.3 | 0.343 → 0.323 |
+| `Assets/_Project/Audio/Ambience/wind_calm_loop_01.mp3` | -30 | 175.008 → 174.808 | 2 | -50.0 → -30.0 | -52.6 → -32.6 | -32.9 → -12.9 | 372.6 → 162.3 | -240.0 | 0.000 → 0.500 |
+| `Assets/_Project/Audio/Ambience/wind_gusty_loop_01.mp3` | -30 | 71.094 → 70.894 | 1 | -24.7 → -30.0 | -24.2 → -29.5 | -5.9 → -11.1 | 0.0 | -24.5 → -34.4 | 0.294 → 0.316 |
+| `Assets/_Project/Audio/Ambience/wind_strong_loop_01.mp3` | -30 | 24.006 → 23.806 | 2 | -31.2 → -30.0 | -32.1 → -30.9 | -12.6 → -11.4 | 0.0 | -34.6 → -38.3 | 0.311 → 0.272 |
+| `Assets/_Project/Audio/Ambience/wind_whoosh_loop_01.ogg` | -30 | 5.959 → 5.759 | 2 | -28.1 → -30.0 | -30.3 → -32.3 | -17.3 → -19.1 | 0.1 → 0.0 | -31.1 → -37.8 | 0.008 → 0.288 |
+| `Assets/_Project/Audio/Barriers/beam_crack_01.ogg` | -20 | 0.425 | 1 | -16.4 → -20.1 | -18.7 → -22.4 | -1.4 → -5.1 | 1.0 → 1.1 | — | — |
+| `Assets/_Project/Audio/Barriers/beam_crack_02.ogg` | -20 | 0.393 | 1 | -19.5 → -20.1 | -20.9 → -21.4 | -1.5 → -2.4 | 0.9 | — | — |
+| `Assets/_Project/Audio/Barriers/collapse_01.ogg` | -20 | 3.428 | 1 | -19.4 → -20.1 | -21.0 → -21.7 | -1.2 → -1.9 | 0.2 → 0.4 | — | — |
+| `Assets/_Project/Audio/Barriers/collapse_settle_01.ogg` | -20 | 1.751 | 1 | -37.3 → -20.4 | -40.6 → -22.9 | -7.9 → -1.5 | 1.7 → 0.0 | — | — |
+| `Assets/_Project/Audio/Barriers/gate_lift_loop_01.ogg` | -20 | 2.621 → 2.421 | 1 | -19.0 → -20.1 | -19.5 → -20.5 | -3.6 → -4.4 | 0.0 | -14.4 → -47.8 | 0.333 → 0.364 |
+| `Assets/_Project/Audio/Barriers/gate_pry_loop_01.ogg` | -20 | 4.975 → 4.775 | 1 | -20.3 → -20.1 | -20.6 → -20.1 | -2.8 → -2.5 | 0.0 → 0.1 | -32.3 → -55.6 | 0.404 → 0.301 |
+| `Assets/_Project/Audio/Barriers/gate_raised_01.ogg` | -20 | 1.598 | 1 | -22.5 → -20.2 | -25.8 → -23.3 | -3.0 → -1.9 | 1.6 → 0.8 | — | — |
+| `Assets/_Project/Audio/Barriers/gate_release_01.ogg` | -20 | 0.500 | 1 | -24.8 → -20.2 | -27.4 → -22.6 | -4.2 → -1.2 | 1.3 → 0.5 | — | — |
+| `Assets/_Project/Audio/Barriers/gate_slam_01.ogg` | -20 | 1.669 | 1 | -12.8 → -20.1 | -14.6 → -21.8 | -0.7 → -7.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Barriers/gate_slam_02.ogg` | -20 | 1.795 | 1 | -12.8 → -19.9 | -15.1 → -22.3 | -0.7 → -7.6 | 0.0 | — | — |
+| `Assets/_Project/Audio/Barriers/gate_slam_03.ogg` | -20 | 1.560 | 1 | -13.2 → -20.0 | -14.7 → -21.5 | -1.0 → -7.4 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_caw_01.mp3` | -20 | 0.385 | 1 | -9.9 → -20.0 | -11.4 → -21.5 | -0.4 → -10.5 | 0.0 → 0.1 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_caw_02.mp3` | -20 | 0.424 | 1 | -11.3 → -20.0 | -13.3 → -22.0 | -0.4 → -9.5 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_caw_03.mp3` | -20 | 0.632 | 1 | -9.8 → -20.0 | -12.8 → -23.0 | -0.3 → -10.6 | 0.1 → 0.4 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_caw_04.mp3` | -20 | 0.432 → 0.384 | 2 → 1 | -14.9 → -20.0 | -20.0 → -21.5 | -6.1 → -8.2 | 51.2 → 3.0 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_caw_05.ogg` | -20 | 0.603 | 1 | -18.9 → -20.0 | -19.2 → -20.4 | -3.0 → -4.7 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_caw_06.wav` | -20 | 0.546 | 2 → 1 | -21.7 → -20.0 | -27.4 → -22.7 | -14.1 → -12.3 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_flock_01.mp3` | -20 | 107.524 → 107.466 | 2 → 1 | -32.8 → -20.0 | -37.7 → -21.9 | -18.6 → -3.2 | 59.5 → 0.1 | — | — |
+| `Assets/_Project/Audio/Creatures/crow_flock_02.ogg` | -20 | 9.344 | 1 | -23.1 → -20.0 | -25.2 → -22.1 | -6.1 → -2.2 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/hunter_horn_01.ogg` | -20 | 5.147 | 1 | -22.5 → -20.0 | -22.1 → -19.6 | -10.5 → -8.1 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/hunter_whistle_01.ogg` | -20 | 2.111 | 1 | -20.1 → -20.0 | -20.4 → -20.3 | -8.5 → -8.4 | 0.0 | — | — |
+| `Assets/_Project/Audio/Creatures/owl_hoot_01.ogg` | -20 | 6.600 → 6.552 | 1 | -36.4 → -20.1 | -34.4 → -14.4 | -14.0 → -1.8 | 51.0 → 0.0 | — | — |
+| `Assets/_Project/Audio/Cultists/cultist_ritual_chant_loop_01.ogg` | -30 | 41.185 → 40.985 | 2 → 1 | -23.2 → -30.0 | -30.2 → -33.2 | -10.9 → -13.3 | 1599.0 → 1405.7 | -101.4 → -240.0 | 0.500 |
+| `Assets/_Project/Audio/Footsteps/footstep_grass_01.ogg` | -26 | 0.778 | 2 → 1 | -25.7 → -26.1 | -29.9 → -27.7 | -1.1 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_grass_02.ogg` | -26 | 0.674 | 2 → 1 | -24.9 → -26.2 | -28.8 → -27.6 | -1.2 → -2.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_grass_03.ogg` | -26 | 0.692 | 2 → 1 | -25.4 → -26.0 | -29.5 → -27.7 | -1.1 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_grass_04.ogg` | -26 | 0.669 | 2 → 1 | -26.0 → -26.1 | -29.5 → -27.0 | -0.9 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_grass_05.ogg` | -26 | 0.590 | 2 → 1 | -25.5 → -26.1 | -28.5 → -26.6 | -1.1 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_gravel_01.ogg` | -26 | 0.704 | 2 → 1 | -40.1 → -26.4 | -42.5 → -26.3 | -15.4 → -2.3 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_leaves_01.ogg` | -26 | 0.391 | 2 → 1 | -40.3 → -26.1 | -46.1 → -28.9 | -22.6 → -5.7 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_leaves_02.ogg` | -26 | 0.474 | 2 → 1 | -46.9 → -26.0 | -51.9 → -28.0 | -29.9 → -6.7 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_01.wav` | -26 | 1.120 | 2 → 1 | -48.4 → -26.1 | -53.4 → -27.9 | -24.7 → -1.9 | 4.7 → 2.4 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_02.wav` | -26 | 0.700 | 2 → 1 | -45.2 → -26.1 | -51.1 → -29.1 | -22.1 → -1.9 | 14.5 → 4.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_03.wav` | -26 | 0.800 | 2 → 1 | -45.0 → -26.0 | -50.8 → -28.9 | -23.7 → -1.9 | 5.2 → 3.8 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_04.wav` | -26 | 1.000 | 2 → 1 | -46.7 → -26.1 | -52.7 → -29.0 | -25.2 → -1.9 | 3.6 → 1.2 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_05.wav` | -26 | 1.200 | 2 → 1 | -46.3 → -26.1 | -51.5 → -28.3 | -23.6 → -1.9 | 18.2 → 16.5 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_mud_06.ogg` | -26 | 0.260 | 2 → 1 | -45.2 → -26.3 | -48.8 → -26.9 | -24.2 → -3.8 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_01.ogg` | -26 | 0.106 | 2 → 1 | -25.5 → -26.1 | -21.0 → -18.6 | -0.9 → -2.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_02.ogg` | -26 | 0.108 | 2 → 1 | -27.1 → -26.1 | -22.5 → -18.3 | -1.2 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_03.ogg` | -26 | 0.113 | 2 → 1 | -27.0 → -26.0 | -22.8 → -18.4 | -1.0 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_04.ogg` | -26 | 0.110 | 2 → 1 | -26.2 → -26.0 | -21.8 → -18.3 | -1.1 → -2.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_05.ogg` | -26 | 0.114 | 2 → 1 | -25.4 → -26.1 | -21.3 → -19.0 | -1.0 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_06.ogg` | -26 | 0.373 | 2 → 1 | -16.3 → -26.2 | -20.3 → -27.2 | 0.0 → -7.1 | 0.3 → 0.5 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_07.ogg` | -26 | 0.357 | 2 → 1 | -17.2 → -26.3 | -21.5 → -27.6 | -0.9 → -7.2 | 0.1 → 0.3 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_08.ogg` | -26 | 0.332 | 2 → 1 | -15.5 → -26.3 | -19.7 → -27.4 | -0.1 → -8.4 | 0.5 → 2.1 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_09.ogg` | -26 | 0.323 | 2 → 1 | -15.2 → -26.4 | -19.2 → -27.3 | 0.1 → -8.9 | 0.8 → 0.9 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_10.ogg` | -26 | 0.331 | 2 → 1 | -14.7 → -26.3 | -19.1 → -27.7 | -1.0 → -9.6 | 0.3 → 0.8 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_11.ogg` | -26 | 0.342 | 2 → 1 | -15.4 → -26.4 | -19.8 → -27.7 | 0.2 → -8.3 | 0.3 → 0.6 | — | — |
+| `Assets/_Project/Audio/Footsteps/footstep_stone_12.ogg` | -26 | 0.293 | 2 → 1 | -35.1 → -26.4 | -36.3 → -21.8 | -11.0 → -2.3 | 0.0 | — | — |
+| `Assets/_Project/Audio/Human/body_fall_01.mp3` | -20 | 1.634 | 1 | -23.8 → -20.1 | -24.6 → -20.8 | -0.7 → -1.8 | 13.1 | — | — |
+| `Assets/_Project/Audio/Human/body_fall_02.ogg` | -20 | 0.505 | 2 → 1 | -15.8 → -19.9 | -17.2 → -18.4 | -0.9 → -2.0 | 0.0 → 0.1 | — | — |
+| `Assets/_Project/Audio/Human/body_fall_03.ogg` | -20 | 0.572 | 2 → 1 | -18.4 → -20.0 | -17.5 → -16.3 | -1.0 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Human/breathing_heavy_01.mp3` | -20 | 47.680 | 2 → 1 | -24.2 → -20.1 | -28.3 → -21.1 | -0.6 → -1.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Human/breathing_heavy_02.mp3` | -20 | 11.556 → 10.596 | 2 → 1 | -49.0 → -20.1 | -54.0 → -21.7 | -30.2 → -1.6 | 963.1 → 0.0 | — | — |
+| `Assets/_Project/Audio/Human/breathing_tired_01.wav` | -20 | 3.170 | 2 → 1 | -40.7 → -20.0 | -43.9 → -20.2 | -26.0 → -2.3 | 0.0 | — | — |
+| `Assets/_Project/Audio/Human/grunt_male_compilation_01.mp3` | -20 | 7.947 | 2 → 1 | -9.8 → -20.0 | -16.5 → -23.7 | -0.1 → -6.6 | 2.4 → 4.8 | — | — |
+| `Assets/_Project/Audio/Human/grunt_pain_male_01.mp3` | -20 | 0.320 | 2 → 1 | -14.7 → -20.0 | -18.3 → -20.5 | -1.5 → -4.0 | 10.9 → 11.7 | — | — |
+| `Assets/_Project/Audio/Human/grunt_pain_male_02.mp3` | -20 | 0.574 → 0.507 | 2 → 1 | -17.5 → -20.0 | -20.2 → -19.8 | -4.3 → -4.4 | 70.5 → 3.0 | — | — |
+| `Assets/_Project/Audio/Human/melee_punch_01.ogg` | -20 | 0.649 | 2 → 1 | -17.9 → -20.1 | -18.0 → -17.2 | -1.0 → -1.7 | 0.1 | — | — |
+| `Assets/_Project/Audio/Human/melee_punch_02.ogg` | -20 | 0.536 | 2 → 1 | -18.1 → -20.1 | -17.5 → -16.6 | -1.2 → -1.8 | 0.1 | — | — |
+| `Assets/_Project/Audio/Human/melee_punch_03.ogg` | -20 | 0.457 | 2 → 1 | -17.9 → -20.1 | -16.6 → -15.9 | -1.0 → -1.9 | 0.2 | — | — |
+| `Assets/_Project/Audio/Human/melee_punch_04.ogg` | -20 | 0.431 | 2 → 1 | -16.7 → -20.0 | -17.2 → -17.4 | -1.1 → -2.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Human/melee_punch_05.ogg` | -20 | 0.405 | 2 → 1 | -16.5 → -20.2 | -16.9 → -17.5 | -1.1 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Human/melee_punch_06.mp3` | -20 | 1.418 → 1.379 | 2 → 1 | -16.7 → -20.1 | -26.8 → -25.1 | 0.8 → -1.6 | 42.2 → 2.8 | — | — |
+| `Assets/_Project/Audio/Impacts/bullet_ground_01.mp3` | -20 | 0.949 | 2 → 1 | -14.0 → -20.0 | -20.6 → -23.6 | 0.7 → -2.0 | 1.5 → 1.9 | — | — |
+| `Assets/_Project/Audio/Impacts/bullet_stone_01.mp3` | -20 | 1.100 | 1 | -27.3 → -20.1 | -29.4 → -23.1 | -3.3 → -1.6 | 13.2 → 3.8 | — | — |
+| `Assets/_Project/Audio/Impacts/bullet_stone_02.ogg` | -20 | 0.937 | 2 → 1 | -21.8 → -20.0 | -20.6 → -16.4 | -1.1 → -1.8 | 0.0 | — | — |
+| `Assets/_Project/Audio/Impacts/bullet_stone_03.ogg` | -20 | 0.869 | 2 → 1 | -22.3 → -20.1 | -21.1 → -16.7 | -1.0 → -1.5 | 0.0 | — | — |
+| `Assets/_Project/Audio/Impacts/ricochet_01.mp3` | -20 | 2.359 | 1 | -26.2 → -20.1 | -30.2 → -24.0 | -1.5 → -1.6 | 0.3 → 0.0 | — | — |
+| `Assets/_Project/Audio/Impacts/ricochet_02.mp3` | -20 | 2.115 | 1 | -29.2 → -21.3 | -37.6 → -28.3 | 0.7 → -1.9 | 1.5 → 0.0 | — | — |
+| `Assets/_Project/Audio/Impacts/ricochet_03.mp3` | -20 | 2.630 | 2 → 1 | -21.9 → -20.0 | -23.5 → -18.8 | -5.4 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Interactions/blood_drip_01.ogg` | -20 | 1.054 | 1 | -18.9 → -20.0 | -21.4 → -22.5 | -1.3 → -2.0 | 0.6 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_01.ogg` | -24 | 0.405 | 1 | -24.1 → -24.2 | -27.2 → -27.3 | -1.4 → -3.0 | 2.1 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_02.ogg` | -24 | 0.960 | 1 | -28.6 → -24.5 | -32.9 → -28.1 | -1.9 → -2.0 | 5.0 → 2.0 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_03.ogg` | -24 | 0.818 | 1 | -26.7 → -24.3 | -31.0 → -28.8 | -1.8 → -2.4 | 4.0 → 3.6 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_04.ogg` | -24 | 0.593 | 1 | -20.9 → -24.2 | -24.3 → -27.6 | -2.9 → -5.9 | 3.9 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_05.ogg` | -24 | 0.647 | 1 | -20.7 → -24.0 | -24.3 → -27.6 | -4.2 → -6.8 | 4.0 → 4.6 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_06.ogg` | -24 | 0.570 | 1 | -21.6 → -24.2 | -24.1 → -26.6 | -1.4 → -3.8 | 3.4 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_07.ogg` | -24 | 0.910 | 1 | -20.9 → -23.5 | -26.4 → -29.0 | -1.5 → -3.9 | 4.0 → 4.1 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_08.ogg` | -24 | 0.574 | 1 | -21.7 → -24.2 | -25.5 → -28.0 | -1.8 → -4.6 | 2.0 → 3.1 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_09.ogg` | -24 | 0.799 | 1 | -21.9 → -24.0 | -25.5 → -27.6 | -1.3 → -2.9 | 4.1 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_10.ogg` | -24 | 0.836 | 1 | -21.2 → -23.9 | -26.2 → -28.8 | -1.7 → -4.2 | 1.8 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_pencil_write_01.ogg` | -24 | 1.341 | 1 | -21.9 → -24.0 | -24.1 → -26.2 | -2.8 → -5.2 | 1.8 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_gravel_impact_01.ogg` | -20 | 0.128 | 1 | -27.9 → -20.3 | -22.5 → -15.9 | -2.2 → -2.0 | 1.1 → 0.5 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_throw_whoosh_01.ogg` | -20 | 0.650 | 1 | -18.2 → -20.1 | -20.1 → -22.0 | -7.1 → -9.2 | 1.6 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_water_impact_01.ogg` | -20 | 0.605 | 1 | -24.3 → -20.3 | -24.5 → -20.9 | -1.5 → -1.6 | 1.7 → 1.2 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_water_impact_02.ogg` | -20 | 0.688 | 1 | -25.8 → -20.3 | -30.1 → -21.8 | -1.4 → -2.2 | 1.7 → 0.9 | — | — |
+| `Assets/_Project/Audio/Interactions/trader_coin_clink_01.ogg` | -20 | 0.568 | 1 | -25.9 → -20.6 | -27.9 → -21.3 | -1.0 → -1.7 | 0.9 → 0.7 | — | — |
+| `Assets/_Project/Audio/Interactions/trader_shutter_slide_01.ogg` | -20 | 0.804 | 1 | -19.2 → -20.0 | -20.0 → -20.9 | -7.8 → -8.5 | 1.7 → 2.2 | — | — |
+| `Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg` | -20 | 0.541 | 1 | -24.1 → -19.7 | -26.1 → -22.0 | -1.2 → -2.0 | 1.0 | — | — |
+| `Assets/_Project/Audio/Items/chalk_stroke_01.ogg` | -20 | 0.586 | 1 | -19.6 → -20.1 | -23.3 → -23.8 | -3.1 → -3.7 | 0.0 | — | — |
+| `Assets/_Project/Audio/Items/chalk_stroke_02.ogg` | -20 | 0.677 | 1 | -19.5 → -20.3 | -22.9 → -23.7 | -3.1 → -4.5 | 0.0 | — | — |
+| `Assets/_Project/Audio/Items/flare_burn_loop_01.ogg` | -20 | 28.264 → 28.064 | 1 | -22.9 → -20.3 | -25.5 → -22.7 | -2.4 → -1.8 | 0.0 | -26.6 → -28.3 | 0.342 → 0.316 |
+| `Assets/_Project/Audio/Items/flare_ignite_01.ogg` | -20 | 1.169 | 1 | -20.9 → -19.6 | -23.9 → -22.8 | -2.4 → -2.3 | 1.0 → 0.7 | — | — |
+| `Assets/_Project/Audio/Items/stone_impact_01.ogg` | -20 | 0.352 | 1 | -25.3 → -20.1 | -26.6 → -20.6 | -1.4 → -1.8 | 0.2 → 0.1 | — | — |
+| `Assets/_Project/Audio/Items/stone_impact_02.ogg` | -20 | 0.265 | 1 | -26.8 → -20.4 | -28.2 → -21.8 | -1.2 → -1.8 | 3.5 → 0.0 | — | — |
+| `Assets/_Project/Audio/Items/stone_impact_03.ogg` | -20 | 0.327 | 1 | -25.8 → -20.3 | -28.0 → -22.4 | -1.5 → -2.0 | 1.4 → 0.1 | — | — |
+| `Assets/_Project/Audio/Items/stone_impact_04.ogg` | -20 | 0.297 | 1 | -28.3 → -20.4 | -30.2 → -22.1 | -1.6 → -2.0 | 1.5 → 0.3 | — | — |
+| `Assets/_Project/Audio/Items/stone_impact_05.ogg` | -20 | 0.332 | 1 | -28.2 → -20.4 | -30.2 → -22.1 | -1.5 → -1.7 | 0.0 | — | — |
+| `Assets/_Project/Audio/Items/stone_impact_06.ogg` | -20 | 0.123 | 1 | -27.0 → -20.4 | -24.9 → -18.2 | -1.5 → -2.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Traps/trap_bell_tink_01.ogg` | -20 | 0.700 | 1 | -24.7 → -20.3 | -26.3 → -21.9 | -6.0 → -2.1 | 0.7 → 0.1 | — | — |
+| `Assets/_Project/Audio/Traps/trap_bells_01.ogg` | -20 | 2.200 | 1 | -16.2 → -19.4 | -19.5 → -22.7 | -1.1 → -4.2 | 0.0 | — | — |
+| `Assets/_Project/Audio/Traps/trap_bells_02.ogg` | -20 | 2.400 | 1 | -17.1 → -19.8 | -20.3 → -22.9 | -1.5 → -4.4 | 0.0 | — | — |
+| `Assets/_Project/Audio/Traps/trap_bells_03.ogg` | -20 | 1.850 | 1 | -13.9 → -20.4 | -18.8 → -25.0 | -0.8 → -7.1 | 0.7 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_dry_fire_01.mp3` | -20 | 0.287 | 1 | -20.8 → -20.2 | -22.5 → -21.9 | -0.3 → -1.6 | 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_dry_fire_02.mp3` | -20 | 0.325 | 2 → 1 | -12.1 → -20.0 | -11.0 → -15.9 | 0.2 → -4.4 | 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_dry_fire_03.mp3` | -20 | 0.987 → 0.660 | 2 → 1 | -12.7 → -20.0 | -21.4 → -24.9 | 0.5 → -4.0 | 329.7 → 4.7 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_01.wav` | -20 | 2.164 → 1.951 | 2 → 1 | -19.8 → -20.5 | -26.2 → -12.9 | 0.0 → -1.9 | 200.6 → 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_02.wav` | -20 | 2.131 → 1.999 | 2 → 1 | -26.2 → -20.1 | -29.6 → -14.6 | -2.0 → -1.9 | 117.2 → 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_03.mp3` | -20 | 1.453 | 2 → 1 | -9.3 → -20.0 | -15.3 → -23.0 | 0.6 → -4.0 | 0.0 → 0.9 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_04.mp3` | -20 | 1.514 | 2 → 1 | -5.9 → -20.0 | -12.4 → -23.1 | 2.0 → -7.0 | 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_gunshot_05.mp3` | -20 | 1.184 | 2 → 1 | -15.6 → -20.2 | -6.1 → -6.8 | 0.6 → -1.6 | 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_mag_change_01.mp3` | -20 | 1.500 | 2 → 1 | -17.1 → -20.1 | -19.2 → -19.0 | 1.1 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_mag_in_01.mp3` | -20 | 2.334 | 1 | -21.5 → -20.1 | -28.2 → -16.7 | 1.0 → -1.8 | 0.5 → 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_mag_in_02.mp3` | -20 | 2.826 | 1 | -31.7 → -20.1 | -36.7 → -24.5 | -3.0 → -1.6 | 4.5 → 0.4 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_mag_out_01.mp3` | -20 | 1.602 | 1 | -30.9 → -20.1 | -39.9 → -21.5 | -4.7 → -1.7 | 0.4 → 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_mag_out_02.mp3` | -20 | 2.936 | 1 | -48.4 → -20.1 | -51.3 → -23.1 | -22.9 → -1.7 | 2.0 → 0.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_reload_full_01.mp3` | -20 | 3.135 → 2.814 | 1 | -16.2 → -20.1 | -21.9 → -26.5 | 0.8 → -3.1 | 324.1 → 3.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_reload_full_02.wav` | -20 | 1.579 → 1.526 | 2 → 1 | -8.8 → -20.0 | -19.0 → -27.8 | 0.0 → -9.0 | 15.2 → 3.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_reload_full_03.wav` | -20 | 1.591 → 1.492 | 2 → 1 | -10.3 → -20.0 | -18.4 → -24.9 | 0.0 → -6.7 | 0.0 → 3.0 | — | — |
+| `Assets/_Project/Audio/Weapons/pistol_slide_rack_01.mp3` | -20 | 4.063 | 1 | -19.1 → -20.1 | -29.2 → -30.2 | -0.5 → -2.1 | 5.1 → 4.8 | — | — |
+| `Assets/_Project/Audio/Weather/rain_heavy_loop_01.ogg` | -30 | 100.000 → 99.800 | 2 | -20.5 → -30.2 | -25.2 → -34.9 | -0.2 → -10.3 | 0.0 | -17.7 → -34.9 | 0.305 → 0.292 |
+| `Assets/_Project/Audio/Weather/rain_light_loop_01.ogg` | -30 | 73.415 → 73.215 | 2 | -25.9 → -30.2 | -29.1 → -33.3 | -2.8 → -6.8 | 0.0 | -23.7 → -34.6 | 0.301 → 0.298 |
+| `Assets/_Project/Audio/Weather/thunder_close_01.ogg` | -20 | 5.265 | 2 → 1 | -17.5 → -20.1 | -23.1 → -22.6 | -1.0 → -1.9 | 2.6 → 2.5 | — | — |
+| `Assets/_Project/Audio/Weather/thunder_close_02.ogg` | -20 | 23.173 | 2 → 1 | -17.8 → -20.2 | -19.2 → -18.5 | -0.9 → -1.6 | 4.1 → 2.7 | — | — |
+| `Assets/_Project/Audio/Weather/thunder_close_03.ogg` | -20 | 18.500 | 2 → 1 | -18.8 → -20.1 | -23.6 → -22.5 | -1.1 → -1.8 | 3.7 → 4.4 | — | — |
+| `Assets/_Project/Audio/Weather/thunder_far_01.ogg` | -20 | 13.500 → 13.435 | 2 → 1 | -17.5 → -20.1 | -18.9 → -18.3 | -0.9 → -1.9 | 68.1 → 2.9 | — | — |
+| `Assets/_Project/Audio/Weather/thunder_far_02.ogg` | -20 | 20.000 → 19.742 | 2 → 1 | -18.1 → -20.0 | -21.8 → -20.7 | -1.0 → -2.1 | 251.0 → 1.3 | — | — |
+| `Assets/_Project/Audio/Weather/thunder_far_03.ogg` | -20 | 27.807 → 27.733 | 2 → 1 | -17.8 → -20.1 | -18.6 → -17.8 | -0.9 → -1.7 | 76.9 → 2.5 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_call_01.ogg` | -20 | 0.632 | 1 | -17.8 → -20.0 | -20.2 → -22.5 | -8.1 → -10.2 | 1.2 → 1.5 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_call_02.ogg` | -20 | 0.385 | 1 | -19.3 → -20.0 | -20.0 → -20.7 | -9.0 → -9.8 | 1.0 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_call_03.ogg` | -20 | 0.372 | 1 | -19.5 → -20.1 | -20.3 → -20.9 | -7.0 → -7.8 | 0.0 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_wings_01.ogg` | -20 | 1.700 | 1 | -21.1 → -20.1 | -20.1 → -19.0 | -2.8 → -1.8 | 1.0 → 0.9 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_wings_02.ogg` | -20 | 0.842 | 1 | -20.0 → -20.1 | -20.1 | -1.5 → -1.9 | 0.0 | — | — |
+| `Assets/_Project/Audio/WorldEvents/gate_slam_01.ogg` | -20 | 1.625 → 1.562 | 2 → 1 | -28.8 → -20.0 | -31.2 → -19.2 | -16.5 → -4.8 | 65.7 → 0.0 | — | — |
+| `Assets/_Project/Audio/WorldEvents/shift_scrape_01.ogg` | -20 | 0.415 | 1 | -25.4 → -20.2 | -15.1 → -9.1 | -2.0 → -1.8 | 0.0 | — | — |
+| `Assets/_Project/Resources/Hideouts/door_bang.ogg` | -20 | 0.328 | 1 | -19.8 → -20.3 | -20.6 → -21.0 | -1.0 → -1.9 | 0.5 | — | — |
+| `Assets/_Project/Resources/Hideouts/door_bar.ogg` | -20 | 0.391 | 1 | -18.7 → -20.2 | -18.0 → -19.4 | -0.0 → -2.0 | 0.0 | — | — |
+| `Assets/_Project/Resources/Hideouts/door_close.ogg` | -20 | 0.830 | 1 | -19.3 → -20.2 | -20.6 → -20.5 | -0.0 → -1.7 | 0.0 | — | — |
+| `Assets/_Project/Resources/Hideouts/door_open.ogg` | -20 | 0.841 | 1 | -19.8 → -20.2 | -21.5 → -21.9 | -0.8 → -1.7 | 0.1 | — | — |
