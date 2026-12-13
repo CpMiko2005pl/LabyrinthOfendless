@@ -195,6 +195,18 @@ namespace LabyrinthOfEndless.Tests.Editor.UI
         // a hint never mentions a key that does not exist there. Longer key phrases win, so the
         // E inside "Przytrzymaj E" does not count as the Interact key.
         [Test]
+        public void ANewRun_IsToldWhereToGoBeforeTheControlsAndWarnedOfAStrangerFirst()
+        {
+            _scheduler.Trigger(HintCatalog.SprintCrouch);
+            _scheduler.Trigger(HintCatalog.Goal);
+            _scheduler.Trigger(HintCatalog.Stranger);
+
+            Assert.That(Poll(sinceSpawn: 20f)?.Id, Is.EqualTo(HintCatalog.Stranger));
+            _now += HintScheduler.ShowSeconds + HintScheduler.GapSeconds;
+            Assert.That(Poll(sinceSpawn: 30f)?.Id, Is.EqualTo(HintCatalog.Goal));
+        }
+
+        [Test]
         public void NoHint_MentionsAKeyItShouldNot()
         {
             var expected = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<ControlId>>
@@ -213,6 +225,8 @@ namespace LabyrinthOfEndless.Tests.Editor.UI
                 { HintCatalog.Flare, new System.Collections.Generic.HashSet<ControlId> { ControlId.Flare } },
                 { HintCatalog.Chalk, new System.Collections.Generic.HashSet<ControlId> { ControlId.Chalk } },
                 { HintCatalog.Night, new System.Collections.Generic.HashSet<ControlId>() },
+                { HintCatalog.Goal, new System.Collections.Generic.HashSet<ControlId>() },
+                { HintCatalog.Stranger, new System.Collections.Generic.HashSet<ControlId> { ControlId.Crouch } },
             };
 
             foreach (HintDef def in HintCatalog.All)

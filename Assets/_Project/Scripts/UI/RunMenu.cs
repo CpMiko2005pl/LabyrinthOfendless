@@ -327,14 +327,14 @@ namespace LabyrinthOfEndless.UI
         // no text, link, slider, rule or button frame touches another.
         private const int SliderTopY = 162;
         private const int SliderStep = 88;
-        private const int SliderTrackDrop = 44;
+        private const int SliderTrackDrop = 48;
         private const int SliderTrackHeight = 36;
         private const int HintRowY = -112;
-        private const int HintAgainY = -162;
+        private const int HintAgainY = -165;
         private const int PageLinkRowY = -214;
-        private const int PauseLinkRowY = -266;
-        private const int PauseWarningY = -301;
-        private const int PauseButtonY = -374;
+        private const int PauseLinkRowY = -264;
+        private const int PauseWarningY = -305;
+        private const int PauseButtonY = -376;
         private const int ButtonY = -330;
         private const int ResultTopY = 160;
         private const int ResultStep = 76;

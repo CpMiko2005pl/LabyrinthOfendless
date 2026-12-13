@@ -38,20 +38,23 @@ Kamień: okopcony, ciepłoszary, prawie bez koloru, sadza w spoinach i zacieki p
 | `MossSaturation` | 0 |
 | `StreakAmount` | 1,25 |
 
-Podłoże: dywan popiołu na suchym gruncie. Pola liści shadera gruntu grają rolę popiołu do czasu osobnego `_AshCover` (patrz §6).
+Ogień na murze (drugie spojrzenie, muse25): bramkowane `_SootAmount` w shaderze ścian wzorem żył Głębi (0 poza Popieliskiem, więc inne krainy bez zmian) — języki sadzy rosnące od gruntu, okopcona stopa muru, krótsze liznięcia wyżej oraz blade, popękane plamy wypalone gorącem. `SootAmount` 1,1, `SootColor` (0,030; 0,027; 0,025), `SootBleachColor` (0,58; 0,55; 0,51).
+
+Podłoże: dywan szarobiałego popiołu na zwęglonej ziemi. Od drugiego spojrzenia grunt startuje z osobnego materiału `M_LabyrinthGround_Ash` (flaga `UsesAshGround`, wzorem Wet/Dry): w slocie liści leży drobny proszek `snow_02` barwiony na szarość popiołu (zaspy przy murach z `LeavesAtWalls` i `LitterDrift`, cienka pokrywa na bruku z `LeavesScatter`/`LeavesCover`), a w slocie brudu zwęglona ziemia `burned_ground_01` z okruchami. Wcześniej popiół grał na teksturze suchych liści i z bliska czytał się jak brązowa ściółka.
 
 | Pole | Wartość |
 |---|---|
-| `UsesDryGround` | true |
+| `UsesDryGround` | true (zapas, gdy brakuje materiału popiołu) |
+| `UsesAshGround` | true |
 | `MudAmount` | 0,04 |
 | `PuddleLevel` | 0,05 |
 | `LeavesAtWalls` | 1,0 |
-| `LeavesScatter` | 0,90 |
-| `LeavesCover` | 0,82 |
-| `LeavesColor` | (0,58; 0,56; 0,53; 1) |
-| `LeavesSaturation` | 0,08 |
-| `DirtAmount` | 0,35 |
-| `DirtColor` | (0,30; 0,28; 0,26; 1) |
+| `LeavesScatter` | 0,55 |
+| `LeavesCover` | 0,85 |
+| `LeavesColor` | (0,64; 0,62; 0,59; 1) |
+| `LeavesSaturation` | 0,03 |
+| `DirtAmount` | 0,50 |
+| `DirtColor` | (0,20; 0,18; 0,16; 1) |
 | `JointMoss` | 0,02 |
 | `SoilMoss` | 0,02 |
 | `SoilEdge` | 0,85 |
@@ -67,11 +70,11 @@ Roślinność: prawie nic żywego, tylko zwęglone łodygi.
 
 | Pole | Wartość |
 |---|---|
-| `GrassAmount` | 0,03 |
+| `GrassAmount` | 0 (drugie spojrzenie: nic zielonego ani słomkowego) |
 | `IvyThresholdShift` | 0,55 |
 | `ReedRate` | 0 |
-| `FernAmount` | 0,02 |
-| `IvyLeafShare` | 0,02 |
+| `FernAmount` | 0 |
+| `IvyLeafShare` | 0 (tylko gołe zwęglone łodygi) |
 | `IvyStemScale` | 1,6 |
 | `FoliageDryness` | 1,0 |
 | `FoliageDryColor` | (0,16; 0,15; 0,14; 1) |
@@ -112,7 +115,9 @@ Modele (FBX, w środku `_LOD0/_LOD1/_LOD2`, pivot na ziemi). „Węzeł” to ko
 | `AshDriftSmall` (1,3×1,0×0,2 m) | przy murach, w narożnikach | 0,35 na węzeł | brak (dekoracja) |
 | `AshDriftMedium` (2,2×1,7×0,34 m) | przy murach, pod belkami | 0,18 na węzeł | brak |
 | `AshDriftLarge` (3,5×2,6×0,52 m) | narożniki komór, ślepe zaułki | 0,5 na komorę, 0,04 na węzeł | brak; nie na główną trasę |
-| `EmberStrip` (2,3×0,6×0,1 m) | szczeliny w murze u stopy (obrót do pionu na murze) i pęknięcia gruntu | 0,10 na węzeł; 2–3 na komorę | brak; emisja, **nie światło** |
+| `EmberStrip` (2,45×0,13×0,80 m) | wędrująca szczelina żaru u stopy muru, skorupa popiołu na brzegach (drugie spojrzenie) | jak niżej | brak; emisja, **nie światło** |
+| `EmberPile` (1,27×0,33×1,22 m) | tląca się kopczyzna popiołu, trzy odnogi pęknięć od gorącego środka | jak niżej | brak; emisja, **nie światło** |
+| `EmberFissure` (1,79×0,15×1,15 m) | popękana płyta paleniska: dwie krzyżujące się szczeliny pod przechylonymi płatami skorupy | łącznie trzy warianty: 0,10 na węzeł; 2–3 na komorę (listwa 2× częściej) | brak; emisja, **nie światło** |
 | `BurntCart` (3,2×1,2×1,7 m) | komory, szerokie korytarze (aleje), przy murze | 0–1 na komorę (szansa 0,35) | twardy, poza pasem |
 | `BurntFurniture` (2,3×1,8×0,9 m) | komory mieszkalne, zaułki | 1 na komorę (szansa 0,5) | twardy, poza pasem |
 | `ScorchedStump` (1,3×1,2×1,2 m) | korytarze i komory jak pniaki Martwego Lasu | 0,06 na węzeł | twardy mały |
@@ -133,11 +138,11 @@ Dekale i cząsteczki: `soot_decal_1k.png` (w `Popielisko/textures/`) na murach n
 
 Stan po integracji (muse10, 13 grudnia 2026):
 
-1. [x] `GroundCover.Ash` jest; osobnego `_AshCover` w `Labyrinth/Ground` nie ma — popiół grają pola liści na suchej kopii materiału (szary kolor, saturacja 0,08), bo tak inne krainy renderują się bez zmian.
+1. [x] `GroundCover.Ash` jest; osobnego `_AshCover` w `Labyrinth/Ground` nie ma — popiół grają pola liści, ale od drugiego spojrzenia na własnym materiale gruntu `M_LabyrinthGround_Ash` z proszkiem popiołu w slocie liści, więc inne krainy renderują się bez zmian, a Popielisko nie pokazuje już kształtów liści.
 2. [x] Wysokość zasp popiołu z `LitterDrift` 0,22 tak jak zaspy liści Martwego Lasu, ale zaspą jest popiół (ten sam mechanizm siatki).
 3. [x] Opad popiołu zamiast liści: pole atmosfery `FallingAsh` i atlas `falling_ash_2x2.png` na ścieżce spadających liści; `FallingLeaves` = 0.
-4. [x] `PropKind` dla 12 modeli z §4 plus reguły `AshenDressing` wzorem `ForestDressing` (`ChamberDresser`): pas 1,6 m, belki tylko przy murze.
-5. [ ] Dekal sadzy na murach (dziś dekale to tylko krew, kreda i trafienia) — nie zrobione, zostało na później.
+4. [x] `PropKind` dla 12 modeli z §4 plus reguły `AshenDressing` wzorem `ForestDressing` (`ChamberDresser`): pas 1,6 m, belki tylko przy murze. Drugie spojrzenie dokłada `AshEmberPile` (90) i `AshEmberFissure` (91).
+5. [x] Sadza na murach bez dekali: bramkowane `_SootAmount` w shaderze ścian (drugie spojrzenie) — języki sadzy od gruntu, okopcona stopa i blade wypalone plamy; dekal `soot_decal_1k.png` dalej nieużywany.
 
 ## 7. Podgląd
 

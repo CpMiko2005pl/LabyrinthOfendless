@@ -1,6 +1,7 @@
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
+using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Notes;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.Weapons;
@@ -24,6 +25,8 @@ namespace LabyrinthOfEndless.UI
         private const float NightAt = 0.8f;
         private const float SketchbookAfterWalking = 120f;
         private const float StepMetres = 0.3f;
+        // Far enough to sneak past: beyond this the warning would only be noise.
+        private const float StrangerMetres = 25f;
 
         private PlayerCharacter _player;
         private HintScheduler _scheduler;
@@ -55,7 +58,8 @@ namespace LabyrinthOfEndless.UI
 
         private static void OnPlayerSpawned(PlayerCharacter player)
         {
-            if (player != null && player.GetComponent<FirstTimeHints>() == null)
+            // A build march walks by itself: it must not use up the player's once-only hints.
+            if (player != null && MarchRequest.Current == null && player.GetComponent<FirstTimeHints>() == null)
             {
                 player.gameObject.AddComponent<FirstTimeHints>()._player = player;
             }
@@ -67,8 +71,9 @@ namespace LabyrinthOfEndless.UI
             ActiveScheduler = _scheduler;
             _view = new HintView(transform);
             _lastPosition = _player.transform.position;
-            // The first two hints wait for the player to be in the world; the rest wait for their situation.
+            // The first three hints wait for the player to be in the world; the rest wait for their situation.
             _scheduler.Trigger(HintCatalog.Move);
+            _scheduler.Trigger(HintCatalog.Goal);
             _scheduler.Trigger(HintCatalog.SprintCrouch);
         }
 
@@ -204,8 +209,24 @@ namespace LabyrinthOfEndless.UI
                 _scheduler.Trigger(HintCatalog.Journal);
             }
 
+            SenseStranger(position);
             SenseHideout(eye);
             SenseSupplies();
+        }
+
+        private void SenseStranger(Vector3 position)
+        {
+            var all = EnemyCharacter.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                EnemyCharacter enemy = all[i];
+                if (enemy != null && !enemy.IsDead
+                    && (enemy.transform.position - position).sqrMagnitude <= StrangerMetres * StrangerMetres)
+                {
+                    _scheduler.Trigger(HintCatalog.Stranger);
+                    return;
+                }
+            }
         }
 
         private void SenseHideout(Transform eye)
