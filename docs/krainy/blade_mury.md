@@ -82,8 +82,9 @@ neutralnie blady o jasności z arkusza, a nie w proporcji z arkusza.
 | `LichenColor` | (0,82; 0,81; 0,76; 1) | blada skorupa, nie kolor |
 
 Uwaga integratora (muse11): w grze porost wychodził oliwkowy, bo shader muru
-barwi go ku (0,95; 1; 0,84) — jak w Popielisku u muse10. Wpisany kolor to
-(0,86; 0,81; 0,90), skompensowany tak, by na murze wrócił do bladej skorupy.
+barwi go ku (0,95; 1; 0,84) ze zmiennym czynnikiem makro — jak w Popielisku
+u muse10. Wpisany kolor to (0,84; 0,81; 0,83), skompensowany w połowie
+(pełna kompensata czytała się lawendowo tam, gdzie czynnik jest mały).
 | `LichenAmount` | 0,55 | |
 | `MossSaturation` | 0 | |
 | `StreakAmount` | 0,45 | mniej zacieków niż w Martwym Lesie (0,65) |

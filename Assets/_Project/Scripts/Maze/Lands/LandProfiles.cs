@@ -234,9 +234,10 @@ namespace LabyrinthOfEndless.Maze.Lands
             TideHeight = 0f,
             MossColor = new Color(0.45f, 0.44f, 0.40f, 1f),
             // The sheet's pale crust (0.82, 0.81, 0.76) read olive in game: the wall
-            // shader tints lichen toward (0.95, 1, 0.84), so the colour is
-            // pre-compensated the way muse10 did for Popielisko (sheet §2 note).
-            LichenColor = new Color(0.86f, 0.81f, 0.90f, 1f),
+            // shader tints lichen toward (0.95, 1, 0.84) by a varying macro factor,
+            // so the colour is half-compensated against it, muse10's Popielisko way
+            // (full compensation read lavender where the factor is low; sheet §2).
+            LichenColor = new Color(0.84f, 0.81f, 0.83f, 1f),
             LichenAmount = 0.55f,
             MossSaturation = 0f,
             StreakAmount = 0.45f,
