@@ -22,6 +22,69 @@ namespace LabyrinthOfEndless.Hideouts
             WorldEvents.Unloaded -= Clear;
             WorldEvents.Unloaded += Clear;
             SaveContinue.BarSavedDoor = Bar;
+            WorldChanges.Register(WorldChangeKind.HideoutDoor, ApplyShared, HandleShared, CollectShared);
+        }
+
+        // ---- Co-op (docs/multiplayer.md): doors are shared. Empty in single player. ----
+
+        // Last state each door got from the shared world, also for doors not hung here yet.
+        private static readonly Dictionary<long, HideoutDoorState> s_shared = new Dictionary<long, HideoutDoorState>();
+
+        /// <summary>A player or an enemy moved a door on this computer: tell the others (client: ask the host).</summary>
+        public static void Report(HideoutDoor door, int player)
+        {
+            var change = new WorldChange(WorldChangeKind.HideoutDoor, door.HideoutId, (int)door.State, player: player);
+            if (WorldChanges.Submit(change))
+            {
+                s_shared[door.HideoutId] = door.State;
+                WorldChanges.Report(change);
+            }
+        }
+
+        private static void ApplyShared(WorldChange change)
+        {
+            if (change.Value < (int)HideoutDoorState.Closed || change.Value > (int)HideoutDoorState.Barred)
+            {
+                return;
+            }
+
+            var state = (HideoutDoorState)change.Value;
+            s_shared[change.Id] = state;
+            if (s_byId.TryGetValue(change.Id, out HideoutDoor door) && door != null && door.State != state)
+            {
+                door.Apply(state);
+            }
+        }
+
+        private static bool HandleShared(WorldChange request)
+        {
+            if (request.Value < (int)HideoutDoorState.Closed || request.Value > (int)HideoutDoorState.Barred)
+            {
+                return false;
+            }
+
+            ApplyShared(request);
+            WorldChanges.Report(request);
+            return true;
+        }
+
+        private static void CollectShared(List<WorldChange> into)
+        {
+            foreach (KeyValuePair<long, HideoutDoor> pair in s_byId)
+            {
+                if (pair.Value != null && pair.Value.State != HideoutDoorState.Closed)
+                {
+                    into.Add(new WorldChange(WorldChangeKind.HideoutDoor, pair.Key, (int)pair.Value.State));
+                }
+            }
+
+            foreach (KeyValuePair<long, HideoutDoorState> pair in s_shared)
+            {
+                if (!s_byId.ContainsKey(pair.Key) && pair.Value != HideoutDoorState.Closed)
+                {
+                    into.Add(new WorldChange(WorldChangeKind.HideoutDoor, pair.Key, (int)pair.Value));
+                }
+            }
         }
 
         private static void Bar(long hideoutId)
@@ -73,6 +136,11 @@ namespace LabyrinthOfEndless.Hideouts
 
                 HideoutDoor door = Hang(hideout);
                 s_byId[id] = door;
+                if (s_shared.TryGetValue(id, out HideoutDoorState shared) && door.State != shared)
+                {
+                    door.Apply(shared);
+                }
+
                 if (id == s_barWhenHung && id != 0)
                 {
                     door.Apply(HideoutDoorState.Barred);
@@ -103,6 +171,7 @@ namespace LabyrinthOfEndless.Hideouts
             }
 
             s_byId.Clear();
+            s_shared.Clear();
         }
 
         private static HideoutDoor Hang(WorldHideout hideout)

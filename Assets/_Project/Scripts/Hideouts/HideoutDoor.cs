@@ -282,6 +282,7 @@ namespace LabyrinthOfEndless.Hideouts
                 if (enemy != null && !enemy.IsDead && (enemy.transform.position - leaf).sqrMagnitude < PushRange * PushRange)
                 {
                     Apply(HideoutDoorState.Open);
+                    HideoutPlaces.Report(this, -1);
                     return;
                 }
             }
@@ -317,12 +318,14 @@ namespace LabyrinthOfEndless.Hideouts
                 {
                     _pressing = false;
                     Apply(HideoutLatch.Hold(State));
+                    HideoutPlaces.Report(this, player != null ? player.PlayerId : 0);
                 }
             }
             else if (InteractKey.WasReleased)
             {
                 _pressing = false;
                 Apply(HideoutLatch.Tap(State));
+                HideoutPlaces.Report(this, player != null ? player.PlayerId : 0);
             }
         }
 

@@ -22,6 +22,7 @@ namespace LabyrinthOfEndless.Items
             WorldEvents.AreaChanged += Refresh;
             WorldProps.Changed += Refresh;
             WorldEvents.OriginShifted += Shift;
+            WorldChanges.Register(WorldChangeKind.LootTaken, ApplyTaken, HandleTake, CollectTaken);
             Refresh();
         }
 
@@ -30,6 +31,53 @@ namespace LabyrinthOfEndless.Items
             WorldEvents.AreaChanged -= Refresh;
             WorldProps.Changed -= Refresh;
             WorldEvents.OriginShifted -= Shift;
+            WorldChanges.Unregister(WorldChangeKind.LootTaken, ApplyTaken);
+        }
+
+        // ---- Co-op (docs/multiplayer.md): loot is shared, the host decides who took it ----
+
+        /// <summary>The change that says the place under <paramref name="key"/> was emptied. Value 1 marks a crate.</summary>
+        public static WorldChange TakenChange(bool crate, long id, int player = 0)
+        {
+            return new WorldChange(WorldChangeKind.LootTaken, id, crate ? 1 : 0, player: player);
+        }
+
+        /// <summary>Whether the place is already emptied in this run.</summary>
+        public bool IsTaken(bool crate, long id) => _taken.Contains((crate, id));
+
+        private void ApplyTaken(WorldChange change)
+        {
+            MarkTaken((change.Value == 1, change.Id));
+        }
+
+        private bool HandleTake(WorldChange request)
+        {
+            Key key = (request.Value == 1, request.Id);
+            if (_taken.Contains(key))
+            {
+                return false;
+            }
+
+            MarkTaken(key);
+            WorldChanges.Report(request);
+            return true;
+        }
+
+        private void CollectTaken(List<WorldChange> into)
+        {
+            foreach (Key key in _taken)
+            {
+                into.Add(TakenChange(key.Item1, key.Item2));
+            }
+        }
+
+        private void MarkTaken(Key key)
+        {
+            _taken.Add(key);
+            if (_active.ContainsKey(key))
+            {
+                Release(key);
+            }
         }
 
         private void Refresh() => _dirty = true;
@@ -107,8 +155,16 @@ namespace LabyrinthOfEndless.Items
 
         public void Collect(Pickup item)
         {
-            _taken.Add(item.Key);
-            Release(item.Key);
+            Key key = item.Key;
+            _taken.Add(key);
+            Release(key);
+
+            // Solo and host: tell the others. Client: ask the host, which confirms to everyone.
+            WorldChange change = TakenChange(key.Item1, key.Item2, WorldPlayers.Local?.PlayerId ?? 0);
+            if (WorldChanges.Submit(change))
+            {
+                WorldChanges.Report(change);
+            }
         }
 
         public void CopyTaken(List<long> spots, List<long> crates)

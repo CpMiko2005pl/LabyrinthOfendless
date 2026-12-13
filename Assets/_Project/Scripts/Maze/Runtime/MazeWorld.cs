@@ -369,7 +369,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
             // A continued run brings back the versions of the regions it knew; a new one starts at 0.
             _shifts = new WorldShifts(Seed, WorldShifts.TakePending());
             _streamer.Versions = _shifts.Versions;
-            _regionInUse = _streamer.IsInUse;
+            _regionInUse = IsRegionKept;
+            RegisterSharedShift();
             _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround, _materials.DryGround, _materials.AshGround);
             WorldWaterLook.Publish(_materials.Settings);
             _streamer.LandMaterials = _landMaterials;
@@ -557,7 +558,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private void StepShifts()
         {
             float deltaTime = Time.deltaTime;
-            bool holding = !WorldShifts.Enabled || Dread.EpisodeActive || (WorldShifts.Holding != null && WorldShifts.Holding());
+            // Co-op: only the host decides when the walls move; a client follows its changes.
+            bool holding = !WorldShifts.Enabled || Dread.EpisodeActive || (WorldShifts.Holding != null && WorldShifts.Holding())
+                || !WorldChanges.HasAuthority;
             ShiftStep step = _shifts.Advance(deltaTime, holding);
             float tremor = _shifts.Tremor;
             WorldTremor.Publish(tremor);
@@ -571,19 +574,76 @@ namespace LabyrinthOfEndless.Maze.Runtime
             if (step == ShiftStep.WarningStarted)
             {
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "[MazeWorld] The labyrinth begins to shift ({0:F0} s of play, Shift {1}).", _shifts.Clock, _shifts.Count + 1));
-                try
-                {
-                    WorldEvents.RaiseShiftComing(ShiftSchedule.WarningSeconds);
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
+                RaiseShiftComing();
+                WorldChanges.Report(new WorldChange(WorldChangeKind.ShiftWarning, 0, _shifts.Count + 1));
             }
             else if (step == ShiftStep.Due)
             {
                 RebuildNow();
             }
+        }
+
+        private static void RaiseShiftComing()
+        {
+            try
+            {
+                WorldEvents.RaiseShiftComing(ShiftSchedule.WarningSeconds);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+        }
+
+        // ---- The Shift in co-op (docs/multiplayer.md) ----
+
+        private readonly List<KeyValuePair<Vector2Int, int>> _shiftVersions = new List<KeyValuePair<Vector2Int, int>>();
+        private readonly List<Vector2Int> _shiftRegions = new List<Vector2Int>();
+
+        private void RegisterSharedShift()
+        {
+            WorldChanges.Register(WorldChangeKind.Shift, ApplySharedShift, null, CollectSharedShift);
+            WorldChanges.Register(WorldChangeKind.ShiftWarning, ApplySharedWarning);
+        }
+
+        private void UnregisterSharedShift()
+        {
+            WorldChanges.Unregister(WorldChangeKind.Shift, ApplySharedShift);
+            WorldChanges.Unregister(WorldChangeKind.ShiftWarning, ApplySharedWarning);
+        }
+
+        private void ApplySharedWarning(WorldChange change)
+        {
+            if (_shifts == null || _shifts.IsWarning)
+            {
+                return;
+            }
+
+            _shifts.WarnNow();
+            RaiseShiftComing();
+        }
+
+        private void ApplySharedShift(WorldChange change)
+        {
+            if (_shifts == null || !WorldShifts.TryDecodeVersions(change.Text, _shiftVersions))
+            {
+                return;
+            }
+
+            AfterRebuild(_shifts.ApplyRemote(change.Value, _shiftVersions), false);
+        }
+
+        // For a player who joins: every region the Shift has changed, with its version.
+        private void CollectSharedShift(List<WorldChange> into)
+        {
+            if (_shifts == null)
+            {
+                return;
+            }
+
+            _shifts.Versions.CopyRegionsTo(_shiftRegions);
+            _shiftRegions.RemoveAll(region => _shifts.Versions.Get(region) == 0);
+            into.Add(new WorldChange(WorldChangeKind.Shift, 0, _shifts.Count, text: WorldShifts.EncodeVersions(_shiftRegions, _shifts.Versions)));
         }
 
         /// <summary>
@@ -593,13 +653,20 @@ namespace LabyrinthOfEndless.Maze.Runtime
         public IReadOnlyList<Vector2Int> RebuildNow()
         {
             IReadOnlyList<Vector2Int> rebuilt = _shifts.Rebuild(PlayerRegion, _regionInUse);
+            WorldChanges.Report(new WorldChange(WorldChangeKind.Shift, 0, _shifts.Count, text: WorldShifts.EncodeVersions(rebuilt, _shifts.Versions)));
+            return AfterRebuild(rebuilt, true);
+        }
+
+        private IReadOnlyList<Vector2Int> AfterRebuild(IReadOnlyList<Vector2Int> rebuilt, bool decidedHere)
+        {
             for (int i = 0; i < rebuilt.Count; i++)
             {
                 _streamer.ForgetRebuilt(rebuilt[i]);
             }
 
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[MazeWorld] Shift {0}: {1} of {2} known regions rebuilt (player in {3},{4}); the next in {5:F0} s of play.",
-                _shifts.Count, rebuilt.Count, _shifts.Versions.Count, PlayerRegion.x, PlayerRegion.y, _shifts.SecondsToNext));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[MazeWorld] Shift {0}: {1} of {2} known regions rebuilt (player in {3},{4}); the next in {5:F0} s of play{6}.",
+                _shifts.Count, rebuilt.Count, _shifts.Versions.Count, PlayerRegion.x, PlayerRegion.y, _shifts.SecondsToNext,
+                decidedHere ? string.Empty : ", as the host decided"));
             try
             {
                 WorldEvents.RaiseShifted(rebuilt);
@@ -682,6 +749,27 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             _streamer.SetViewers(viewer, _otherViewers, allowUrgent);
             VegetationSystem.Instance?.SetFocus(_viewerPosition);
+        }
+
+        // A region the Shift must not touch: something of it is built or wanted, or (co-op) another
+        // player stands in it or next to it. In single player this is exactly the streamer's answer.
+        private bool IsRegionKept(Vector2Int region)
+        {
+            if (_streamer.IsInUse(region))
+            {
+                return true;
+            }
+
+            for (int i = 0; i < _otherViewers.Count; i++)
+            {
+                Vector2Int other = _otherViewers[i].Region;
+                if (Mathf.Abs(other.x - region.x) <= 1 && Mathf.Abs(other.y - region.y) <= 1)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -1043,6 +1131,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             WorldWater.ClearSource(_waterDepthSource);
             WorldGround.ClearSource(_groundCoverSource);
             WorldTremor.Publish(0f);
+            UnregisterSharedShift();
             if (Instance == this)
             {
                 Instance = null;

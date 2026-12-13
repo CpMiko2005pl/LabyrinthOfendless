@@ -175,6 +175,84 @@ namespace LabyrinthOfEndless.Maze.Runtime
             return _rebuilt;
         }
 
+        // ---- Co-op (docs/multiplayer.md): only the host decides; a client follows ----
+
+        /// <summary>A client starts the warning the host announced (tremor, dust, sound follow from it).</summary>
+        public void WarnNow()
+        {
+            IsWarning = true;
+            SinceWarning = 0f;
+        }
+
+        /// <summary>
+        /// A client applies the host's Shift: the listed regions get the host's versions and are
+        /// returned (sorted like <see cref="Rebuild"/>) so the caller lets go of what it keeps of them.
+        /// </summary>
+        public IReadOnlyList<Vector2Int> ApplyRemote(int count, IReadOnlyList<KeyValuePair<Vector2Int, int>> versions)
+        {
+            _rebuilt.Clear();
+            for (int i = 0; i < versions.Count; i++)
+            {
+                if (Versions.Get(versions[i].Key) == versions[i].Value)
+                {
+                    continue;
+                }
+
+                Versions.Set(versions[i].Key, versions[i].Value);
+                _rebuilt.Add(versions[i].Key);
+            }
+
+            _rebuilt.Sort(RegionVersions.Compare);
+            Count = Mathf.Max(Count, count);
+            IsWarning = false;
+            NextAt = Clock + ShiftSchedule.Interval(_worldSeed, Count);
+            return _rebuilt;
+        }
+
+        /// <summary>"x,y,v;x,y,v" for the regions given, with their versions now.</summary>
+        public static string EncodeVersions(IReadOnlyList<Vector2Int> regions, RegionVersions versions)
+        {
+            var text = new System.Text.StringBuilder(regions.Count * 10);
+            for (int i = 0; i < regions.Count; i++)
+            {
+                if (i > 0) text.Append(';');
+                text.Append(regions[i].x.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(',')
+                    .Append(regions[i].y.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(',')
+                    .Append(versions.Get(regions[i]).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+
+            return text.ToString();
+        }
+
+        /// <summary>Reads <see cref="EncodeVersions"/>; false (and nothing added) when the text is malformed.</summary>
+        public static bool TryDecodeVersions(string text, List<KeyValuePair<Vector2Int, int>> into)
+        {
+            into.Clear();
+            if (string.IsNullOrEmpty(text))
+            {
+                return true;
+            }
+
+            string[] entries = text.Split(';');
+            for (int i = 0; i < entries.Length; i++)
+            {
+                string[] parts = entries[i].Split(',');
+                if (parts.Length != 3
+                    || !int.TryParse(parts[0], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int x)
+                    || !int.TryParse(parts[1], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int y)
+                    || !int.TryParse(parts[2], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int version)
+                    || version < 0)
+                {
+                    into.Clear();
+                    return false;
+                }
+
+                into.Add(new KeyValuePair<Vector2Int, int>(new Vector2Int(x, y), version));
+            }
+
+            return true;
+        }
+
         /// <summary>What a save keeps of the Shift.</summary>
         public ShiftRecord Capture()
         {

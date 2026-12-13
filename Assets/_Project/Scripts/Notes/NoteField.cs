@@ -78,7 +78,27 @@ namespace LabyrinthOfEndless.Notes
             WorldProps.Changed += Refresh;
             WorldEvents.OriginShifted += Shift;
             NoteJournal.Changed += Refresh;
+            WorldChanges.Register(WorldChangeKind.NoteTaken, ApplyTaken, HandleTake);
             Refresh();
+        }
+
+        // ---- Co-op (docs/multiplayer.md): a page found by anyone goes to everyone's journal ----
+
+        private static void ApplyTaken(WorldChange change)
+        {
+            var world = MazeWorld.Instance;
+            var note = NoteCatalog.Find(change.Text);
+            if (world == null || note == null) return;
+            NoteJournal.Collect(world.Seed, change.Id, note);
+        }
+
+        private static bool HandleTake(WorldChange request)
+        {
+            var world = MazeWorld.Instance;
+            if (world == null || NoteJournal.IsTaken(world.Seed, request.Id) || NoteCatalog.Find(request.Text) == null) return false;
+            ApplyTaken(request);
+            WorldChanges.Report(request);
+            return true;
         }
 
         private void OnDisable()
@@ -88,6 +108,7 @@ namespace LabyrinthOfEndless.Notes
             WorldProps.Changed -= Refresh;
             WorldEvents.OriginShifted -= Shift;
             NoteJournal.Changed -= Refresh;
+            WorldChanges.Unregister(WorldChangeKind.NoteTaken, ApplyTaken);
             _looking = null;
         }
 
@@ -132,6 +153,9 @@ namespace LabyrinthOfEndless.Notes
         {
             var note = sheet.Note;
             NoteJournal.Collect(world.Seed, sheet.Site.Id, note);
+            var change = new WorldChange(WorldChangeKind.NoteTaken, sheet.Site.Id, region: sheet.Site.Region, text: note.id,
+                player: WorldPlayers.Local?.PlayerId ?? 0);
+            if (WorldChanges.Submit(change)) WorldChanges.Report(change);
             Release(sheet.Site.Id);
             _looking = null;
             JournalReader.Open(note);
