@@ -105,6 +105,9 @@ namespace LabyrinthOfEndless.Editor.Props
             // the night screenshot (muse13).
             mat.SetColor("_EmissionColor", new Color(3.0f, 3.0f, 3.0f, 1f));
             mat.EnableKeyword("_EMISSION");
+            // Without the emissive GI flag the Editor strips _EMISSION back off the
+            // saved material (seen by muse13: the monolith rendered plain black).
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             mat.SetFloat("_Smoothness", 0.55f);
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
