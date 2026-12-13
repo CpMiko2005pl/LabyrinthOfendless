@@ -16,6 +16,31 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         }
 
         [Test]
+        public void BladeMuryFadeOutAllOutdoorLayersAndAllowReversingAtTheBorder()
+        {
+            Vector3 quiet = LandAmbience.WeightsFor(LandKind.BladeMury);
+            Assert.That(quiet, Is.EqualTo(Vector3.zero));
+            foreach (LandKind land in new[] { LandKind.OvergrownWalls, LandKind.MistyMarshes, LandKind.DeadForest })
+            {
+                Vector3 outside = LandAmbience.WeightsFor(land);
+                Vector3 midway = LandAmbience.BlendWeights(outside, quiet, 0.5f);
+                Assert.That(midway, Is.EqualTo(outside * 0.5f));
+                Assert.That(LandAmbience.BlendWeights(midway, outside, 0f), Is.EqualTo(midway));
+                Assert.That(LandAmbience.BlendWeights(midway, outside, 1f), Is.EqualTo(outside));
+            }
+        }
+
+        [Test]
+        public void BladeMuryUseQuietAirInsteadOfGusts()
+        {
+            var air = Resources.Load<StillAir>("Audio/StillAir");
+            Assert.That(air, Is.Not.Null);
+            Assert.That(air.Loop, Is.Not.Null);
+            Assert.That(air.Loop.name, Is.EqualTo("wind_calm_loop_01"));
+            Assert.That(air.Volume, Is.GreaterThan(0f).And.LessThan(AudioBootstrap.LoadConfig().WindCorridorVolume));
+        }
+
+        [Test]
         public void LandChangesBlendFromTheCurrentLayerToTheNewOne()
         {
             Vector3 from = LandAmbience.WeightsFor(LandKind.OvergrownWalls);

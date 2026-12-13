@@ -29,6 +29,8 @@ namespace LabyrinthOfEndless.Audio
         private const float SprintChamberDistance = 24f;
 
         private AudioConfig _config;
+        private LandAmbience _land;
+        private readonly RavenMix _ravens = new RavenMix();
         private CrossfadeLoop _wind;
         private CrossfadeLoop _nightInsects;
         private AudioReverbZone _reverb;
@@ -63,8 +65,8 @@ namespace LabyrinthOfEndless.Audio
             _config = config;
             _random = new System.Random(seed);
 
-            LandAmbience landAmbience = gameObject.AddComponent<LandAmbience>();
-            landAmbience.Initialize(config, seed, land);
+            _land = gameObject.AddComponent<LandAmbience>();
+            _land.Initialize(config, seed, land);
 
             DreadAudio dreadAudio = gameObject.AddComponent<DreadAudio>();
             dreadAudio.Initialize(config, seed);
@@ -76,7 +78,7 @@ namespace LabyrinthOfEndless.Audio
             hunterSignals.Initialize(config);
 
             _wind = CreateLoop("WindLoop");
-            _wind.Volume = config.WindCorridorVolume;
+            _wind.Volume = config.WindCorridorVolume * _land.OutdoorGain;
             if (config.WindLoop != null)
             {
                 _wind.Play(config.WindLoop, config.WindCrossfade, (float)_random.NextDouble() * config.WindLoop.length);
@@ -133,8 +135,9 @@ namespace LabyrinthOfEndless.Audio
             _wind.Volume = Mathf.Lerp(_config.WindCorridorVolume, _config.WindChamberVolume, Openness)
                 * Mathf.Lerp(1f, 0.58f, darkness) * Mathf.Lerp(1f, wildlife, 0.6f);
             _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness) * wildlife;
-            _wind.Volume *= AmbienceMix.Gain;
-            _nightInsects.Volume *= AmbienceMix.Gain;
+            float outdoor = AmbienceMix.Gain * _land.OutdoorGain;
+            _wind.Volume *= outdoor;
+            _nightInsects.Volume *= outdoor;
 
             Vector2 thresholds = _config.ChamberOpenness;
             if (_inChamber ? Openness < thresholds.x : Openness > thresholds.y)
@@ -154,9 +157,9 @@ namespace LabyrinthOfEndless.Audio
             if (Time.time >= _nextWildlifeTime)
             {
                 _nextWildlifeTime = Time.time + NextWildlifeDelay();
-                if (Dread.Value > 0.15f || AnomalyPresence.Inside)
+                if (!_land.AllowsBirdCalls || Dread.Value > 0.15f || AnomalyPresence.Inside)
                 {
-                    // Birds keep quiet while Ono is about.
+                    // Let existing calls finish during the fade.
                 }
                 else if (IsNight())
                 {
@@ -197,7 +200,7 @@ namespace LabyrinthOfEndless.Audio
 
         private void BeginFlock(Vector3 position)
         {
-            if (Time.time < _flockReadyTime || _config.CrowFlock == null)
+            if (!_land.AllowsBirdCalls || Time.time < _flockReadyTime || _config.CrowFlock == null)
             {
                 return;
             }
@@ -211,7 +214,7 @@ namespace LabyrinthOfEndless.Audio
         {
             yield return new WaitForSeconds(delay);
             _distantFlock = null;
-            if (AnomalyPresence.Inside || Dread.Value > 0.15f) yield break;
+            if (!_land.AllowsBirdCalls || AnomalyPresence.Inside || Dread.Value > 0.15f) yield break;
             PlayFromAbove(_config.CrowFlock, _pendingFlockPosition, FlockDistance, _config.FlockVolume);
         }
 
@@ -225,7 +228,7 @@ namespace LabyrinthOfEndless.Audio
             float angle = RandomRange(0f, Mathf.PI * 2f);
             Vector3 point = new Vector3(around.x + Mathf.Cos(angle) * distance, CrowHeight, around.z + Mathf.Sin(angle) * distance);
             AudioClip clip = clips[_random.Next(clips.Length)];
-            OneShotAudio.PlayAt(clip, point, volume * AmbienceMix.Gain, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
+            OneShotAudio.PlayAt(clip, point, volume * AmbienceMix.Gain * _land.OutdoorGain, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
         }
 
         private void PlayFromAbove(AudioClip clip, Vector3 around, float distance, float volume)
@@ -237,7 +240,7 @@ namespace LabyrinthOfEndless.Audio
 
             float angle = RandomRange(0f, Mathf.PI * 2f);
             Vector3 point = new Vector3(around.x + Mathf.Cos(angle) * distance, CrowHeight, around.z + Mathf.Sin(angle) * distance);
-            OneShotAudio.PlayAt(clip, point, volume * AmbienceMix.Gain, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
+            OneShotAudio.PlayAt(clip, point, volume * AmbienceMix.Gain * _land.OutdoorGain, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
         }
 
         private bool IsNearChamberWhileSprinting(Vector3 position)
@@ -305,8 +308,14 @@ namespace LabyrinthOfEndless.Audio
             _pendingFlockPosition += offset;
         }
 
+        private void LateUpdate()
+        {
+            if (_land != null) _ravens.Apply(_land.OutdoorGain);
+        }
+
         private void OnDestroy()
         {
+            _ravens.Apply(1f);
             Noise.Emitted -= OnNoise;
             WorldEvents.ShiftComing -= OnShiftComing;
             Ravens.FlockTookOff -= OnFlockTookOff;

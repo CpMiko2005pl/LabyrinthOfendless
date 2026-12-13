@@ -12,7 +12,8 @@
         "LabyrinthOfEndless.Map",
         "LabyrinthOfEndless.Trade",
         "LabyrinthOfEndless.Notes",
-        "LabyrinthOfEndless.Cultists"
+        "LabyrinthOfEndless.Cultists",
+        "LabyrinthOfEndless.Wildlife"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

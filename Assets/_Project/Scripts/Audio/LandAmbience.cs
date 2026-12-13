@@ -16,6 +16,8 @@ namespace LabyrinthOfEndless.Audio
         private CrossfadeLoop _deadForestWind;
         private CrossfadeLoop _deadForestBranches;
         private CrossfadeLoop _deadForestLeaves;
+        private StillAir _air;
+        private CrossfadeLoop _airLoop;
         private Vector3 _weights;
         private Vector3 _blendFrom;
         private Vector3 _blendTo;
@@ -24,10 +26,16 @@ namespace LabyrinthOfEndless.Audio
 
         public Vector3 Weights => _weights;
 
+        // Each ordinary land has unit total weight. The missing share is still air.
+        public float OutdoorGain => Mathf.Clamp01(_weights.x + _weights.y + _weights.z);
+        public bool AllowsBirdCalls => _blendTo != Vector3.zero;
+
         public static Vector3 WeightsFor(LandKind land)
         {
             switch (land)
             {
+                case LandKind.BladeMury:
+                    return Vector3.zero;
                 case LandKind.MistyMarshes:
                     return Vector3.up;
                 case LandKind.DeadForest:
@@ -57,6 +65,7 @@ namespace LabyrinthOfEndless.Audio
             _deadForestBranches = CreateLoop("DeadForestBranchesLoop", config.DeadForestBranchesLoop);
             _deadForestLeaves = CreateLoop("DeadForestLeavesLoop", config.DeadForestLeavesLoop);
 
+            PrepareAir(initialLand);
             ApplyVolumes();
             WorldEvents.LandChanged += OnLandChanged;
         }
@@ -87,8 +96,18 @@ namespace LabyrinthOfEndless.Audio
             ApplyVolumes();
         }
 
+        private void PrepareAir(LandKind land)
+        {
+            if (land != LandKind.BladeMury || _air != null) return;
+            _air = Resources.Load<StillAir>("Audio/StillAir");
+            if (_air != null) _airLoop = CreateLoop("StillAirLoop", _air.Loop);
+        }
+
         private void ApplyVolumes()
         {
+            if (_airLoop != null)
+                _airLoop.Volume = (1f - OutdoorGain) * _air.Volume * AmbienceMix.Gain;
+
             float wildlife = Dread.WildlifeVolume(Dread.Value);
             float roomGain = AmbienceMix.Gain;
             if (_marshWildlife != null)
@@ -120,6 +139,7 @@ namespace LabyrinthOfEndless.Audio
         private void OnLandChanged(LandKind previous, LandKind now)
         {
             _blendFrom = _weights;
+            PrepareAir(now);
             _blendTo = WeightsFor(now);
             _blendElapsed = 0f;
         }
