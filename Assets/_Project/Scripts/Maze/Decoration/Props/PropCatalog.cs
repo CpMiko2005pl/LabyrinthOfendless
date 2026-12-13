@@ -146,6 +146,20 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 // The beam was modelled at 1.92 m with the hems at about 0.6 m; the built
                 // bounds stand on the ground (1.33 m tall), so the dressing lifts it back.
                 case PropKind.BladeClothStrips: return new Entry(new Vector3(1.50f, 1.33f, 0.29f), 0f, false, true, s_fullBox, 0.008f);
+
+                // Glebia, sizes measured by Build Prop Set (docs/krainy/glebia.md §3).
+                // The small shards and the black pools claim no box; the tall shard is
+                // solid at its base, the spike cluster only at its middle spike, the
+                // monolith and the arch in full; the floating cluster hangs over the
+                // wall tops, out of the walk space, and has no collider at all. The
+                // pool disc sinks until only its wet rim stands over the paving.
+                case PropKind.GlebiaShardSmall: return new Entry(new Vector3(0.32f, 0.64f, 0.30f), 0.08f, false, false, s_fullBox, 0.02f);
+                case PropKind.GlebiaShard: return new Entry(new Vector3(0.64f, 1.51f, 0.56f), 0.04f, true, true, new Vector2(0.6f, 1f), 0.01f);
+                case PropKind.GlebiaSpikeCluster: return new Entry(new Vector3(1.92f, 3.02f, 1.26f), 0.02f, true, true, new Vector2(0.35f, 1f), 0.005f);
+                case PropKind.GlebiaMonolith: return new Entry(new Vector3(0.98f, 3.25f, 0.38f), 0f, true, true, new Vector2(0.92f, 1f), 0.004f);
+                case PropKind.GlebiaFloating: return new Entry(new Vector3(3.95f, 1.83f, 2.81f), 0f, false, true, s_fullBox, 0.003f);
+                case PropKind.GlebiaArch: return new Entry(new Vector3(3.64f, 3.51f, 0.55f), 0f, true, true, s_fullBox, 0.004f);
+                case PropKind.GlebiaPool: return new Entry(new Vector3(3.77f, 0.38f, 3.50f), 0.75f, false, false, s_fullBox, 0.006f);
                 case PropKind.DeadOak: return new Entry(new Vector3(7.43f, 8.10f, 5.81f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadOakSmall: return new Entry(new Vector3(5.54f, 6.68f, 4.79f), 0f, true, true, s_fullBox, 0.003f);
                 case PropKind.DeadAsh: return new Entry(new Vector3(3.77f, 7.10f, 4.14f), 0f, true, true, s_fullBox, 0.003f);

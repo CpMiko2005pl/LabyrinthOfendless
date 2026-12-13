@@ -214,6 +214,15 @@ namespace LabyrinthOfEndless.Editor.World
             new Source { Kind = PropKind.BladeShrineStele, Folder = PropFolder + "/BladeMury", File = "ShrineStele.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.BladeDustDrift, Folder = PropFolder + "/BladeMury", File = "DustDrift.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.BladeClothStrips, Folder = PropFolder + "/BladeMury", File = "ClothStrips.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaShardSmall, Folder = PropFolder + "/Glebia", File = "ShardSmall.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaShard, Folder = PropFolder + "/Glebia", File = "Shard.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaSpikeCluster, Folder = PropFolder + "/Glebia", File = "SpikeCluster.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaMonolith, Folder = PropFolder + "/Glebia", File = "Monolith.fbx", KeepOrigin = false, OwnMaterials = true },
+            // The floating cluster keeps its modelled origin: the pivot sits in the
+            // middle of the fragments, and the dressing hangs it over the wall tops.
+            new Source { Kind = PropKind.GlebiaFloating, Folder = PropFolder + "/Glebia", File = "FloatingCluster.fbx", KeepOrigin = true, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaArch, Folder = PropFolder + "/Glebia", File = "CrackedArch.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaPool, Folder = PropFolder + "/Glebia", File = "BlackPool.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.DeadOak, Folder = PropFolder + "/Generated/dead_trees", File = "dead_oak.fbx", KeepOrigin = true, OwnMaterials = true },
             new Source { Kind = PropKind.DeadOakSmall, Folder = PropFolder + "/Generated/dead_trees", File = "dead_oak_b.fbx", KeepOrigin = true, OwnMaterials = true },
             new Source { Kind = PropKind.DeadAsh, Folder = PropFolder + "/Generated/dead_trees", File = "dead_ash.fbx", KeepOrigin = true, OwnMaterials = true },

@@ -252,6 +252,34 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Strips of pale cloth hanging from a beam on a wall face (ClothStrips); frozen geometry, no collider.</summary>
         BladeClothStrips = 79,
 
+        // ---- Glebia (Tools/blender/props/glebia.py, Models/Props/Glebia) ----
+        // Black obsidian shards and spikes, a veined monolith, fragments hanging over
+        // the wall tops, a cracked arch to nowhere and discs of black water; three
+        // levels of detail per model. Pivot on the ground in the middle, except the
+        // floating cluster, whose pivot is in its middle. The numbers follow Blade
+        // Mury (the sheet's proposed 58-63/67 were taken by Popielisko and Blade Mury).
+
+        /// <summary>A small obsidian shard at a wall foot (ShardSmall); decoration, no collider.</summary>
+        GlebiaShardSmall = 83,
+
+        /// <summary>A man-high obsidian shard (Shard). Solid at its base, always at a wall.</summary>
+        GlebiaShard = 84,
+
+        /// <summary>A cluster of black spikes (SpikeCluster). Solid, only its middle spike.</summary>
+        GlebiaSpikeCluster = 85,
+
+        /// <summary>A black monolith with glowing veins (Monolith), its face toward the room. Solid.</summary>
+        GlebiaMonolith = 86,
+
+        /// <summary>Broken fragments hanging still over the wall tops (FloatingCluster); no collider, out of reach.</summary>
+        GlebiaFloating = 87,
+
+        /// <summary>A cracked arch standing against a wall, leading nowhere (CrackedArch). Solid.</summary>
+        GlebiaArch = 88,
+
+        /// <summary>A flat disc of black water (BlackPool); shallow, no collider, does not slow the walker.</summary>
+        GlebiaPool = 89,
+
         // ---- Generated from code ----
 
         /// <summary>

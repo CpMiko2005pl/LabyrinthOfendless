@@ -180,6 +180,16 @@ Wymiary zmierzone w Unity po imporcie (LOD0, pivot na gruncie):
 Zasada wspólna: nic twardego nie wchodzi w pas 1,5 m środka korytarza ani
 w prześwit bramy; odłamki w korytarzu stoją tylko przy stopie muru po jednej stronie.
 
+Uwagi integratora (muse13): numery `PropKind` to 83–89 (58–69 zajęło Popielisko,
+70–79 Blade Mury, 80–82 gruz i drzewo po przenumerowaniu muse11). Stawki odłamków
+w korytarzach wzięte dosłownie z tabeli dawały ok. 8 tys. małych odłamków
+i 10 tys. rekwizytów na region (pomiar; inne głębokie krainy mają 4,2–4,4 tys.),
+więc w `ChamberDresser.Glebia.cs` grupy małych odłamków stoją co ok. 30 m,
+a duży odłamek co ok. 30 m; region ma wtedy 3,9–4,4 tys. rekwizytów. Monolitów
+przy bramach nie ma: węzły bram i sąsiednie są wolne we wszystkich krainach,
+więc te 10% przeszło do komór. Łuk ma jeden prostopadłościenny kolider zamiast
+dwóch filarowych (tyle umie system rekwizytów) i stoi tylko plecami do muru.
+
 ### Czarne kałuże (punkt f) — materiał
 
 `Assets/_Project/Materials/World/M_Glebia_BlackWater.mat` (shader `Labyrinth/Water`):

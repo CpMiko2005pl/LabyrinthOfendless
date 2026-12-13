@@ -89,6 +89,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             if (dresser.InHunterQuarter) dresser.DressHunterCorridors();
             if (dresser.InPopielisko) dresser.DressAshenCorridors();
             if (dresser.InBladeMury) dresser.DressPaleCorridors();
+            if (dresser.InGlebia)
+            {
+                dresser.DressDeepCorridors();
+                dresser.DressFloatingClusters();
+            }
+
             return new RegionDressing(region, dresser._props, dresser._pools);
         }
 
@@ -156,6 +162,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             if (InBladeMury)
             {
                 DressPaleChamber();
+            }
+
+            if (InGlebia)
+            {
+                DressDeepChamber();
             }
         }
 
