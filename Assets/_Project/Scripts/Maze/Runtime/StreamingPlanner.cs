@@ -70,6 +70,96 @@ namespace LabyrinthOfEndless.Maze.Runtime
         }
 
         /// <summary>
+        /// A viewer anywhere, from its position (x, z) relative to the corner of a known region:
+        /// the region it stands in and its place inside it. Co-op uses it for the other players.
+        /// </summary>
+        public static Viewer Locate(in Grid grid, Vector2Int knownRegion, Vector2 localToKnown, Vector2 forward)
+        {
+            int dx = Mathf.FloorToInt(localToKnown.x / grid.PitchX);
+            int dy = Mathf.FloorToInt(localToKnown.y / grid.PitchZ);
+            return new Viewer(new Vector2Int(knownRegion.x + dx, knownRegion.y + dy),
+                new Vector2(localToKnown.x - dx * grid.PitchX, localToKnown.y - dy * grid.PitchZ), forward);
+        }
+
+        /// <summary>Distance from the nearest of several viewers to a fragment (co-op); the primary alone when <paramref name="others"/> is empty.</summary>
+        public static float NearestDistance(in Grid grid, in Viewer primary, IReadOnlyList<Viewer> others, FragmentKey key)
+        {
+            float distance = Distance(grid, primary, key);
+            if (others != null)
+            {
+                for (int i = 0; i < others.Count; i++)
+                {
+                    distance = Mathf.Min(distance, Distance(grid, others[i], key));
+                }
+            }
+
+            return distance;
+        }
+
+        /// <summary>Distance from the nearest of several viewers to a region.</summary>
+        public static float NearestRegionDistance(in Grid grid, in Viewer primary, IReadOnlyList<Viewer> others, Vector2Int region)
+        {
+            float distance = RegionDistance(grid, primary, region);
+            if (others != null)
+            {
+                for (int i = 0; i < others.Count; i++)
+                {
+                    distance = Mathf.Min(distance, RegionDistance(grid, others[i], region));
+                }
+            }
+
+            return distance;
+        }
+
+        /// <summary>Lowest (soonest) build order of a fragment over several viewers.</summary>
+        public static float NearestPriority(in Grid grid, in Viewer primary, IReadOnlyList<Viewer> others, FragmentKey key)
+        {
+            float priority = Priority(grid, primary, key);
+            if (others != null)
+            {
+                for (int i = 0; i < others.Count; i++)
+                {
+                    priority = Mathf.Min(priority, Priority(grid, others[i], key));
+                }
+            }
+
+            return priority;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="wanted"/> with every fragment within <paramref name="radius"/> of
+        /// any viewer, each once: the primary viewer's in build order, then those only the others
+        /// need. With no others this is exactly <see cref="CollectWanted"/>.
+        /// </summary>
+        public static void CollectWantedByAll(in Grid grid, in Viewer primary, IReadOnlyList<Viewer> others, float radius,
+            List<FragmentKey> wanted, List<FragmentKey> scratch, HashSet<FragmentKey> seen)
+        {
+            CollectWanted(grid, primary, radius, wanted);
+            if (others == null || others.Count == 0)
+            {
+                return;
+            }
+
+            seen.Clear();
+            for (int i = 0; i < wanted.Count; i++)
+            {
+                seen.Add(wanted[i]);
+            }
+
+            for (int o = 0; o < others.Count; o++)
+            {
+                CollectWanted(grid, others[o], radius, scratch);
+                for (int i = 0; i < scratch.Count; i++)
+                {
+                    if (seen.Add(scratch[i]))
+                    {
+                        wanted.Add(scratch[i]);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Position of a fragment's minimum corner relative to the viewer's region corner, metres.
         /// </summary>
         public static Vector2 FragmentMin(in Grid grid, in Viewer viewer, FragmentKey key)

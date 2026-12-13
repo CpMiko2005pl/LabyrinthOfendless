@@ -72,6 +72,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private RegionSettings _settings;
         private Vector3 _spawnLocal;
         private Vector3 _viewerPosition;
+        private readonly List<StreamingPlanner.Viewer> _otherViewers = new List<StreamingPlanner.Viewer>(WorldPlayers.MaxPlayers);
         private Vector3 _viewerForward = Vector3.forward;
         private Vector3 _lastPlannedPosition;
         private Vector3 _lastPlannedForward;
@@ -517,7 +518,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             LastLandmarkMilliseconds = Lap(ref lap);
             bool shiftWanted = OriginShiftEnabled && PlayerRegion != _streamer.OriginRegion;
-            bool navMeshDone = _navMesh.Update(_streamer.LoadedFragments, _viewerPosition, NavMeshHalfExtent, !shiftWanted);
+            NavMeshArea(out Vector3 navCentre, out float navHalfExtent);
+            bool navMeshDone = _navMesh.Update(_streamer.LoadedFragments, navCentre, navHalfExtent, !shiftWanted);
             LastNavMeshMilliseconds = Lap(ref lap);
             LastSpotsMilliseconds = 0d;
             if (navMeshDone)
@@ -657,10 +659,81 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _lastPlannedForward = _viewerForward;
             _nextPlanTime = Time.unscaledTime + ViewerInterval;
 
-            Vector3 local = _viewerPosition - _streamer.RegionPosition(PlayerRegion);
+            Vector3 regionCorner = _streamer.RegionPosition(PlayerRegion);
+            Vector3 local = _viewerPosition - regionCorner;
             var viewer = new StreamingPlanner.Viewer(PlayerRegion, new Vector2(local.x, local.z), new Vector2(_viewerForward.x, _viewerForward.z));
-            _streamer.SetViewer(viewer, allowUrgent);
+
+            // Co-op: every other player is a viewer too, so the world, its NavMesh and its
+            // enemies exist around each of them (docs/multiplayer.md). None in single player.
+            _otherViewers.Clear();
+            IReadOnlyList<IWorldPlayer> players = WorldPlayers.All;
+            for (int i = 0; i < players.Count; i++)
+            {
+                IWorldPlayer other = players[i];
+                if (other.IsLocal)
+                {
+                    continue;
+                }
+
+                Vector3 toOther = other.FeetPosition - regionCorner;
+                Vector3 look = other.LookDirection;
+                _otherViewers.Add(StreamingPlanner.Locate(_streamer.Grid, PlayerRegion, new Vector2(toOther.x, toOther.z), new Vector2(look.x, look.z)));
+            }
+
+            _streamer.SetViewers(viewer, _otherViewers, allowUrgent);
             VegetationSystem.Instance?.SetFocus(_viewerPosition);
+        }
+
+        /// <summary>
+        /// Squared distance from <paramref name="position"/> to the nearest player: the viewer
+        /// alone in single player (exactly as before), any remote player in co-op too.
+        /// </summary>
+        private float SquaredDistanceToPlayers(Vector3 position)
+        {
+            float best = (position - _viewerPosition).sqrMagnitude;
+            IReadOnlyList<IWorldPlayer> players = WorldPlayers.All;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].IsLocal)
+                {
+                    continue;
+                }
+
+                best = Mathf.Min(best, (position - players[i].FeetPosition).sqrMagnitude);
+            }
+
+            return best;
+        }
+
+        // The NavMesh box: around the viewer in single player; around every player in co-op
+        // (one box over all of them; NavMesh exists only where fragments are loaded).
+        private void NavMeshArea(out Vector3 centre, out float halfExtent)
+        {
+            centre = _viewerPosition;
+            halfExtent = NavMeshHalfExtent;
+            IReadOnlyList<IWorldPlayer> players = WorldPlayers.All;
+            if (players.Count < 2)
+            {
+                return;
+            }
+
+            Vector2 min = new Vector2(_viewerPosition.x, _viewerPosition.z);
+            Vector2 max = min;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].IsLocal)
+                {
+                    continue;
+                }
+
+                Vector3 feet = players[i].FeetPosition;
+                min = Vector2.Min(min, new Vector2(feet.x, feet.z));
+                max = Vector2.Max(max, new Vector2(feet.x, feet.z));
+            }
+
+            Vector2 middle = (min + max) * 0.5f;
+            centre = new Vector3(middle.x, _viewerPosition.y, middle.y);
+            halfExtent = NavMeshHalfExtent + Mathf.Max(max.x - min.x, max.y - min.y) * 0.5f;
         }
 
         /// <summary>
@@ -848,7 +921,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                     }
 
                     Vector3 position = region.RegionToWorld(region.GetNodeCenter(node));
-                    if ((position - _viewerPosition).sqrMagnitude < minDistance * minDistance)
+                    if (SquaredDistanceToPlayers(position) < minDistance * minDistance)
                     {
                         continue;
                     }
@@ -939,7 +1012,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _spotDistances.Clear();
             for (int i = 0; i < spots.Count; i++)
             {
-                _spotDistances.Add((spots[i].Position - _viewerPosition).sqrMagnitude);
+                _spotDistances.Add(SquaredDistanceToPlayers(spots[i].Position));
             }
 
             for (int i = 1; i < spots.Count; i++)

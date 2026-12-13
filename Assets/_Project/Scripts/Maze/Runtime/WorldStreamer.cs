@@ -81,6 +81,13 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private int _filledWaiting;
         private StreamingPlanner.Viewer _workerViewer;
 
+        // Co-op: the other players' viewers (docs/multiplayer.md). Empty in single player,
+        // where every decision is the primary viewer's alone, exactly as before.
+        private readonly List<StreamingPlanner.Viewer> _workerOthers = new List<StreamingPlanner.Viewer>(4);
+        private readonly List<StreamingPlanner.Viewer> _others = new List<StreamingPlanner.Viewer>(4);
+        private readonly List<FragmentKey> _otherWanted = new List<FragmentKey>(256);
+        private readonly HashSet<FragmentKey> _wantedSet = new HashSet<FragmentKey>();
+
         private StreamingPlanner.Viewer _viewer;
         private bool _hasViewer;
         private bool _disposed;
@@ -358,20 +365,49 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// <param name="allowUrgent">Build a missing fragment under the viewer's feet at once.</param>
         public void SetViewer(in StreamingPlanner.Viewer viewer, bool allowUrgent = true)
         {
+            SetViewers(viewer, null, allowUrgent);
+        }
+
+        /// <summary>
+        /// Like <see cref="SetViewer"/>, with the other players of a co-op game as extra viewers
+        /// (<c>docs/multiplayer.md</c>): what any of them needs is loaded once, and only what is
+        /// far from all of them is released. Only the primary viewer (the local player) builds
+        /// fragments at once under its feet. Null or empty <paramref name="others"/> is single player.
+        /// </summary>
+        public void SetViewers(in StreamingPlanner.Viewer viewer, IReadOnlyList<StreamingPlanner.Viewer> others, bool allowUrgent = true)
+        {
             _viewer = viewer;
             _hasViewer = true;
+            _others.Clear();
+            if (others != null)
+            {
+                for (int i = 0; i < others.Count; i++)
+                {
+                    _others.Add(others[i]);
+                }
+            }
+
             lock (_gate)
             {
                 _workerViewer = viewer;
+                _workerOthers.Clear();
+                _workerOthers.AddRange(_others);
             }
 
             RequestRegions(viewer);
-            StreamingPlanner.CollectWanted(_grid, viewer, LoadRadius, _wanted);
+            for (int o = 0; o < _others.Count; o++)
+            {
+                RequestRegions(_others[o]);
+            }
+
+            StreamingPlanner.CollectWantedByAll(_grid, viewer, _others, LoadRadius, _wanted, _otherWanted, _wantedSet);
 
             for (int i = 0; i < _wanted.Count; i++)
             {
                 FragmentKey key = _wanted[i];
-                float priority = StreamingPlanner.Priority(_grid, viewer, key);
+                float priority = _others.Count == 0
+                    ? StreamingPlanner.Priority(_grid, viewer, key)
+                    : StreamingPlanner.NearestPriority(_grid, viewer, _others, key);
                 if (_slots.TryGetValue(key, out Slot slot))
                 {
                     slot.Priority = priority;
@@ -399,7 +435,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _toUnload.Clear();
             foreach (KeyValuePair<FragmentKey, Slot> pair in _slots)
             {
-                if (StreamingPlanner.Distance(_grid, viewer, pair.Key) > UnloadRadius)
+                if (StreamingPlanner.Distance(_grid, viewer, pair.Key) > UnloadRadius && FarFromOthers(pair.Key))
                 {
                     _toUnload.Add(pair.Key);
                 }
@@ -412,6 +448,26 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             ForgetRegions(viewer);
         }
+
+        // Co-op: a fragment or region the primary viewer no longer needs stays while another player is near it.
+        private bool FarFromOthers(FragmentKey key)
+        {
+            return _others.Count == 0 || StreamingPlanner.NearestDistance(_grid, _others[0], _others, key) > UnloadRadius;
+        }
+
+        private bool RegionFarFromOthers(Vector2Int region)
+        {
+            return _others.Count == 0 || StreamingPlanner.NearestRegionDistance(_grid, _others[0], _others, region) > RegionForgetRadius;
+        }
+
+        // Worker thread, under _gate: the nearest any viewer is to a region.
+        private float WorkerRegionDistance(Vector2Int region)
+        {
+            return StreamingPlanner.NearestRegionDistance(_grid, _workerViewer, _workerOthers, region);
+        }
+
+        /// <summary>How many extra (co-op) viewers the last plan used.</summary>
+        public int OtherViewerCount => _others.Count;
 
         private static double MillisecondsSince(long timestamp)
         {
@@ -716,7 +772,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                     continue;
                 }
 
-                if (StreamingPlanner.RegionDistance(_grid, viewer, pair.Key) > RegionForgetRadius)
+                if (StreamingPlanner.RegionDistance(_grid, viewer, pair.Key) > RegionForgetRadius && RegionFarFromOthers(pair.Key))
                 {
                     _regionScratch.Add(pair.Key);
                 }
@@ -1044,7 +1100,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
                         float regionDistance = float.MaxValue;
                         for (int i = 0; i < _regionJobs.Count; i++)
                         {
-                            float distance = StreamingPlanner.RegionDistance(_grid, _workerViewer, _regionJobs[i]);
+                            float distance = WorkerRegionDistance(_regionJobs[i]);
                             if (distance < regionDistance)
                             {
                                 regionDistance = distance;
