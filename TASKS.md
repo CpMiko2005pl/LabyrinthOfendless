@@ -212,6 +212,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse13:** wpięcie Głębi w generator (arkusz `docs/krainy/glebia.md` po muse6, ścieżką muse10/muse11): `LandKind.Glebia` od ok. 6 km, profil i atmosfera, emisja żył w shaderze ścian/podłoża, niebo `M_Glebia_Sky`, 7 rekwizytów z dresserem. **W czasie tego zadania tylko muse13 rusza wspólne pliki krain (`LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`/`PropKind`/`PropCatalog`/`ChamberDresser`) i shadery ścian/podłoża.**
+
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
