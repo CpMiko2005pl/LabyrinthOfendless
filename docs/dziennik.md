@@ -1,5 +1,10 @@
 # Dziennik prac
 
+## Balans zapasów 0-6 km: symulacja, raport, wagi łupu i rundy handlarza (muse30, 13 grudnia 2026)
+
+Tools/balance/supplies.py (800 seedów x 3 archetypy, ziarno 20261213) czyta liczby z kodu/assetów z file:line. Werdykt: ostrożny nie głoduje nigdzie (bateria mediana 4,3 min), przeciętny głodował w naboje (mediana 1 i P(0)=50% przy 2 km), agresywny umiera w 1 km w modelu (wrażliwe na założenia walki). Zmiany tylko liczb: wagi łupu 18/17/17/24/9/15 -> 25/17/19/18/9/12 (LootTable.cs) i rundy handlarza 2 -> 4 (TradeOffers.cs); test rankingu kamienie-najczęstsze zaktualizowany na naboje-najczęstsze + docs/styk.md. Po: przeciętny przy 2 km mediana 5 naboi, P(0)=36%. Śmiertelności modelu nie leczono liczbami wrogów - wrażliwość i założenia do ludzkiej próby w docs/balans-2026-12-13.md. Zapałek ani rzemiosła w grze nie ma (flara to ogień, handlarz to jedyna konwersja); z trupów nic nie wypada. Bez Play i zrzutów (zadanie bez edytora poza check/test).
+
+
 ## Kartki głębokich krain (gpt1, 13 grudnia 2026)
 
 Do 30 istniejących kartek doszło 16 wpisów Gwizdka, Salomei, Leona i Witka (`leaf-31`–`leaf-46`). Pierwsze dwie kartki każdej krainy można znaleźć od jej pierwszego rzędu (4, 7, 11, 16), dwie kolejne od następnego. Miejscowe wpisy mają pierwszeństwo. O krainie rozstrzyga `LandMap.Of` także przy powtórkach. Identyfikatory starych kartek i miejsc oraz format zapisu pozostały bez zmian.
