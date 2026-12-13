@@ -106,6 +106,32 @@ namespace LabyrinthOfEndless.Tests.Editor.Build
             Assert.That(PlayerSettings.companyName, Is.EqualTo(FirstBuildSettings.CompanyName));
         }
 
+        [Test]
+        public void ColorSpace_IsLinear()
+        {
+            Assert.That(PlayerSettings.colorSpace, Is.EqualTo(UnityEngine.ColorSpace.Linear),
+                "the project renders in Linear (docs/gotowosc-builda.md); Gamma would rebuild every material look");
+        }
+
+        [Test]
+        public void GpuSkinningAndMeshDeformation_MatchHead()
+        {
+            Assert.That(PlayerSettings.gpuSkinning, Is.True);
+            Assert.That(PlayerSettings.meshDeformation, Is.EqualTo(MeshDeformation.GPUBatched));
+        }
+
+        [Test]
+        public void BundleVersionAndInputHandler_MatchHead()
+        {
+            Assert.That(PlayerSettings.bundleVersion, Is.EqualTo(PlayerSettingsRestore.BundleVersion));
+            var settings = new SerializedObject(
+                AssetDatabase.LoadMainAssetAtPath("ProjectSettings/ProjectSettings.asset"));
+            SerializedProperty handler = settings.FindProperty("activeInputHandler");
+            Assert.That(handler, Is.Not.Null);
+            Assert.That(handler.intValue, Is.EqualTo(1),
+                "only the new Input System is enabled (activeInputHandler: 1), UnityEngine.Input does not work");
+        }
+
         /// <summary>The real thing: compiles the player scripts for Windows (about half a minute).</summary>
         [Test, Explicit("compiles the player scripts, ~30 s; run by hand or before a build")]
         public void PlayerScripts_CompileForWindows()

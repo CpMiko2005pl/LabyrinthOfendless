@@ -235,8 +235,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse22:** przywrócenie `ProjectSettings.asset` do wartości z HEAD (firma, splash, ikony, Linear, GPU) przez API edytora; diagnoza pól w dzienniku. Bez `checkout`/`restore`, bez ręcznej edycji `.asset`.
-
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
@@ -302,6 +300,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse22:** przywrócone `ProjectSettings.asset` do HEAD kodem edytora (bez `checkout`, bez ręcznej edycji): firma `CpMiko2005pl`, logo splash i 8 ikon Standalone (menu gpt3), Linear, GPU skinning, GPUBatched, nowy Input System, `bundleVersion` 0.1.0, tło splash. Nowy `Editor/Build/PlayerSettingsRestore.cs` + 3 testy; `test Build` 49/49, `smoke` 1/1, sonda `colorSpace=Linear`. Świadomie zostawione dla koordynatora (grupa c w dzienniku): nowy `productGUID`, ekran 1920×1080, puste sloty ikon platform, identyfikatory aplikacji, metadane szablonu/chmury i drobiazgi platform — resztowy diff to tylko one.
 
 - **muse21:** żar Popieliska i dzień/żyły Głębi po czwartej próbie gpt2. Przyczyna czarnych listew: `PopieliskoBuilder` ustawiał `EmissiveIsBlack`, przez co edytor zdejmował `_EMISSION` przy zapisie materiału — jest `RealtimeEmissive`, emisja przygaszona do (1,8; 0,55; 0,14); z 2,2 m pomarańczowe szczeliny czytelne bez latarki (`look_popielisko_ember_v2.png`, `look_popielisko_ember_v2_dark.png`), z 10 m płaska listwa przy murze prawie znika (`look_popielisko_ember_v2_far.png`). Głębia (tylko jej liczby): żyły 0,30 i kafelek 5 m (runda 1 z 16 m pogrubiła tylko linie), światło 2,0, mgła (0,88; 0,93; 1,00); mur dzienny 36,7→49,1 luminancji na tym samym stanowisku, nocne żyły wyraźnie cieńsze nad czarnym kamieniem (`look_glebia_day_v2.png`, `look_glebia_night_v2.png`). Testy: Glebia 12/12, Maze 361/361, pełne 976/977 (jedyna czerwień: cudzy niezapisany `companyName: DefaultCompany`), `smoke` 1/1. Profile przywrócone, start „As Generated”.
 
