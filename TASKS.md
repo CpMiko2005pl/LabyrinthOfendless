@@ -210,6 +210,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse11:** integracja krainy Blade Mury w generator (po muse5 cz.1 i muse10 Popielisko; arkusz `docs/krainy/blade_mury.md` krok 8). UWAGA WSPÓLNE PLIKI KRAIN: tylko muse11 rusza teraz `LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`/`PropKind`/`PropCatalog`/`PropSetBuilder`/`ChamberDresser` — inni proszeni nie edytować tych plików do mojego „Zrobione".
+
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
