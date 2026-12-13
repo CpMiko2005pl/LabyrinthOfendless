@@ -33,7 +33,7 @@ Kamień: okopcony, ciepłoszary, prawie bez koloru, sadza w spoinach i zacieki p
 | `TideHeight` | 0 |
 | `TideColor` | (0,30; 0,28; 0,25; 1) |
 | `MossColor` | (0,18; 0,17; 0,16; 1) |
-| `LichenColor` | (0,68; 0,66; 0,62; 1) |
+| `LichenColor` | (0,68; 0,66; 0,62; 1) — w grze wpisane (0,72; 0,66; 0,74): shader muru barwi porost ku (0,95; 1; 0,84) i szary z arkusza czytał się żółtozielono jak w Zarośniętych Murach; po kompensacie plamy są popielatoszare (muse10, zrzut dzienny) |
 | `LichenAmount` | 0,35 |
 | `MossSaturation` | 0 |
 | `StreakAmount` | 1,25 |

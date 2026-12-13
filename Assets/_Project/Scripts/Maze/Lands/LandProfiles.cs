@@ -169,7 +169,10 @@ namespace LabyrinthOfEndless.Maze.Lands
             TideHeight = 0f,
             TideColor = new Color(0.30f, 0.28f, 0.25f, 1f),
             MossColor = new Color(0.18f, 0.17f, 0.16f, 1f),
-            LichenColor = new Color(0.68f, 0.66f, 0.62f, 1f),
+            // The sheet's grey (0.68, 0.66, 0.62) read yellow-green in game: the wall shader
+            // tints lichen toward (0.95, 1, 0.84), so the colour is pre-compensated and the
+            // crusts land back on ash grey (muse10, day screenshot; sheet §2 note).
+            LichenColor = new Color(0.72f, 0.66f, 0.74f, 1f),
             LichenAmount = 0.35f,
             MossSaturation = 0f,
             StreakAmount = 1.25f,
