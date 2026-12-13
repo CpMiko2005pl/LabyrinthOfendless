@@ -244,6 +244,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude24:** ręce gracza na pistolecie (widok z pierwszej osoby): dłonie i rękawy w Blenderze, pozy i przeładowanie, poza spoczynkowa lufą do przodu; tylko `Scripts/Weapons/`, `Map/HeldSketchbook.cs` w razie potrzeby.
+
 - **muse30 (zadanie):** balans zapasow 0-6 km, Tools/balance/supplies.py.
 
 
