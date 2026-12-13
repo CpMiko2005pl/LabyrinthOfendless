@@ -50,6 +50,7 @@ namespace LabyrinthOfEndless.Captives
         private readonly HashSet<Vector2Int> _loaded = new HashSet<Vector2Int>();
         private readonly List<long> _removed = new List<long>();
         private readonly List<Vector2Int> _stale = new List<Vector2Int>();
+        private readonly RaycastHit[] _hitBuffer = new RaycastHit[8];
         private PlayerCharacter _player;
         private CaptiveResources _resources;
         private EnemyConfig _looks;
@@ -302,9 +303,10 @@ namespace LabyrinthOfEndless.Captives
             }
 
             Transform eye = _player.Camera.transform;
-            if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, Reach,
-                    GameLayers.InteractableMask | GameLayers.WorldMask, QueryTriggerInteraction.Collide)
-                && _byCollider.TryGetValue(hit.collider, out CaptiveCage cage) && cage != null && !cage.Lock.IsOpen)
+            int hits = Physics.RaycastNonAlloc(eye.position, eye.forward, _hitBuffer, Reach,
+                GameLayers.InteractableMask | GameLayers.WorldMask, QueryTriggerInteraction.Collide);
+            CaptiveCage cage = PickLock(_hitBuffer, hits, _byCollider);
+            if (cage != null && !cage.Lock.IsOpen)
             {
                 _looking = cage;
             }
@@ -352,6 +354,43 @@ namespace LabyrinthOfEndless.Captives
             {
                 _working = null;
             }
+        }
+
+        /// <summary>
+        /// The cage whose lock the ray is on: the nearest lock trigger in <paramref name="hits"/>,
+        /// unless something closer that is not part of that cage blocks the view. The cage's own
+        /// door collider often sits closer than the small lock trigger on an oblique aim, and must
+        /// not hide the padlock the player is looking at.
+        /// </summary>
+        public static CaptiveCage PickLock(RaycastHit[] hits, int count, Dictionary<Collider, CaptiveCage> byCollider)
+        {
+            CaptiveCage best = null;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                if (byCollider != null && byCollider.TryGetValue(hits[i].collider, out CaptiveCage cage)
+                    && cage != null && hits[i].distance < bestDistance)
+                {
+                    best = cage;
+                    bestDistance = hits[i].distance;
+                }
+            }
+
+            if (best == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = hits[i].collider;
+                if (hits[i].distance < bestDistance && other != null && !other.transform.IsChildOf(best.transform))
+                {
+                    return null;
+                }
+            }
+
+            return best;
         }
 
         private void StopWork()

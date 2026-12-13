@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LabyrinthOfEndless.Captives;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
@@ -56,6 +57,55 @@ namespace LabyrinthOfEndless.Tests.Editor.Captives
             Assert.That(away.Stopped, Is.True);
             Assert.That(pick.Progress, Is.Zero);
             Assert.That(pick.Step(false, false, Frame).Stopped, Is.False, "stopped only once");
+        }
+
+        [Test]
+        public void TheCagesOwnDoorDoesNotHideItsPadlock()
+        {
+            // Seen in Play: on an oblique aim the ray met the door collider before the small lock
+            // trigger, so the prompt never showed. The cage's own door may sit closer; a wall may not.
+            var root = new GameObject("CageRoot");
+            var cage = root.AddComponent<CaptiveCage>();
+            var door = new GameObject("Door");
+            door.transform.SetParent(root.transform, false);
+            door.transform.position = new Vector3(0f, 1f, 0.5f);
+            door.AddComponent<BoxCollider>().size = new Vector3(1f, 2f, 0.05f);
+            var trigger = new GameObject("LockTrigger");
+            trigger.transform.SetParent(root.transform, false);
+            trigger.transform.position = new Vector3(0f, 1f, 0.62f);
+            var triggerBox = trigger.AddComponent<BoxCollider>();
+            triggerBox.isTrigger = true;
+            triggerBox.size = new Vector3(0.3f, 0.3f, 0.1f);
+            var byCollider = new Dictionary<Collider, CaptiveCage> { { triggerBox, cage } };
+            var buffer = new RaycastHit[8];
+            try
+            {
+                Physics.SyncTransforms();
+                int hits = Physics.RaycastNonAlloc(new Vector3(0f, 1f, -2f), Vector3.forward, buffer, 5f,
+                    ~0, QueryTriggerInteraction.Collide);
+                Assert.That(CaptiveField.PickLock(buffer, hits, byCollider), Is.SameAs(cage),
+                    "the door is closer but belongs to the same cage");
+
+                var wall = new GameObject("Wall");
+                wall.transform.position = new Vector3(0f, 1f, 0.3f);
+                wall.AddComponent<BoxCollider>().size = new Vector3(1f, 2f, 0.05f);
+                try
+                {
+                    Physics.SyncTransforms();
+                    hits = Physics.RaycastNonAlloc(new Vector3(0f, 1f, -2f), Vector3.forward, buffer, 5f,
+                        ~0, QueryTriggerInteraction.Collide);
+                    Assert.That(CaptiveField.PickLock(buffer, hits, byCollider), Is.Null,
+                        "a nearer wall hides the padlock");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(wall);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
         }
 
         [Test]
