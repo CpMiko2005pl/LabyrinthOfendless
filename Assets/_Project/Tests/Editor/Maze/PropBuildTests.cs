@@ -22,6 +22,18 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         private RegionDressing _plan;
         private PropSet _set;
 
+        [Test]
+        public void PropKinds_AreDistinctAndBelowTheSpecialPoolKeys()
+        {
+            var seen = new HashSet<int>();
+            foreach (string name in System.Enum.GetNames(typeof(PropKind)))
+            {
+                int number = (int)System.Enum.Parse(typeof(PropKind), name);
+                Assert.That(seen.Add(number), Is.True, name + " repeats the number " + number);
+                Assert.That(number, Is.LessThan(PropFragmentBuilder.FirstSpecialKey), name + " would share a pool with trees or fires");
+            }
+        }
+
         [OneTimeSetUp]
         public void BuildRegion()
         {
