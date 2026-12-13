@@ -306,6 +306,8 @@ Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trelli
 
 Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drape`, zapora `Stakes`, czatownia `Watch`, zapasy `Stores` i stojak `Trophies` (korzysta też z istniejącego materiału `bone` z `Models/Props/bones`).
 
+`Assets/_Project/Models/Props/Catwalks/Catwalks.fbx` — własne moduły kładek Łowców (AO część 3, claude8) z Blendera 5.1 (`Tools/blender/props/catwalks.py`), trzy LOD: przęsło nad filarem `CatwalkSpan`, przęsło z otwartą tylną poręczą `CatwalkSpanOpen`, rampy `CatwalkRamp05` i `CatwalkRamp10`, drabiny `CatwalkLadder08`, `CatwalkLadder10` i `CatwalkLadder12`. Pomocnicze funkcje i tekstury (rough_wood, hessian_230) są te same co w `hunter_quarter.py`, CC0.
+
 ## Blade Mury (muse5)
 
 - `Assets/_Project/Models/Props/BladeMury/{BonePileSmall,BonePileMedium,BonePileLarge,OssuaryPanel,PaleFlowers,SarcophagusClosed,SarcophagusOpen,ShrineStele,DustDrift,ClothStrips}.fbx` — własne modele z Blendera 5.1 (`Tools/blender/props/blade_mury.py`), trzy LOD w każdym FBX. Kopce kości i czaszki w panelu ossuaryjnym przestawiają istniejące modele `Models/Props/bones/` i `Models/Props/skull/` (własne, skrypty `bones.py` i `skull.py`).

@@ -1,0 +1,21 @@
+{
+    "name": "LabyrinthOfEndless.Catwalks",
+    "rootNamespace": "LabyrinthOfEndless.Catwalks",
+    "references": [
+        "LabyrinthOfEndless.Core",
+        "LabyrinthOfEndless.Maze",
+        "LabyrinthOfEndless.Player",
+        "LabyrinthOfEndless.Combat",
+        "LabyrinthOfEndless.Enemies",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
