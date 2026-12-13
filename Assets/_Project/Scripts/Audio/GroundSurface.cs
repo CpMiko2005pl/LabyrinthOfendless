@@ -10,5 +10,6 @@ namespace LabyrinthOfEndless.Audio
         Mud,
         Water,
         Ash,
+        Deck,
     }
 }

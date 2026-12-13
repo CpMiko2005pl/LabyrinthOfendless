@@ -21,6 +21,15 @@ namespace LabyrinthOfEndless.Catwalks
         /// <summary>A lookout on a catwalk has seen the player and calls the hunters round: where it stands.</summary>
         public static event Action<Vector3> LookoutCalled;
 
+        public static event System.Action<Vector3> BoardCreak;
+
+        internal static bool Warn(Vector3 position)
+        {
+            if (BoardCreak == null) return false;
+            BoardCreak(position);
+            return true;
+        }
+
         internal static void RaiseLadderStarted(Vector3 at, bool up) => LadderStarted?.Invoke(at, up);
 
         internal static void RaiseLadderRung(Vector3 at) => LadderRung?.Invoke(at);
@@ -32,6 +41,7 @@ namespace LabyrinthOfEndless.Catwalks
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            BoardCreak = null;
             LadderStarted = null;
             LadderRung = null;
             LadderFinished = null;

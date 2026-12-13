@@ -83,29 +83,6 @@ namespace LabyrinthOfEndless.Audio
             return clip;
         }
 
-        private static AudioClip[] s_wetSources;
-        private static AudioClip[] s_wading;
-
-        // A short cut of the recorded splash, without synthesizing noise or drops at runtime.
-        public static AudioClip[] WadingSteps(AudioClip[] sources)
-        {
-            if (s_wetSources == sources && s_wading != null && s_wading.Length > 0
-                && !System.Array.Exists(s_wading, clip => clip == null)) return s_wading;
-            var clips = new List<AudioClip>();
-            foreach (AudioClip source in sources)
-            {
-                if (source == null) continue;
-                float[] samples = ReadMono(source);
-                if (samples == null) continue;
-                int length = Mathf.RoundToInt(source.frequency * 0.48f);
-                System.Array.Resize(ref samples, length);
-                for (int i = 0; i < length; i++) samples[i] *= 0.5f;
-                clips.Add(Create(source.name + "#splash", samples, 0, length, source.frequency));
-            }
-            s_wetSources = sources;
-            return s_wading = clips.ToArray();
-        }
-
         private static float[] ReadMono(AudioClip source)
         {
             if (source.loadType != AudioClipLoadType.DecompressOnLoad)
@@ -148,8 +125,6 @@ namespace LabyrinthOfEndless.Audio
                 }
             }
 
-            s_wetSources = null;
-            s_wading = null;
             s_created.Clear();
             s_cache.Clear();
             s_segments.Clear();

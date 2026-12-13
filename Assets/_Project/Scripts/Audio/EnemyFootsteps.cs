@@ -17,7 +17,7 @@ namespace LabyrinthOfEndless.Audio
         private const float RunSpeed = 4.5f;
         private const float MinSpeed = 0.3f;
         private const float TeleportDistance = 2f;
-        private const float QuietestStep = 0.55f;
+        private const float QuietestStep = 0.72f;
         private const float PitchJitter = 0.07f;
 
         private EnemyCharacter _enemy;
@@ -47,6 +47,9 @@ namespace LabyrinthOfEndless.Audio
             _source.maxDistance = config.EnemyStepDistance;
             _source.dopplerLevel = 0f;
         }
+
+        public static float Gain(AudioConfig config, GroundSurface surface, float run) =>
+            config.EnemyStepVolume * Mathf.Max(.56f, config.StepVolume(surface)) * Mathf.Lerp(QuietestStep, 1f, run);
 
         private void Update()
         {
@@ -82,12 +85,13 @@ namespace LabyrinthOfEndless.Audio
             }
 
             _travelled -= stride;
-            GroundSurface surface = GroundSurfaces.At(position, null);
+            GroundSurface surface = GroundSurfaces.Probe(position);
             AudioClip clip = _bank.Pick(surface);
             if (clip != null)
             {
                 _source.pitch = 1f + UnityEngine.Random.Range(-PitchJitter, PitchJitter);
-                _source.PlayOneShot(clip, _config.EnemyStepVolume * _bank.Volume(surface) * Mathf.Lerp(QuietestStep, 1f, run));
+                _source.volume = RegionalClips.WallGain(position);
+                _source.PlayOneShot(clip, Gain(_config, surface, run));
             }
 
             StepCount++;

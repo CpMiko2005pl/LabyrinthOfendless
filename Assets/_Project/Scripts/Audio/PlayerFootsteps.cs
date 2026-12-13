@@ -10,8 +10,8 @@ namespace LabyrinthOfEndless.Audio
     [DisallowMultipleComponent]
     public sealed class PlayerFootsteps : MonoBehaviour
     {
-        private const float ProbeHeight = 0.3f;
-        private const float ProbeLength = 0.8f;
+        private Vector3 _previous;
+        private float _travel;
         private const float PitchJitter = 0.06f;
         private const float SoftLandingSpeed = 3f;
         private const float HardLandingSpeed = 9f;
@@ -33,10 +33,31 @@ namespace LabyrinthOfEndless.Audio
             _bank = bank;
             _source = gameObject.AddComponent<AudioSource>();
             _source.playOnAwake = false;
-            _source.spatialBlend = 0f;
+            RegionalClips.Spatial(_source, config.EnemyStepDistance);
+            _previous = transform.position;
+            if (!player.IsLocal) return;
 
             _player.Motor.Footstep += OnFootstep;
             _player.Motor.Landed += OnLanded;
+        }
+
+        // Remote poses carry velocity and gait, but ApplyRemote never ticks the input motor.
+        private void Update()
+        {
+            if (_player == null || _player.IsLocal) return;
+            Vector3 delta = transform.position - _previous;
+            _previous = transform.position;
+            delta.y = 0f;
+            if (delta.sqrMagnitude > 4f || _player.Death.IsDead)
+            {
+                _travel = 0f;
+                return;
+            }
+            _travel += delta.magnitude;
+            float stride = Mathf.Max(.1f, _player.Motor.StepLength);
+            if (_travel < stride) return;
+            _travel %= stride;
+            OnFootstep();
         }
 
         private void OnFootstep()
@@ -49,6 +70,7 @@ namespace LabyrinthOfEndless.Audio
             FirstPersonMotor motor = _player.Motor;
             float gait = motor.IsCrouching ? _config.CrouchVolume : motor.IsSprinting ? _config.SprintVolume : _config.WalkVolume;
             Step(gait);
+            if (!_player.IsLocal) return;
             Noise.Emit(transform.position, NoiseRadius(LastSurface, motor.IsCrouching, motor.IsSprinting), gameObject);
         }
 
@@ -91,7 +113,9 @@ namespace LabyrinthOfEndless.Audio
 
         private void Step(float volume)
         {
-            LastSurface = Probe();
+            LastSurface = GroundSurfaces.Probe(transform.position);
+            _source.volume = RegionalClips.WallGain(transform.position);
+            if (RegionalClips.LandAt(transform.position) == LandKind.BladeMury) volume *= .5f;
             AudioClip clip = _bank.Pick(LastSurface);
             if (clip != null)
             {
@@ -100,17 +124,6 @@ namespace LabyrinthOfEndless.Audio
             }
 
             Stepped?.Invoke(LastSurface);
-        }
-
-        private GroundSurface Probe()
-        {
-            Vector3 feet = transform.position;
-            if (Physics.Raycast(feet + Vector3.up * ProbeHeight, Vector3.down, out RaycastHit hit, ProbeLength, GameLayers.WorldMask, QueryTriggerInteraction.Ignore))
-            {
-                return GroundSurfaces.At(hit.point, hit.collider);
-            }
-
-            return GroundSurfaces.At(feet, null);
         }
 
         private void OnDestroy()

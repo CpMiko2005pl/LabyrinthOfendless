@@ -13,7 +13,9 @@
         "LabyrinthOfEndless.Trade",
         "LabyrinthOfEndless.Notes",
         "LabyrinthOfEndless.Cultists",
-        "LabyrinthOfEndless.Wildlife"
+        "LabyrinthOfEndless.Wildlife",
+        "LabyrinthOfEndless.Captives",
+        "LabyrinthOfEndless.Catwalks"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

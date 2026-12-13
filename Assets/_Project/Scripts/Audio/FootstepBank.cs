@@ -19,7 +19,10 @@ namespace LabyrinthOfEndless.Audio
             _last = new int[surfaces];
             for (int i = 0; i < surfaces; i++)
             {
-                _steps[i] = PreparedClips.Prepare(config.Steps((GroundSurface)i), false, MaxStepSeconds);
+                var surface = (GroundSurface)i;
+                AudioClip[] clips = config.Steps(surface);
+                _steps[i] = surface == GroundSurface.Water || surface == GroundSurface.Ash || surface == GroundSurface.Deck
+                    ? clips : PreparedClips.Prepare(clips, false, MaxStepSeconds);
                 _last[i] = -1;
             }
         }

@@ -64,6 +64,9 @@ namespace LabyrinthOfEndless.Captives
         private CaptiveSite _site;
         private Animator _animator;
         private NavMeshAgent _agent;
+        private Vector3 _previousFeet;
+        private float _stride;
+        private bool _hasFooting;
         private Renderer[] _renderers;
         private System.Random _random;
         private float _phaseTime;
@@ -177,6 +180,25 @@ namespace LabyrinthOfEndless.Captives
 
             float delta = Time.deltaTime;
             _phaseTime += delta;
+            if (delta > 0f)
+            {
+                Vector3 feet = transform.position;
+                float distance = Vector3.Distance(feet, _previousFeet);
+                _previousFeet = feet;
+                if (!_hasFooting || distance > 2f) _stride = 0f;
+                else
+                {
+                    _stride += distance;
+                    float speed = distance / delta;
+                    float step = Mathf.Lerp(.75f, 1.4f, Mathf.InverseLerp(WalkSpeed, RunSpeed, speed));
+                    if (_stride >= step)
+                    {
+                        _stride %= step;
+                        CaptiveEvents.RaiseStep(feet, speed);
+                    }
+                }
+                _hasFooting = true;
+            }
             _freedFor += delta;
             TryRecoverAgent();
             TickStone(delta);

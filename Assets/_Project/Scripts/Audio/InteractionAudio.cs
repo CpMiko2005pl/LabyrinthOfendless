@@ -22,6 +22,9 @@ namespace LabyrinthOfEndless.Audio
         private AudioSource _breath;
         private float _breathRemaining;
         private bool _bleeding;
+        private float _breathGain;
+        private float _nextQuietBreath;
+        private float _breathWallGain = 1f;
 
         public void Initialize(PlayerCharacter player, AudioConfig config)
         {
@@ -29,13 +32,15 @@ namespace LabyrinthOfEndless.Audio
             _config = config;
             _localSource = gameObject.AddComponent<AudioSource>();
             _localSource.playOnAwake = false;
-            _localSource.spatialBlend = 0f;
+            if (!player.IsLocal) RegionalClips.Spatial(_localSource, 12f);
+            else _localSource.spatialBlend = 0f;
             _localSource.dopplerLevel = 0f;
             _localSource.ignoreListenerPause = false;
             _breath = gameObject.AddComponent<AudioSource>();
             _breath.playOnAwake = false;
-            _breath.spatialBlend = 0f;
+            RegionalClips.Spatial(_breath, 7f);
             _bleedTimer = config.BloodDripInterval;
+            if (!player.IsLocal) return;
             PlayerThrowing.StoneThrown += PlayStoneThrow;
             ThrownStone.Impacted += PlayStoneImpact;
             HeldSketchbook.Opened += PlaySketchbookPage;
@@ -148,10 +153,22 @@ namespace LabyrinthOfEndless.Audio
                 _breathCooldown = 5f;
             }
 
+            if (_breathRemaining <= 0f && !sprinting && _breathCooldown <= 0f && Time.time >= _nextQuietBreath
+                && WantsQuietBreath())
+            {
+                _breath.clip = RegionalClips.Pick("breath");
+                _breathGain = .036f;
+                _breathWallGain = RegionalClips.WallGain(transform.position);
+                _breath.volume = _breathGain * _breathWallGain;
+                _breathRemaining = _breath.clip.length;
+                _nextQuietBreath = Time.time + _breathRemaining + Random.Range(.2f, .75f);
+                _breath.Play();
+            }
+
             if (_breathRemaining > 0f)
             {
                 _breathRemaining = Mathf.Max(0f, _breathRemaining - delta);
-                _breath.volume = _config.BreathingVolume * Mathf.Clamp01(_breathRemaining / 0.4f);
+                _breath.volume = _breathGain * _breathWallGain * Mathf.Clamp01(_breathRemaining / 0.4f);
                 if (_breathRemaining <= 0f) _breath.Stop();
             }
 
@@ -167,6 +184,12 @@ namespace LabyrinthOfEndless.Audio
             _bleedTimer = _config.BloodDripInterval;
         }
 
+        private bool WantsQuietBreath()
+        {
+            _nextQuietBreath = Time.time + .5f;
+            return RegionalClips.LandAt(transform.position) == LandKind.BladeMury;
+        }
+
         private void PlayFlashlightClick() => PlayLocal(_config.FlashlightClick, _config.FlashlightClickVolume);
 
         private void PlayBandageRustle() => PlayLocal(_config.BandageRustle, _config.BandageRustleVolume);
@@ -179,12 +202,14 @@ namespace LabyrinthOfEndless.Audio
         private void PlayBreath()
         {
             // Even the longest recording (48 s) gets just one short phrase per trigger.
-            if (_breathRemaining > 0f) return;
+            if (_breathRemaining > 0f && _breathGain == _config.BreathingVolume) return;
             AudioClip clip = Pick(_config.BreathingClips);
             if (clip == null) return;
             _breathRemaining = Mathf.Min(3.2f, clip.length);
             _breath.clip = clip;
-            _breath.volume = _config.BreathingVolume;
+            _breathGain = _config.BreathingVolume;
+            _breathWallGain = RegionalClips.WallGain(transform.position);
+            _breath.volume = _breathGain * _breathWallGain;
             _breath.Play();
         }
 
@@ -196,7 +221,7 @@ namespace LabyrinthOfEndless.Audio
             }
 
             _localSource.pitch = Random.Range(0.96f, 1.04f);
-            _localSource.PlayOneShot(clip, volume);
+            _localSource.PlayOneShot(clip, volume * (_player.IsLocal ? 1f : RegionalClips.WallGain(transform.position)));
         }
 
         private void PlayAt(AudioClip clip, Vector3 position, float volume, float maxDistance = -1f)

@@ -39,6 +39,10 @@ namespace LabyrinthOfEndless.Captives
         /// <summary>A freed prisoner breaks into a run, away (at its feet).</summary>
         public static event Action<Vector3> PrisonerRanOff;
 
+        public static event Action<Vector3, float> Stepped;
+
+        internal static void RaiseStep(Vector3 at, float speed) => Stepped?.Invoke(at, speed);
+
         internal static void RaiseLockWorkStarted(Vector3 at) => LockWorkStarted?.Invoke(at);
         internal static void RaiseLockGrind(Vector3 at) => LockGrind?.Invoke(at);
         internal static void RaiseLockWorkStopped(Vector3 at) => LockWorkStopped?.Invoke(at);
@@ -64,6 +68,7 @@ namespace LabyrinthOfEndless.Captives
             HelperThrewStone = null;
             ItemStolen = null;
             PrisonerRanOff = null;
+            Stepped = null;
         }
     }
 }

@@ -18,6 +18,9 @@ namespace LabyrinthOfEndless.Audio
         private CrossfadeLoop _deadForestLeaves;
         private StillAir _air;
         private CrossfadeLoop _airLoop;
+        private float _windTrim;
+        private float _windFrom;
+        private float _windTo;
         private float _airWeight;
         private float _airFrom;
         private float _airTo;
@@ -31,6 +34,12 @@ namespace LabyrinthOfEndless.Audio
 
         // Both quiet lands mute outdoor sounds. Only Blade Mury keeps still air.
         public float OutdoorGain => Mathf.Clamp01(_weights.x + _weights.y + _weights.z);
+        public float WindGain => OutdoorGain * _windTrim;
+
+        // Leave room for soft ash and leaf steps. Keep the crossfade independent of bird calls.
+        private static float WindTrim(LandKind land) =>
+            land == LandKind.Popielisko || land == LandKind.DeadForest ? .52f : 1f;
+
         public bool AllowsBirdCalls => _blendTo != Vector3.zero;
 
         public static Vector3 WeightsFor(LandKind land)
@@ -60,6 +69,7 @@ namespace LabyrinthOfEndless.Audio
         {
             _config = config;
             _random = new System.Random(seed);
+            _windTrim = WindTrim(initialLand);
             _weights = WeightsFor(initialLand);
             _blendFrom = _weights;
             _blendTo = _weights;
@@ -99,6 +109,7 @@ namespace LabyrinthOfEndless.Audio
                 _blendElapsed = Mathf.Min(LandCrossfadeSeconds, _blendElapsed + Time.unscaledDeltaTime);
                 float progress = _blendElapsed / LandCrossfadeSeconds;
                 _weights = BlendWeights(_blendFrom, _blendTo, progress);
+                _windTrim = Mathf.SmoothStep(_windFrom, _windTo, progress);
                 _airWeight = Mathf.SmoothStep(_airFrom, _airTo, progress);
             }
 
@@ -119,6 +130,7 @@ namespace LabyrinthOfEndless.Audio
 
             float wildlife = Dread.WildlifeVolume(Dread.Value);
             float roomGain = AmbienceMix.Gain;
+            float forestGain = .38f * _weights.z * roomGain;
             if (_marshWildlife != null)
             {
                 _marshWildlife.Volume = _weights.y * roomGain * _config.MarshWildlifeVolume * wildlife;
@@ -131,23 +143,25 @@ namespace LabyrinthOfEndless.Audio
 
             if (_deadForestWind != null)
             {
-                _deadForestWind.Volume = _weights.z * roomGain * _config.DeadForestWindVolume;
+                _deadForestWind.Volume = forestGain * _config.DeadForestWindVolume;
             }
 
             if (_deadForestBranches != null)
             {
-                _deadForestBranches.Volume = _weights.z * roomGain * _config.DeadForestBranchesVolume;
+                _deadForestBranches.Volume = forestGain * _config.DeadForestBranchesVolume;
             }
 
             if (_deadForestLeaves != null)
             {
-                _deadForestLeaves.Volume = _weights.z * roomGain * _config.DeadForestLeavesVolume;
+                _deadForestLeaves.Volume = forestGain * _config.DeadForestLeavesVolume;
             }
         }
 
         private void OnLandChanged(LandKind previous, LandKind now)
         {
             _blendFrom = _weights;
+            _windFrom = _windTrim;
+            _windTo = WindTrim(now);
             _airFrom = _airWeight;
             _airTo = StillAirWeightFor(now);
             PrepareAir(_airTo);

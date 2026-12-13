@@ -78,7 +78,7 @@ namespace LabyrinthOfEndless.Audio
             hunterSignals.Initialize(config);
 
             _wind = CreateLoop("WindLoop");
-            _wind.Volume = config.WindCorridorVolume * _land.OutdoorGain;
+            _wind.Volume = config.WindCorridorVolume * _land.WindGain;
             if (config.WindLoop != null)
             {
                 _wind.Play(config.WindLoop, config.WindCrossfade, (float)_random.NextDouble() * config.WindLoop.length);
@@ -136,7 +136,7 @@ namespace LabyrinthOfEndless.Audio
                 * Mathf.Lerp(1f, 0.58f, darkness) * Mathf.Lerp(1f, wildlife, 0.6f);
             _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness) * wildlife;
             float outdoor = AmbienceMix.Gain * _land.OutdoorGain;
-            _wind.Volume *= outdoor;
+            _wind.Volume *= AmbienceMix.Gain * _land.WindGain;
             _nightInsects.Volume *= outdoor;
 
             Vector2 thresholds = _config.ChamberOpenness;

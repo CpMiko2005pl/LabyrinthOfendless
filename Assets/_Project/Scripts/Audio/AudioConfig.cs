@@ -173,6 +173,17 @@ namespace LabyrinthOfEndless.Audio
         [Tooltip("Sky openness above which a place counts as a chamber, and below which it counts as a corridor again.")]
         [SerializeField] private Vector2 _chamberOpenness = new Vector2(0.35f, 0.5f);
 
+        private AudioClip[] _expandedLeaves;
+
+        private AudioClip[] JoinLeaves()
+        {
+            AudioClip[] extra = RegionalClips.Get("leaves");
+            var result = new AudioClip[_leafSteps.Length + extra.Length];
+            _leafSteps.CopyTo(result, 0);
+            extra.CopyTo(result, _leafSteps.Length);
+            return result;
+        }
+
         public AudioClip[] Steps(GroundSurface surface)
         {
             switch (surface)
@@ -182,9 +193,13 @@ namespace LabyrinthOfEndless.Audio
                 case GroundSurface.Grass:
                     return _grassSteps;
                 case GroundSurface.Leaves:
-                    return _leafSteps;
+                    return _expandedLeaves ??= JoinLeaves();
                 case GroundSurface.Water:
-                    return PreparedClips.WadingSteps(_stoneWaterImpacts);
+                    return RegionalClips.Get("water");
+                case GroundSurface.Deck:
+                    return RegionalClips.Get("deck");
+                case GroundSurface.Ash:
+                    return RegionalClips.Get("ash");
                 case GroundSurface.Mud:
                     return _mudSteps;
                 default:
@@ -207,8 +222,7 @@ namespace LabyrinthOfEndless.Audio
                 case GroundSurface.Mud:
                     return _mudVolume;
                 case GroundSurface.Ash:
-                    // Ash muffles a step to about half of stone (Popielisko sheet §5);
-                    // the clips stay the stone ones until the audio owner records ash.
+                    // Ash muffles a step to about half of stone (Popielisko sheet §5).
                     return _stoneVolume * 0.5f;
                 default:
                     return _stoneVolume;
@@ -248,7 +262,7 @@ namespace LabyrinthOfEndless.Audio
                 case GroundSurface.Gravel:
                     return _stoneGravelImpacts;
                 case GroundSurface.Leaves:
-                    return _leafSteps;
+                    return Steps(GroundSurface.Leaves);
                 case GroundSurface.Water:
                     return _stoneWaterImpacts;
                 case GroundSurface.Grass:
@@ -377,6 +391,7 @@ namespace LabyrinthOfEndless.Audio
             _gravelSteps = gravel;
             _grassSteps = grass;
             _leafSteps = leaves;
+            _expandedLeaves = null;
             _mudSteps = mud;
             _landingClips = landing;
             _groundImpacts = groundImpacts;

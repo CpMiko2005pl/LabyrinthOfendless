@@ -28,6 +28,10 @@ namespace LabyrinthOfEndless.Audio
             WorldEvents.Unloaded += OnWorldUnloaded;
             PlayerCharacter.Spawned -= OnPlayerSpawned;
             PlayerCharacter.Spawned += OnPlayerSpawned;
+            PlayerCharacter.RemoteSpawned -= OnRemoteSpawned;
+            PlayerCharacter.RemoteSpawned += OnRemoteSpawned;
+            foreach (var remote in PlayerCharacter.All)
+                if (!remote.IsLocal) OnRemoteSpawned(remote);
             EnemyCharacter.Spawned -= OnEnemySpawned;
             EnemyCharacter.Spawned += OnEnemySpawned;
 
@@ -64,7 +68,7 @@ namespace LabyrinthOfEndless.Audio
             return s_defaults;
         }
 
-        private static FootstepBank Bank(AudioConfig config)
+        internal static FootstepBank Bank(AudioConfig config)
         {
             if (s_bank == null || s_bankConfig != config)
             {
@@ -98,6 +102,7 @@ namespace LabyrinthOfEndless.Audio
             }
 
             s_ambience = Ambience.Create(LoadConfig(), world);
+            s_ambience.gameObject.AddComponent<RegionalAudio>();
             s_chaseMusic = ChaseMusic.Create(LoadConfig());
             s_cultistAudio = CultistAudio.Create(LoadConfig());
         }
@@ -121,6 +126,14 @@ namespace LabyrinthOfEndless.Audio
                 Object.Destroy(s_cultistAudio.gameObject);
                 s_cultistAudio = null;
             }
+        }
+
+        private static void OnRemoteSpawned(PlayerCharacter player)
+        {
+            if (player.GetComponent<PlayerFootsteps>() != null) return;
+            AudioConfig config = LoadConfig();
+            player.gameObject.AddComponent<PlayerFootsteps>().Initialize(player, config, Bank(config));
+            player.gameObject.AddComponent<InteractionAudio>().Initialize(player, config);
         }
 
         private static void OnPlayerSpawned(PlayerCharacter player)

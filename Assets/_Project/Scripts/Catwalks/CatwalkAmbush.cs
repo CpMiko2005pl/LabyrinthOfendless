@@ -45,7 +45,7 @@ namespace LabyrinthOfEndless.Catwalks
             if (flat.sqrMagnitude > 0.01f) enemy.transform.rotation = Quaternion.LookRotation(flat);
             if (!_warning.Pending)
             {
-                enemy.Audio.Source.PlayOneShot(resources.BoardCrack);
+                if (!CatwalkEvents.Warn(feet)) enemy.Audio.Source.PlayOneShot(resources.BoardCrack);
                 _warning.Begin(Time.time);
                 return;
             }

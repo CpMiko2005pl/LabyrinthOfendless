@@ -1,4 +1,6 @@
 using System;
+using LabyrinthOfEndless.Catwalks;
+using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Maze.Generation;
 using LabyrinthOfEndless.Maze.Runtime;
@@ -30,15 +32,40 @@ namespace LabyrinthOfEndless.Audio
 
             if (ground != null && ground.gameObject.layer == GameLayers.Prop)
             {
-                return GroundSurface.Stone;
+                return ground.GetComponentInParent<CatwalkStand>() != null ? GroundSurface.Deck : GroundSurface.Stone;
             }
 
             if (WorldWater.IsInWater(feet)) return GroundSurface.Water;
 
             MazeWorld world = MazeWorld.Instance;
             // An enemy across a gate can be standing in a different region from the player.
-            RegionData region = world != null ? world.Streamer?.GetBundle(world.RegionAt(feet))?.Region : null;
-            return InRegion(region, feet);
+            RegionBundle bundle = world != null ? world.Streamer?.GetBundle(world.RegionAt(feet)) : null;
+            if (bundle?.Region.Land == LandKind.Glebia)
+            {
+                Vector3 local = bundle.Region.WorldToRegion(feet);
+                var props = bundle.Dressing.Props;
+                for (int i = 0; i < props.Count; i++)
+                    if (InBlackPool(props[i], local)) return GroundSurface.Water;
+            }
+            return InRegion(bundle?.Region, feet);
+        }
+
+        // The shallow black disk has no collider and must not slow the walker.
+        public static bool InBlackPool(PropPlacement prop, Vector3 local)
+        {
+            if (prop.Kind != PropKind.GlebiaPool) return false;
+            Vector3 d = Quaternion.Inverse(prop.Rotation) * (local - prop.Position);
+            float x = d.x / prop.Scale.x;
+            float z = d.z / prop.Scale.z;
+            return Mathf.Abs(d.y) < .35f && x * x + z * z <= 1.7f * 1.7f;
+        }
+
+        internal static GroundSurface Probe(Vector3 feet)
+        {
+            if (Physics.Raycast(feet + Vector3.up * .3f, Vector3.down, out RaycastHit hit, .8f,
+                GameLayers.WorldMask, QueryTriggerInteraction.Ignore))
+                return At(hit.point, hit.collider);
+            return At(feet, null);
         }
 
         public static GroundSurface InRegion(RegionData region, Vector3 feet)
@@ -54,6 +81,7 @@ namespace LabyrinthOfEndless.Audio
                 return GroundSurface.Ash;
             }
 
+            if (region.Land == LandKind.BladeMury || region.Land == LandKind.Glebia) return GroundSurface.Stone;
             Vector2Int tile = region.WorldToTile(feet);
             int chamber = region.GetChamberIndexAtTile(tile.x, tile.y);
             if (chamber >= 0)

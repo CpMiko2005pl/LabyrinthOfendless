@@ -2,6 +2,7 @@ using LabyrinthOfEndless.Audio;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Maze.Generation;
+using LabyrinthOfEndless.Maze.Decoration.Props;
 using LabyrinthOfEndless.Maze.Runtime;
 using LabyrinthOfEndless.Traps;
 using NUnit.Framework;
@@ -14,6 +15,37 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
     public sealed class AudioConfigTests
     {
         private const string ConfigPath = "Assets/_Project/Resources/Audio/AudioConfig.asset";
+
+        [Test]
+        public void BlackPool_FollowsPlacementAndLeavesDryRim()
+        {
+            Vector3 center = new Vector3(24f, 0f, 66f);
+            var pool = new PropPlacement(PropKind.GlebiaPool, 0, center, Quaternion.Euler(0f, 90f, 0f),
+                new Vector3(.5f, 1f, 1f), Vector3.one, default, false, false, 0);
+            Assert.That(GroundSurfaces.InBlackPool(pool, center + Vector3.right), Is.True);
+            Assert.That(GroundSurfaces.InBlackPool(pool, center + Vector3.forward), Is.False);
+            Assert.That(GroundSurfaces.InBlackPool(pool, center + Vector3.up), Is.False);
+            Assert.That(GroundSurfaces.InBlackPool(default, center), Is.False);
+        }
+
+        [TestCase("Cues/call")]
+        [TestCase("Cues/lock")]
+        [TestCase("Cues/drop")]
+        [TestCase("Cues/bars")]
+        [TestCase("Cues/creak")]
+        [TestCase("Cues/chips")]
+        [TestCase("Cues/breath")]
+        [TestCase("Ambience/embers_loop")]
+        [TestCase("Ambience/vein_loop")]
+        public void RegionalBanks_HaveFourMonoRecordings(string path)
+        {
+            for (int i = 1; i <= 4; i++)
+            {
+                var clip = Resources.Load<AudioClip>($"Regional/{path}_{i:00}");
+                Assert.That(clip, Is.Not.Null);
+                Assert.That(clip.channels, Is.EqualTo(1));
+            }
+        }
 
         [Test]
         public void MenuAudio_AllSignalsHaveClipsAndPauseDirectionsDiffer()
@@ -145,7 +177,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
 
             foreach (GroundSurface surface in System.Enum.GetValues(typeof(GroundSurface)))
             {
-                Assert.That(config.Steps(surface), Is.Not.Empty, surface + " steps");
+                Assert.That(config.Steps(surface), Has.Length.GreaterThanOrEqualTo(4), surface + " steps");
                 foreach (AudioClip step in config.Steps(surface))
                 {
                     Assert.That(step.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad), step.name + " can be cut into single steps");
@@ -155,9 +187,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
             AudioClip[] splashes = config.Steps(GroundSurface.Water);
             Assert.That(splashes, Is.SameAs(config.Steps(GroundSurface.Water)));
             Assert.That(splashes[0], Is.Not.SameAs(config.Steps(GroundSurface.Mud)[0]));
-            Assert.That(splashes[0].length, Is.EqualTo(0.48f).Within(0.001f));
-            Object.DestroyImmediate(splashes[0]);
-            Assert.That(config.Steps(GroundSurface.Water)[0] != null, Is.True, "Rebuild unloaded splashes");
+            Assert.That(splashes, Has.Length.EqualTo(8));
+            Assert.That(splashes[0], Is.Not.SameAs(config.ThrownStoneImpacts(GroundSurface.Water)[0]));
+            Assert.That(config.Steps(GroundSurface.Ash)[0], Is.Not.SameAs(config.Steps(GroundSurface.Stone)[0]));
             Assert.That(config.LandingClips, Is.Not.Empty);
             Assert.That(config.GroundImpacts, Is.Not.Empty);
             Assert.That(config.StoneImpacts, Is.Not.Empty);
