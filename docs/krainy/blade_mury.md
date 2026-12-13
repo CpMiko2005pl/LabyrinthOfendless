@@ -67,9 +67,10 @@ wartości:
 | `StoneTint` | (1,55; 1,52; 1,46) | bielszy i jaśniejszy niż Martwy Las (1,42; 1,30; 1,14) |
 
 Uwaga integratora (muse11): w grze 1,55 czytało się ciemnobrązowo, bo
-`StoneTint` mnoży ciemną bazę skanu muru (ok. 0,17), a podgląd z kroku 9
-podmieniał kolor wprost. Wpisana wartość to (3,2; 3,13; 3,0) — ta sama
-proporcja barwy, przeskalowana na blady kamień.
+`StoneTint` mnoży ciemną, ciepłą bazę skanu muru (ok. (0,17; 0,14; 0,11)),
+a podgląd z kroku 9 podmieniał kolor wprost. Wpisana wartość to
+(3,1; 3,8; 5,0): kanały przeskalowane przeciw bazie, żeby mur wyszedł
+neutralnie blady o jasności z arkusza, a nie w proporcji z arkusza.
 | `StoneSaturation` | 0 | kamień bez własnego koloru skanu |
 | `StainColor` | (0,96; 0,95; 0,92; 1) | prawie biały nalot pyłu, nie zielony film |
 | `MossAmount` | 0,02 | praktycznie bez mchu |
