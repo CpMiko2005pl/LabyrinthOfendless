@@ -35,11 +35,38 @@ namespace LabyrinthOfEndless.Save
 
         public static void Write(string path, GameSave save)
         {
-            WriteAtomic(path, save);
+            if (!TryWrite(path, save))
+            {
+                return;
+            }
+
             if (path == DefaultPath)
             {
                 HideoutCheckpoint.OnCheckpointWritten(save);
                 CheckpointWritten?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Writes the checkpoint to the temporary file and swaps it in. False when the disk
+        /// refused (a locked or synchronising file, a full disk): the previous save is then
+        /// still the one on disk, whole, and no checkpoint is announced. Never throws for a
+        /// refused write, so a failed save cannot throw into the player.
+        /// </summary>
+        public static bool TryWrite(string path, GameSave save)
+        {
+            try
+            {
+                WriteAtomic(path, save);
+                return true;
+            }
+            catch (System.Exception exception) when (exception is IOException
+                || exception is System.UnauthorizedAccessException
+                || exception is System.PlatformNotSupportedException
+                || exception is System.NotSupportedException)
+            {
+                Debug.LogWarning("[Save] Could not write the checkpoint to " + path + ": " + exception.Message);
+                return false;
             }
         }
 
@@ -67,7 +94,10 @@ namespace LabyrinthOfEndless.Save
                     File.Replace(temporary, path, null);
                     return;
                 }
-                catch (System.Exception exception) when (exception is IOException || exception is System.PlatformNotSupportedException)
+                catch (System.Exception exception) when (exception is IOException
+                    || exception is System.UnauthorizedAccessException
+                    || exception is System.PlatformNotSupportedException
+                    || exception is System.NotSupportedException)
                 {
                     File.Delete(path);
                 }

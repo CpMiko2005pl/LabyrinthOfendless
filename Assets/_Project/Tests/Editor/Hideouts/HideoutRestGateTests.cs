@@ -49,6 +49,28 @@ namespace LabyrinthOfEndless.Tests.Editor.Hideouts
         }
 
         [Test]
+        public void ARestGivenBackAfterAFailedSave_CanBeTakenAgainInTheSameRoom()
+        {
+            var gate = new HideoutRestGate();
+            Assert.That(HoldFor(gate, 5, 2f), Is.EqualTo(1));
+            Assert.That(HoldFor(gate, 5, 2f), Is.Zero, "spent until given back");
+
+            gate.UnmarkSpent(5);
+
+            Assert.That(HoldFor(gate, 5, 2f), Is.EqualTo(1), "the failed rest did not consume the visit");
+            Assert.That(HoldFor(gate, 5, 2f), Is.Zero, "but the retry spends it again");
+        }
+
+        [Test]
+        public void UnmarkingAnotherRoom_LeavesTheSpentOneSpent()
+        {
+            var gate = new HideoutRestGate();
+            Assert.That(HoldFor(gate, 5, 2f), Is.EqualTo(1));
+            gate.UnmarkSpent(7);
+            Assert.That(HoldFor(gate, 5, 2f), Is.Zero);
+        }
+
+        [Test]
         public void TheRoomOfAContinuedRun_IsAlreadyRestedIn()
         {
             var gate = new HideoutRestGate();

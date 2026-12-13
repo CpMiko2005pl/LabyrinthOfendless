@@ -26,6 +26,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             {
                 File.Delete(_path + ".tmp");
             }
+
+            if (Directory.Exists(GameSaveFile.TemporaryOf(_path)))
+            {
+                Directory.Delete(GameSaveFile.TemporaryOf(_path), true);
+            }
         }
 
         private static GameSave Sample()
@@ -181,6 +186,31 @@ namespace LabyrinthOfEndless.Tests.Editor.Save
             GameSaveFile.Delete(_path);
 
             Assert.That(GameSaveFile.Probe(_path), Is.EqualTo(SaveFileState.None));
+        }
+
+        [Test]
+        public void AWriteThatCannotOpenItsTemporaryFile_LeavesThePreviousSaveWhole_AndDoesNotThrow()
+        {
+            GameSaveFile.Write(_path, Sample());
+            // A folder where the .tmp file must go: the write fails the way a locked save,
+            // a synchronising profile folder or a full disk fails it.
+            Directory.CreateDirectory(GameSaveFile.TemporaryOf(_path));
+
+            Assert.That(GameSaveFile.TryWrite(_path, new GameSave { Seed = 9 }), Is.False);
+            Assert.DoesNotThrow(() => GameSaveFile.Write(_path, new GameSave { Seed = 9 }));
+
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);
+            Assert.That(loaded.Seed, Is.EqualTo(5), "the previous save is still the one on disk");
+            Assert.That(loaded.Health, Is.EqualTo(77f));
+        }
+
+        [Test]
+        public void ASuccessfulTryWrite_ReplacesTheOldSave_AndReportsSuccess()
+        {
+            Assert.That(GameSaveFile.TryWrite(_path, Sample()), Is.True);
+            Assert.That(GameSaveFile.TryRead(_path, out GameSave loaded), Is.True);
+            Assert.That(loaded.Seed, Is.EqualTo(5));
+            Assert.That(File.Exists(_path + ".tmp"), Is.False);
         }
 
         [Test]

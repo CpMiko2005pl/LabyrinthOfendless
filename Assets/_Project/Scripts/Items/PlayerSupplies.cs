@@ -179,5 +179,11 @@ namespace LabyrinthOfEndless.Items
             _message = message;
             _until = Time.time + 1.4f;
         }
+
+        /// <summary>A short line for the player through the same hint the supplies use.</summary>
+        public void ShowMessage(string message)
+        {
+            Notify(message);
+        }
     }
 }

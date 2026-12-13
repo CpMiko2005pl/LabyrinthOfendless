@@ -19,6 +19,21 @@ namespace LabyrinthOfEndless.Hideouts
             _spent = hideoutId;
         }
 
+        /// <summary>
+        /// Gives a rest back (the checkpoint write failed): the room can rest again on a fresh
+        /// hold. A room other than the spent one changes nothing.
+        /// </summary>
+        public void UnmarkSpent(long hideoutId)
+        {
+            if (_spent == hideoutId)
+            {
+                _spent = 0;
+            }
+
+            _armed = false;
+            _held = 0f;
+        }
+
         /// <param name="room">Hideout whose room the player stands in, or 0.</param>
         /// <param name="canRest">The door is barred, the player is not looking at it and input is allowed.</param>
         /// <returns>True on the frame a rest happens.</returns>

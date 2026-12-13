@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Items;
 using LabyrinthOfEndless.Player;
 using LabyrinthOfEndless.Save;
 using UnityEngine;
@@ -47,10 +48,24 @@ namespace LabyrinthOfEndless.Hideouts
                 return;
             }
 
+            // The save goes to disk before anything is granted: a refused write leaves the
+            // health, the dawn and the spent rest exactly as they were, and the player only
+            // gets one short line and can rest again.
+            GameSave save = HideoutCheckpoint.Capture(player, door.HideoutId);
+            save.Health = Mathf.Min(player.Health.Max, player.Health.Current + HideoutRestRules.HealAmount);
+            if (!GameSaveFile.TryWrite(GameSaveFile.DefaultPath, save))
+            {
+                _gate.UnmarkSpent(door.HideoutId);
+                if (player.TryGetComponent<PlayerSupplies>(out PlayerSupplies supplies))
+                {
+                    supplies.ShowMessage("Zapis nie powiódł się — odpoczynek nie został zużyty.");
+                }
+
+                return;
+            }
+
             player.Health.Heal(HideoutRestRules.HealAmount);
             Atmosphere.RequestTime(Atmosphere.TimePreset.Dawn);
-            GameSave save = HideoutCheckpoint.Capture(player, door.HideoutId);
-            GameSaveFile.Write(GameSaveFile.DefaultPath, save);
         }
 
         // The door of the room the player stands in, whatever its state (a pause must not end the visit).
