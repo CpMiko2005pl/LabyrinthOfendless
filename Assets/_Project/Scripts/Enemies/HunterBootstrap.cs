@@ -243,8 +243,7 @@ namespace LabyrinthOfEndless.Enemies
                 }
             }
 
-            int total = CountLivingEnemies();
-            if (living >= pairCount || total + 2 > EnemyBootstrap.MaxEnemies)
+            if (living >= pairCount)
             {
                 return false;
             }
@@ -273,13 +272,22 @@ namespace LabyrinthOfEndless.Enemies
                     continue;
                 }
 
+                // Both slots are held before the first member stands (the second lands next
+                // frame), so a sentry or procession cannot take its place in between.
+                if (!EnemyBootstrap.TryReserveSlots(2))
+                {
+                    return false;
+                }
+
                 var random = new System.Random(world.Seed ^ spot.Id.GetHashCode() ^ 0x48E7);
                 if (!TryStartPair(config, camp, random, spot.Id, world.RegionDepth))
                 {
+                    EnemyBootstrap.ReleaseReservedSlots(2);
                     EnemyBootstrap.ReleaseSpot(spot.Id);
                     continue;
                 }
 
+                EnemyBootstrap.ConsumeReservedSlot();
                 return living + 1 < pairCount;
             }
 
@@ -334,6 +342,7 @@ namespace LabyrinthOfEndless.Enemies
                     EnemyBootstrap.KillSpot(pending.SpotId);
                 }
 
+                EnemyBootstrap.ReleaseReservedSlots(1);
                 EnemyBootstrap.ReleaseSpot(pending.SpotId);
                 s_fillWanted = true;
                 return;
@@ -347,6 +356,7 @@ namespace LabyrinthOfEndless.Enemies
                 place = first.transform.position;
                 if (!SampleGround(ref place))
                 {
+                    EnemyBootstrap.ReleaseReservedSlots(1);
                     EnemyBootstrap.ReleaseSpot(pending.SpotId);
                     Remove(first);
                     s_fillWanted = true;
@@ -355,6 +365,7 @@ namespace LabyrinthOfEndless.Enemies
             }
 
             EnemyCharacter second = EnemyCharacter.Spawn(pending.Config, place, pending.SecondFacing, pending.SecondSeed);
+            EnemyBootstrap.ConsumeReservedSlot();
             second.Health.Initialize(pending.Health);
             var record = new Camp(pending.SpotId, first, second);
             s_camps.Add(record);
@@ -437,25 +448,11 @@ namespace LabyrinthOfEndless.Enemies
             }
         }
 
-        private static int CountLivingEnemies()
-        {
-            int count = 0;
-            IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                if (all[i] != null && !all[i].IsDead)
-                {
-                    count++;
-                }
-            }
-
-            return count;
-        }
-
         private static void DespawnHunters()
         {
             if (s_pending != null)
             {
+                EnemyBootstrap.ReleaseReservedSlots(1);
                 EnemyBootstrap.ReleaseSpot(s_pending.SpotId);
                 s_pending = null;
             }

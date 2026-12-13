@@ -34,6 +34,7 @@ namespace LabyrinthOfEndless.Cultists
 
         private static CultistPlacement s_host;
         private static CultistProcession s_pending;
+        private static int s_pendingReserved;
         private static int s_pendingNext;
         private static int s_pendingDepth;
         private static float s_timer;
@@ -59,6 +60,16 @@ namespace LabyrinthOfEndless.Cultists
         /// so it goes (the regions are far from the player) and the plan is made again for the
         /// new layout when the region loads.
         /// </summary>
+        // Slots still held for the forming procession go back when it does.
+        private static void ReleasePendingReservation()
+        {
+            if (s_pendingReserved > 0)
+            {
+                EnemyBootstrap.ReleaseReservedSlots(s_pendingReserved);
+                s_pendingReserved = 0;
+            }
+        }
+
         private static void OnShifted(IReadOnlyList<Vector2Int> regions)
         {
             if (regions == null || regions.Count == 0)
@@ -74,6 +85,7 @@ namespace LabyrinthOfEndless.Cultists
                 {
                     if (procession == s_pending)
                     {
+                        ReleasePendingReservation();
                         s_pending = null;
                     }
 
@@ -220,13 +232,6 @@ namespace LabyrinthOfEndless.Cultists
                 s_killed.Add(s_killedList[i]);
             }
 
-            int living = 0;
-            IReadOnlyList<EnemyCharacter> enemies = EnemyCharacter.All;
-            for (int i = 0; i < enemies.Count; i++)
-            {
-                living += enemies[i] != null && !enemies[i].IsDead ? 1 : 0;
-            }
-
             Vector3 eye = player.Camera.transform.position;
             foreach (RegionBundle bundle in world.Streamer.Bundles)
             {
@@ -242,7 +247,9 @@ namespace LabyrinthOfEndless.Cultists
                     alive += s_killed.Contains(ProcessionPlan.MemberId(plan.Id, m)) ? 0 : 1;
                 }
 
-                if (alive == 0 || living + alive > EnemyBootstrap.MaxEnemies)
+                // All alive members are held up front: placed one a frame, they must not
+                // lose their slots to a pair's second member or a catwalk sentry meanwhile.
+                if (alive == 0 || !EnemyBootstrap.TryReserveSlots(alive))
                 {
                     continue;
                 }
@@ -251,6 +258,8 @@ namespace LabyrinthOfEndless.Cultists
                 {
                     return;
                 }
+
+                EnemyBootstrap.ReleaseReservedSlots(alive);
             }
         }
 
@@ -277,6 +286,7 @@ namespace LabyrinthOfEndless.Cultists
                 CultistProcession procession = host.AddComponent<CultistProcession>();
                 procession.Begin(plan, route, leader, direction, (int)(plan.Id ^ (plan.Id >> 32)));
                 s_pending = procession;
+                s_pendingReserved = alive;
                 s_pendingNext = 0;
                 s_pendingDepth = plan.Region.y;
                 return true;
@@ -303,6 +313,7 @@ namespace LabyrinthOfEndless.Cultists
             CultistProcession procession = host.AddComponent<CultistProcession>();
             procession.Begin(plan, route, leaderDistance, direction, (int)(plan.Id ^ (plan.Id >> 32)));
             s_pending = procession;
+            s_pendingReserved = EnemyBootstrap.TryReserveSlots(plan.Size) ? plan.Size : 0;
             s_pendingNext = 0;
             s_pendingDepth = plan.Region.y;
             return procession;
@@ -369,6 +380,7 @@ namespace LabyrinthOfEndless.Cultists
 
             if (s_pendingNext >= plan.Size)
             {
+                ReleasePendingReservation();
                 s_pending = null;
                 procession.Complete();
                 return;
@@ -391,6 +403,11 @@ namespace LabyrinthOfEndless.Cultists
             CultistLook.Dress(enemy, seed, slot == 0, CultistLook.RobeVariant(plan.Id, index));
             CultistTorch torch = CultistTorch.Give(enemy.transform, enemy.Animator, (uint)seed);
             procession.AddMember(index, enemy, torch);
+            if (s_pendingReserved > 0)
+            {
+                EnemyBootstrap.ConsumeReservedSlot();
+                s_pendingReserved--;
+            }
         }
 
         private static ProcessionPlan PlanFor(RegionData region)
@@ -434,6 +451,7 @@ namespace LabyrinthOfEndless.Cultists
 
         private static void DespawnAll()
         {
+            ReleasePendingReservation();
             s_pending = null;
             IReadOnlyList<CultistProcession> all = CultistProcession.All;
             for (int i = all.Count - 1; i >= 0; i--)
@@ -453,6 +471,7 @@ namespace LabyrinthOfEndless.Cultists
             s_killedList.Clear();
             s_host = null;
             s_pending = null;
+            s_pendingReserved = 0;
             s_pendingNext = 0;
             s_timer = 0f;
             s_dirty = false;

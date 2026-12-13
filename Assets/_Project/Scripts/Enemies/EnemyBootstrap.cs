@@ -10,6 +10,67 @@ namespace LabyrinthOfEndless.Enemies
         /// <summary>Living enemies of both factions in the loaded area, at most.</summary>
         public const int MaxEnemies = 12;
 
+        private static int s_reservedSlots;
+
+        /// <summary>Living enemies right now, of both factions.</summary>
+        public static int LivingCount
+        {
+            get
+            {
+                int count = 0;
+                IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    if (all[i] != null && !all[i].IsDead)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>Slots held for enemies not spawned yet (a pair's second member, a forming procession).</summary>
+        public static int ReservedSlots => s_reservedSlots;
+
+        /// <summary>True when <paramref name="count"/> more enemies fit under the cap, reservations included.</summary>
+        public static bool CanReserveSlots(int living, int reserved, int count) =>
+            count >= 0 && living + reserved + count <= MaxEnemies;
+
+        /// <summary>
+        /// Holds <paramref name="count"/> slots for a spawner that places its enemies over several
+        /// frames, so nobody else takes them in between. Nothing is held when they do not all fit.
+        /// </summary>
+        public static bool TryReserveSlots(int count)
+        {
+            if (!CanReserveSlots(LivingCount, s_reservedSlots, count))
+            {
+                return false;
+            }
+
+            s_reservedSlots += count;
+            return true;
+        }
+
+        /// <summary>One held slot is spent on the enemy that just spawned.</summary>
+        public static void ConsumeReservedSlot()
+        {
+            if (s_reservedSlots > 0)
+            {
+                s_reservedSlots--;
+            }
+        }
+
+        /// <summary>Gives held slots back when their spawner gives up or is torn down first.</summary>
+        public static void ReleaseReservedSlots(int count)
+        {
+            if (count > 0)
+            {
+                s_reservedSlots = Mathf.Max(0, s_reservedSlots - count);
+            }
+        }
+
         private static EnemyConfig s_defaults;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -162,15 +223,26 @@ namespace LabyrinthOfEndless.Enemies
                 if ((spot.Position - camera.transform.position).sqrMagnitude < 30f * 30f ||
                     InView(Frustum, spot.Position) ||
                     !NavMesh.SamplePosition(spot.Position, out _, 0.5f, NavMesh.AllAreas) ||
-                    HunterBootstrap.IsNearLivingHunter(spot.Position, HunterCamps.LostKeepAway) ||
-                    !Population.TryReserve(spot.Id))
+                    HunterBootstrap.IsNearLivingHunter(spot.Position, HunterCamps.LostKeepAway))
                 {
+                    continue;
+                }
+
+                if (!TryReserveSlots(1))
+                {
+                    return;
+                }
+
+                if (!Population.TryReserve(spot.Id))
+                {
+                    ReleaseReservedSlots(1);
                     continue;
                 }
 
                 int seed = world.Seed ^ spot.Id.GetHashCode();
                 var facing = Quaternion.Euler(0f, (uint)seed % 360, 0f);
                 EnemyCharacter enemy = EnemyCharacter.Spawn(config, spot.Position, facing, seed);
+                ConsumeReservedSlot();
                 enemy.Health.Initialize(config.MaxHealth * LostPopulation.Strength(world.RegionDepth));
                 enemy.Health.Died += _ => Population.Kill(spot.Id);
                 Residents.Add((spot.Id, enemy));
@@ -202,6 +274,7 @@ namespace LabyrinthOfEndless.Enemies
             }
             Residents.Clear();
             Population.Clear();
+            s_reservedSlots = 0;
         }
 
         // Statics survive between Play sessions when domain reload is disabled.
@@ -210,6 +283,7 @@ namespace LabyrinthOfEndless.Enemies
         {
             Residents.Clear();
             Population.Forget();
+            s_reservedSlots = 0;
             s_director = null;
             s_defaults = null;
         }
