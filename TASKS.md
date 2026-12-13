@@ -220,7 +220,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse16:** odblokowanie pierwszego builda: naprawa `ShiftEventTests` (cudzy kod claude10, najmniejsza poprawka) + kontrolne zrzuty dzienne Bladych Murów i Popieliska po odtworzeniu materiałów z HEAD.
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
@@ -287,6 +286,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse16:** odblokowanie builda: `ShiftEventTests` naprawiony (strażnik EditMode w `ShiftRumble`, cudzy kod claude10 — linia na tablicy), pełny `test` 958/958; kontrolne zrzuty dzienne po materiałach z HEAD: `look_blade_mury_day_head.png` (mur wyraźnie jaśniejszy i niebieski wobec zaakceptowanego `look_blade_mury_day.png`, średnia luminancja 152,7 wobec 70,2 — do decyzji koordynatora, profili nie ruszałem) i `look_popielisko_day_head.png` (bez zmian wobec `look_popielisko_day.png`, 42,7 wobec 41,2). Override startu krainy wrócił na „As Generated”.
 
 - **gpt1:** Tło Głębi (§4) wyciszone przez `LandAmbience`, pomiary obu przejść w dzienniku.
 

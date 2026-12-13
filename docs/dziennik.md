@@ -1,5 +1,12 @@
 # Dziennik prac
 
+## Odblokowanie builda: ShiftEventTests i kontrolne zrzuty krain (muse16, 13 grudnia 2026)
+
+`ShiftEventTests.AListenerThatThrows_DoesNotSilenceTheOthers` padał nie przez `RaiseShifted` (izolacja odbiorców z osobnym `try/catch` działała), tylko przez trwała subskrypcję `ShiftBridge.OnShifted` z sesji Play: w EditMode wołała `ShiftRumble.Settle` (`ShiftBridge.cs:55`), a ono tworzyło GameObject i robiło `Destroy` (`ShiftRumble.cs:49`) — błąd „Destroy may not be called from edit mode!” jako nieoczekiwany log wywracał test. Kod po złej stronie, nie test: strażnik `if (!Application.isPlaying) return;` na początku `Begin` (`ShiftRumble.cs:28`) i `Settle` (`:46`); w Play zachowanie bez zmian, w EditMode podniesienie zdarzenia nie stawia już obiektów w scenie. Linii do właściciela (claude10) jest na tablicy w „Wiadomościach”. Pełny `test` po poprawce: 958/958 (jeden czerwony był tylko ten).
+
+Kontrolne zrzuty dzienne po odtworzeniu `M_LabyrinthWall/Ground.mat` do wartości z HEAD (builder muse13), tym samym kadrem co zaakceptowane (`AgentScripts/muse16/session.ps1` + `setland.cs`/`stage.cs`, dzień, zachmurzenie, lampka zgaszona; zapisy profilu przed Play w kopii i po przywrócone, override wrócił na „As Generated”): `look_popielisko_day_head.png` — bez zmian wobec `look_popielisko_day.png` (ten sam kadr przy wozie, popielatoszary porost jak dawniej; średnia luminancja 42,7 wobec 41,2, RGB (44,3; 42,7; 37,8) wobec (42,8; 41,2; 36,5)). `look_blade_mury_day_head.png` — mur jest wyraźnie jaśniejszy i zimnoniebieski, wypłukany wobec zaakceptowanego `look_blade_mury_day.png` (ten sam kadr przy sarkofagu): średnia luminancja 152,7 wobec 70,2 (ponad 2× w skali 0–255), RGB (139,7; 154,6; 171,7) wobec (70,5; 70,5; 65,8); bruk podłoża i sarkofag wyglądają jak dawniej, więc zmiana siedzi w tincie muru z HEAD — kalibracja muse11 wisiała na zanieczyszczonym materiale. Nikogo nie przestrajam: decyzja i ewentualna korekta profilu/materiału u koordynatora.
+
+
 ## Cisza Głębi (gpt1, 13 grudnia 2026)
 
 `LandAmbience` wycisza w Głębi także szum Bladych Murów. Jego waga zmienia się niezależnie od wiatru, owadów, kruków i pętli regionalnych, z tym samym przejściem 20 s od bieżącego poziomu. Bez nowych plików audio i zmian poziomów nagrań. `check` OK, `test Audio` 30/30, w tym wybór warstw Głębi.
