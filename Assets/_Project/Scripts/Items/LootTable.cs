@@ -10,7 +10,10 @@ namespace LabyrinthOfEndless.Items
         public const int KindCount = (int)SupplyKind.Chalk + 1;
 
         // Weights in the order of SupplyKind; they add up to 100.
-        private static readonly int[] s_weights = { 18, 17, 17, 24, 9, 15 };
+        // Tuned 2026-12-13 (docs/balans-2026-12-13.md): rounds and batteries up,
+        // stones and chalk down -- the average player ran dry of rounds by ~2 km
+        // while stones and chalk piled at their caps.
+        private static readonly int[] s_weights = { 25, 17, 19, 18, 9, 12 };
 
         /// <summary>The kind for a spot whose hash is <paramref name="hash"/>.</summary>
         public static SupplyKind Pick(uint hash)

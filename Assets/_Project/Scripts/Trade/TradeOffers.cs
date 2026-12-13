@@ -49,8 +49,9 @@ namespace LabyrinthOfEndless.Trade
         /// <summary>Deals one trader makes before the hand withdraws for good.</summary>
         public const int DealsPerTrader = 3;
 
-        /// <summary>Rounds the trader gives for one deal: what a box of loot gives.</summary>
-        public const int RoundsPerDeal = 2;
+        /// <summary>Rounds the trader gives for one deal (two loot packs; tuned 2026-12-13,
+        /// docs/balans-2026-12-13.md, so a trader actually tops up a dry pistol).</summary>
+        public const int RoundsPerDeal = 4;
 
         public static void Fill(int depth, List<TradeOffer> offers)
         {
