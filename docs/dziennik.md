@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Kartki głębokich krain (gpt1, 13 grudnia 2026)
+
+Do 30 istniejących kartek doszło 16 wpisów Gwizdka, Salomei, Leona i Witka (`leaf-31`–`leaf-46`). Pierwsze dwie kartki każdej krainy można znaleźć od jej pierwszego rzędu (4, 7, 11, 16), dwie kolejne od następnego. Miejscowe wpisy mają pierwszeństwo. O krainie rozstrzyga `LandMap.Of` także przy powtórkach. Identyfikatory starych kartek i miejsc oraz format zapisu pozostały bez zmian.
+
+Notes 22/22, w tym osiągalność, kompletność i odczyt dziennika v1. Na arkuszu zbiorczym sprawdziłem tekst i polskie znaki wszystkich 16 ilustracji. W Play otworzyłem skryptem „Piętę” nad menu na tymczasowym dzienniku. Na `Screenshots/gpt1_deep_leaf35.png` widać wyraźne litery i osmalone brzegi. Charakter pisma zmienia się czasem u tego samego autora. Rozmieszczenie sprawdzone testami, bez ręcznego przejścia krain.
+
 ## Rozgrzewanie shaderów nie działa w buildzie: brak rejestracji w Preloaded Shaders (muse24, 13 grudnia 2026)
 
 Przebudowa 4: `Player.log` mówi `[ShaderWarmup] Warmed 0 variants of 0 shaders in 0.1 ms.`, mimo że asset `Resources/ShaderWarmup/GlebiaVariants.shadervariants` ma 16 wariantów 6 shaderów i testy muse23 przechodzą w edytorze.
