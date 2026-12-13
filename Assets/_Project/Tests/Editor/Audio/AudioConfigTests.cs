@@ -16,6 +16,16 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         private const string ConfigPath = "Assets/_Project/Resources/Audio/AudioConfig.asset";
 
         [Test]
+        public void MenuAudio_AllSignalsHaveClipsAndPauseDirectionsDiffer()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<AudioConfig>(ConfigPath);
+            foreach (UiSound sound in System.Enum.GetValues(typeof(UiSound)))
+                Assert.That(MenuAudio.Cue(config, sound), Is.Not.Null, sound.ToString());
+            Assert.That(MenuAudio.Cue(config, UiSound.PauseClose),
+                Is.Not.SameAs(MenuAudio.Cue(config, UiSound.PauseOpen)));
+        }
+
+        [Test]
         public void LeafBand_FollowsTheWallAcrossOriginShifts()
         {
             var root = new GameObject("Footstep test");
