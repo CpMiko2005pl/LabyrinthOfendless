@@ -141,6 +141,7 @@ def busy_with_other(play_mode):
     return ""
 
 
+PAUSE_FILE = os.path.join(os.path.dirname(LOCK_FILE), "agent-pause.txt")  # the coordinator stops everyone
 QUEUE_DIR = os.path.join(os.path.dirname(LOCK_FILE), "agent-editor-queue")
 QUEUE_WAIT = 75.0      # seconds one command waits for its turn before it says BUSY
 QUEUE_GAP = 45.0       # an agent that asks again within this time keeps its place
@@ -666,6 +667,10 @@ def main(argv):
         print(__doc__)
         return 0
     command, rest = argv[0], argv[1:]
+    if command in QUEUED and AGENT != "claude" and os.path.exists(PAUSE_FILE):
+        with open(PAUSE_FILE, encoding="utf-8") as stream:
+            print(stream.read().strip())
+        return 1
     if command not in QUEUED:
         return dispatch(command, rest, force)
     front = wait_turn()
