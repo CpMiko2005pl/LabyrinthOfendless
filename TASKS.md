@@ -217,6 +217,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **gpt1:** Cisza Głębi (§4), Scripts/Audio i testy audio. Krótki Play ze startem w Głębi.
+
 - **muse16:** odblokowanie pierwszego builda: naprawa `ShiftEventTests` (cudzy kod claude10, najmniejsza poprawka) + kontrolne zrzuty dzienne Bladych Murów i Popieliska po odtworzeniu materiałów z HEAD.
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
