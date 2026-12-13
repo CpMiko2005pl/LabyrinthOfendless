@@ -41,6 +41,8 @@ namespace LabyrinthOfEndless.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Launch()
         {
+            // A build march (-labyrinth-march) runs without the menu; the world starts at once.
+            if (MarchRequest.Current != null) return;
 #if UNITY_EDITOR
             if (!UnityEditor.SessionState.GetBool(Preview, false)) return;
             UnityEditor.SessionState.EraseBool(Preview);

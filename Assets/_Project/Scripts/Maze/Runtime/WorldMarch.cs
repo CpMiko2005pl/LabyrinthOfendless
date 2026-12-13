@@ -105,6 +105,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private string _failure;
         private float _progressMetres = -1f;
         private double _progressAt;
+        private string _reportDirectory;
+        private Action<string> _completed;
 
         /// <summary>The march that is running, if any.</summary>
         public static WorldMarch Active { get; private set; }
@@ -122,7 +124,9 @@ namespace LabyrinthOfEndless.Maze.Runtime
         /// </summary>
         /// <param name="speed">Metres per second; the player sprints at 6.</param>
         /// <param name="regions">How many gates to pass.</param>
-        public static WorldMarch Begin(float speed, int regions, bool keepEnemies = false)
+        /// <param name="reportDirectory">Where the report files go; null keeps the project's Logs folder.</param>
+        /// <param name="completed">Called with the outcome once the report is written.</param>
+        public static WorldMarch Begin(float speed, int regions, bool keepEnemies = false, string reportDirectory = null, Action<string> completed = null)
         {
             MazeWorld world = MazeWorld.Instance;
             if (world == null || !world.IsReady)
@@ -141,6 +145,8 @@ namespace LabyrinthOfEndless.Maze.Runtime
             march._speed = Mathf.Max(0.5f, speed);
             march._regionsWanted = Mathf.Max(1, regions);
             march._keepEnemies = keepEnemies;
+            march._reportDirectory = reportDirectory;
+            march._completed = completed;
             march._settleUntil = Time.realtimeSinceStartupAsDouble + SettleSeconds;
             Active = march;
             return march;
@@ -654,12 +660,12 @@ namespace LabyrinthOfEndless.Maze.Runtime
             Debug.Log(LastReport);
             try
             {
-                string folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs");
+                string folder = _reportDirectory ?? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs");
                 Directory.CreateDirectory(folder);
                 File.WriteAllText(Path.Combine(folder, "world-march-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", ci) + ".txt"), LastReport);
-                File.WriteAllText(Path.Combine(folder, "world-march-last.txt"), LastReport);
+                File.WriteAllText(Path.Combine(folder, MarchRequest.ReportFileName), LastReport);
             }
-            catch (IOException exception)
+            catch (Exception exception)
             {
                 Debug.LogWarning("[WorldMarch] Could not write the report: " + exception.Message);
             }
@@ -675,6 +681,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             }
 
             Destroy(gameObject);
+            _completed?.Invoke(outcome);
         }
 
         private static void AppendFrames(StringBuilder report, List<Frame> frames)
