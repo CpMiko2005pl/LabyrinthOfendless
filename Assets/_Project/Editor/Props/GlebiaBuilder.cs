@@ -36,7 +36,11 @@ namespace LabyrinthOfEndless.Editor.Props
                 ["ShardSmall.fbx"] = stone,
                 ["Shard.fbx"] = stone,
                 ["SpikeCluster.fbx"] = stone,
+                ["SpikeFan.fbx"] = stone,
+                ["SpikeBroken.fbx"] = stone,
                 ["Monolith.fbx"] = vein,
+                ["MonolithLean.fbx"] = vein,
+                ["MonolithSplit.fbx"] = vein,
                 ["FloatingCluster.fbx"] = stone,
                 ["CrackedArch.fbx"] = stone,
                 ["BlackPool.fbx"] = water,
@@ -69,7 +73,10 @@ namespace LabyrinthOfEndless.Editor.Props
             mat.SetTexture("_NormalMap", Map(Tex + "black_stone_nor_gl_1k.png", false, true));
             mat.SetTexture("_MaskMap", Map(Tex + "black_stone_arm_1k.png", false));
             mat.SetVector("_Calibration", new Vector4(WorldMaskPacker.AverageLinearLuminance(Tex + "black_stone_diff_1k.png"), 0, 0, 0));
-            mat.SetColor("_Tint", new Color(0.30f, 0.32f, 0.36f, 1f));
+            // Second look (muse26): at (0.30, 0.32, 0.36) the calibration lifted the
+            // near-black scan back to mid-grey and a shard read as a pale cone in the
+            // day frame; obsidian is black and answers with its wet highlights.
+            mat.SetColor("_Tint", new Color(0.13f, 0.14f, 0.17f, 1f));
             mat.SetFloat("_Saturation", 0.25f);
             mat.SetFloat("_Metallic", 0f);
             mat.SetFloat("_Smoothness", 0.85f);
@@ -102,8 +109,10 @@ namespace LabyrinthOfEndless.Editor.Props
             mat.SetTexture("_EmissionMap", Map(Tex + "black_stone_emissive_1k.png", true));
             // Strong, because the map's hair-thin veins average toward black in the
             // mips at any distance: at muse6's 1.4 the monolith read plain black in
-            // the night screenshot (muse13).
-            mat.SetColor("_EmissionColor", new Color(3.0f, 3.0f, 3.0f, 1f));
+            // the night screenshot (muse13). At 3.0 over the old dense map the slab
+            // read as a plasma panel (second look, muse26); the v2 map is sparse
+            // with gaps, and 2.2 keeps its cores lit without webbing the stone.
+            mat.SetColor("_EmissionColor", new Color(2.2f, 2.2f, 2.2f, 1f));
             mat.EnableKeyword("_EMISSION");
             // Without the emissive GI flag the Editor strips _EMISSION back off the
             // saved material (seen by muse13: the monolith rendered plain black).

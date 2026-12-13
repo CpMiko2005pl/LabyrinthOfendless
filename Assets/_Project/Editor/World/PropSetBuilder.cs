@@ -221,7 +221,11 @@ new Source { Kind = PropKind.AshEmberFissure, Folder = PropFolder + "/Popielisko
             new Source { Kind = PropKind.GlebiaShardSmall, Folder = PropFolder + "/Glebia", File = "ShardSmall.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.GlebiaShard, Folder = PropFolder + "/Glebia", File = "Shard.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.GlebiaSpikeCluster, Folder = PropFolder + "/Glebia", File = "SpikeCluster.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaSpikeFan, Folder = PropFolder + "/Glebia", File = "SpikeFan.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaSpikeBroken, Folder = PropFolder + "/Glebia", File = "SpikeBroken.fbx", KeepOrigin = false, OwnMaterials = true },
             new Source { Kind = PropKind.GlebiaMonolith, Folder = PropFolder + "/Glebia", File = "Monolith.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaMonolithLean, Folder = PropFolder + "/Glebia", File = "MonolithLean.fbx", KeepOrigin = false, OwnMaterials = true },
+            new Source { Kind = PropKind.GlebiaMonolithSplit, Folder = PropFolder + "/Glebia", File = "MonolithSplit.fbx", KeepOrigin = false, OwnMaterials = true },
             // The floating cluster keeps its modelled origin: the pivot sits in the
             // middle of the fragments, and the dressing hangs it over the wall tops.
             new Source { Kind = PropKind.GlebiaFloating, Folder = PropFolder + "/Glebia", File = "FloatingCluster.fbx", KeepOrigin = true, OwnMaterials = true },

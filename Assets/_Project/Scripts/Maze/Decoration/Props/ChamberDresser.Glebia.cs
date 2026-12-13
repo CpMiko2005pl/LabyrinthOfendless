@@ -28,6 +28,24 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         private bool InGlebia => _region.Land == Core.LandKind.Glebia;
 
+        // The second look's three silhouettes of each landmark (muse26), drawn
+        // from the dressing's own stream wherever the sheet calls for the kind.
+        private PropKind DeepSpikeKind()
+        {
+            int pick = _rng.Range(0, 3);
+            return pick == 0 ? PropKind.GlebiaSpikeCluster
+                : pick == 1 ? PropKind.GlebiaSpikeFan
+                : PropKind.GlebiaSpikeBroken;
+        }
+
+        private PropKind DeepMonolithKind()
+        {
+            int pick = _rng.Range(0, 3);
+            return pick == 0 ? PropKind.GlebiaMonolith
+                : pick == 1 ? PropKind.GlebiaMonolithLean
+                : PropKind.GlebiaMonolithSplit;
+        }
+
         // ---- Chambers ----
 
         // On top of what the chamber's kind brought: shards at the walls, spikes in a
@@ -50,12 +68,12 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
             if (_rng.Chance(0.40f))
             {
-                InCorner(PropKind.GlebiaSpikeCluster, RandomRange(0.95f, 1.05f));
+                InCorner(DeepSpikeKind(), RandomRange(0.95f, 1.05f));
             }
 
             if (_rng.Chance(0.15f))
             {
-                DeepSlabAtWall(PropKind.GlebiaMonolith);
+                DeepSlabAtWall(DeepMonolithKind());
             }
 
             if (_rng.Chance(0.20f))
@@ -156,7 +174,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             {
                 if (_rng.Chance(0.25f))
                 {
-                    DeepAgainstClosedWall(PropKind.GlebiaSpikeCluster, x, y, openMask);
+                    DeepAgainstClosedWall(DeepSpikeKind(), x, y, openMask);
                 }
                 else if (_rng.Chance(0.20f))
                 {
@@ -308,55 +326,83 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         // ---- Over the wall tops ----
 
-        // Broken fragments hanging still over the walls: none to two a region, the
+        // Broken fragments hanging still over the walls: one to two a region, the
         // pivot at the wall top plus 1.2 to 2.5 m (sheet §3), over the wall itself so
         // nothing of them is ever over the lane, and no collider in the walk space
         // (the kind is not solid). Dressed last, so their ground plan claims nothing
         // from the props below.
+        //
+        // The first look asked for none to two and drew each cluster's wall blindly
+        // (24 tries of a random node and face): a third of all regions rolled a
+        // count of zero outright, and gpt2's trial region was one of them (0 of
+        // 4335 props, docs/proba-gry-2026-12-13.md). The fragments are the land's
+        // only skyline, so every region gets at least one: the count is one to two
+        // and, should the random tries all miss, a plain scan of the nodes from a
+        // seed-drawn start finds the first wall that can hold one (muse26).
         private void DressFloatingClusters()
         {
             _rng = new MazeRandom(MazeHash.Combine(_region.Seed, DeepSalt), 0xF10A7);
-            int count = _rng.Range(0, 3);
-            Vector3 size = PropCatalog.Get(PropKind.GlebiaFloating).Size;
+            int count = _rng.Range(1, 3);
             for (int placed = 0; placed < count; placed++)
             {
-                for (int attempt = 0; attempt < 24; attempt++)
+                bool done = false;
+                for (int attempt = 0; attempt < 48 && !done; attempt++)
                 {
-                    int x = _rng.Range(0, _region.NodesX);
-                    int y = _rng.Range(0, _region.NodesY);
-                    int d = _rng.Range(0, 4);
-                    if (_region.IsOpen(x, y, (MazeDirection)d) || IsKeptClear(new Vector2Int(x, y)))
-                    {
-                        continue;
-                    }
+                    done = TryHangCluster(_rng.Range(0, _region.NodesX), _rng.Range(0, _region.NodesY), _rng.Range(0, 4));
+                }
 
-                    Vector3 centre3 = _region.GetNodeCenter(x, y);
-                    Vector2 face = Out((MazeDirection)d);
-                    // A point over the middle of that wall, and the wall's own height there.
-                    Vector2 over = new Vector2(centre3.x, centre3.z) + face * (HalfCell + 1f);
-                    Vector2Int tile = _region.WorldToTile(new Vector3(over.x, 0f, over.y));
-                    if (!_region.IsWallTile(tile.x, tile.y))
-                    {
-                        continue;
-                    }
+                if (done)
+                {
+                    continue;
+                }
 
-                    float top = _region.GetWallHeight(tile.x, tile.y);
-                    if (top <= 0f)
+                int start = _rng.Range(0, _region.NodesX * _region.NodesY);
+                for (int i = 0; i < _region.NodesX * _region.NodesY && !done; i++)
+                {
+                    int at = (start + i) % (_region.NodesX * _region.NodesY);
+                    for (int d = 0; d < 4 && !done; d++)
                     {
-                        continue;
+                        done = TryHangCluster(at % _region.NodesX, at / _region.NodesX, d);
                     }
-
-                    float scale = RandomRange(0.9f, 1.1f);
-                    Vector3 scaled = size * scale;
-                    float pivot = top + RandomRange(1.2f, 2.5f);
-                    Quaternion rotation = Quaternion.Euler(
-                        RandomRange(-18f, 18f), RandomRange(0f, 360f), RandomRange(-18f, 18f));
-                    var position = new Vector3(over.x, pivot, over.y);
-                    PropFootprint footprint = PropFootprint.FromBox(position, rotation, scaled);
-                    Place(PropKind.GlebiaFloating, -1, position, rotation, Vector3.one * scale, scaled, footprint, false);
-                    break;
                 }
             }
+        }
+
+        // Hangs one cluster over the closed face d of node (x, y); false when that
+        // face is open, kept clear, or has no wall tile of any height under it.
+        private bool TryHangCluster(int x, int y, int d)
+        {
+            if (_region.IsOpen(x, y, (MazeDirection)d) || IsKeptClear(new Vector2Int(x, y)))
+            {
+                return false;
+            }
+
+            Vector3 size = PropCatalog.Get(PropKind.GlebiaFloating).Size;
+            Vector3 centre3 = _region.GetNodeCenter(x, y);
+            Vector2 face = Out((MazeDirection)d);
+            // A point over the middle of that wall, and the wall's own height there.
+            Vector2 over = new Vector2(centre3.x, centre3.z) + face * (HalfCell + 1f);
+            Vector2Int tile = _region.WorldToTile(new Vector3(over.x, 0f, over.y));
+            if (!_region.IsWallTile(tile.x, tile.y))
+            {
+                return false;
+            }
+
+            float top = _region.GetWallHeight(tile.x, tile.y);
+            if (top <= 0f)
+            {
+                return false;
+            }
+
+            float scale = RandomRange(0.9f, 1.1f);
+            Vector3 scaled = size * scale;
+            float pivot = top + RandomRange(1.2f, 2.5f);
+            Quaternion rotation = Quaternion.Euler(
+                RandomRange(-18f, 18f), RandomRange(0f, 360f), RandomRange(-18f, 18f));
+            var position = new Vector3(over.x, pivot, over.y);
+            PropFootprint footprint = PropFootprint.FromBox(position, rotation, scaled);
+            Place(PropKind.GlebiaFloating, -1, position, rotation, Vector3.one * scale, scaled, footprint, false);
+            return true;
         }
     }
 }

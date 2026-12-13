@@ -160,10 +160,16 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 // monolith and the arch in full; the floating cluster hangs over the
                 // wall tops, out of the walk space, and has no collider at all. The
                 // pool disc sinks until only its wet rim stands over the paving.
-                case PropKind.GlebiaShardSmall: return new Entry(new Vector3(0.32f, 0.64f, 0.30f), 0.08f, false, false, s_fullBox, 0.02f);
-                case PropKind.GlebiaShard: return new Entry(new Vector3(0.64f, 1.51f, 0.56f), 0.04f, true, true, new Vector2(0.6f, 1f), 0.01f);
-                case PropKind.GlebiaSpikeCluster: return new Entry(new Vector3(1.92f, 3.02f, 1.26f), 0.02f, true, true, new Vector2(0.35f, 1f), 0.005f);
-                case PropKind.GlebiaMonolith: return new Entry(new Vector3(0.98f, 3.25f, 0.38f), 0f, true, true, new Vector2(0.92f, 1f), 0.004f);
+                // Second look (muse26): sizes of the fractured-obsidian rebuilds,
+                // measured by Build Prop Set like the first set.
+                case PropKind.GlebiaShardSmall: return new Entry(new Vector3(0.35f, 0.64f, 0.35f), 0.08f, false, false, s_fullBox, 0.02f);
+                case PropKind.GlebiaShard: return new Entry(new Vector3(0.57f, 1.53f, 0.63f), 0.04f, true, true, new Vector2(0.6f, 1f), 0.01f);
+                case PropKind.GlebiaSpikeCluster: return new Entry(new Vector3(1.90f, 2.96f, 1.24f), 0.02f, true, true, new Vector2(0.35f, 1f), 0.005f);
+                case PropKind.GlebiaSpikeFan: return new Entry(new Vector3(1.92f, 3.07f, 1.79f), 0.02f, true, true, new Vector2(0.35f, 1f), 0.005f);
+                case PropKind.GlebiaSpikeBroken: return new Entry(new Vector3(2.27f, 3.13f, 2.45f), 0.02f, true, true, new Vector2(0.35f, 1f), 0.005f);
+                case PropKind.GlebiaMonolith: return new Entry(new Vector3(1.01f, 3.25f, 0.44f), 0f, true, true, new Vector2(0.92f, 1f), 0.004f);
+                case PropKind.GlebiaMonolithLean: return new Entry(new Vector3(1.21f, 3.03f, 0.47f), 0f, true, true, new Vector2(0.92f, 1f), 0.004f);
+                case PropKind.GlebiaMonolithSplit: return new Entry(new Vector3(1.05f, 3.18f, 0.45f), 0f, true, true, new Vector2(0.92f, 1f), 0.004f);
                 case PropKind.GlebiaFloating: return new Entry(new Vector3(3.95f, 1.83f, 2.81f), 0f, false, true, s_fullBox, 0.003f);
                 case PropKind.GlebiaArch: return new Entry(new Vector3(3.64f, 3.51f, 0.55f), 0f, true, true, s_fullBox, 0.004f);
                 case PropKind.GlebiaPool: return new Entry(new Vector3(3.77f, 0.38f, 3.50f), 0.75f, false, false, s_fullBox, 0.006f);
