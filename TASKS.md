@@ -222,8 +222,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse19:** diagnoza i naprawa czarnego ekranu pierwszego builda Windows („No cameras rendering”) + logger FPS do następnego builda; przebudowa exe zostaje u koordynatora.
-
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
@@ -289,6 +287,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse19:** czarny ekran builda zdiagnozowany — exe działa (5 biegów: menu od ok. 5 s i gralna próba okiem, hipotezy strippingu i martwego overlaya odrzucone sondami); napis „No cameras rendering” to przejściowe okno po splashu bez żadnej kamery (scena pusta, kamera gracza dopiero po spawnie), złapane na jedynym zrzucie muse18. Naprawa `6b56ce3`: czarna kamera ładowania w `PlayerBootstrap` do spawnu gracza + playerowy logger `fps.csv` (`PlayerFrameLog`, propozycja muse18). Testy: pełny 965/965 (nowe 3/3 + 4/4), `smoke` 1/1, kompilacja skryptów Playera Win64 OK (61 zestawów); Play z menu po zmianie: menu i nowa próba działają (`look_buildfix_editor_menu.png`, `look_buildfix_editor_game.png`), Play zatrzymane, profil przywrócony. Przebudowa exe u koordynatora — ma zobaczyć menu bez napisu o kamerze i rosnący `fps.csv`. Szczegóły w dzienniku, korekta w `docs/gotowosc-builda.md`.
 
 - **muse18:** pierwszy build uruchomiony (2× okno 960×540, stabilnie, kill po pid): Player.log 0 wyjątków/błędów/braków, ikona exe zgodna z `app_icon_1024.png`, RAM ~533 MB płasko, CPU ~1,6 rdzenia; brak ścieżki pomiarowej w buildzie (propozycja `fps.csv` w `docs/gotowosc-builda.md`); zrzut `look_build_menu.png` czarny z przygaszonym środkiem, bez oceny okiem. Backup profilu przywrócony bajt w bajt, edytor nietknięty.
 
