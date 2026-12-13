@@ -27,6 +27,20 @@ namespace LabyrinthOfEndless.Cultists.Editor
         private const string PeasantFolder = "Assets/_Project/Models/Characters/QuaterniusPeasant/";
         private const string RobeTextures = "Assets/_Project/Models/Characters/Cultists/Textures/";
         private const string WoolMaterial = "Assets/_Project/Models/Characters/Resources/People/Wool.mat";
+        private const string WeaveAlbedo = "T_CultistCloth_Detail.png";
+        private const string WeaveNormal = "T_CultistCloth_DetailNormal.png";
+
+        // The coarse jute weave of the detail maps (a 27 cm scan) repeats this often over a UV unit (2.1 m
+        // of the robe); even, so the sleeves' and hoods' half-unit seams still meet. The mantle's linen is finer.
+        private const float RobeWeave = 8f;
+        private const float MantleWeave = 12f;
+
+        private enum Import
+        {
+            Colour,
+            Normal,
+            Linear,
+        }
 
         [MenuItem("Tools/Labyrinth/Cultists/Build Cultist Assets")]
         public static void Build()
@@ -55,9 +69,9 @@ namespace LabyrinthOfEndless.Cultists.Editor
         /// <summary>Robe and mantle materials and the import of both robed bodies; returns a short report.</summary>
         public static string BuildBodies()
         {
-            Material robe0 = BuildCloth("M_CultistRobe0", "T_CultistRobe0.jpg", "T_CultistRobe_Normal.png");
-            Material robe1 = BuildCloth("M_CultistRobe1", "T_CultistRobe1.jpg", "T_CultistRobe_Normal.png");
-            Material mantle = BuildCloth("M_CultistMantle", "T_CultistMantle.jpg", "T_CultistMantle_Normal.png");
+            Material robe0 = BuildCloth("M_CultistRobe0", "T_CultistRobe0.jpg", "T_CultistRobe_Normal.png", "T_CultistRobe_SpecGloss.png", RobeWeave);
+            Material robe1 = BuildCloth("M_CultistRobe1", "T_CultistRobe1.jpg", "T_CultistRobe_Normal.png", "T_CultistRobe_SpecGloss.png", RobeWeave);
+            Material mantle = BuildCloth("M_CultistMantle", "T_CultistMantle.jpg", "T_CultistMantle_Normal.png", "T_CultistMantle_SpecGloss.png", MantleWeave);
             // The leader's pale shoulder cloth must read at 6 m in the lamp light (muse8 close-up check):
             // lift the tint above white so the mantle separates from the dark oxblood robe.
             if (mantle != null)
@@ -74,14 +88,21 @@ namespace LabyrinthOfEndless.Cultists.Editor
             return ConfigureBody("Male", robe0, mantle) + "; " + ConfigureBody("Female", robe0, mantle);
         }
 
-        private static Material BuildCloth(string name, string albedo, string normal)
+        // URP Lit in the specular setup: the robes' albedo is dark, so the metallic setup's fixed 4 %
+        // grey reflection outshone the dye under the lamp; the spec-gloss map keeps wool dull (about 2 %)
+        // and gives the dried blood a stiff sheen. The weave comes from the detail maps.
+        private static Material BuildCloth(string name, string albedo, string normal, string specGloss, float weave)
         {
-            var baseMap = LoadTexture(RobeTextures + albedo, false);
-            var bumpMap = LoadTexture(RobeTextures + normal, true);
+            var baseMap = LoadTexture(RobeTextures + albedo, Import.Colour);
+            var bumpMap = LoadTexture(RobeTextures + normal, Import.Normal);
+            var specMap = LoadTexture(RobeTextures + specGloss, Import.Colour);
+            var weaveMap = LoadTexture(RobeTextures + WeaveAlbedo, Import.Linear);
+            var weaveBump = LoadTexture(RobeTextures + WeaveNormal, Import.Normal);
             var wool = AssetDatabase.LoadAssetAtPath<Material>(WoolMaterial);
-            if (baseMap == null || bumpMap == null || wool == null)
+            if (baseMap == null || bumpMap == null || specMap == null || weaveMap == null || weaveBump == null || wool == null)
             {
-                Debug.LogError("[Cultists] Missing " + RobeTextures + albedo + ", " + normal + " or " + WoolMaterial);
+                Debug.LogError("[Cultists] Missing " + RobeTextures + albedo + ", " + normal + ", " + specGloss
+                    + ", the weave maps or " + WoolMaterial);
                 return null;
             }
 
@@ -91,8 +112,20 @@ namespace LabyrinthOfEndless.Cultists.Editor
             material.SetTexture("_BumpMap", bumpMap);
             material.SetFloat("_BumpScale", 1f);
             material.EnableKeyword("_NORMALMAP");
-            material.SetFloat("_Smoothness", 0.08f);
+            material.SetFloat("_WorkflowMode", 0f);
+            material.EnableKeyword("_SPECULAR_SETUP");
+            material.SetTexture("_SpecGlossMap", specMap);
+            material.SetColor("_SpecColor", Color.white);
+            material.EnableKeyword("_METALLICSPECGLOSSMAP");
+            material.SetFloat("_SmoothnessTextureChannel", 0f);
+            material.SetFloat("_Smoothness", 1f);
             material.SetFloat("_Metallic", 0f);
+            material.SetTexture("_DetailAlbedoMap", weaveMap);
+            material.SetTextureScale("_DetailAlbedoMap", new Vector2(weave, weave));
+            material.SetFloat("_DetailAlbedoMapScale", 1f);
+            material.SetTexture("_DetailNormalMap", weaveBump);
+            material.SetFloat("_DetailNormalMapScale", 1f);
+            material.EnableKeyword("_DETAIL_MULX2");
             material.SetFloat("_EnvironmentReflections", 0f);
             material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             material.enableInstancing = true;
@@ -101,16 +134,24 @@ namespace LabyrinthOfEndless.Cultists.Editor
             return AssetDatabase.LoadAssetAtPath<Material>(path);
         }
 
-        private static Texture2D LoadTexture(string path, bool normal)
+        private static Texture2D LoadTexture(string path, Import kind)
         {
             if (AssetImporter.GetAtPath(path) is TextureImporter importer)
             {
+                bool normal = kind == Import.Normal;
+                bool srgb = kind == Import.Colour;
                 bool changed = importer.maxTextureSize != 1024
-                    || (normal && importer.textureType != TextureImporterType.NormalMap);
+                    || (normal && importer.textureType != TextureImporterType.NormalMap)
+                    || (!normal && importer.sRGBTexture != srgb);
                 importer.maxTextureSize = 1024;
                 if (normal)
                 {
                     importer.textureType = TextureImporterType.NormalMap;
+                }
+                else
+                {
+                    // Detail albedo is linear: the shader doubles it, so 0.5 leaves the colour alone.
+                    importer.sRGBTexture = srgb;
                 }
 
                 if (changed)
@@ -263,8 +304,9 @@ namespace LabyrinthOfEndless.Cultists.Editor
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (existing != null)
             {
-                existing.CopyPropertiesFromMaterial(material);
                 existing.shader = material.shader;
+                existing.CopyPropertiesFromMaterial(material);
+                existing.shaderKeywords = material.shaderKeywords;
                 EditorUtility.SetDirty(existing);
                 Object.DestroyImmediate(material);
                 return;
