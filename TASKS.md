@@ -242,10 +242,14 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse28:** poprawki z trzeciej i czwartej próby gry (`docs/proba-gry-2026-12-13.md`): limit 12 żywych wrogów (rezerwacja slotów par Łowców), latarka bez klawiatury (`PlayerSupplies`) i pozostałe otwarte defekty kodu.
 - **gpt1:** Opowieść głębokich krain, kartki od leaf-31, ilustracje, dobór według krainy i testy zgodności dziennika.
 
 - **gpt3:** Korony murów i wejście do Dzielnicy Łowców, siatka Maze, pomiar i porównanie.
 
+- **muse29:** czwarty przegląd kodu (tylko odczyt, bez edytora): commity od 2026-12-12 22:00, raport \docs/przeglad-2026-12-13.md\.
+
+- **muse26:** Głębia drugie spojrzenie: czarne mokre płyty bez liści, obsydian faceted (monolit i kolec po 3 warianty), rozbite powtórzenia żył, naprawa `GlebiaFloating` z testem, kontrast nieba; zrzuty `look_glebia_v3_*`.
 - **muse25:** Popielisko drugie spojrzenie: popiół zamiast liści, nowe propsy żaru (3 warianty), okopcenie ścian; pliki wspólne tylko wiersze Popieliska; zrzuty `look_popielisko_v3_*`.
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
