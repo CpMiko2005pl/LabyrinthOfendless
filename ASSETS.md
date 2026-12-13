@@ -261,6 +261,10 @@ Oznaczenia map: w plikach z Poly Haven `arm` to AO w kanale R, szorstkość w G 
 - `Assets/_Project/Textures/Items/T_ChalkMarks.png` — sześć znaków kredy, własny atlas RGBA 2048 × 1024, wygenerowane w OpenAI ImageGen.
 - `Assets/_Project/Textures/Vignettes/T_ChalkTally.png` — kreski kredy liczące dni (winiety, kamienie przy bramach): własny atlas RGBA 2048 × 1024 (4 × 2: od jednej do czterech kresek i cztery piątki), złożony skryptem `Tools/vignettes/tally_atlas.py` z prawdziwych pociągnięć kredy z `T_ChalkMarks.png` (wycięte, wygładzone na końcach, pocienione, obrócone); bez nowych źródeł.
 
+## Korony murów i wejście do Dzielnicy Łowców (gpt3)
+
+Własna geometria Scripts/Maze/Building/WallCrownBuilder.cs. Korony korzystają z materiałów ścian krain, w tym skanów CC0 [Large Sandstone Blocks 01](https://polyhaven.com/a/large_sandstone_blocks_01), [Broken Wall](https://polyhaven.com/a/broken_wall) i [Moss 004](https://ambientcg.com/a/Moss004). W Popielisku i Bladych Murach odbarwiona warstwa skanu tworzy osad. Na podejściu do bramy ponownie użyty własny model HunterDrape z pakietu AO. Bez nowych plików binarnych.
+
 ## Obrazy wejściowe pakietu N
 
 Własne projekty wygenerowane w OpenAI ImageGen. Każdy PNG RGBA w `Tools/trellis/inputs/` służy do rekonstrukcji jednego modelu.
@@ -321,7 +325,7 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 
 ## Głębia (muse6)
 
-- `Assets/_Project/Models/Props/Glebia/{ShardSmall,Shard,SpikeCluster,Monolith,FloatingCluster,CrackedArch,BlackPool}.fbx` — własne modele z Blendera 5.1 (`Tools/blender/props/glebia.py`), trzy LOD w każdym FBX.
+- `Assets/_Project/Models/Props/Glebia/{ShardSmall,Shard,SpikeCluster,Monolith,FloatingCluster,CrackedArch,BlackPool}.fbx` — własne modele z Blendera 5.1 (`Tools/blender/props/glebia.py`), trzy LOD w każdym FBX. Drugie spojrzenie (muse26): odłamki, kolce i monolity przebudowane jako łamany, fasetowany obsydian oraz nowe warianty `SpikeFan`, `SpikeBroken`, `MonolithLean`, `MonolithSplit` (ten sam skrypt, własne).
 - `Assets/_Project/Models/Props/Glebia/textures/black_stone_{diff,arm,nor_gl,veinmask,emissive}_1k.png` oraz kopie w `Assets/_Project/Textures/Stone/glebia_black/T_Glebia_black_stone_*_1k.png` — czarny mokry kamień i świecące żyły wyprowadzone w tym samym skrypcie ze skanu CC0 Rock064 (ambientCG, oryginał w `Textures/Stone/Rock064/`). Własne przetworzenie skanu CC0.
 - `Assets/_Project/Textures/World/T_GlebiaSky_2k.png` — obce niebo (złe gwiazdy, drugi przygaszony księżyc) malowane w `glebia.py`. Własne.
 - Materiały `M_Glebia_BlackStone`, `M_Glebia_VeinStone` (`Materials/Props/`), `M_Glebia_BlackWater` i `M_Glebia_Sky` (`Materials/World/`) tworzy skrypt edytora `AgentScripts/muse6/import_glebia.cs`.
@@ -348,3 +352,17 @@ Skrypt `python Tools/audio/cues.py` odtwarza sześć plików w `Logs/audio-cues`
 
 - `Assets/_Project/Textures/UI/app_icon_1024.png` — wygenerowane w ImageGen (gpt3).
 - `Assets/_Project/Textures/UI/splash_logo_1024.png` — wygenerowane w ImageGen (gpt3) na podstawie ikony aplikacji.
+
+### gpt1 — dźwięki krain i klatek, 13 grudnia
+
+Wszystkie poniższe pliki w `Assets/_Project/Scripts/Audio/Resources/Regional/` to montaż CC0, mono OGG 44,1 kHz. Numery od 01 do podanej końcówki włącznie. Z Freesound pobrano podglądy HQ.
+
+- `Footsteps/ash_01–06.ogg` — [Fantozzi, Sand L/R 1–3](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone), wolniejsze, filtr 4,9 kHz.
+- `Footsteps/deck_01–06.ogg` i `Footsteps/leaves_01–02.ogg` — [kdd, wood01–03 i leaves01–02](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud), odpowiednio z uderzeniami drewna rubberduck i [szelestem nmscher](https://freesound.org/s/85570/).
+- `Footsteps/water_01–08.ogg` — [ChristopherJngs, Splashing Footsteps Shallow Water](https://freesound.org/s/861369/), osiem oddzielnych kroków.
+- `Cues/creak_01–04.ogg` — Rudmer_Rotteveel, Wood Creak Single [V5](https://freesound.org/s/506660/), [V6](https://freesound.org/s/506661/), [V7](https://freesound.org/s/506662/), [V8](https://freesound.org/s/506663/).
+- `Cues/lock_01–04.ogg` — [BMacZero, Mechanical sounds](https://opengameart.org/content/mechanical-sounds), squeakyclick, lightclunk i rattle.
+- `Cues/bars_01–04.ogg`, `Cues/drop_01–04.ogg`, `Cues/chips_01–04.ogg` i warstwa desek — [rubberduck, 75 CC0 breaking/falling/hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), warstwy metal_hit, metal_falling, wood_hit i rock_falling z przesunięciami.
+- `Cues/breath_01–04.ogg` — [giddster, Breathing, calm, mouth exhale](https://freesound.org/s/336532/), cztery frazy.
+- `Ambience/embers_loop_01–04.ogg` i `Ambience/vein_loop_01–04.ogg` — fragmenty [Crackling Flames](https://freesound.org/s/813328/) i [Dark Planet](https://freesound.org/s/609149/) z biblioteki projektu, pasma 230–8700 i 43–155 Hz, przenikanie 200 ms.
+- `Cues/call_01–04.ogg` — [ValentinPetiteau, Voice Man hey calling far away shout](https://freesound.org/s/557375/), CC0, cztery oddzielne zawołania jeńca.

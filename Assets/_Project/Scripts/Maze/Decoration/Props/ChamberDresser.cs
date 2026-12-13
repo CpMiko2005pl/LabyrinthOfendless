@@ -572,16 +572,13 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 Vector3 centre3 = _region.GetNodeCenter(node);
                 var centre = new Vector2(centre3.x, centre3.z);
                 Vector3 outward3 = MazeDirections.ToVector3(direction);
-                // Mark both faces of an entrance, including the approach from the previous land.
-                bool hunterGate = InHunterQuarter || Core.LandMap.Of(_region.WorldSeed,
-                    MazeDirections.Step(_region.Coordinates, direction)) == Core.LandKind.HunterQuarter;
                 var outward = new Vector2(outward3.x, outward3.z);
                 for (int turn = 1; turn <= 3; turn += 2)
                 {
                     var wallSide = (MazeDirection)((side + turn) & 3);
                     Vector3 across3 = MazeDirections.ToVector3(wallSide);
                     var across = new Vector2(across3.x, across3.z);
-                    if (hunterGate)
+                    if (InHunterQuarter)
                     {
                         Vector3 pier = centre3 + outward3 * (HalfCell - GatePierDepth - .08f) + across3 * PierMiddle;
                         QuarterProp(PropKind.HunterDrape, pier + Vector3.up * 4.85f, Quaternion.LookRotation(-outward3), Vector3.one * .78f);

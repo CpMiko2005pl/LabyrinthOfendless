@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
+using LabyrinthOfEndless.Maze.Generation;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
@@ -584,6 +585,31 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
+            BuildModelInstance(prop);
+            // The hunter gate already has a pair of drapes inside. Mirror each on the
+            // approach as part of the same visual, leaving both dressing plans intact.
+            if (prop.Kind != PropKind.HunterDrape || _plan == null) return;
+            RegionData region = _plan.Region;
+            for (int i = 0; i < MazeDirections.Count; i++)
+            {
+                var side = (MazeDirection)i;
+                Vector3 outward = MazeDirections.ToVector3(side);
+                Vector3 gate = region.GetNodeCenter(region.GetGateNode(side));
+                Vector3 delta = prop.Position - gate;
+                if (Vector3.Dot(prop.Rotation * Vector3.forward, outward) > -.99f) continue;
+                delta.y = 0f;
+                if (delta.sqrMagnitude > 9f || LandMap.Of(region.WorldSeed,
+                    MazeDirections.Step(region.Coordinates, side)) == LandKind.HunterQuarter) continue;
+                float distance = MazeMetrics.NodePitch * .5f - Vector3.Dot(delta, outward);
+                Vector3 position = prop.Position + outward * (2f * distance);
+                BuildModelInstance(new PropPlacement(prop.Kind, -1, position, Quaternion.LookRotation(outward),
+                    prop.Scale, prop.Size, default, false, false, prop.Seed));
+                break;
+            }
+        }
+
+        private void BuildModelInstance(in PropPlacement prop)
+        {
             PropModel model = _set.GetModel(prop.Kind);
             if (model == null || !model.IsValid)
             {

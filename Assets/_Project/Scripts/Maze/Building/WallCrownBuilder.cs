@@ -77,7 +77,7 @@ namespace LabyrinthOfEndless.Maze.Building
                     if ((bits & 0x30) != 0)
                     {
                         float depth = 1.99f - ((bits >> 6) & 7) * .095f;
-                        float inset = (2f - depth) * ((bits & 512) == 0 ? -.5f : .5f);
+                        float inset = (2f - depth) * ((bits & 512) == 0 ? -.45f : .45f);
                         Vector3 middle = centre + axis * ((start + end) * .5f) + across * inset;
                         Block(buffer, middle, axis * ((end - start) * .5f - .016f), across * (.5f * depth), bits);
                     }
