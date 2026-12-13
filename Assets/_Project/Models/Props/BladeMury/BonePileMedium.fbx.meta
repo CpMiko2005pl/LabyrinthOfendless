@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: bone.011
-    second: {fileID: 2100000, guid: 79c471e8faec3ef4092d5c71c8adce33, type: 2}
+    second: {fileID: 2100000, guid: 4b9e180cbbf4ff347b3ba0425d62542b, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

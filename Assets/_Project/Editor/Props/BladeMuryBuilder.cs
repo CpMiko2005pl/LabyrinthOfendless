@@ -23,18 +23,27 @@ namespace LabyrinthOfEndless.Editor.Props
         {
             var surfaces = new Dictionary<string, Material>
             {
+                // Tints raised by the integrator (muse11): at muse5's values the prop
+                // stone read almost black in shade in the real land lighting, the
+                // known weakness from the part-1 previews. The bone is a bleached
+                // own variant of the shared bone scan, not M_Prop_bone itself, so
+                // the other lands keep their darker bones.
                 ["white_stone"] = Surface("white_stone", Tex + "white_stone_diff_1k.jpg",
                     Tex + "white_stone_nor_gl_1k.jpg", Tex + "white_stone_arm_1k.jpg",
-                    new Color(.70f, .69f, .66f), .16f, .5f),
+                    new Color(1.08f, 1.06f, 1.02f), .16f, .5f),
                 ["chalk"] = Surface("chalk", Tex + "chalk_diff_1k.jpg",
                     Tex + "chalk_nor_gl_1k.jpg", Tex + "chalk_arm_1k.jpg",
-                    new Color(.84f, .83f, .80f), .07f, .38f),
+                    new Color(1.02f, 1.01f, .98f), .07f, .38f),
                 ["pale_cloth"] = Surface("pale_cloth",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_diff_1k.jpg",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_nor_gl_1k.jpg",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_arm_1k.jpg",
-                    new Color(.58f, .56f, .52f), .18f, .42f),
-                ["bone"] = AssetDatabase.LoadAssetAtPath<Material>(Materials + "bone.mat"),
+                    new Color(.78f, .76f, .72f), .18f, .42f),
+                ["bone"] = Surface("bone",
+                    PropSetBuilder.PropFolder + "/bones/textures/bone_diff_1k.png",
+                    PropSetBuilder.PropFolder + "/bones/textures/bone_nor_gl_1k.png",
+                    PropSetBuilder.PropFolder + "/bones/textures/bone_arm_1k.png",
+                    new Color(1.02f, .99f, .92f), .15f, .45f),
                 ["flower"] = FlowerSurface(),
             };
 
@@ -60,8 +69,16 @@ namespace LabyrinthOfEndless.Editor.Props
                 foreach (var surface in renderer.sharedMaterials)
                 {
                     if (surface == null || surfaces.ContainsValue(surface)) continue;
-                    var slot = new AssetImporter.SourceAssetIdentifier(typeof(Material), surface.name);
                     string key = surface.name.Split('.')[0];
+                    if (key.StartsWith("M_Prop_BM_")) key = key.Substring("M_Prop_BM_".Length);
+                    else if (key.StartsWith("M_Prop_")) key = key.Substring("M_Prop_".Length);
+                    // The remap slot is named after the material in the FBX, which an
+                    // earlier run may already have mapped to a built material.
+                    var slot = new AssetImporter.SourceAssetIdentifier(typeof(Material), key);
+                    foreach (var pair in mapped)
+                    {
+                        if (pair.Value == surface) slot = pair.Key;
+                    }
                     if (!surfaces.TryGetValue(key, out Material mat) || !mat)
                         throw new InvalidDataException(path + " missing surface " + surface.name);
                     if (mapped.TryGetValue(slot, out Object old) && old == mat) continue;

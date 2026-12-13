@@ -61,6 +61,6 @@ Material:
     - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
     - _MossAverage: {r: 0.034, g: 0.082, b: 0.009, a: 0}
     - _MossColor: {r: 0.24, g: 0.31, b: 0.15, a: 1}
-    - _Tint: {r: 0.84, g: 0.83, b: 0.8, a: 1}
+    - _Tint: {r: 1.02, g: 1.01, b: 0.98, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

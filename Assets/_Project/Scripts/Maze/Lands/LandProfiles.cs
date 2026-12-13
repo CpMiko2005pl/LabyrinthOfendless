@@ -220,7 +220,10 @@ namespace LabyrinthOfEndless.Maze.Lands
             FloodShare = 0f,
             IslandChance = 0f,
 
-            StoneTint = new Color(1.55f, 1.52f, 1.46f, 1f),
+            // The sheet's 1.55 read dark brown in game (muse11, day screenshot): the
+            // tint multiplies the wall scan's dark base colour (about 0.17), it does
+            // not replace it as the part-1 preview did. Scaled to land on pale stone.
+            StoneTint = new Color(3.2f, 3.13f, 3.0f, 1f),
             StoneSaturation = 0f,
             StainColor = new Color(0.96f, 0.95f, 0.92f, 1f),
             MossAmount = 0.02f,
