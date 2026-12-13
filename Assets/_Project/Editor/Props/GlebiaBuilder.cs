@@ -100,7 +100,10 @@ namespace LabyrinthOfEndless.Editor.Props
             mat.SetTexture("_BumpMap", Map(Tex + "black_stone_nor_gl_1k.png", false, true));
             mat.SetFloat("_BumpScale", 1f);
             mat.SetTexture("_EmissionMap", Map(Tex + "black_stone_emissive_1k.png", true));
-            mat.SetColor("_EmissionColor", new Color(1.4f, 1.4f, 1.4f, 1f));
+            // Strong, because the map's hair-thin veins average toward black in the
+            // mips at any distance: at muse6's 1.4 the monolith read plain black in
+            // the night screenshot (muse13).
+            mat.SetColor("_EmissionColor", new Color(3.0f, 3.0f, 3.0f, 1f));
             mat.EnableKeyword("_EMISSION");
             mat.SetFloat("_Smoothness", 0.55f);
             mat.enableInstancing = true;

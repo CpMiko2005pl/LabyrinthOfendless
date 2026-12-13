@@ -46,7 +46,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(profile.HasStandingWater, Is.False, "the black pools are props, not flooded regions (sheet §2)");
             Assert.That(profile.UsesDryGround, Is.False);
             Assert.That(profile.Underfoot, Is.EqualTo(GroundCover.Paving));
-            Assert.That(profile.StoneTint, Is.EqualTo(new Color(0.20f, 0.23f, 0.29f, 1f)), "black, cold stone");
+            Assert.That(profile.StoneTint, Is.EqualTo(new Color(0.42f, 0.48f, 0.60f, 1f)), "black, cold stone; the sheet's 0.20 read as night against the scan base (sheet §2 note)");
             Assert.That(profile.StoneSaturation, Is.EqualTo(0.05f).Within(1e-6f));
             Assert.That(profile.MossAmount, Is.EqualTo(0.05f).Within(1e-6f), "almost no moss");
             Assert.That(profile.WetBase, Is.EqualTo(1.80f).Within(1e-6f), "wet high up the walls");
@@ -56,8 +56,9 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(profile.Forest, Is.Null, "the dressing is the deep dressing, not the forest's");
             Assert.That(profile.EnemySpotScale, Is.EqualTo(1.8f).Within(1e-6f), "all threats at once");
             Assert.That(profile.GreatTreeScale, Is.EqualTo(0f).Within(1e-6f));
-            Assert.That(profile.VeinIntensity, Is.EqualTo(1.35f).Within(1e-6f), "the sheet's vein strength (§1)");
+            Assert.That(profile.VeinIntensity, Is.EqualTo(0.8f).Within(1e-6f), "vein strength; the sheet's 1.35 at a 3 m tile webbed every wall (sheet §1 note)");
             Assert.That(profile.VeinColor, Is.EqualTo(new Color(0.55f, 1.5f, 1.7f, 1f)));
+            Assert.That(profile.VeinTile, Is.EqualTo(8f).Within(1e-6f));
         }
 
         [Test]
@@ -72,7 +73,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             foreach (LandKind land in System.Enum.GetValues(typeof(LandKind)))
             {
                 LandProfile profile = LandProfiles.Of(land);
-                float expected = land == LandKind.Glebia ? 1.35f : 0f;
+                float expected = land == LandKind.Glebia ? 0.8f : 0f;
 
                 var wall = new Material(settings.WallMaterial) { hideFlags = HideFlags.HideAndDontSave };
                 profile.ApplyToWall(wall);

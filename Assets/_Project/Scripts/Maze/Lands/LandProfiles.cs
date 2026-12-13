@@ -283,7 +283,11 @@ namespace LabyrinthOfEndless.Maze.Lands
             FloodShare = 0f,
             IslandChance = 0f,
 
-            StoneTint = new Color(0.20f, 0.23f, 0.29f, 1f),
+            // The sheet's (0.20, 0.23, 0.29) multiplied the wall scan's base colour
+            // (about 0.47) down to near black and the day read as night in game
+            // (muse13, day screenshot; the same trap muse11 hit on Blade Mury), so
+            // the tint is lifted until the day reads as a dim, wrong day (sheet §2).
+            StoneTint = new Color(0.42f, 0.48f, 0.60f, 1f),
             StoneSaturation = 0.05f,
             StainColor = new Color(0.07f, 0.10f, 0.14f, 1f),
             MossAmount = 0.05f,
@@ -295,8 +299,12 @@ namespace LabyrinthOfEndless.Maze.Lands
             LichenAmount = 0.06f,
             MossSaturation = 0f,
             StreakAmount = 0.35f,
-            VeinIntensity = 1.35f,
+            // At the sheet's 3 m tile and 1.35 the veins covered every wall in a
+            // dense neon web, day and night (muse13, screenshots): the map is tiled
+            // wider and dimmer so the veins stay thin lines in the stone (sheet §1).
+            VeinIntensity = 0.8f,
             VeinColor = new Color(0.55f, 1.5f, 1.7f, 1f),
+            VeinTile = 8f,
 
             UsesDryGround = false,
             MudAmount = 0.15f,

@@ -65,6 +65,16 @@ zgodność bloków `UnityPerMaterial` między przebiegami; test `LandTests` i zr
 nocny wystarczą. Do czasu tej zmiany żyły widać na rekwizytach (materiał
 `M_Glebia_VeinStone`, standardowa emisja URP Lit) i w renderach Blendera.
 
+Wykonanie (muse13): zmiana zrobiona jak wyżej, z dwiema różnicami. Puls nie ma
+osobnej zmiennej globalnej: `LabyrinthCommon.hlsl` liczy go z `_Time.y`
+(`LabyrinthVeinPulse`, okres ok. 7 s). Próbka mapy żył jest tylko przy
+`_VeinIntensity > 0`, więc inne krainy nie płacą nawet odczytami i renderują
+się dokładnie jak wcześniej (test `GlebiaTests.TheVeins_GlowOnlyInGlebia`).
+Liczby po zrzutach: przy kafelku 3 m i sile 1,35 żyły pokrywały każdy mur gęstą
+neonową siecią w dzień i w nocy, więc w profilu jest `_VeinTile = 8`
+i `_VeinIntensity = 0,8` (kolor bez zmian). Teksturę podpina
+`WorldMaterialBuilder` na wszystkie materiały ścian i podłoża.
+
 ## 2. Pola krainy — wartości do wpisania
 
 ### `LandKind` i `LandMap` (integrator)
@@ -80,6 +90,10 @@ istniejących bez zmian), `Count = 7`. Rząd regionu to 384 m, więc 6 km wypada
 na rząd 16: rzędy do 15 zostają dokładnie jak u muse11 (hasze regresji),
 a od rzędu 16 Głębia bierze 55% regionów, reszta dzieli się po równo między
 cztery głębokie krainy (Blade Mury, Popielisko, Dzielnica Łowców, Martwy Las).
+Dwie liczby profilu zmieniły się po zrzutach dziennych: `StoneTint` z arkusza
+mnoży bazowy kolor skanu (ok. 0,47), więc dzień czytał się jak noc — w grze
+jest `(0,42, 0,48, 0,60)`, a `LightIntensity` atmosfery 0,95 zamiast 0,72;
+dzień jest teraz przygaszony i obcy, ale czytelny jako dzień.
 
 ### `LandProfile` (nowy wpis `Glebia`, wzór pól z `LandProfiles.cs`)
 

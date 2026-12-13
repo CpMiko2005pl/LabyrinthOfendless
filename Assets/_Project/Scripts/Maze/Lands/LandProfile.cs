@@ -98,6 +98,9 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>Colour the veins glow with (HDR allowed); only read where <see cref="VeinIntensity"/> is above 0.</summary>
         public Color VeinColor { get; set; } = new Color(0f, 0f, 0f, 0f);
 
+        /// <summary>Metres per tile of the vein emissive map; only read where <see cref="VeinIntensity"/> is above 0.</summary>
+        public float VeinTile { get; set; } = 3f;
+
         // ---- Ground ----
 
         /// <summary>
@@ -380,6 +383,7 @@ namespace LabyrinthOfEndless.Maze.Lands
             {
                 material.SetFloat("_VeinIntensity", VeinIntensity);
                 material.SetColor("_VeinColor", VeinColor);
+                material.SetFloat("_VeinTile", VeinTile);
             }
         }
 

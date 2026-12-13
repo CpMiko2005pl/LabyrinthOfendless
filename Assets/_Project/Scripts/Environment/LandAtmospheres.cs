@@ -151,7 +151,10 @@ namespace LabyrinthOfEndless.Environment
             FogTint = new Color(0.62f, 0.72f, 0.85f, 1f),
             FogGroundShade = 0.35f,
             LightTint = new Color(0.82f, 0.88f, 1.00f, 1f),
-            LightIntensity = 0.72f,
+            // The sheet's 0.72 left the day as dark as the night against the black
+            // stone (muse13, day screenshot); lifted so the day reads as day, still
+            // dim and wrong under the fixed sky.
+            LightIntensity = 0.95f,
             //                    overcast clearing fog   drizzle rain  storm
             Weather = new WeatherBias(2.2f, 0.5f, 1.6f, 0.4f, 0.25f, 0.9f),
             WindScale = 0.60f,
