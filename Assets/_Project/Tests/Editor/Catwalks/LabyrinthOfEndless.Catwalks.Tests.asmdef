@@ -5,6 +5,7 @@
         "LabyrinthOfEndless.Core",
         "LabyrinthOfEndless.Maze",
         "LabyrinthOfEndless.Catwalks",
+        "Unity.AI.Navigation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
