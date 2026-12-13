@@ -75,8 +75,10 @@ namespace LabyrinthOfEndless.Items
 
             if (!_player) return;
 
+            // No keyboard (the Editor often has none) only means no keys pressed this frame:
+            // the lamp still ticks and its beam still follows the lamp, further below.
             var keys = Keyboard.current;
-            if (!_player.ControlEnabled || _player.Health.IsDead || Time.timeScale == 0 || keys == null)
+            if (!_player.ControlEnabled || _player.Health.IsDead || Time.timeScale == 0)
             {
                 _bag.DressWound(_player.Health, false, 0);
                 _hint.Show("");
@@ -84,7 +86,7 @@ namespace LabyrinthOfEndless.Items
             }
 
             var lamp = _bag.Lamp;
-            if (keys.fKey.wasPressedThisFrame)
+            if (keys != null && keys.fKey.wasPressedThisFrame)
             {
                 lamp.Toggle();
                 FlashlightToggled?.Invoke();
@@ -92,27 +94,16 @@ namespace LabyrinthOfEndless.Items
             }
             float power = lamp.Tick(Time.deltaTime);
             if (_beam.enabled && !lamp.IsOn && lamp.Remaining <= 0) Notify("Brak baterii");
-            if (lamp.IsOn)
-            {
-                var origin = _beam.transform;
-                float distance = Physics.Raycast(origin.position, origin.forward, out var surface, _beam.range,
-                    GameLayers.WorldMask, QueryTriggerInteraction.Ignore) ? surface.distance : _beam.range;
-                float target = Flashlight.IntensityAt(distance);
-                // Dim immediately, then brighten smoothly as the player looks away.
-                _intensity = !_beam.enabled || target < _intensity ? target :
-                    Mathf.Lerp(_intensity, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
-                _beam.intensity = _intensity * power;
-            }
-            _beam.enabled = lamp.IsOn;
+            UpdateBeam(power);
 
             float bandageProgress = _bag.HoldSeconds;
-            bool bandaged = _bag.DressWound(_player.Health, keys.hKey.isPressed, Time.deltaTime);
+            bool bandaged = _bag.DressWound(_player.Health, keys != null && keys.hKey.isPressed, Time.deltaTime);
             if (bandageProgress <= 0f && _bag.HoldSeconds > 0f)
                 BandageStarted?.Invoke();
             if (bandaged)
                 Notify($"Opatrzono ranę   •   Zostało {_bag.Bandages}");
 
-            if (keys.gKey.wasPressedThisFrame)
+            if (keys != null && keys.gKey.wasPressedThisFrame)
             {
                 if (_bag.UseStone() && _throwing.ThrowStone())
                     Notify(_bag.Stones > 0 ? $"Kamienie: {_bag.Stones}" : "Ostatni kamień");
@@ -120,7 +111,7 @@ namespace LabyrinthOfEndless.Items
                     Notify("Brak kamieni");
             }
 
-            if (keys.qKey.wasPressedThisFrame)
+            if (keys != null && keys.qKey.wasPressedThisFrame)
             {
                 if (_bag.Flares == 0)
                     Notify("Brak flar");
@@ -129,7 +120,7 @@ namespace LabyrinthOfEndless.Items
             }
 
             var eye = _player.Camera.transform;
-            if (keys.vKey.wasPressedThisFrame)
+            if (keys != null && keys.vKey.wasPressedThisFrame)
                 Notify(_chalk.Draw(eye, _bag, out _));
 
             Pickup item = null;
@@ -137,14 +128,14 @@ namespace LabyrinthOfEndless.Items
                 GameLayers.InteractableMask | GameLayers.WorldMask, QueryTriggerInteraction.Collide))
                 hit.collider.TryGetComponent(out item);
 
-            if (item && item.Loose && keys.eKey.wasPressedThisFrame)
+            if (item && item.Loose && keys != null && keys.eKey.wasPressedThisFrame)
             {
                 if (_bag.Stones < Supplies.MaxStones && _throwing.PickUpStone(item) && _bag.AddLooseStone())
                     Notify($"Kamienie: {_bag.Stones}   •   [G] Rzuć");
                 else
                     Notify("Brak miejsca");
             }
-            else if (item && keys.eKey.wasPressedThisFrame)
+            else if (item && keys != null && keys.eKey.wasPressedThisFrame)
             {
                 if (_bag.Take(item.Kind, PistolController.Instance?.Ammo))
                 {
@@ -172,6 +163,29 @@ namespace LabyrinthOfEndless.Items
                 _hint.Show(extra, ExtraProgress?.Invoke() ?? 0);
             else
                 _hint.Show(_bag.Bandages > 0 && _player.Health.Normalized < 1f ? "Przytrzymaj [H], aby opatrzyć ranę" : "");
+        }
+
+        // The beam follows the lamp alone: keyboard or not, on means lit, off means dark.
+        public void UpdateBeam(float power)
+        {
+            if (_beam == null)
+            {
+                return;
+            }
+
+            var lamp = _bag.Lamp;
+            if (lamp.IsOn)
+            {
+                var origin = _beam.transform;
+                float distance = Physics.Raycast(origin.position, origin.forward, out var surface, _beam.range,
+                    GameLayers.WorldMask, QueryTriggerInteraction.Ignore) ? surface.distance : _beam.range;
+                float target = Flashlight.IntensityAt(distance);
+                // Dim immediately, then brighten smoothly as the player looks away.
+                _intensity = !_beam.enabled || target < _intensity ? target :
+                    Mathf.Lerp(_intensity, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                _beam.intensity = _intensity * power;
+            }
+            _beam.enabled = lamp.IsOn;
         }
 
         private void Notify(string message)

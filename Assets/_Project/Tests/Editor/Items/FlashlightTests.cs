@@ -1,3 +1,4 @@
+using System.Reflection;
 using LabyrinthOfEndless.Items;
 using NUnit.Framework;
 using UnityEngine;
@@ -47,6 +48,45 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
                 Assert.AreEqual(eye.transform.forward, beam.transform.forward);
             }
             finally { Object.DestroyImmediate(eye); }
+        }
+
+        // The report (docs/proba-gry-2026-12-13.md): with no keyboard in the Editor the lamp
+        // was on but the beam stayed dark, because LateUpdate returned before touching it.
+        // The beam follows the lamp state; no keyboard takes part in that decision.
+        [Test]
+        public void BeamFollowsTheLampStateWithoutAnyKeyboard()
+        {
+            var host = new GameObject("supplies-no-keyboard");
+            var eye = new GameObject("eye");
+            try
+            {
+                host.SetActive(false);
+                var supplies = host.AddComponent<PlayerSupplies>();
+                var beam = Flashlight.Mount(eye.transform);
+                typeof(PlayerSupplies)
+                    .GetField("_beam", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .SetValue(supplies, beam);
+                var lamp = supplies.Bag.Lamp;
+
+                supplies.UpdateBeam(1f);
+                Assert.IsFalse(beam.enabled, "an unlit lamp keeps the beam dark");
+
+                lamp.Toggle();
+                Assert.IsTrue(lamp.IsOn);
+                supplies.UpdateBeam(1f);
+                Assert.IsTrue(beam.enabled, "a lit lamp shows its beam even with no keyboard");
+                Assert.Greater(beam.intensity, 0);
+
+                lamp.Toggle();
+                Assert.IsFalse(lamp.IsOn);
+                supplies.UpdateBeam(1f);
+                Assert.IsFalse(beam.enabled, "switching the lamp off darkens the beam again");
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(eye);
+            }
         }
     }
 }
