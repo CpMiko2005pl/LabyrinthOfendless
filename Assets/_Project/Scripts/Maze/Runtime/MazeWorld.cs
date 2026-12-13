@@ -369,7 +369,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             _shifts = new WorldShifts(Seed, WorldShifts.TakePending());
             _streamer.Versions = _shifts.Versions;
             _regionInUse = _streamer.IsInUse;
-            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround, _materials.DryGround);
+            _landMaterials = new LandMaterialSet(_materials.Wall, _materials.Ground, _materials.StandingWater, _materials.WetGround, _materials.DryGround, _materials.AshGround);
             WorldWaterLook.Publish(_materials.Settings);
             _streamer.LandMaterials = _landMaterials;
             _streamer.Loaded += OnFragmentLoaded;

@@ -37,6 +37,7 @@ namespace LabyrinthOfEndless.Editor.World
         public const string StandingWaterMaterialPath = MaterialFolder + "/M_StandingWater.mat";
         public const string WetGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Wet.mat";
         public const string DryGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Dry.mat";
+        public const string AshGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Ash.mat";
         public const string NoisePath = TextureFolder + "/" + WorldNoiseTexture.AssetName + ".png";
 
         // The emissive veins of Glebia (docs/krainy/glebia.md §1): the same map serves the
@@ -89,6 +90,20 @@ namespace LabyrinthOfEndless.Editor.World
             ("Mud", WorldScan.PolyHaven("Ground", "brown_mud_03", 1.6f)),
         };
 
+        // The ground of the ash land (Popielisko, second look pass): the same floors
+        // under a grey-white ash cover. The ash plays in the Leaves slot (a fine
+        // powder scan, snow_02, graded grey by the land's profile: drifts at the
+        // walls, a thin cover on the paving through the leaves fields), and the
+        // dirt between the stones is charred earth with burnt crumbs.
+        private static readonly (string slot, WorldScan scan)[] s_ashGroundLayers =
+        {
+            ("Slab", WorldScan.PolyHaven("Ground", "large_grey_tiles", 3.0f)),
+            ("Cobble", WorldScan.PolyHaven("Ground", "cobblestone_floor_08", 3.0f)),
+            ("Dirt", WorldScan.PolyHaven("Ground", "burned_ground_01", 2.2f)),
+            ("Leaves", WorldScan.PolyHaven("Ground", "snow_02", 2.4f)),
+            ("Mud", WorldScan.PolyHaven("Ground", "brown_mud_03", 1.6f)),
+        };
+
         [MenuItem(MenuPath, priority = 20)]
         public static void BuildFromMenu()
         {
@@ -134,6 +149,11 @@ namespace LabyrinthOfEndless.Editor.World
             }
 
             foreach ((string _, WorldScan scan) in s_dryGroundLayers)
+            {
+                written += WriteMask(scan) ? 1 : 0;
+            }
+
+            foreach ((string _, WorldScan scan) in s_ashGroundLayers)
             {
                 written += WriteMask(scan) ? 1 : 0;
             }
@@ -193,6 +213,17 @@ namespace LabyrinthOfEndless.Editor.World
             dryGround.SetTexture("_VeinEmissive", veins);
             EditorUtility.SetDirty(dryGround);
 
+            Material ashGround = LoadOrCreateMaterial(AshGroundMaterialPath, groundShader);
+            ResetToShaderDefaults(ashGround);
+            foreach ((string slot, WorldScan scan) in s_ashGroundLayers)
+            {
+                AssignLayer(ashGround, slot, scan, report);
+            }
+
+            ashGround.SetTexture("_NoiseMap", noise);
+            ashGround.SetTexture("_VeinEmissive", veins);
+            EditorUtility.SetDirty(ashGround);
+
             // The standing water of the lands: the shader's defaults; each land's profile
             // (Scripts/Maze/Lands/LandProfiles.cs) changes a copy of it at run time.
             Shader waterShader = Shader.Find(WaterShaderName);
@@ -220,6 +251,7 @@ namespace LabyrinthOfEndless.Editor.World
             settings.StandingWaterMaterial = water;
             settings.WetGroundMaterial = wetGround;
             settings.DryGroundMaterial = dryGround;
+            settings.AshGroundMaterial = ashGround;
             // The water textures go to every water surface (cisterns too) as shader globals.
             settings.WaterRipplesA = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RipplesAPath);
             settings.WaterRipplesB = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterTextureImportRules.RipplesBPath);
@@ -229,7 +261,7 @@ namespace LabyrinthOfEndless.Editor.World
             EditorUtility.SetDirty(settings);
 
             AssetDatabase.SaveAssets();
-            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {WetGroundMaterialPath}, {DryGroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
+            report.Append($"Materials: {WallMaterialPath}, {GroundMaterialPath}, {WetGroundMaterialPath}, {DryGroundMaterialPath}, {AshGroundMaterialPath}, {StandingWaterMaterialPath}. Settings: {SettingsPath}.");
             return report.ToString();
         }
 

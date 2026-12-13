@@ -31,6 +31,18 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         private bool InPopielisko => _region.Land == Core.LandKind.Popielisko;
 
+        // The three ember variants (second look pass): the long fissure twice as
+        // often as the smouldering pile and the cracked hearth patch.
+        private PropKind AshEmberKind()
+        {
+            switch (_rng.Range(0, 4))
+            {
+                case 2: return PropKind.AshEmberPile;
+                case 3: return PropKind.AshEmberFissure;
+                default: return PropKind.AshEmberStrip;
+            }
+        }
+
         // ---- Chambers ----
 
         // On top of what the chamber's kind brought: ash and embers everywhere, the burnt
@@ -47,7 +59,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 InCorner(PropKind.AshDriftLarge, RandomRange(0.85f, 1.1f));
             }
 
-            AtWalls(PropKind.AshEmberStrip, _rng.Range(2, 4), 0.8f, 1.15f);
+            int embers = _rng.Range(2, 4);
+            for (int i = 0; i < embers; i++)
+            {
+                AtWalls(AshEmberKind(), 1, 0.8f, 1.15f);
+            }
 
             if (start || cistern)
             {
@@ -135,7 +151,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             if (_rng.Chance(0.35f)) AshAgainstClosedWall(PropKind.AshDriftSmall, x, y, openMask);
             if (_rng.Chance(0.18f)) AshAgainstClosedWall(PropKind.AshDriftMedium, x, y, openMask);
             if (_rng.Chance(0.04f)) AshAgainstClosedWall(PropKind.AshDriftLarge, x, y, openMask);
-            if (_rng.Chance(0.10f)) AshAgainstClosedWall(PropKind.AshEmberStrip, x, y, openMask);
+            if (_rng.Chance(0.10f)) AshAgainstClosedWall(AshEmberKind(), x, y, openMask);
             if (_rng.Chance(0.05f)) AshAgainstClosedWall(PropKind.AshFallenTrunk, x, y, openMask);
 
             bool straight = open == 2 && (openMask == 0b0101 || openMask == 0b1010);

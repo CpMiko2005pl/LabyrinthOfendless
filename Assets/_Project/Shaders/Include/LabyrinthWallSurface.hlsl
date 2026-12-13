@@ -159,6 +159,39 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     occlusion *= 1.0 - 0.35 * saturate(moss * (1.0 - moss) * 4.0);
 
     // ---------------------------------------------------------------------------------
+    // Fire soot and heat bleach (Popielisko only): soot tongues licking up from the
+    // ground, a blackened foot, shorter licks higher up where flames once reached
+    // through openings, and pale heat-bleached colonies whose joints stay dark and
+    // cracked. Outside that land _SootAmount is 0 and none of this runs, so every
+    // other land renders exactly as before. No extra texture reads: the streak
+    // strands and the macro and detail noise already read above shape it all.
+    // ---------------------------------------------------------------------------------
+    if (_SootAmount > 0.0h)
+    {
+        half tongueColumn = strand;
+        half tongueLength = lerp(0.5, 3.2, strands.r * strands.r) * (0.7 + 0.5 * macro.a);
+        half tongueFade = saturate(1.0 - heightAboveGround / tongueLength);
+        half tongues = smoothstep(0.52, 0.82, tongueColumn + (detail.b - 0.5) * 0.22) * tongueFade * tongueFade;
+        half footBand = saturate(1.0 - heightAboveGround / (0.55 + 0.35 * detail.r));
+        half highLicks = smoothstep(0.62, 0.9, tongueColumn * 0.7 + macro.g * 0.45)
+            * smoothstep(1.1, 2.0, heightAboveGround) * saturate(1.0 - (heightAboveGround - 2.0) / 2.4) * 0.55;
+        half sootCover = saturate((tongues + footBand * footBand * 0.85 + highLicks) * _SootAmount) * side * (1.0 - moss);
+        half grain = 0.65 + 0.7 * detail.r;
+        albedo = lerp(albedo, _SootColor.rgb * grain * (0.5 + 0.9 * LabyrinthLuma(albedo)), sootCover * 0.92);
+        roughness = lerp(roughness, 0.97, sootCover * 0.7);
+        occlusion *= 1.0 - 0.25 * sootCover;
+
+        half bleachZone = smoothstep(0.52, 0.82, macro.r * 0.55 + macro.b * 0.45 + (detail.a - 0.5) * 0.18);
+        half bleach = bleachZone * saturate(_SootAmount) * (1.0 - sootCover) * (1.0 - moss) * side;
+        half3 bleached = _SootBleachColor.rgb * grain * (0.55 + 0.8 * stoneHeight);
+        albedo = lerp(albedo, bleached, bleach * 0.75);
+        // The cracks of a bleached patch: its joints and low grain go dark again.
+        half cracks = bleach * smoothstep(0.45, 0.12, stoneHeight) * (0.5 + 0.6 * detail.g);
+        albedo = lerp(albedo, _SootColor.rgb * 1.6, saturate(cracks) * 0.7);
+        roughness = lerp(roughness, 0.95, bleach * 0.5);
+    }
+
+    // ---------------------------------------------------------------------------------
     // Water: a damp base with a ragged upper edge, a film everywhere once it rains, more in
     // the streaks, on the tops and in the joints.
     // ---------------------------------------------------------------------------------

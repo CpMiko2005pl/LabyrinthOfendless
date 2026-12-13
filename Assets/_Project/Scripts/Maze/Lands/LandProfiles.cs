@@ -147,10 +147,11 @@ namespace LabyrinthOfEndless.Maze.Lands
 
         /// <summary>
         /// Popielisko (docs/krainy/popielisko.md §2): soot-dark, warm-grey stone almost without
-        /// colour, soot in the joints and smoke streaks, and a carpet of ash on dry ground. The
-        /// ash plays on the ground shader's leaf fields (grey, near-zero saturation, drifted
-        /// against the walls by <see cref="LandProfile.LitterDrift"/>); there is no separate
-        /// _AshCover (sheet §6.1, integrator's note). Underfoot it is its own cover,
+        /// colour, soot tongues and heat-bleached patches on the walls, and a carpet of
+        /// grey-white ash over charred earth. The ash cover plays on the ground shader's
+        /// leaf fields over the ash ground material (a fine powder scan in the leaves
+        /// slot, drifted against the walls by <see cref="LandProfile.LitterDrift"/>);
+        /// there is no separate _AshCover. Underfoot it is its own cover,
         /// <see cref="GroundCover.Ash"/>. The burnt props come from the ashen dressing in
         /// ChamberDresser, so <see cref="LandProfile.Forest"/> stays null.
         /// </summary>
@@ -176,17 +177,26 @@ namespace LabyrinthOfEndless.Maze.Lands
             LichenAmount = 0.35f,
             MossSaturation = 0f,
             StreakAmount = 1.25f,
+            // Fire read on the stone itself (second look pass): soot tongues rising
+            // from the ground, a blackened foot, pale cracked heat-bleached patches.
+            SootAmount = 1.1f,
+            SootColor = new Color(0.030f, 0.027f, 0.025f, 1f),
+            SootBleachColor = new Color(0.58f, 0.55f, 0.51f, 1f),
 
             UsesDryGround = true,
+            // The ash ground material (grey-white ash powder over charred earth)
+            // replaces the dry leaf litter the ash played on before; the dry
+            // ground stays the fallback while that material is missing.
+            UsesAshGround = true,
             MudAmount = 0.04f,
             PuddleLevel = 0.05f,
             LeavesAtWalls = 1f,
-            LeavesScatter = 0.90f,
-            LeavesCover = 0.82f,
-            LeavesColor = new Color(0.58f, 0.56f, 0.53f, 1f),
-            LeavesSaturation = 0.08f,
-            DirtAmount = 0.35f,
-            DirtColor = new Color(0.30f, 0.28f, 0.26f, 1f),
+            LeavesScatter = 0.55f,
+            LeavesCover = 0.85f,
+            LeavesColor = new Color(0.64f, 0.62f, 0.59f, 1f),
+            LeavesSaturation = 0.03f,
+            DirtAmount = 0.50f,
+            DirtColor = new Color(0.20f, 0.18f, 0.16f, 1f),
             JointMoss = 0.02f,
             SoilMoss = 0.02f,
             SoilEdge = 0.85f,
@@ -195,11 +205,13 @@ namespace LabyrinthOfEndless.Maze.Lands
             SunkTint = new Color(0.40f, 0.38f, 0.35f, 1f),
             ShoreStones = 0f,
 
-            GrassAmount = 0.03f,
+            // Everything here burnt: no grass, no ferns, no ivy leaves at all -
+            // only the bare charred ivy stems stay (second look pass).
+            GrassAmount = 0f,
             IvyThresholdShift = 0.55f,
             ReedRate = 0f,
-            FernAmount = 0.02f,
-            IvyLeafShare = 0.02f,
+            FernAmount = 0f,
+            IvyLeafShare = 0f,
             IvyStemScale = 1.6f,
             FoliageDryness = 1f,
             FoliageDryColor = new Color(0.16f, 0.15f, 0.14f, 1f),

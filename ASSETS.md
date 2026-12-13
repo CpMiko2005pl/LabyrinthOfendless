@@ -333,6 +333,7 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 - `Assets/_Project/Models/Props/Popielisko/textures/dark_wooden_planks_{diff,nor_gl,arm}_1k.jpg` — skan CC0 [Dark Wooden Planks](https://polyhaven.com/a/dark_wooden_planks) z Poly Haven (zwęglone drewno, przyciemnione materiałem). Żelazo kosza używa skanu CC0 [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) z `Models/Props/HunterQuarter/textures/`.
 - `ember_cracks_1k.png`, `falling_ash_2x2.png` (atlas 2x2) i `soot_decal_1k.png` w tym samym folderze — własne, wypieczone w Blenderze 5.1 tym samym skryptem (żar, opadający popiół, sadza na mur).
 - Materiały `M_Prop_Popielisko_{charred_wood,ash,soot_iron,ember}.mat` i `M_Popielisko_AshGround.mat` tworzy menu `Tools/Labyrinth/Build Popielisko Models` (`Editor/Props/PopieliskoBuilder.cs`).
+- Drugie spojrzenie (muse25): `EmberStrip.fbx` przerobiony na wędrującą szczelinę żaru oraz nowe `EmberPile.fbx` i `EmberFissure.fbx` — własne modele z Blendera 5.1 (ten sam skrypt), trzy LOD w każdym FBX; grunt krainy: `Assets/_Project/Textures/Ground/burned_ground_01/*_2k.jpg` — skan CC0 [Burned Ground 01](https://polyhaven.com/a/burned_ground_01) z Poly Haven (zwęglony grunt pod popiołem) oraz `Assets/_Project/Textures/Ground/snow_02/*_2k.jpg` — skan CC0 [Snow 02](https://polyhaven.com/a/snow_02) z Poly Haven (drobny szarobiały proszek jako pokrywa popiołu, barwiona materiałem na szarość popiołu).
 
 ## Pakiet AI — nagrania CC0
 

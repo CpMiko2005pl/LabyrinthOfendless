@@ -17,6 +17,8 @@ CBUFFER_START(UnityPerMaterial)
     half4 _TideColor;
     half4 _StainColor;          // rgb: film tint, a: transmission at full soot (1 disables soot)
     half4 _VeinColor;           // rgb: glow of the veins (Glebia); black elsewhere
+    half4 _SootColor;           // rgb: fire soot (Popielisko); read only where _SootAmount > 0
+    half4 _SootBleachColor;     // rgb: heat-bleached stone (Popielisko)
     half _StoneATile;
     half _StoneASaturation;
     half _StoneANormalStrength;
@@ -45,6 +47,7 @@ CBUFFER_START(UnityPerMaterial)
     half _TideHeight;
     half _VeinIntensity;        // 0 in every land but Glebia: no veins, no emission
     half _VeinTile;
+    half _SootAmount;           // 0 in every land but Popielisko: no soot, no bleach
 CBUFFER_END
 
 TEXTURE2D(_StoneAAlbedo);

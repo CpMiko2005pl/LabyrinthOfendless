@@ -20,6 +20,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private readonly Material _water;
         private readonly Material _wetGround;
         private readonly Material _dryGround;
+        private readonly Material _ashGround;
         private readonly Material[] _walls = new Material[LandMap.Count];
         private readonly Material[] _grounds = new Material[LandMap.Count];
         private readonly Material[] _waters = new Material[LandMap.Count];
@@ -27,13 +28,15 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         /// <param name="wetGround">Ground the lands with standing water start from; null: <paramref name="ground"/>.</param>
         /// <param name="dryGround">Ground the dry lands start from; null: <paramref name="ground"/>.</param>
-        public LandMaterialSet(Material wall, Material ground, Material water, Material wetGround = null, Material dryGround = null)
+        /// <param name="ashGround">Ground the ash land (Popielisko) starts from; null: the dry ground.</param>
+        public LandMaterialSet(Material wall, Material ground, Material water, Material wetGround = null, Material dryGround = null, Material ashGround = null)
         {
             _wall = wall;
             _ground = ground;
             _water = water;
             _wetGround = wetGround;
             _dryGround = dryGround;
+            _ashGround = ashGround;
         }
 
         public Material Wall(LandKind land)
@@ -55,6 +58,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
             {
                 LandProfile profile = LandProfiles.Of(land);
                 Material source = profile.HasStandingWater && _wetGround != null ? _wetGround
+                    : profile.UsesAshGround && _ashGround != null ? _ashGround
                     : profile.UsesDryGround && _dryGround != null ? _dryGround
                     : _ground;
                 _grounds[index] = ReferenceEquals(profile, LandProfiles.Overgrown) || source == null ? source : Copy(source, land, profile.ApplyToGround);

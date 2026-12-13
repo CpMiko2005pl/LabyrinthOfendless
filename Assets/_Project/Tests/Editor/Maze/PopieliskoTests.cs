@@ -45,11 +45,15 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(profile.UsesDryGround, Is.True);
             Assert.That(profile.Underfoot, Is.EqualTo(GroundCover.Ash));
             Assert.That(profile.LitterDrift, Is.EqualTo(0.22f).Within(1e-6f), "ash drifts at the walls come from LitterDrift (sheet §6.2)");
-            Assert.That(profile.LeavesCover, Is.EqualTo(0.82f).Within(1e-6f), "the ash carpet plays on the leaves fields (sheet §2, §6.1)");
-            Assert.That(profile.LeavesColor, Is.EqualTo(new Color(0.58f, 0.56f, 0.53f, 1f)));
-            Assert.That(profile.LeavesSaturation, Is.EqualTo(0.08f).Within(1e-6f));
+            Assert.That(profile.UsesAshGround, Is.True, "the ash carpet lies on the ash ground material, not on dry leaves (second look pass)");
+            Assert.That(profile.LeavesCover, Is.EqualTo(0.85f).Within(1e-6f), "the ash carpet plays on the leaves fields (sheet §2, §6.1)");
+            Assert.That(profile.LeavesColor, Is.EqualTo(new Color(0.64f, 0.62f, 0.59f, 1f)));
+            Assert.That(profile.LeavesSaturation, Is.EqualTo(0.03f).Within(1e-6f));
             Assert.That(profile.StoneTint, Is.EqualTo(new Color(0.62f, 0.58f, 0.54f, 1f)));
-            Assert.That(profile.GrassAmount, Is.EqualTo(0.03f).Within(1e-6f));
+            Assert.That(profile.SootAmount, Is.GreaterThan(0f), "soot tongues and heat bleach on the walls (second look pass)");
+            Assert.That(profile.GrassAmount, Is.EqualTo(0f).Within(1e-6f), "everything burnt: no grass");
+            Assert.That(profile.FernAmount, Is.EqualTo(0f).Within(1e-6f), "everything burnt: no ferns");
+            Assert.That(profile.IvyLeafShare, Is.EqualTo(0f).Within(1e-6f), "everything burnt: bare ivy stems only");
             Assert.That(profile.Forest, Is.Null, "the dressing is AshenDressing, not the forest's");
             Assert.That(profile.EnemySpotScale, Is.EqualTo(1.15f).Within(1e-6f));
         }

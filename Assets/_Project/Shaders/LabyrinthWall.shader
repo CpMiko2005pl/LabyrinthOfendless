@@ -71,6 +71,11 @@ Shader "Labyrinth/Stone Wall"
         [HDR] _VeinColor("Glow colour (multiplied)", Color) = (0, 0, 0, 1)
         _VeinIntensity("Intensity (0 = none)", Range(0, 4)) = 0
 
+        [Header(Fire soot and heat bleach (Popielisko only))]
+        _SootAmount("Amount (0 = none)", Range(0, 2)) = 0
+        _SootColor("Soot colour", Color) = (0.030, 0.027, 0.025, 1)
+        _SootBleachColor("Heat-bleached stone colour", Color) = (0.55, 0.52, 0.48, 1)
+
         [Header(Streaks)]
         _StreakColor("Colour (multiplied)", Color) = (0.62, 0.63, 0.58, 1)
         _StreakAmount("Amount", Range(0, 1)) = 0.5

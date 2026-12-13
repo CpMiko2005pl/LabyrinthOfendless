@@ -101,6 +101,20 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// <summary>Metres per tile of the vein emissive map; only read where <see cref="VeinIntensity"/> is above 0.</summary>
         public float VeinTile { get; set; } = 3f;
 
+        /// <summary>
+        /// Strength of the fire soot and heat bleach on the stone (Popielisko,
+        /// docs/krainy/popielisko.md): the wall shader raises soot tongues from the
+        /// ground and pales heat-bleached cracked patches. 0 (the default) leaves
+        /// every other land's stone exactly as before.
+        /// </summary>
+        public float SootAmount { get; set; }
+
+        /// <summary>Colour of the soot (alpha 0: the material's own); only read where <see cref="SootAmount"/> is above 0.</summary>
+        public Color SootColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
+        /// <summary>Colour of the heat-bleached stone (alpha 0: the material's own); only read where <see cref="SootAmount"/> is above 0.</summary>
+        public Color SootBleachColor { get; set; } = new Color(0f, 0f, 0f, 0f);
+
         // ---- Ground ----
 
         /// <summary>
@@ -108,6 +122,13 @@ namespace LabyrinthOfEndless.Maze.Lands
         /// twiggy forest soil instead of the moist leaves and the stony dirt).
         /// </summary>
         public bool UsesDryGround { get; set; }
+
+        /// <summary>
+        /// The land's ground starts from the ash ground material (a grey-white ash
+        /// cover over charred earth) instead of the dry one; Popielisko only. While
+        /// that material is missing the land falls back to the dry ground.
+        /// </summary>
+        public bool UsesAshGround { get; set; }
 
         public float MudAmount { get; set; } = -1f;
 
@@ -317,6 +338,7 @@ namespace LabyrinthOfEndless.Maze.Lands
             Set(material, "_StreakAmount", StreakAmount);
             Set(material, "_MossSaturation", MossSaturation);
             ApplyVeins(material);
+            ApplySoot(material);
         }
 
         /// <summary>Changes a copy of the ground material into this land's ground.</summary>
@@ -397,6 +419,18 @@ namespace LabyrinthOfEndless.Maze.Lands
                 material.SetFloat("_VeinIntensity", VeinIntensity);
                 material.SetColor("_VeinColor", VeinColor);
                 material.SetFloat("_VeinTile", VeinTile);
+            }
+        }
+
+        // The fire soot of Popielisko: written on every land's wall copy, zero
+        // everywhere but there, so the other lands render exactly as before.
+        private void ApplySoot(Material material)
+        {
+            if (material.HasProperty("_SootAmount"))
+            {
+                material.SetFloat("_SootAmount", SootAmount);
+                SetColor(material, "_SootColor", SootColor);
+                SetColor(material, "_SootBleachColor", SootBleachColor);
             }
         }
 
