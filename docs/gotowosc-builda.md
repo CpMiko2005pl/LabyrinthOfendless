@@ -52,3 +52,17 @@ python Tools/build.py
 ```
 
 Opcjonalnie `--output Builds/Windows/LabyrinthOfEndless.exe` (to jest domyślna ścieżka). Wynik: `Builds/Windows/LabyrinthOfEndless.exe`, log `Logs/build-last.log`, podsumowanie na stdout. Przed buildem: wyłączyć SampleScene z builda (decyzja 1) i upewnić się, że pełny `test` jest zielony.
+
+## Pierwszy build: pierwsze uruchomienie (muse18, 13 grudnia)
+
+Bez przebudowy, bez zmian w kodzie gry. Build mono z ok. 06:05 (`Build Finished, Result: Success`).
+
+- **Start: tak.** Dwa uruchomienia `LabyrinthOfEndless.exe -screen-width 960 -screen-height 540 -screen-fullscreen 0` (75 s i 45 s), okno z uchwytem, proces stabilny. Zamknięte czysto po pid (re-check linii komend przed kill; nie tknięto żadnego innego procesu).
+- **Menu: prawdopodobnie tak, bez twardego dowodu.** Zrzut `Screenshots/look_build_menu.png` (976×579 z ramką okna) jest w 99,5% czarny, ze skupiskiem przygaszonych szarych pikseli w środku kadru (pas x 358–618, y 272–324; średnia regionu R=G=B=27,3 — czyli neutralny szary tekst na czerni, pasuje do ciemnego menu, ale bez podglądu okiem to tylko poszlaka, nie potwierdzenie). W tej sesji nie ma narzędzia do obejrzenia obrazu, więc zrzutu nie oceniono okiem.
+- **Marsz w buildzie: nie istnieje.** Przeszukano kod gry: brak obsługi argumentów linii komend (`GetCommandLineArgs` nie występuje), brak ścieżki benchmarku — marsz to wyłącznie edytorowy `Tools/unity.py march` przez `WorldMarchMenu`. Uruchomiono więc tylko najkrótszą dostępną wersję: postój na ekranie startowym.
+- **Player.log: 0 wyjątków, 0 błędów, 0 brakujących assetów.** Log z uruchomienia ma 1677 bajtów: tylko init silnika (Unity 6000.3.10f1, D3D12 na RTX 2080 Ti, PhysX, Input) i nic z gry — gra na menu nic nie loguje, więc cisza w logu nie dowodzi dotarcia do menu. Jedyna linia na uwagę: `d3d12: failed to query info queue interface (0x80004002)` — standardowa, nieszkodliwa (brak warstwy debug D3D), nie błąd gry. Rotacja `Player-prev.log` potwierdza oba starty.
+- **Ikona: tak.** `Screenshots/build_exe_icon.png` (32×32 z exe przez `ExtractAssociatedIcon`): w pełni kryjąca, 57 odcieni 4-bitowych, średnia R49,4 G55,8 B57,6 wobec R50,1 G56,5 B58,1 miniatury `Textures/UI/app_icon_1024.png` — exe niesie ikonę gpt3, nie domyślną.
+- **Zmierzono (z systemu, oba biegi):** bieg 1 (75 s): RAM 533,2 → 533,6 MB (płasko, bez wycieku na menu), czas CPU 31,2 → 118,9 s (śr. ~1,6 rdzenia — renderowanie działa); bieg 2 (45 s): RAM 518 MB, CPU 76,2 s. To liczby procesu z zewnątrz, nie z gry.
+- **Uczciwy brak:** gra nie wypisuje nigdzie klatek ani czasów (brak ścieżki pomiarowej w buildzie), więc FPS/frame-time z buildu nie ma.
+- **Propozycja najmniejszego dodatku:** jeden `MonoBehaviour` tylko na `#if !UNITY_EDITOR` (albo zawsze, z przełącznikiem `--fps-log`), który co 60 klatek dopisuje do `Application.persistentDataPath/fps.csv` jedną linię: znacznik czasu, średni i p99 czas klatki z okna oraz `GC.GetTotalMemory`. Bez UI, bez wpływu na edytor; plik CSV czyta każdy agent po biegu exe. Do zbudowania (nie zbudowano).
+- **Profil gracza:** przed biegami zbackupowano `gates.json` i `TestResults.xml` do `AgentScripts/muse18/backup/` (`labyrinth-save.txt`, `sketchbook.json`, `journal.json`, `barriers.json` nie istniały); biegi nic nie dopisały (znaczniki `gates.json` bez zmian), backup przywrócono bajt w bajt (hashe równe). Edytor zostawiono jak zastano (`status=ready`, Play zatrzymane, gra nie wymagała Play w edytorze).
