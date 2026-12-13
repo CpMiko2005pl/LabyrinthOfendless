@@ -91,6 +91,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **claude29:** gra wieloosobowa, logika gry (etap 1–2 z `docs/multiplayer.md`): rejestr graczy, wrogowie i strumieniowanie wokół wielu graczy, suma kontrolna regionu, zdarzenia stanu do przesłania w `Core`.
+
 - **claude26:** wrogowie z bliska: zrzuty Zagubionego i Łowcy z 2 m (dzień, noc, ciała), poprawa trzech najsłabszych rzeczy u źródła (tekstury, materiały, Blender); tylko wygląd, bez zachowań i liczb walki.
 - **claude27:** pierwsze 10 minut gry oczami nowego gracza (menu, start, podpowiedzi, przedmiot, wróg, zmierzch, kryjówka, śmierć, powrót); poprawki liczb, tekstów i kolejności podpowiedzi, raport `docs/pierwsze-10-minut.md`.
 
