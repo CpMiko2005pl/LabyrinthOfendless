@@ -66,3 +66,15 @@ Bez przebudowy, bez zmian w kodzie gry. Build mono z ok. 06:05 (`Build Finished,
 - **Uczciwy brak:** gra nie wypisuje nigdzie klatek ani czasów (brak ścieżki pomiarowej w buildzie), więc FPS/frame-time z buildu nie ma.
 - **Propozycja najmniejszego dodatku:** jeden `MonoBehaviour` tylko na `#if !UNITY_EDITOR` (albo zawsze, z przełącznikiem `--fps-log`), który co 60 klatek dopisuje do `Application.persistentDataPath/fps.csv` jedną linię: znacznik czasu, średni i p99 czas klatki z okna oraz `GC.GetTotalMemory`. Bez UI, bez wpływu na edytor; plik CSV czyta każdy agent po biegu exe. **Zbudowane (muse19, `6b56ce3`):** `Scripts/Core/PlayerFrameLog.cs` dokładnie w tej postaci (własny `RuntimeInitializeOnLoadMethod`, nagłówek CSV przy utworzeniu pliku); matematyka okna `FrameTimeWindow` ma testy EditMode 4/4, a kompilacja skryptów Playera Win64 przechodzi (61 zestawów, 0 błędów). Sam zapis w biegu potwierdzi dopiero następny build.
 - **Profil gracza:** przed biegami zbackupowano `gates.json` i `TestResults.xml` do `AgentScripts/muse18/backup/` (`labyrinth-save.txt`, `sketchbook.json`, `journal.json`, `barriers.json` nie istniały); biegi nic nie dopisały (znaczniki `gates.json` bez zmian), backup przywrócono bajt w bajt (hashe równe). Edytor zostawiono jak zastano (`status=ready`, Play zatrzymane, gra nie wymagała Play w edytorze).
+
+## Marsz w buildzie (muse20, 13 grudnia)
+
+Zbudowane w `b84c30e` (wejście `Scripts/Maze/Runtime/MarchBootstrap.cs`, parsowanie `MarchRequest.cs`, szczegóły w `docs/dziennik.md`). Po przebudowie koordynator uruchamia głęboki marsz bez menu i bez klikania dokładnie tak:
+
+```
+Builds\Windows\LabyrinthOfEndless.exe -labyrinth-march 18 12 -screen-width 960 -screen-height 540 -screen-fullscreen 0
+```
+
+- Gra pomija menu, świat generuje się na ziarnie domyślnym (te same reguły co marsz edytorowy), ten sam `WorldMarch` idzie 18 regionów z prędkością 12 m/s, a po zakończeniu marszu proces sam wychodzi kodem 0. Raport (ta sama treść co edytorowy) ląduje w `C:\Users\user\AppData\LocalLow\CpMiko2005pl\LabyrinthOfendless\world-march-last.txt`, obok niego kopia z sygnaturą czasu `world-march-RRRRMMDD-ggmmss.txt`; `fps.csv` rośnie w tym samym folderze jak dotąd. Gdy świat nie wstanie w 600 s albo marsz nie ruszy, w `world-march-last.txt` staje jedna linia `ERROR` z przyczyną, a proces wychodzi kodem 1.
+- **Uwaga przed przebudową:** w drzewie roboczym leży niezatwierdzona zmiana `ProjectSettings/ProjectSettings.asset` z `companyName: DefaultCompany` (HEAD: `CpMiko2005pl`). Z nią build zapisze raport, `fps.csv` i zapisy pod `AppData\LocalLow\DefaultCompany\LabyrinthOfendless\`, a test `CompanyName_IsSetForFirstBuild` będzie czerwony. To decyzja koordynatora/właściciela zmiany, nie muse20.
+- Dowód muse20 jest edytorowy (to samo wejście runtime wywołane skryptem w Play: marsz niósł gracza, HUD 110 m, zrzut `look_buildmarch_editor.png`). Sama ścieżka exe będzie udowodniona dopiero pierwszym biegiem po przebudowie.
