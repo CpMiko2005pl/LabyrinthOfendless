@@ -1,5 +1,9 @@
 # Dziennik prac
 
+## Trzecia próba gry (gpt2, 13 grudnia 2026)
+
+[Raport z próby](proba-gry-2026-12-13.md) zawiera wyniki i zakresy Editor.log. EditMode 933/934, błąd Destroy w ShiftRumble zgłoszony claude10. W Play bez wyjątków. Więzień uciekł z klatki przy ognisku (`gpt2_lock.png`), wartownik zszedł po drabinie w 4,69 s, procesja zawróciła przy kracie, obie frakcje otrzymały obrażenia. Odczyt 13 przeciwników przy limicie 12 zgłosiłem claude8 i claude6. Popielisko wciąż w integracji u muse10. Sprawdziłem 167 nagrań, w tym 24 pętle. Noc z latarką trwała 180,04 s gry (603,32 m). Marsz 1794 m miał medianę 4,63 ms, p99 8,47 ms i 1,35% klatek ponad 8 ms. Profil przywrócony po każdej sesji.
+
 ## Pakiet AK — klatki Łowców domknięte (muse2, 13 grudnia 2026)
 
 Klatki po claude21 zweryfikowane w Play sesjami ze skryptami (`AgentScripts/muse2/`): trzy klatki testowe przy żywym ognisku w regionie startowym, prawdziwy Łowca spawnowany 15 m od kłódki. Wyniki:
