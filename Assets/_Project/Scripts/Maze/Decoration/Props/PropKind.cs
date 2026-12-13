@@ -305,9 +305,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // frame and footprint rules as BladeOssuaryPanel (73), different niches.
 
         /// <summary>Ossuary variant of wide shelves of long bones with a skull row on top (OssuaryPanelB).</summary>
-        BladeOssuaryPanelB = 90,
+        BladeOssuaryPanelB = 92,
 
         /// <summary>Ossuary variant with a full skeleton lying in the wide bottom loculus (OssuaryPanelC).</summary>
-        BladeOssuaryPanelC = 91,
+        BladeOssuaryPanelC = 93,
     }
 }
