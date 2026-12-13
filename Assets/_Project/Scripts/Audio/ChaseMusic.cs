@@ -1,4 +1,5 @@
 using LabyrinthOfEndless.Enemies;
+using LabyrinthOfEndless.Core;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Audio
@@ -7,8 +8,6 @@ namespace LabyrinthOfEndless.Audio
     [DisallowMultipleComponent]
     public sealed class ChaseMusic : MonoBehaviour
     {
-        private const float DuckGainAtFullIntensity = 0.630957f;
-
         private CrossfadeLoop _foundation;
         private CrossfadeLoop _accent;
         private AudioConfig _config;
@@ -20,7 +19,7 @@ namespace LabyrinthOfEndless.Audio
 
         public static float AmbienceGain(float intensity)
         {
-            return Mathf.Lerp(1f, DuckGainAtFullIntensity, Mathf.Clamp01(intensity));
+            return AmbienceMix.GainForChase(intensity);
         }
 
         public static ChaseMusic Create(AudioConfig config)
@@ -57,6 +56,7 @@ namespace LabyrinthOfEndless.Audio
         {
             _config = config;
             CurrentIntensity = 0f;
+            AmbienceMix.SetChaseIntensity(0f);
 
             if (config.ChaseDrumLoop != null)
             {
@@ -103,6 +103,7 @@ namespace LabyrinthOfEndless.Audio
             float rate = target > _intensity ? _config.ChaseMusicRiseRate : _config.ChaseMusicFallRate;
             _intensity = Mathf.MoveTowards(_intensity, target, rate * Time.deltaTime);
             CurrentIntensity = _intensity;
+            AmbienceMix.SetChaseIntensity(_foundation != null || _accent != null ? _intensity : 0f);
 
             if (_foundation != null)
             {
@@ -119,6 +120,7 @@ namespace LabyrinthOfEndless.Audio
         private void OnDestroy()
         {
             CurrentIntensity = 0f;
+            AmbienceMix.SetChaseIntensity(0f);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

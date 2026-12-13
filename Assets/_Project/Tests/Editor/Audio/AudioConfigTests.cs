@@ -245,7 +245,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         {
             Assert.That(ChaseMusic.AmbienceGain(0f), Is.EqualTo(1f).Within(0.001f));
             Assert.That(ChaseMusic.AmbienceGain(1f), Is.EqualTo(0.630957f).Within(0.001f));
-            Assert.That(ChaseMusic.AmbienceGain(0.5f), Is.InRange(0.630957f, 1f));
+            Assert.That(ChaseMusic.AmbienceGain(0.5f), Is.EqualTo(0.794328f).Within(0.001f));
         }
 
         [TestCase("Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg")]

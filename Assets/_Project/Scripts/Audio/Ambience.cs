@@ -133,12 +133,8 @@ namespace LabyrinthOfEndless.Audio
             _wind.Volume = Mathf.Lerp(_config.WindCorridorVolume, _config.WindChamberVolume, Openness)
                 * Mathf.Lerp(1f, 0.58f, darkness) * Mathf.Lerp(1f, wildlife, 0.6f);
             _nightInsects.Volume = _config.NightInsectsVolume * darkness * Mathf.Lerp(0.4f, 1f, Openness) * wildlife;
-            float duck = ChaseMusic.AmbienceGain(ChaseMusic.CurrentIntensity);
-            _wind.Volume *= duck;
-            _nightInsects.Volume *= duck;
-
-            _wind.Volume *= AnomalyPresence.AmbienceGain;
-            _nightInsects.Volume *= AnomalyPresence.AmbienceGain;
+            _wind.Volume *= AmbienceMix.Gain;
+            _nightInsects.Volume *= AmbienceMix.Gain;
 
             Vector2 thresholds = _config.ChamberOpenness;
             if (_inChamber ? Openness < thresholds.x : Openness > thresholds.y)
@@ -229,7 +225,7 @@ namespace LabyrinthOfEndless.Audio
             float angle = RandomRange(0f, Mathf.PI * 2f);
             Vector3 point = new Vector3(around.x + Mathf.Cos(angle) * distance, CrowHeight, around.z + Mathf.Sin(angle) * distance);
             AudioClip clip = clips[_random.Next(clips.Length)];
-            OneShotAudio.PlayAt(clip, point, volume, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
+            OneShotAudio.PlayAt(clip, point, volume * AmbienceMix.Gain, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
         }
 
         private void PlayFromAbove(AudioClip clip, Vector3 around, float distance, float volume)
@@ -241,7 +237,7 @@ namespace LabyrinthOfEndless.Audio
 
             float angle = RandomRange(0f, Mathf.PI * 2f);
             Vector3 point = new Vector3(around.x + Mathf.Cos(angle) * distance, CrowHeight, around.z + Mathf.Sin(angle) * distance);
-            OneShotAudio.PlayAt(clip, point, volume, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
+            OneShotAudio.PlayAt(clip, point, volume * AmbienceMix.Gain, RandomRange(0.92f, 1.08f), CrowMaxAudible, CrowMinDistance);
         }
 
         private bool IsNearChamberWhileSprinting(Vector3 position)

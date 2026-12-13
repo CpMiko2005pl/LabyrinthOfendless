@@ -76,8 +76,8 @@ namespace LabyrinthOfEndless.Environment
             float light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.3f, rain)) * (1f - 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.95f, rain)));
             float heavy = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, rain));
             float roof = 1f - 0.45f * _shelter;
-            _light.Volume = light * RainLevel * roof;
-            _heavy.Volume = heavy * RainLevel * roof;
+            _light.Volume = light * RainLevel * roof * LabyrinthOfEndless.Core.AmbienceMix.Gain;
+            _heavy.Volume = heavy * RainLevel * roof * LabyrinthOfEndless.Core.AmbienceMix.Gain;
             float cutoff = Mathf.Lerp(22000f, 900f, _shelter);
             _light.Cutoff = cutoff;
             _heavy.Cutoff = cutoff;
