@@ -2,7 +2,8 @@ namespace LabyrinthOfEndless.Items
 {
     /// <summary>
     /// What lies at a loot spot or on a crate, from the spot's own hash: the same spot always
-    /// holds the same thing. Stones are the commonest find, flares the rarest.
+    /// holds the same thing. Rounds are the commonest find, flares the rarest
+    /// (ranking changed 2026-12-13; see the weights note below).
     /// </summary>
     public static class LootTable
     {

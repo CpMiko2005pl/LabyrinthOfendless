@@ -67,7 +67,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
         }
 
         [Test]
-        public void LootTable_StonesCommonest_FlaresRarest_AllKindsAppear()
+        public void LootTable_RoundsCommonest_FlaresRarest_AllKindsAppear()
         {
             int total = 0;
             int[] seen = new int[LootTable.KindCount];
@@ -91,7 +91,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Items
                 Assert.That(share, Is.EqualTo(LootTable.WeightOf((SupplyKind)kind) / 100f).Within(0.02f), ((SupplyKind)kind).ToString());
             }
 
-            Assert.Greater(seen[(int)SupplyKind.Stone], seen[(int)SupplyKind.Ammo]);
+            // Ranking retuned 2026-12-13 (docs/balans-2026-12-13.md): rounds first.
+            Assert.Greater(seen[(int)SupplyKind.Ammo], seen[(int)SupplyKind.Stone]);
             Assert.Less(seen[(int)SupplyKind.Flare], seen[(int)SupplyKind.Chalk]);
         }
 
