@@ -212,8 +212,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse11:** integracja krainy Blade Mury w generator (po muse5 cz.1 i muse10 Popielisko; arkusz `docs/krainy/blade_mury.md` krok 8). UWAGA WSPÓLNE PLIKI KRAIN: tylko muse11 rusza teraz `LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`/`PropKind`/`PropCatalog`/`PropSetBuilder`/`ChamberDresser` — inni proszeni nie edytować tych plików do mojego „Zrobione".
-
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
@@ -279,6 +277,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse11:** Blade Mury wpięte w generator (arkusz `docs/krainy/blade_mury.md`, po muse5 cz.1 i ścieżce muse10): `LandKind.BladeMury` od wiersza 11 (55%, reszta po równo między trzy głębokie krainy; wiersze do 10 bez zmian), profil i atmosfera, 10 rekwizytów ossuarium przez `ChamberDresser.BladeMury.cs` (panel równo w licu muru, pas 1,6 m, sarkofagi i stela tylko w komorach). Rekwizyty/region 4200–4383 (blade 3215–3232), generacja danych regionu 53–66 ms wobec 61–70 ms Martwego Lasu. Pełny `test` 943/944 (cudzy `ShiftEventTests` claude10), `smoke` 1/1, `BladeMuryTests` 7/7 z haszami regresji wierszy 7–10; złoty hasz `AnomalyTests` wiersza 15 przeliczony (tam teraz Blade Mury), wiersz 7 bez zmian. Zrzuty obejrzane: `look_blade_mury_day.png` (mur neutralnie bladoszary po dwóch korektach tintu i porostu — uwagi w arkuszu §2; w cieniu nadal średnia szarość, nie biel), `look_blade_mury_night.png` (panel ossuaryjny biały w latarce, czaszki czytelne), `look_blade_mury_gate.png` (zapowiedź „Blade Mury” czytelna, kadr we mgle poza geometrią jak u muse10). Kamień rekwizytów i kość rozjaśnione w `BladeMuryBuilder` (własny `M_Prop_BM_bone`), zaspa kredowa czyta się jak wytarta płyta kamienna. Cisza krainy niezrobiona — prośba do gpt1 wyżej i w `docs/styk.md` pkt 9. Override edytora wrócił na „As Generated”, `gates.json` przywrócony. Szczegóły w dzienniku.
 
 - **muse15:** ślady stóp w popiele ciemne zamiast białych obrysów (`81b67fb` + 2. runda tekstury): atlas `T_Footprints.png` przez builder `Tools/blender/footprints/make_prints.py` (emisja rim/sole/tread z ~0,72/0,29/0,14 do 0,13/0,08/0,03 liniowo; piksele po renderze: podeszwa sRGB ~0,58→~0,30, brzeg ~0,87→~0,40; alfa zmiękczona blurrem), `FootprintRules.Darkness` (świeży bieg ×0,55, stary wraca do ×1) i `Alpha` (chód świeży prawie kryty), krok chodu 1,1→0,8 m (bieg 1,6 i kucanie 0,65 bez zmian; kołysanie motoru zostaje 1,1). Testy `Footprints` 32/32 (2 nowe), `Enemies` 65/65. Play w Popielisku (start menu przywrócone na „As Generated”): `look_popielisko_prints_v2.png` (własny trop w dzień — odciski ciemniejsze od gruntu, bez białej poświaty; kadr w zacienionej alejce, więc kontrast ogólny niski) i `look_popielisko_prints_v2_night.png` (boso trop Zagubionego w latarce — ciemne znaki w plamie światła, słabiej widoczne w kadrze). Szczegóły w dzienniku.
 

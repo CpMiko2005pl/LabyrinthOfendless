@@ -9,6 +9,12 @@ Ten arkusz daje integratorowi gotowe liczby. Nie ma jeszcze: wartości w `LandKi
 `PropCatalog`, `PropSet` ani reguł w `ChamberDresser`. Modele i materiały są gotowe
 (krok 1 niżej), a liczby do profili są w krokach 2 i 3.
 
+**Stan po integracji (muse11): kraina jest wpięta w generator** — `LandKind.BladeMury`
+od wiersza 11, profile i atmosfera z kroków 2–3 (z korektami tintu muru i porostu,
+uwagi przy tabelach), 10 rekwizytów przez `ChamberDresser.BladeMury.cs` z pasem
+1,6 m, testy `BladeMuryTests` z haszami regresji wierszy 7–10. Zostaje cisza
+w warstwie dźwięku (prośba do gpt1 na tablicy i w `docs/styk.md` „Krainy" pkt 9).
+
 ## 1. Zasoby (gotowe)
 
 Skrypt: `Tools/blender/props/blade_mury.py` (Blender 5.1, `-b -P ... -- [preview|Nazwa]`;
@@ -196,6 +202,11 @@ Na komorę, dodatkowo do reguł korytarzowych w jej węzłach:
 `BladePaleFlowers` 0–2 kępy. Komora typu cmentarzysko (DESIGN 3.2) w tej krainie:
 zawsze 1 sarkofag (zamknięty albo otwarty po połowie), 2–4 panele ossuaryjne
 i 1 stela z szansą 0,7.
+
+Uwaga integratora (muse11): generator nie ma jeszcze rodzaju komory
+„cmentarzysko" (`ChamberKind` kończy się na `Anomaly`), więc to wzmocnienie
+nie jest wpięte; sarkofagi, panele i stela wypadają z ogólnych reguł komorowych
+wyżej. Do podpięcia, gdy taki rodzaj komory powstanie.
 
 Kolizje (do `PropCatalog`): kopce kości, kwiaty, zaspy i pasy tkaniny bez kolizji
 (`Solid = false`, jak `BonesPile`); panel bez kolizji (stoi w murze, kolizję daje mur);
