@@ -222,7 +222,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-
+- **muse18:** pierwszy build Windows: pierwsze uruchomienie exe (menu, log, ikona, liczby), bez zmian w kodzie.
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
