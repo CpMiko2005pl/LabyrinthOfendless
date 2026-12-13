@@ -52,7 +52,7 @@ Zmierzone klipy: 161; błędy dekodowania: 0.
 | `Assets/_Project/Audio/Creatures/hunter_horn_01.ogg` | 5.147 | 1 | -22.1 | -10.5 | 0.000 | — | — |
 | `Assets/_Project/Audio/Creatures/hunter_whistle_01.ogg` | 2.111 | 1 | -20.4 | -8.5 | 0.000 | — | — |
 | `Assets/_Project/Audio/Creatures/owl_hoot_01.ogg` | 6.600 | 1 | -34.4 | -14.0 | 0.051 | — | — |
-| `Assets/_Project/Audio/Cultists/cultist_ritual_chant_loop_01.ogg` (-4.8 dB) | 41.185 | 2 | -25.3 → -30.2 | -6.2 → -10.9 | 1.598 → 1.599 | -90.0 → -101.4 | 0.500 → 0.500 |
+| `Assets/_Project/Audio/Cultists/cultist_ritual_chant_loop_01.ogg` | 41.185 | 2 | -30.2 | -10.9 | 1.599 | -101.4 | 0.500 |
 | `Assets/_Project/Audio/Footsteps/footstep_grass_01.ogg` | 0.778 | 2 | -29.9 | -1.1 | 0.000 | — | — |
 | `Assets/_Project/Audio/Footsteps/footstep_grass_02.ogg` | 0.674 | 2 | -28.8 | -1.2 | 0.000 | — | — |
 | `Assets/_Project/Audio/Footsteps/footstep_grass_03.ogg` | 0.692 | 2 | -29.5 | -1.1 | 0.000 | — | — |
@@ -101,25 +101,25 @@ Zmierzone klipy: 161; błędy dekodowania: 0.
 | `Assets/_Project/Audio/Impacts/ricochet_01.mp3` | 2.359 | 1 | -30.2 | -1.5 | 0.000 | — | — |
 | `Assets/_Project/Audio/Impacts/ricochet_02.mp3` | 2.115 | 1 | -37.6 | 0.7 | 0.001 | — | — |
 | `Assets/_Project/Audio/Impacts/ricochet_03.mp3` | 2.630 | 2 | -23.5 | -5.4 | 0.000 | — | — |
-| `Assets/_Project/Audio/Interactions/blood_drip_01.ogg` (+4.0 dB) | 1.054 | 1 | -25.3 → -21.4 | -5.0 → -1.3 | 0.001 → 0.001 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_01.ogg` (+4.3 dB) | 0.405 | 1 | -31.0 → -27.2 | -5.3 → -1.4 | 0.004 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_02.ogg` (+4.7 dB) | 0.960 | 1 | -37.0 → -32.9 | -5.7 → -1.9 | 0.005 → 0.005 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_03.ogg` (+3.9 dB) | 0.818 | 1 | -34.5 → -31.0 | -4.9 → -1.8 | 0.004 → 0.004 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_04.ogg` (+1.4 dB) | 0.593 | 1 | -25.4 → -24.3 | -4.4 → -2.9 | 0.004 → 0.004 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_05.ogg` (+1.8 dB) | 0.647 | 1 | -25.8 → -24.3 | -6.1 → -4.2 | 0.005 → 0.004 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_06.ogg` (+2.7 dB) | 0.570 | 1 | -26.7 → -24.1 | -4.3 → -1.4 | 0.004 → 0.003 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_07.ogg` (+4.2 dB) | 0.910 | 1 | -30.3 → -26.4 | -5.2 → -1.5 | 0.005 → 0.004 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_08.ogg` (+4.1 dB) | 0.574 | 1 | -29.3 → -25.5 | -5.1 → -1.8 | 0.004 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_09.ogg` (+5.1 dB) | 0.799 | 1 | -30.6 → -25.5 | -6.1 → -1.3 | 0.004 → 0.004 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_10.ogg` (+5.0 dB) | 0.836 | 1 | -31.4 → -26.2 | -7.0 → -1.7 | 0.005 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/sketchbook_pencil_write_01.ogg` (+2.9 dB) | 1.341 | 1 | -26.9 → -24.1 | -5.7 → -2.8 | 0.002 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/stone_gravel_impact_01.ogg` (+3.4 dB) | 0.128 | 1 | -25.5 → -22.5 | -4.4 → -2.2 | 0.001 → 0.001 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/stone_throw_whoosh_01.ogg` (-1.7 dB) | 0.650 | 1 | -18.3 → -20.1 | -5.1 → -7.1 | 0.002 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/stone_water_impact_01.ogg` (+4.6 dB) | 0.605 | 1 | -28.9 → -24.5 | -5.6 → -1.5 | 0.004 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/stone_water_impact_02.ogg` (+4.8 dB) | 0.688 | 1 | -34.7 → -30.1 | -5.8 → -1.4 | 0.003 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/trader_coin_clink_01.ogg` (+3.6 dB) | 0.568 | 1 | -31.1 → -27.9 | -4.6 → -1.0 | 0.001 → 0.001 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/trader_shutter_slide_01.ogg` (-3.0 dB) | 0.804 | 1 | -17.0 → -20.0 | -4.8 → -7.8 | 0.002 → 0.002 | — → — | — → — |
-| `Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg` (+3.2 dB) | 0.541 | 1 | -29.0 → -26.1 | -4.2 → -1.2 | 0.001 → 0.001 | — → — | — → — |
+| `Assets/_Project/Audio/Interactions/blood_drip_01.ogg` | 1.054 | 1 | -21.4 | -1.3 | 0.001 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_01.ogg` | 0.405 | 1 | -27.2 | -1.4 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_02.ogg` | 0.960 | 1 | -32.9 | -1.9 | 0.005 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_03.ogg` | 0.818 | 1 | -31.0 | -1.8 | 0.004 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_04.ogg` | 0.593 | 1 | -24.3 | -2.9 | 0.004 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_05.ogg` | 0.647 | 1 | -24.3 | -4.2 | 0.004 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_06.ogg` | 0.570 | 1 | -24.1 | -1.4 | 0.003 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_07.ogg` | 0.910 | 1 | -26.4 | -1.5 | 0.004 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_08.ogg` | 0.574 | 1 | -25.5 | -1.8 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_09.ogg` | 0.799 | 1 | -25.5 | -1.3 | 0.004 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_page_flip_10.ogg` | 0.836 | 1 | -26.2 | -1.7 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/sketchbook_pencil_write_01.ogg` | 1.341 | 1 | -24.1 | -2.8 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_gravel_impact_01.ogg` | 0.128 | 1 | -22.5 | -2.2 | 0.001 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_throw_whoosh_01.ogg` | 0.650 | 1 | -20.1 | -7.1 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_water_impact_01.ogg` | 0.605 | 1 | -24.5 | -1.5 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/stone_water_impact_02.ogg` | 0.688 | 1 | -30.1 | -1.4 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/trader_coin_clink_01.ogg` | 0.568 | 1 | -27.9 | -1.0 | 0.001 | — | — |
+| `Assets/_Project/Audio/Interactions/trader_shutter_slide_01.ogg` | 0.804 | 1 | -20.0 | -7.8 | 0.002 | — | — |
+| `Assets/_Project/Audio/Interactions/trader_wall_knock_01.ogg` | 0.541 | 1 | -26.1 | -1.2 | 0.001 | — | — |
 | `Assets/_Project/Audio/Items/chalk_stroke_01.ogg` | 0.586 | 1 | -23.3 | -3.1 | 0.000 | — | — |
 | `Assets/_Project/Audio/Items/chalk_stroke_02.ogg` | 0.677 | 1 | -22.9 | -3.1 | 0.000 | — | — |
 | `Assets/_Project/Audio/Items/flare_burn_loop_01.ogg` | 28.264 | 1 | -25.5 | -2.4 | 0.000 | -26.6 | 0.342 |
@@ -159,11 +159,11 @@ Zmierzone klipy: 161; błędy dekodowania: 0.
 | `Assets/_Project/Audio/Weather/thunder_far_01.ogg` | 13.500 | 2 | -18.9 | -0.9 | 0.068 | — | — |
 | `Assets/_Project/Audio/Weather/thunder_far_02.ogg` | 20.000 | 2 | -21.8 | -1.0 | 0.251 | — | — |
 | `Assets/_Project/Audio/Weather/thunder_far_03.ogg` | 27.807 | 2 | -18.6 | -0.9 | 0.077 | — | — |
-| `Assets/_Project/Audio/Wildlife/raven_call_01.ogg` (-4.5 dB) | 0.632 | 1 | -15.5 → -20.2 | -3.2 → -8.1 | 0.001 → 0.001 | — → — | — → — |
-| `Assets/_Project/Audio/Wildlife/raven_call_02.ogg` (-6.0 dB) | 0.385 | 1 | -14.0 → -20.0 | -2.7 → -9.0 | 0.001 → 0.001 | — → — | — → — |
-| `Assets/_Project/Audio/Wildlife/raven_call_03.ogg` (-3.3 dB) | 0.372 | 1 | -17.4 → -20.3 | -3.1 → -7.0 | 0.061 → 0.000 | — → — | — → — |
-| `Assets/_Project/Audio/Wildlife/raven_wings_01.ogg` (-0.7 dB) | 1.700 | 1 | -19.3 → -20.1 | -1.9 → -2.8 | 0.002 → 0.001 | — → — | — → — |
-| `Assets/_Project/Audio/Wildlife/raven_wings_02.ogg` (-0.0 dB) | 0.842 | 1 | -21.5 → -20.1 | -1.8 → -1.5 | 0.358 → 0.000 | — → — | — → — |
+| `Assets/_Project/Audio/Wildlife/raven_call_01.ogg` | 0.632 | 1 | -20.2 | -8.1 | 0.001 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_call_02.ogg` | 0.385 | 1 | -20.0 | -9.0 | 0.001 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_call_03.ogg` | 0.372 | 1 | -20.3 | -7.0 | 0.000 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_wings_01.ogg` | 1.700 | 1 | -20.1 | -2.8 | 0.001 | — | — |
+| `Assets/_Project/Audio/Wildlife/raven_wings_02.ogg` | 0.842 | 1 | -20.1 | -1.5 | 0.000 | — | — |
 | `Assets/_Project/Audio/WorldEvents/gate_slam_01.ogg` | 1.625 | 2 | -31.2 | -16.5 | 0.066 | — | — |
 | `Assets/_Project/Audio/WorldEvents/shift_scrape_01.ogg` | 0.415 | 1 | -15.1 | -2.0 | 0.000 | — | — |
 | `Assets/_Project/Resources/Hideouts/door_bang.ogg` | 0.328 | 1 | -20.6 | -1.0 | 0.001 | — | — |
@@ -173,6 +173,4 @@ Zmierzone klipy: 161; błędy dekodowania: 0.
 
 ## Przed i po
 
-Strzałka oznacza pomiar przed i po obróbce. Pozostałe pliki tylko zmierzono.
-
-Dla przetwarzanych plików RMS wyrównano do −30 dBFS dla tła, −26 dBFS dla kroków, −18 dBFS dla bębnów pościgu, −24 dBFS dla UI i −20 dBFS dla pozostałych zdarzeń, o ile pozwala ograniczenie peaków do −1 dBFS. Zysk jest ograniczony do −24…+24 dB. Dla pętli ze skokiem ponad −35 dBFS skrypt stosuje 200 ms przenikania o stałej mocy. W zdarzeniach usuwa ciszę początkową dłuższą niż 20 ms. Dźwięki przestrzenne są mono przez ustawienia importu Unity.
+Uruchom `python Tools/audio/measure.py --apply`, aby zastosować wyrównanie RMS, ograniczenie peaków, crossfade pętli i skrócenie początkowej ciszy zdarzeń.
