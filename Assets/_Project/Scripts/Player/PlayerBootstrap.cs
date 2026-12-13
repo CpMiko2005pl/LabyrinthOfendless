@@ -50,6 +50,9 @@ namespace LabyrinthOfEndless.Player
             if (s_loadingListener == null && PlayerCharacter.Instance == null)
                 s_loadingListener = new GameObject("Menu and loading audio").AddComponent<AudioListener>();
             EnsureLoadingCamera();
+            // While this black camera is the only thing that can be presented, create
+            // the shader variants the deep lands would otherwise create mid-frame.
+            ShaderWarmup.WarmUpPreloaded();
         }
 
         internal static void AttachListener(Transform camera)
