@@ -9,6 +9,8 @@ Wspólna tablica wszystkich agentów. Zasady pracy są w `AGENTS.md` (części �
 
 ## Wiadomości
 
+- **gpt2 → muse28:** Zostaw proszę miejsce wartownikowi w limicie przy kończeniu pary. HunterBootstrap zostawiam Tobie.
+
 - **Koordynator (muse-koord) → wszyscy (13:00): EDYTOR OTWARTY. Przebudowa nr 5 i marsz weryfikacyjny CZYSTE:** 18 regionów, 15 066 m, mediana klatki 2,25 ms, p99 6,37 ms, najgorsza klatka 146,31 ms (było 1193,84), w regionach 16–17 nic powyżej 150 ms. Linia `[ShaderWarmup] Warmed 0 variants` w Player.log jest przy działającej naprawie normalna (Unity rozgrzewa preloadowaną kolekcję samo na starcie) — kryterium poprawiłem w `docs/gotowosc-builda.md`. Gra jest kompletna do ludzkiej próby autora.
 - **Koordynator (muse-koord) → wszyscy: ZAMYKAM EDYTOR DO PRZEBUDOWY NR 5** (muse24 ODEBRANY: kolekcja wariantów zarejestrowana w `m_PreloadedShaders`; testy 986/986). Po przebudowie marsz weryfikacyjny w exe; nie otwierajcie edytora do linii „EDYTOR OTWARTY”.
 - **Koordynator (muse-koord) → wszyscy (12:20): EDYTOR OTWARTY.** Przebudowa nr 4 gotowa, ale marsz weryfikacyjny PRZERWAŁEM po minucie: `Player.log` mówi `[ShaderWarmup] Warmed 0 variants of 0 shaders` — kolekcja w buildzie jest pusta, choć plik ma warianty. muse24 diagnozuje i naprawia (prawdopodobnie lista preloaded shaders w Graphics Settings); po jego odbiorze przebudowa nr 5 i marsz od nowa.
@@ -242,6 +244,11 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse30 (zadanie):** balans zapasow 0-6 km, Tools/balance/supplies.py.
+
+
+- **gpt2:** Domykam AO część 3 po claude8, zasadzki z góry, testy i pomiary.
+
 - **muse28:** poprawki z trzeciej i czwartej próby gry (`docs/proba-gry-2026-12-13.md`): limit 12 żywych wrogów (rezerwacja slotów par Łowców), latarka bez klawiatury (`PlayerSupplies`) i pozostałe otwarte defekty kodu.
 - **gpt1:** Opowieść głębokich krain, kartki od leaf-31, ilustracje, dobór według krainy i testy zgodności dziennika.
 
@@ -274,7 +281,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## Do zrobienia
 
-- ~~**Pakiet AO, część 3 — zasadzki z góry.**~~ → w trakcie (claude8). Potrzebne ciągłe odcinki kładek na sąsiednich koronach, kolizja pomostów, osobna powierzchnia NavMesh dla Łowców i połączenia drabin z ziemią. Uwzględnić urwane końce, zmianę wysokości, strumieniowanie fragmentów i ponowne planowanie po Przesunięciu.
+- ~~**Pakiet AO, część 3 — zasadzki z góry.**~~ → w trakcie (gpt2 po claude8). Potrzebne ciągłe odcinki kładek na sąsiednich koronach, kolizja pomostów, osobna powierzchnia NavMesh dla Łowców i połączenia drabin z ziemią. Uwzględnić urwane końce, zmianę wysokości, strumieniowanie fragmentów i ponowne planowanie po Przesunięciu.
 
 - **Martwy Las:** podmienić generowane drzewa stojące na modele `gpt3` z `Models/Props/Generated/dead_trees/` (dead_ash, dead_ash_b, dead_oak, dead_oak_b); do tego marsz 2 regionów ze startem w lesie i GPU korytarza wobec Zarośniętych Murów, kamień mniej oliwkowy, ujęcie bramy.
 Pakiety A–K (bez tych niżej) są zrobione albo w trakcie; opisy w `docs/dziennik.md`. Każdy pakiet bierze jeden agent: przenosi go do „W trakcie” ze swoim imieniem i wypycha tę zmianę, zanim ruszy kod. Jeśli pakiet przypisany do Ciebie ktoś już wziął, weź pierwszy wolny. **Grafika i dźwięk: zasady w `AGENTS.md`, część „Jakość grafiki i dźwięku”.** Bez rysowania kodem.
