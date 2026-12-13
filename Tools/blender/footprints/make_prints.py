@@ -181,11 +181,12 @@ def feather_alpha(path, radius=5):
 def main():
     global RIM, SOLE, TREAD, ROCK_TEX
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    # Linear emission; saved as sRGB these come out near rim 0.50, sole 0.38,
-    # tread 0.25 -- every part of the print darker than the ash ground.
-    RIM = grainy("AshRim", 0.19, 0.34)
-    SOLE = grainy("AshSole", 0.06, 0.22)
-    TREAD = grainy("AshTread", 0.02, 0.10)
+    # Linear emission; saved as sRGB these come out near rim 0.40, sole 0.30,
+    # tread 0.20 -- every part of the print darker than the ash ground even in a
+    # shadowed lane (first muse15 pass at rim 0.50 still outlined pale there).
+    RIM = grainy("AshRim", 0.08, 0.18)
+    SOLE = grainy("AshSole", 0.03, 0.13)
+    TREAD = grainy("AshTread", 0.01, 0.06)
 
     ROCK_TEX = bpy.data.textures.new("AshRoughTex", type="CLOUDS")
     ROCK_TEX.noise_scale = 0.09
