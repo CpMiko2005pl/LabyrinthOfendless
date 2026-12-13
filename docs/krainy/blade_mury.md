@@ -15,6 +15,16 @@ uwagi przy tabelach), 10 rekwizytów przez `ChamberDresser.BladeMury.cs` z pasem
 1,6 m, testy `BladeMuryTests` z haszami regresji wierszy 7–10. Zostaje cisza
 w warstwie dźwięku (prośba do gpt1 na tablicy i w `docs/styk.md` „Krainy" pkt 9).
 
+**Drugie spojrzenie (muse27):** na zrzutach v2 mur w dzień był tak samo średnioszary
+jak wszędzie, panel ossuaryjny płaski, zaspa jak papierowa elipsa, a kwiatów prawie
+nie było widać. Poprawki: tint muru (1,75; 1,63; 1,47) o iloczynie z czystą bazą
+ok. (0,82; 0,80; 0,75), mech dokładnie 0, jaśniejsze zachmurzone światło 1,02;
+panel przebudowany na trzy warianty z niszami głębokimi na 0,37 m (`PropKind` 73,
+90 i 91, w wariancie C cały szkielet z `Generated/remains`); zaspy z nakładających się
+płatów w teksturze `chalkdust` (skan rozmyty, bez spoin); kwiaty wyższe i gęstsze,
+z czaszką u podstawy każdej kępy i dużo liczniejsze w wystroju. Zrzuty:
+`look_blade_mury_v3_day.png`, `_v3_night.png`, `_v3_prop.png`.
+
 ## 1. Zasoby (gotowe)
 
 Skrypt: `Tools/blender/props/blade_mury.py` (Blender 5.1, `-b -P ... -- [preview|Nazwa]`;
@@ -32,12 +42,17 @@ Budowa materiałów i importu: menu `Tools/Labyrinth/Build Blade Mury Models`
 | `BladeBonePileSmall` (`BonePileSmall.fbx`) | 0,9 × 0,2 × 0,6 m | 3000 / 1650 / 700 | bone |
 | `BladeBonePileMedium` (`BonePileMedium.fbx`) | 1,4 × 0,25 × 1,3 m | 5900 / — / — | bone |
 | `BladeBonePileLarge` (`BonePileLarge.fbx`) | 2,2 × 0,35 × 2,0 m | 9000 / — / — | bone |
-| `BladeOssuaryPanel` (`OssuaryPanel.fbx`) | 2,4 × 2,3 × 0,36 m | 9000 / 3150 / 1080 | white_stone + bone |
-| `BladePaleFlowers` (`PaleFlowers.fbx`) | 0,6 × 0,7 × 0,6 m | 350 / 250 / 150 | pale_cloth (łodygi) + flower (karty) |
+| `BladeOssuaryPanel` (`OssuaryPanel.fbx`) | 2,46 × 2,37 × 0,84 m* | 13400 / 7100 / 3900 | white_stone + bone |
+| `BladeOssuaryPanelB` (`OssuaryPanelB.fbx`) | 2,47 × 2,37 × 0,83 m* | 10400 / 5900 / 3300 | white_stone + bone |
+| `BladeOssuaryPanelC` (`OssuaryPanelC.fbx`) | 2,47 × 2,36 × 0,67 m* | 15300 / 8600 / 4300 | white_stone + bone + remains_skeleton |
+| `BladePaleFlowers` (`PaleFlowers.fbx`) | 0,78 × 0,95 × 0,55 m | 1700 / 960 / 510 | pale_cloth (łodygi) + flower (karty) + bone |
 | `BladeSarcophagusClosed` (`SarcophagusClosed.fbx`) | 2,35 × 1,15 × 1,1 m | 90 / 90 / 90 | white_stone |
 | `BladeSarcophagusOpen` (`SarcophagusOpen.fbx`) | 2,9 × 1,05 × 2,2 m (z wiekiem na ziemi) | 160 / 160 / 160 | white_stone + chalk |
 | `BladeShrineStele` (`ShrineStele.fbx`) | 1,15 × 2,05 × 0,55 m | 3500 / 1200 / 420 | white_stone + chalk (płaskorzeźba) |
-| `BladeDustDrift` (`DustDrift.fbx`) | 1,7 × 0,35 × 1,1 m | 500 / 300 / 110 | chalk |
+| `BladeDustDrift` (`DustDrift.fbx`) | 2,39 × 0,18 × 1,29 m | 1400 / 490 / 170 | chalkdust |
+
+\* Głębokość paneli liczona do czaszki wypadłej u stopy; sama rama ma 0,42 m,
+a nisze 0,37 m głębokości za jej licem (muse27).
 | `BladeClothStrips` (`ClothStrips.fbx`) | 1,5 × 2,0 × 0,3 m | 120 / 90 / 60 | white_stone (belka) + pale_cloth |
 
 Kości w kopcach i czaszki w panelu to te same części co istniejące
@@ -87,6 +102,18 @@ wartość to teraz (1,12; 1,09; 1,08) — ten sam iloczyn z bazą (ok.
 w kadrach kontrolnych: dzień 152,7 (HEAD przed korektą) → 69,5 wobec 70,2
 zaakceptowanego, noc 34,7 wobec 35,6. Materiałów
 rekwizytów (`BladeMuryBuilder`) nie ruszano, bo liczby nocne tego nie wymagały.
+
+Uwaga (muse27, drugie spojrzenie): koordynator odrzucił ten poziom — w dzień mur
+nie różnił się od innych krain. Wpisana wartość to (1,75; 1,63; 1,47): iloczyn
+z czystą bazą ok. (0,82; 0,80; 0,75), lica kredowe, a spoiny i ciemne plamy skanu
+zostają ciemniejsze o tę samą proporcję. Ciepła kolejność kanałów pilnuje, żeby
+nie wyszedł śnieg ani niebieski lód. Razem z tym: `MossAmount` 0,02 → 0 (koniec
+ciemnych plam mchu), `WetBase` 0,30 → 0,15, `LichenAmount` 0,55 → 0,45,
+`StreakAmount` 0,45 → 0,55 (szare zacieki zostają), pył w posadzce jaśniejszy
+i grubszy (`DirtAmount` 0,70, `DirtColor` (0,76; 0,74; 0,68), `JointMoss` 0),
+światło atmosfery 0,78 → 1,02 o tinta (1,00; 0,98; 0,94), nocna (0,60; 0,63; 0,68).
+Luminancja kadrów v3: nie zmierzona — praca przerwana pauzą autora przed sesjami
+Play; następca mierzy na zrzutach v3 i dopisuje tu liczby.
 | `StoneSaturation` | 0 | kamień bez własnego koloru skanu |
 | `StainColor` | (0,96; 0,95; 0,92; 1) | prawie biały nalot pyłu, nie zielony film |
 | `MossAmount` | 0,02 | praktycznie bez mchu |
