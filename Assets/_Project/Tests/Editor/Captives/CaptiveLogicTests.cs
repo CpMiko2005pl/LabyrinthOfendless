@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LabyrinthOfEndless.Captives;
+using UnityEngine.AI;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Items;
 using NUnit.Framework;
@@ -213,6 +214,37 @@ namespace LabyrinthOfEndless.Tests.Editor.Captives
             }
 
             Assert.That(Vector3.Dot(CaptiveChoices.FleeHeading(0f), Vector3.forward), Is.EqualTo(1f).Within(1e-5f));
+        }
+
+        [Test]
+        public void AShiftOffTheNavMesh_KeepsTheAgentEnabled_AndMovesTheBody()
+        {
+            // EditMode has no baked NavMesh under the captive, so the Warp at a Shift can only
+            // fail - exactly the case from the review. The agent must stay enabled (and be put
+            // back on the mesh once there is ground again), never switched off for good.
+            var root = new GameObject("Captive");
+            try
+            {
+                Captive captive = root.AddComponent<Captive>();
+                var agent = root.AddComponent<NavMeshAgent>();
+                Assert.That(agent.enabled, Is.True);
+                Assert.That(agent.isOnNavMesh, Is.False, "there is no NavMesh in this test");
+
+                var field = typeof(Captive).GetField("_agent",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                Assert.That(field, Is.Not.Null);
+                field.SetValue(captive, agent);
+
+                root.transform.position = new Vector3(1f, 0f, 2f);
+                captive.Shift(new Vector3(10f, 0f, -4f));
+
+                Assert.That(root.transform.position, Is.EqualTo(new Vector3(11f, 0f, -2f)));
+                Assert.That(agent.enabled, Is.True, "a failed Warp must not disable the agent forever");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
         }
     }
 }

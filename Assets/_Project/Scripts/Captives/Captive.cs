@@ -144,9 +144,11 @@ namespace LabyrinthOfEndless.Captives
             if (_agent != null && _agent.enabled)
             {
                 Vector3 shifted = transform.position + offset;
-                if (!_agent.Warp(shifted))
+                // Off the loaded NavMesh a Warp only fails loudly; the agent has no mesh under
+                // it either way, so the body is just moved and the agent stays on. Update puts
+                // it back on the mesh (TryRecoverAgent) once ground is under it again.
+                if (!NavMesh.SamplePosition(shifted, out _, 2f, NavMesh.AllAreas) || !_agent.Warp(shifted))
                 {
-                    _agent.enabled = false;
                     transform.position = shifted;
                 }
 
@@ -176,6 +178,7 @@ namespace LabyrinthOfEndless.Captives
             float delta = Time.deltaTime;
             _phaseTime += delta;
             _freedFor += delta;
+            TryRecoverAgent();
             TickStone(delta);
             PlayerCharacter player = PlayerCharacter.Instance;
             switch (State)
@@ -200,6 +203,38 @@ namespace LabyrinthOfEndless.Captives
             if (_animator != null && _agent != null && _agent.enabled && State != CaptivePhase.Leaving)
             {
                 _animator.SetFloat(CaptiveAnimator.SpeedHash, _agent.velocity.magnitude, 0.12f, delta);
+            }
+        }
+
+        // After a Shift off the mesh (or any other loss of ground) the agent is enabled but not
+        // on the NavMesh: as soon as the mesh is under the body again, warp back onto it.
+        private void TryRecoverAgent()
+        {
+            if (_agent == null || State == CaptivePhase.Leaving)
+            {
+                return;
+            }
+
+            if (!_agent.enabled)
+            {
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+                {
+                    _agent.enabled = true;
+                    if (!_agent.Warp(hit.position))
+                    {
+                        _agent.enabled = false;
+                    }
+
+                    _repath = 0f;
+                }
+
+                return;
+            }
+
+            if (!_agent.isOnNavMesh && NavMesh.SamplePosition(transform.position, out NavMeshHit onMesh, 2.5f, NavMesh.AllAreas))
+            {
+                _agent.Warp(onMesh.position);
+                _repath = 0f;
             }
         }
 
