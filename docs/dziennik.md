@@ -839,3 +839,15 @@ Wykonane (muse22): oba menu zadziałały od razu; skrypt przywracający zgłosi�
 ## Czwarty przegląd kodu (muse29, 13 grudnia)
 
 Tylko czytanie HEAD od 2026-12-12 22:00 (178 commitów), bez edytora. Raport `docs/przeglad-2026-12-13.md`: 5 ustaleń z dokładną ścieżką i scenariuszem (limit 12 wrogów w `FinishPair`, wyłączony na zawsze agent jeńca po nieudanym `Warp`, błąd zapisu zjadający odpoczynek, pusty plan kładek po błędzie wątku, spawny wrogów w marszu buildowym) oraz lista sprawdzonych i solidnych obszarów: zapis v8/v9 i zamiana pliku, wątki kładek i NavMesh, ślady, kruki, cisza Głębi i Bladych Murów, kompletność krain, rozgrzanie shaderów i ścieżki Resources. Kodu nie ruszałem.
+
+## Poprawki przeglądu: punkty 2, 3 i 5 (muse31, 13 grudnia)
+
+Wszystkie trzy ustalenia potwierdziły się w kodzie HEAD; pliki punktów 1 (`HunterBootstrap.cs`) i 4 (`Scripts/Catwalks/`) nietknięte.
+
+Punkt 2 (90548c4): `Captive.Shift` nie wyłącza już agenta po nieudanym `Warp` (jak `EnemyBrain.Shift`: próba tylko przy siatce pod ciałem, inaczej przeniesienie ciała), a `TryRecoverAgent` w `Update` wraca na siatkę przez `Warp`, gdy siatka znów jest pod ciałem. Test EditMode: przy przesunięciu bez siatki ciało się rusza, agent zostaje włączony.
+
+Punkt 3 (7b02ced): `GameSaveFile.TryWrite` (temp + `File.Replace`, zapasowo usuń i przenieś także przy `UnauthorizedAccessException`) zwraca wynik i nigdy nie rzuca za odmowę dysku; `Write` nie ogłasza punktu kontrolnego po porażce. `HideoutRest` pisze zapis (ze zdrowiem po odpoczynku w danych) przed leczeniem i świtem; po porażce bramka dostaje `UnmarkSpent`, gracz widzi jedną linijkę „Zapis nie powiódł się — odpoczynek nie został zużyty.” przez `PlayerSupplies.ShowMessage`, a stary zapis zostaje na dysku. Testy: folder zamiast pliku `.tmp` nie psuje poprzedniego zapisu; bramka po oddaniu odpoczywa ponownie.
+
+Punkt 5 (f03b119): marsz w buildzie zamiatał wyłączanie wrogów tylko na starcie. Teraz `WorldMarch` w `LateUpdate` wyłącza każdego nowego `NavMeshAgent` co 6 klatek (spawny stoją daleko od piechura, więc do najbliższego zamiatania ruszają się mniej niż metr) i w `ReleaseWalker` (koniec marszu i `OnDestroy`) przywraca wszystkie wyłączone ciała; ciała wyłączone przed marszem zostają wyłączone. Bez wspólnej flagi w `Core` i bez ruszania `HunterBootstrap`/`CatwalkField`, bo należą do muse28/gpt2, a spawny i tak przechodzą przez `NavMeshAgent`. Test: śledzenie każdego ciała raz i przywrócenie.
+
+Wyniki w edytorze po wyjściu autora z Play: `check` OK; `test Captives` 21/21, `test Save` 48/48, `test Hideout` 31/31, `test MarchRequest` 13/13. Filtr `test Maze`: 5 porażek w testach BladeMury/Głębia (365 testów) — to niezatwierdzone zmiany muse26/muse27 w wspólnym drzewie, żaden z nich nie jest mój (mój nowy test marszu przechodzi w `MarchRequest`). W Play nie sprawdzałem: autor grał, a zmiany są pokryte testami jednostkowymi.
