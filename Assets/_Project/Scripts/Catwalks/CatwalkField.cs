@@ -46,11 +46,13 @@ namespace LabyrinthOfEndless.Catwalks
         private readonly Dictionary<Vector2Int, (int version, List<CatwalkRun> runs)> _plans =
             new Dictionary<Vector2Int, (int, List<CatwalkRun>)>();
 
-        private readonly Dictionary<Vector2Int, (int version, Task<(List<CatwalkRun> runs, double ms)> task)> _planning =
-            new Dictionary<Vector2Int, (int, Task<(List<CatwalkRun>, double)>)>();
+        private readonly Dictionary<Vector2Int, (int version, Task<(List<CatwalkRun> runs, double ms, System.Exception retry)> task)> _planning =
+            new Dictionary<Vector2Int, (int, Task<(List<CatwalkRun>, double, System.Exception)>)>();
 
         private readonly Dictionary<long, CatwalkStand> _stands = new Dictionary<long, CatwalkStand>();
         private readonly List<CatwalkStand> _standList = new List<CatwalkStand>();
+        // Persistent errors wait for the next streaming change instead of looping every frame.
+        private readonly HashSet<Vector2Int> _failed = new HashSet<Vector2Int>();
         private readonly HashSet<long> _present = new HashSet<long>();
         private readonly HashSet<Vector2Int> _loaded = new HashSet<Vector2Int>();
         private readonly List<long> _removed = new List<long>();
@@ -166,6 +168,7 @@ namespace LabyrinthOfEndless.Catwalks
             WorldEvents.Shifted -= OnRegionsRebuilt;
             EnemyCharacter.Spawned -= Configure;
             _climbs.Clear();
+            foreach (Lookout lookout in _lookouts.Values) lookout.Ambush.Cancel(lookout.Enemy);
             // Without the catwalks the hunters cross links on their own again.
             IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
             for (int i = 0; i < all.Count; i++)
@@ -199,7 +202,7 @@ namespace LabyrinthOfEndless.Catwalks
 
             foreach (Lookout lookout in _lookouts.Values)
             {
-                if (lookout.Enemy != null && !lookout.Enemy.IsDead)
+                if (lookout.Enemy != null)
                 {
                     Destroy(lookout.Enemy.gameObject);
                 }
@@ -236,6 +239,7 @@ namespace LabyrinthOfEndless.Catwalks
 
         private void Refresh()
         {
+            _failed.Clear();
             _dirty = true;
         }
 
@@ -244,6 +248,7 @@ namespace LabyrinthOfEndless.Catwalks
             for (int i = 0; regions != null && i < regions.Count; i++)
             {
                 _plans.Remove(regions[i]);
+                _planning.Remove(regions[i]);
             }
 
             Refresh();
@@ -297,7 +302,7 @@ namespace LabyrinthOfEndless.Catwalks
             for (int i = 0; i < _rewarp.Count; i++)
             {
                 EnemyCharacter enemy = _rewarp[i];
-                if (enemy != null && enemy.Agent != null && enemy.Agent.enabled
+                if (enemy != null && !enemy.IsDead && enemy.Agent != null && enemy.Agent.enabled
                     && UnityEngine.AI.NavMesh.SamplePosition(enemy.transform.position, out NavMeshHit hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas))
                 {
                     enemy.Agent.Warp(hit.position);
@@ -366,7 +371,7 @@ namespace LabyrinthOfEndless.Catwalks
                     if (!TryTakePlan(bundle, out plan))
                     {
                         // Planned on a worker thread; look again next frame.
-                        _dirty = true;
+                        if (!_failed.Contains(bundle.Coordinates)) _dirty = true;
                         KeepPresent(bundle.Coordinates);
                         continue;
                     }
@@ -461,7 +466,8 @@ namespace LabyrinthOfEndless.Catwalks
         private bool TryTakePlan(RegionBundle bundle, out (int version, List<CatwalkRun> runs) plan)
         {
             plan = default;
-            if (_planning.TryGetValue(bundle.Coordinates, out (int version, Task<(List<CatwalkRun> runs, double ms)> task) pending)
+            if (_failed.Contains(bundle.Coordinates)) return false;
+            if (_planning.TryGetValue(bundle.Coordinates, out var pending)
                 && pending.version == bundle.Version)
             {
                 if (!pending.task.IsCompleted)
@@ -470,18 +476,25 @@ namespace LabyrinthOfEndless.Catwalks
                 }
 
                 _planning.Remove(bundle.Coordinates);
-                if (pending.task.IsFaulted || pending.task.IsCanceled)
+                if (!pending.task.IsCompletedSuccessfully)
                 {
-                    Debug.LogError($"[Catwalks] Planning region {bundle.Coordinates} failed: {pending.task.Exception?.GetBaseException()}");
-                    plan = (bundle.Version, new List<CatwalkRun>());
-                    return true;
+                    _failed.Add(bundle.Coordinates);
+                    Debug.LogError($"[Catwalks] Planning {bundle.Coordinates} failed: {pending.task.Exception?.GetBaseException()}");
+                    return false;
                 }
 
-                _cost.Plan(pending.task.Result.ms);
-                plan = (bundle.Version, pending.task.Result.runs);
+                var result = pending.task.Result;
+                if (result.retry != null)
+                {
+                    Debug.LogWarning($"[Catwalks] Recovered on retry for {bundle.Coordinates}: {result.retry.Message}");
+                }
+                _cost.Plan(result.ms);
+                plan = (bundle.Version, result.runs);
                 return true;
             }
 
+            // A stale task must not count against its own replacement.
+            _planning.Remove(bundle.Coordinates);
             if (_planning.Count >= MaxPlansAtOnce)
             {
                 return false;
@@ -491,8 +504,8 @@ namespace LabyrinthOfEndless.Catwalks
             _planning[bundle.Coordinates] = (bundle.Version, Task.Run(() =>
             {
                 long started = CatwalkCost.Now();
-                List<CatwalkRun> runs = CatwalkPlanner.Plan(source);
-                return (runs, CatwalkCost.Since(started));
+                List<CatwalkRun> runs = CatwalkPlanner.PlanWithRetry(source, CatwalkPlanner.Plan, out var retry);
+                return (runs, CatwalkCost.Since(started), retry);
             }));
             return false;
         }
@@ -537,16 +550,19 @@ namespace LabyrinthOfEndless.Catwalks
             foreach (KeyValuePair<long, Lookout> pair in _lookouts)
             {
                 EnemyCharacter enemy = pair.Value.Enemy;
+                bool standing = _stands.ContainsKey(pair.Key);
                 if (enemy == null || enemy.IsDead)
                 {
+                    // EnemyCorpses handles the pose and crows. The spawner owns unloading.
+                    if (enemy != null && standing) continue;
+                    if (enemy != null) Destroy(enemy.gameObject);
                     _lookoutGone.Add(pair.Key);
                     continue;
                 }
 
-                bool standing = _stands.ContainsKey(pair.Key);
                 bool calm = enemy.Brain == null || !IsHunting(enemy.Brain.State);
                 float far = Vector3.Distance(enemy.transform.position, eye);
-                if ((!standing && calm) || far > LookoutForget)
+                if ((!standing && (calm || enemy.Agent == null || !enemy.Agent.isOnNavMesh)) || far > LookoutForget)
                 {
                     Destroy(enemy.gameObject);
                     _lookoutGone.Add(pair.Key);
@@ -566,14 +582,9 @@ namespace LabyrinthOfEndless.Catwalks
                 return;
             }
 
-            int living = 0;
-            IReadOnlyList<EnemyCharacter> all = EnemyCharacter.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                living += all[i] != null && !all[i].IsDead ? 1 : 0;
-            }
-
-            if (living + 1 > EnemyBootstrap.MaxEnemies)
+            // Held until the lookout stands (or the search below gives up), so a pair's
+            // second member keeps its own slot and this one cannot take it instead.
+            if (!EnemyBootstrap.TryReserveSlots(1))
             {
                 return;
             }
@@ -605,12 +616,14 @@ namespace LabyrinthOfEndless.Catwalks
 
             if (best == null || !UnityEngine.AI.NavMesh.SamplePosition(best.Lookout, out NavMeshHit hit, 0.8f, CatwalkNavMesh.AreaMask))
             {
+                EnemyBootstrap.ReleaseReservedSlots(1);
                 return;
             }
 
             EnemyConfig config = HunterBootstrap.LoadConfig();
             Vector3 corridor = best.Run.Segments[0].Rotation * Vector3.forward;
             EnemyCharacter lookout = EnemyCharacter.Spawn(config, hit.position, Quaternion.LookRotation(corridor), best.Run.Seed);
+            EnemyBootstrap.ConsumeReservedSlot();
             lookout.Health.Initialize(config.MaxHealth * LostPopulation.Strength(world.RegionDepth));
             long runId = best.Run.Id;
             lookout.Health.Died += _ => s_fallen.Add(runId);
@@ -630,6 +643,7 @@ namespace LabyrinthOfEndless.Catwalks
             foreach (Lookout lookout in _lookouts.Values)
             {
                 EnemyCharacter enemy = lookout.Enemy;
+                lookout.Ambush.Tick(enemy, player, _resources);
                 if (enemy == null || enemy.IsDead || enemy.Brain == null || !enemy.Brain.IsSeeingPlayer || Time.time < lookout.NextCall)
                 {
                     continue;
@@ -667,6 +681,7 @@ namespace LabyrinthOfEndless.Catwalks
 
             public EnemyCharacter Enemy { get; }
 
+            public CatwalkAmbush Ambush { get; } = new CatwalkAmbush();
             public float NextCall { get; set; }
         }
     }
