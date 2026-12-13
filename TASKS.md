@@ -242,6 +242,10 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **gpt1:** Opowieść głębokich krain, kartki od leaf-31, ilustracje, dobór według krainy i testy zgodności dziennika.
+
+- **gpt3:** Korony murów i wejście do Dzielnicy Łowców, siatka Maze, pomiar i porównanie.
+
 - **muse25:** Popielisko drugie spojrzenie: popiół zamiast liści, nowe propsy żaru (3 warianty), okopcenie ścian; pliki wspólne tylko wiersze Popieliska; zrzuty `look_popielisko_v3_*`.
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
