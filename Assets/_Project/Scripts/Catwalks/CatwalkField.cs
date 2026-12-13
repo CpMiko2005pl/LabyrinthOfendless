@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Enemies;
 using LabyrinthOfEndless.Maze.Generation;
@@ -34,8 +35,8 @@ namespace LabyrinthOfEndless.Catwalks
 
         public const float CallInterval = 25f;
 
-        private const int MaxPlansPerFrame = 1;
-        private const int MaxStandsPerFrame = 2;
+        private const int MaxPlansAtOnce = 2;
+        private const int MaxStandsPerFrame = 1;
         private const float LookoutCheckSeconds = 1f;
         private const float LookoutForget = 230f;
 
@@ -44,6 +45,9 @@ namespace LabyrinthOfEndless.Catwalks
 
         private readonly Dictionary<Vector2Int, (int version, List<CatwalkRun> runs)> _plans =
             new Dictionary<Vector2Int, (int, List<CatwalkRun>)>();
+
+        private readonly Dictionary<Vector2Int, (int version, Task<(List<CatwalkRun> runs, double ms)> task)> _planning =
+            new Dictionary<Vector2Int, (int, Task<(List<CatwalkRun>, double)>)>();
 
         private readonly Dictionary<long, CatwalkStand> _stands = new Dictionary<long, CatwalkStand>();
         private readonly List<CatwalkStand> _standList = new List<CatwalkStand>();
@@ -56,6 +60,7 @@ namespace LabyrinthOfEndless.Catwalks
         private readonly List<long> _lookoutGone = new List<long>();
         private readonly List<EnemyCharacter> _rewarp = new List<EnemyCharacter>();
         private readonly CatwalkClimbs _climbs = new CatwalkClimbs();
+        private readonly CatwalkCost _cost = new CatwalkCost();
 
         private PlayerCharacter _player;
         private CatwalkResources _resources;
@@ -72,6 +77,9 @@ namespace LabyrinthOfEndless.Catwalks
         public int LookoutCount => _lookouts.Count;
 
         public int ClimbingCount => _climbs.Count;
+
+        /// <summary>What the catwalks have cost the main thread this run.</summary>
+        public CatwalkCost Cost => _cost;
 
         /// <summary>The field of the current run, or null.</summary>
         public static CatwalkField Active { get; private set; }
@@ -174,6 +182,11 @@ namespace LabyrinthOfEndless.Catwalks
             if (Active == this)
             {
                 Active = null;
+            }
+
+            if (_resources != null && _cost.Frames > 0)
+            {
+                Debug.Log("[Catwalks] Cost this run: " + _cost);
             }
 
             foreach (CatwalkStand stand in _stands.Values)
@@ -302,11 +315,14 @@ namespace LabyrinthOfEndless.Catwalks
                 return;
             }
 
+            long frame = _cost.Start();
             if (_dirty)
             {
                 Sync(world);
             }
 
+            long nav = _cost.Start();
+            int starts = _navMesh.Starts;
             if (_navDirty)
             {
                 _navDirty = false;
@@ -320,6 +336,11 @@ namespace LabyrinthOfEndless.Catwalks
             }
 
             _navMesh.Update(_navSources);
+            if (_navMesh.Starts != starts)
+            {
+                _cost.NavStart(nav);
+            }
+
             _climbs.Tick(_standList, _resources.ClimbClip, Time.deltaTime);
             if (Time.time >= _nextLookoutCheck)
             {
@@ -328,6 +349,7 @@ namespace LabyrinthOfEndless.Catwalks
             }
 
             CallFromAbove();
+            _cost.Frame(frame);
         }
 
         private void Sync(MazeWorld world)
@@ -335,22 +357,20 @@ namespace LabyrinthOfEndless.Catwalks
             _dirty = false;
             _present.Clear();
             _loaded.Clear();
-            int planned = 0;
             int built = 0;
             foreach (RegionBundle bundle in world.Streamer.Bundles)
             {
                 _loaded.Add(bundle.Coordinates);
                 if (!_plans.TryGetValue(bundle.Coordinates, out (int version, List<CatwalkRun> runs) plan) || plan.version != bundle.Version)
                 {
-                    if (planned >= MaxPlansPerFrame)
+                    if (!TryTakePlan(bundle, out plan))
                     {
+                        // Planned on a worker thread; look again next frame.
                         _dirty = true;
                         KeepPresent(bundle.Coordinates);
                         continue;
                     }
 
-                    planned++;
-                    plan = (bundle.Version, CatwalkPlanner.Plan(bundle));
                     _plans[bundle.Coordinates] = plan;
                 }
 
@@ -374,7 +394,9 @@ namespace LabyrinthOfEndless.Catwalks
                     }
 
                     built++;
+                    long building = _cost.Start();
                     CatwalkStand stand = CatwalkStand.Build(run, bundle.Region, _resources, transform);
+                    _cost.Stand(building);
                     _stands.Add(run.Id, stand);
                     _standList.Add(stand);
                     _present.Add(run.Id);
@@ -394,6 +416,21 @@ namespace LabyrinthOfEndless.Catwalks
             foreach (Vector2Int region in _stale)
             {
                 _plans.Remove(region);
+            }
+
+            // A plan still being made for a region that has gone is dropped when it is done.
+            _stale.Clear();
+            foreach (Vector2Int region in _planning.Keys)
+            {
+                if (!_loaded.Contains(region))
+                {
+                    _stale.Add(region);
+                }
+            }
+
+            foreach (Vector2Int region in _stale)
+            {
+                _planning.Remove(region);
             }
 
             _removed.Clear();
@@ -417,6 +454,47 @@ namespace LabyrinthOfEndless.Catwalks
 
                 _navDirty = true;
             }
+        }
+
+        // The plan of a region is made on a worker thread (the planner reads only the finished
+        // bundle): true with the plan once it is ready, false while it is being made.
+        private bool TryTakePlan(RegionBundle bundle, out (int version, List<CatwalkRun> runs) plan)
+        {
+            plan = default;
+            if (_planning.TryGetValue(bundle.Coordinates, out (int version, Task<(List<CatwalkRun> runs, double ms)> task) pending)
+                && pending.version == bundle.Version)
+            {
+                if (!pending.task.IsCompleted)
+                {
+                    return false;
+                }
+
+                _planning.Remove(bundle.Coordinates);
+                if (pending.task.IsFaulted || pending.task.IsCanceled)
+                {
+                    Debug.LogError($"[Catwalks] Planning region {bundle.Coordinates} failed: {pending.task.Exception?.GetBaseException()}");
+                    plan = (bundle.Version, new List<CatwalkRun>());
+                    return true;
+                }
+
+                _cost.Plan(pending.task.Result.ms);
+                plan = (bundle.Version, pending.task.Result.runs);
+                return true;
+            }
+
+            if (_planning.Count >= MaxPlansAtOnce)
+            {
+                return false;
+            }
+
+            RegionBundle source = bundle;
+            _planning[bundle.Coordinates] = (bundle.Version, Task.Run(() =>
+            {
+                long started = CatwalkCost.Now();
+                List<CatwalkRun> runs = CatwalkPlanner.Plan(source);
+                return (runs, CatwalkCost.Since(started));
+            }));
+            return false;
         }
 
         private static bool AllLoaded(WorldStreamer streamer, CatwalkRun run)

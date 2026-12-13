@@ -54,6 +54,9 @@ namespace LabyrinthOfEndless.Catwalks
 
         public int BuildCount { get; private set; }
 
+        /// <summary>Builds started so far (<see cref="BuildCount"/> counts the finished ones).</summary>
+        public int Starts { get; private set; }
+
         /// <summary>Raised on the frame a build has finished and the surface is in place.</summary>
         public event Action Built;
 
@@ -96,6 +99,7 @@ namespace LabyrinthOfEndless.Catwalks
             }
 
             _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, _settings, _sources, LocalBounds());
+            Starts++;
         }
 
         /// <summary>The world moved by <paramref name="offset"/>: the surface moves along (after a running build).</summary>
