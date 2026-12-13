@@ -225,6 +225,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse20:** marsz świata w buildzie — argument `-labyrinth-march <regiony> <prędkość>` pomija menu, raport do `Application.persistentDataPath/world-march-last.txt`, `Quit` po marszu (`Scripts/Maze/Runtime/`, jedna linia w `UI/MainMenu.cs`, testy w `Tests/Editor/Maze/`).
+
 - gpt2: czwarta próba — głębokie krainy
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
