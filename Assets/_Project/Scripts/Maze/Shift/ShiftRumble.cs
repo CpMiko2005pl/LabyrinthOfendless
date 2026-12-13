@@ -25,6 +25,11 @@ namespace LabyrinthOfEndless.Maze.Shift
         /// <summary>Starts the grinding of a warning that ends in <paramref name="seconds"/>.</summary>
         public static void Begin(float seconds)
         {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
             if (s_current != null)
             {
                 Destroy(s_current.gameObject);
@@ -38,6 +43,11 @@ namespace LabyrinthOfEndless.Maze.Shift
         /// <summary>The walls have moved: one more pair of grinds, then silence.</summary>
         public static void Settle()
         {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
             if (s_current == null)
             {
                 s_current = new GameObject("Shift rumble").AddComponent<ShiftRumble>();
