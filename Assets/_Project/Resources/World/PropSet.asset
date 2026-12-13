@@ -1361,7 +1361,7 @@ MonoBehaviour:
       - {fileID: 1821608150860486948, guid: bc3c5209e5885bf49974894e9e007ddc, type: 3}
       - {fileID: -4842652435594162092, guid: bc3c5209e5885bf49974894e9e007ddc, type: 3}
       _materials:
-      - {fileID: 2008289165679165860, guid: bc3c5209e5885bf49974894e9e007ddc, type: 3}
+      - {fileID: 2100000, guid: 27d4aad00895a7b40a2b4142789615f9, type: 2}
       _position: {x: 0, y: 0, z: 0}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}
@@ -1376,7 +1376,7 @@ MonoBehaviour:
       - {fileID: -3043229430050442990, guid: bd77c10b1c584344e910cf8d49288225, type: 3}
       - {fileID: 1283700612255144050, guid: bd77c10b1c584344e910cf8d49288225, type: 3}
       _materials:
-      - {fileID: 2008289165679165860, guid: bd77c10b1c584344e910cf8d49288225, type: 3}
+      - {fileID: 2100000, guid: 27d4aad00895a7b40a2b4142789615f9, type: 2}
       _position: {x: 0, y: 0, z: -0.000000048428774}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}
@@ -1406,7 +1406,7 @@ MonoBehaviour:
       - {fileID: 8140203336055852077, guid: 8c4ef08b22d5b5643970dadb2de493c7, type: 3}
       - {fileID: 2807626219178836908, guid: 8c4ef08b22d5b5643970dadb2de493c7, type: 3}
       _materials:
-      - {fileID: 2008289165679165860, guid: 8c4ef08b22d5b5643970dadb2de493c7, type: 3}
+      - {fileID: 2100000, guid: fdfd0d800aa042c4db6cfea4cd394902, type: 2}
       _position: {x: 0, y: 0, z: 0}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}
@@ -1421,7 +1421,7 @@ MonoBehaviour:
       - {fileID: -2127497202209996803, guid: 2ad44f8ca64f5e247a24cba30f6abca3, type: 3}
       - {fileID: 3543309655804180468, guid: 2ad44f8ca64f5e247a24cba30f6abca3, type: 3}
       _materials:
-      - {fileID: 2008289165679165860, guid: 2ad44f8ca64f5e247a24cba30f6abca3, type: 3}
+      - {fileID: 2100000, guid: fdfd0d800aa042c4db6cfea4cd394902, type: 2}
       _position: {x: -0.000000014901161, y: 0, z: 0}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}
