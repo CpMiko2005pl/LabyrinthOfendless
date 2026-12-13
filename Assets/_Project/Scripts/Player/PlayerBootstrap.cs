@@ -14,14 +14,47 @@ namespace LabyrinthOfEndless.Player
         // world generation, then move it with the player camera for spatial audio.
         private static AudioListener s_loadingListener;
 
+        // The first real camera is the player's, and it exists only after the world is ready.
+        // Keep a plain black camera until then, so no presented frame of the menu or the
+        // loading gap is the engine's "No cameras rendering" text. It is not tagged
+        // MainCamera, so Camera.main stays null until the player spawns, exactly as before.
+        private static Camera s_loadingCamera;
+
+        internal const string LoadingCameraName = "Menu and loading camera";
+
+        internal static Camera EnsureLoadingCamera()
+        {
+            if (s_loadingCamera != null) return s_loadingCamera;
+            if (PlayerCharacter.Instance != null || Camera.allCamerasCount > 0) return null;
+
+            s_loadingCamera = new GameObject(LoadingCameraName).AddComponent<Camera>();
+            s_loadingCamera.clearFlags = CameraClearFlags.SolidColor;
+            s_loadingCamera.backgroundColor = Color.black;
+            s_loadingCamera.cullingMask = 0;
+            s_loadingCamera.depth = -100f;
+            return s_loadingCamera;
+        }
+
+        internal static void DropLoadingCamera()
+        {
+            if (s_loadingCamera == null) return;
+            // Edit Mode tests call this too, and there Destroy is not allowed.
+            if (Application.isPlaying) Object.Destroy(s_loadingCamera.gameObject);
+            else Object.DestroyImmediate(s_loadingCamera.gameObject);
+            s_loadingCamera = null;
+        }
+
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == GameScenes.Labyrinth && s_loadingListener == null && PlayerCharacter.Instance == null)
+            if (scene.name != GameScenes.Labyrinth) return;
+            if (s_loadingListener == null && PlayerCharacter.Instance == null)
                 s_loadingListener = new GameObject("Menu and loading audio").AddComponent<AudioListener>();
+            EnsureLoadingCamera();
         }
 
         internal static void AttachListener(Transform camera)
         {
+            DropLoadingCamera();
             if (s_loadingListener == null)
             {
                 camera.gameObject.AddComponent<AudioListener>();
