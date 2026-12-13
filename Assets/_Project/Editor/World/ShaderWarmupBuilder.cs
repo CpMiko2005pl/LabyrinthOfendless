@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LabyrinthOfEndless.Core;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace LabyrinthOfEndless.Editor.World
 {
@@ -56,11 +57,46 @@ namespace LabyrinthOfEndless.Editor.World
             AssetDatabase.CreateAsset(collection, CollectionAssetPath);
             AssetDatabase.SaveAssets();
 
+            // A collection that is only loaded from Resources warms nothing in a
+            // player build: Unity keeps the variants of a collection in the build
+            // (and warms them at startup) only when the collection is registered
+            // in Graphics Settings > Preloaded Shaders. Without the registration
+            // the built game logged "Warmed 0 variants of 0 shaders in 0.1 ms"
+            // (rebuild 4) although this asset held 16 variants of 6 shaders.
+            bool registered = RegisterAsPreloaded(collection);
+            AssetDatabase.SaveAssets();
+
             string report = string.Format(
-                "Built {0}: {1} variants of {2} shaders from {3} materials.",
-                CollectionAssetPath, collection.variantCount, collection.shaderCount, materials.Count);
+                "Built {0}: {1} variants of {2} shaders from {3} materials; preloaded-shaders registration {4}.",
+                CollectionAssetPath, collection.variantCount, collection.shaderCount, materials.Count,
+                registered ? "added" : "already present");
             Debug.Log("[ShaderWarmup] " + report);
             return report;
+        }
+
+        /// <summary>
+        /// Adds the collection to Graphics Settings > Preloaded Shaders through the
+        /// serialized settings asset (there is no public property for the list).
+        /// Returns false when the collection was already registered.
+        /// </summary>
+        public static bool RegisterAsPreloaded(ShaderVariantCollection collection)
+        {
+            var settings = GraphicsSettings.GetGraphicsSettings();
+            if (settings == null || collection == null) return false;
+
+            var serialized = new SerializedObject(settings);
+            SerializedProperty preloaded = serialized.FindProperty("m_PreloadedShaders");
+            if (preloaded == null) return false;
+
+            for (int i = 0; i < preloaded.arraySize; i++)
+                if (preloaded.GetArrayElementAtIndex(i).objectReferenceValue == collection)
+                    return false;
+
+            preloaded.arraySize++;
+            preloaded.GetArrayElementAtIndex(preloaded.arraySize - 1).objectReferenceValue = collection;
+            serialized.ApplyModifiedProperties();
+            EditorUtility.SetDirty(settings);
+            return true;
         }
     }
 }

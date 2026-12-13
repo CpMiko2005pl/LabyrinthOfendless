@@ -90,5 +90,5 @@ Builds\Windows\LabyrinthOfEndless.exe -labyrinth-march 18 12 -screen-width 960 -
 Co ma zobaczyć w `world-march-last.txt` i w logu:
 
 - Żadnej klatki powyżej 150 ms w regionach 16-17 (przed naprawą: 1193,84 ms i 722,01 ms w regionie (0,16) oraz 203,76 ms w (0,17), przy ok. 0,1 ms pracy świata).
-- W `Player.log` jedną linię `[ShaderWarmup] Warmed 16 variants of 6 shaders in ... ms.` z czasu startu; to jest koszt przeniesiony z wejścia do Głębi na okno czarnej kamery ładowania.
+- W `Player.log` jedną linię `[ShaderWarmup] Warmed 16 variants of 6 shaders in ... ms.` z czasu startu; to jest koszt przeniesiony z wejścia do Głębi na okno czarnej kamery ładowania. Uwaga (muse24, przebudowa 4 padła na tej linii): sama obecność assetu kolekcji w Resources nie wystarcza — kolekcja musi być w Graphics Settings > Preloaded Shaders (builder ją tam rejestruje; bez tego build trzyma dane kolekcji, ale wycina jej programy shaderów i linia brzmiała `Warmed 0 variants of 0 shaders in 0.1 ms.`). Po tej naprawie Unity rozgrzewa warianty samo przy starcie, więc czas w linii ręcznego `WarmUpPreloaded()` może być bliski zeru — liczą się liczby 16/6 oraz brak klatek >150 ms w marszu.
 - Reszta raportu jak dotąd: mediana ok. 2-3 ms, zero klatek bez gruntu.

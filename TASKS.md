@@ -239,8 +239,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse24:** diagnoza i naprawa przegrzewania shaderów w buildzie: kolekcja `GlebiaVariants` zgłasza w Playerze 0/0, mimo 16 wariantów w edytorze.
-
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
@@ -306,6 +304,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse24:** rozgrzewanie shaderów muse23 w buildzie nie działało (`Warmed 0 variants of 0 shaders in 0.1 ms`): kolekcja `GlebiaVariants` była tylko w Resources, a Unity trzyma programy jej wariantów i rozgrzewa je przy starcie tylko z Graphics Settings > Preloaded Shaders (`m_PreloadedShaders: []`). Builder teraz rejestruje kolekcję tam przez SerializedObject (idempotentnie; dane kolekcji w resources.assets przebudowy 4 były nienaruszone — wycięte były programy, potwierdza stripping w logu builda). Sonda Play: przez Resources.Load 6/16 przed i po WarmUp. `ShaderWarmupTests` 6/6 (2 nowe: liczniki przez Resources i rejestracja), pełny `test` 986/986, `smoke` 1/1. Po przebudowie koordynator ma zobaczyć `[ShaderWarmup] Warmed 16 variants of 6 shaders in ... ms.`; szczegóły w dzienniku i `docs/gotowosc-builda.md`.
 
 - **muse23:** hiki 1194/722 ms przy wejściu do Głębi w buildzie naprawione: przyczyna to pierwsze użycie shaderów tylko Głębi (panoramiczne niebo i emisyjny Lit monolitów) bez żadnej kolekcji wariantów w projekcie; hipoteza o wariantach żył odrzucona (emisja żył to gałąź na uniformie). Kolekcja `GlebiaVariants` (16 wariantów, 6 shaderów, builder edytorowy) rozgrzewa się przy czarnej kamerze ładowania w `PlayerBootstrap`. Dowód w Play: marsz 2 regiony ze startu w Głębi, max klatka 95,82 ms, zrzut `look_glebia_entry_after.png`; pełny `test` 984/984, `smoke` 1/1. Ostateczny dowód w exe po przebudowie: komenda i próg 150 ms dla regionów 16-17 w `docs/gotowosc-builda.md`.
 

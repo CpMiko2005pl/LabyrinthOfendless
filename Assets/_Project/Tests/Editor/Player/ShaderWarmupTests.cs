@@ -76,5 +76,43 @@ namespace LabyrinthOfEndless.Tests.Editor.Player
                 "_MAIN_LIGHT_SHADOWS_CASCADE", "_SHADOWS_SOFT_HIGH", "_SCREEN_SPACE_OCCLUSION");
             Assert.That(collection.Contains(wallShadowed), Is.True, "Labyrinth/Stone Wall must be warmed in its drawn form");
         }
+
+        [Test]
+        public void PreloadedCollectionAsset_LoadedThroughResources_ReportsExpectedCounts()
+        {
+            // The exact runtime path of ShaderWarmup.WarmUpPreloaded. In EditMode
+            // this passes even without the fix; the registration test below is the
+            // one that catches the player failure.
+            var collection = Resources.Load<ShaderVariantCollection>(ShaderWarmup.CollectionResourcePath);
+
+            Assert.That(collection, Is.Not.Null, "the collection must be loadable from Resources");
+            Assert.That(collection.shaderCount, Is.EqualTo(6));
+            Assert.That(collection.variantCount, Is.EqualTo(16));
+        }
+
+        [Test]
+        public void PreloadedCollectionAsset_IsRegisteredInGraphicsSettingsPreloadedShaders()
+        {
+            // Regression test for rebuild 4: the collection existed under Resources
+            // with 16 variants, yet the built game logged "Warmed 0 variants of 0
+            // shaders", because Unity only keeps and auto-warms the variants of
+            // collections registered in Graphics Settings > Preloaded Shaders.
+            var collection = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(
+                "Assets/_Project/Resources/" + ShaderWarmup.CollectionResourcePath + ".shadervariants");
+            Assert.That(collection, Is.Not.Null, "run Tools/Labyrinth/Build Shader Warmup Collection");
+
+            var settings = UnityEngine.Rendering.GraphicsSettings.GetGraphicsSettings();
+            Assert.That(settings, Is.Not.Null, "graphics settings asset");
+            var serialized = new SerializedObject(settings);
+            SerializedProperty preloaded = serialized.FindProperty("m_PreloadedShaders");
+            Assert.That(preloaded, Is.Not.Null, "m_PreloadedShaders in GraphicsSettings");
+
+            bool registered = false;
+            for (int i = 0; i < preloaded.arraySize; i++)
+                if (preloaded.GetArrayElementAtIndex(i).objectReferenceValue == collection)
+                    registered = true;
+            Assert.That(registered, Is.True,
+                "without this registration a player build strips the collection's variants and WarmUpPreloaded warms nothing");
+        }
     }
 }
