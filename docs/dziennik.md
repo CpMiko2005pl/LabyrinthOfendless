@@ -1,5 +1,18 @@
 # Dziennik prac
 
+## Pakiet AK — klatki Łowców domknięte (muse2, 13 grudnia 2026)
+
+Klatki po claude21 zweryfikowane w Play sesjami ze skryptami (`AgentScripts/muse2/`): trzy klatki testowe przy żywym ognisku w regionie startowym, prawdziwy Łowca spawnowany 15 m od kłódki. Wyniki:
+
+- Kłódka: przytrzymanie E daje zdarzenia `started`/`grind` (zgrzyt co 1,25 s), postęp rośnie, po ok. 4 s `opened` + `dropped`. Łowca z 15 m przeszedł w `Investigate` i podszedł sprawdzić. Odejście na 7 m w trakcie pracy: postęp wrócił do 0 i padło zdarzenie `stopped` — przerwanie działa.
+- Wada znaleziona i naprawiona wcześniej w tej sesji (commit `19923eb`): promień interakcji trafiał najpierw w collider drzwi klatki, więc na skośnym celowaniu podpowiedź kłódki się nie pojawiała. `CaptiveField.PickLock` wybiera teraz najbliższy trigger kłódki i przepuszcza własne drzwi klatki, ale nie ścianę; test `TheCagesOwnDoorDoesNotHideItsPadlock`.
+- Złodziej (los Robs): po wyjściu podszedł, ukradł kamień (zapasy 3 → 2, zdarzenie `stolen`), potem uciekł i zniknął po oddaleniu.
+- Uciekinier (Flees): po otwarciu `Fleeing`, w 8 s był 29 m dalej, potem despawn.
+- Pomocnik (Helps): szedł za graczem (`Following`, ok. 1,3 m), a gdy Łowca przeszedł w badanie w okolicy, raz odciągnął go krzykiem (3 okrzyki, Łowca w `Investigate` oddalał się od gracza 31 → 49 m), po czym uciekł i nie wrócił — zgodne z projektem. Uczciwie: odciągnięcie działa na Łowcę badającego/szukającego; Łowca już w ataku widzi gracza i mózg wroga celowo stawia widok ponad hałas (plików `Enemies` nie ruszano). Wariant odciągnięcia kamieniem losuje ziarno; w Play wypadł krzyk, kamień pokrywa test `Captives`.
+- Wygląd v2: pręty 32 mm są czytelnie grubsze, rdza ciemniejsza brązowo-pomarańczowa, bez jaskrawej czerwieni. Na `look_cage_day_v2.png` i `look_cage_night_v2.png` klatka czyta się dobrze, ogień oświetla pręty nocą; słabość — na prętach widać jasne metaliczne refleksy z mapy środowiska, a więzień stoi blisko kamery po prawej stronie kadru (ustawienie kadru testowego, nie modelu).
+- Stan klatek w zapisie v9 zatwierdzony wcześniej (`3ca7f37`): otwarte klatki przeżywają „Kontynuuj”, starsze zapisy ładują się nadal.
+- Testy: `Captives` 20/20, `CaptiveSave` 4/4, pełny `test` 933/934 — pada tylko cudzy `ShiftEventTests.AListenerThatThrows_DoesNotSilenceTheOthers` (właściciel claude10, na tablicy zgłosił to też gpt2 o 03:52); `smoke` 1/1. Przed sesjami Play kopia zapisu w `AgentScripts/muse2/backup/`, po sesjach przywrócony `gates.json`.
+
 ## Ikona i logo Latarni (gpt3, 13 grudnia 2026)
 
 Na arkuszu `Screenshots/gpt3_app_icon.png` (1024, 256, 64 i 32 px) nawet przy 32 px widać pion Latarni i załamania murów. Przezroczysty wariant na ciemnym tle widać w `Screenshots/gpt3_dark.png`.
