@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.IO;
 using LabyrinthOfEndless.Maze.Runtime;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace LabyrinthOfEndless.Tests.Editor.Maze
 {
@@ -122,6 +124,41 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             string profile = Path.Combine(Path.GetTempPath(), "Profile");
             Assert.That(MarchRequest.ReportDirectory(true, null, profile), Is.EqualTo(profile));
             Assert.That(MarchRequest.ReportDirectory(true, string.Empty, profile), Is.EqualTo(profile));
+        }
+
+        [Test]
+        public void HidingForMarch_TracksEveryEnemyOnce_AndRestoresThemAll()
+        {
+            var tracked = new List<GameObject>();
+            var atStart = new GameObject("EnemyAtStart");
+            var spawnedLater = new GameObject("EnemySpawnedLater");
+            var alreadyOff = new GameObject("EnemyAlreadyOff");
+            alreadyOff.SetActive(false);
+            try
+            {
+                Assert.That(WorldMarch.HideEnemyForMarch(atStart, tracked), Is.True);
+                Assert.That(atStart.activeSelf, Is.False);
+                Assert.That(WorldMarch.HideEnemyForMarch(atStart, tracked), Is.False, "not tracked twice");
+                Assert.That(WorldMarch.HideEnemyForMarch(spawnedLater, tracked), Is.True,
+                    "an enemy spawned during the march is hidden too, not only those present at the start");
+                Assert.That(WorldMarch.HideEnemyForMarch(alreadyOff, tracked), Is.False,
+                    "one that was already off is not ours to switch back on");
+                Assert.That(WorldMarch.HideEnemyForMarch(null, tracked), Is.False);
+                Assert.That(tracked.Count, Is.EqualTo(2));
+
+                WorldMarch.RestoreEnemiesAfterMarch(tracked);
+
+                Assert.That(atStart.activeSelf, Is.True);
+                Assert.That(spawnedLater.activeSelf, Is.True);
+                Assert.That(alreadyOff.activeSelf, Is.False);
+                Assert.That(tracked, Is.Empty);
+            }
+            finally
+            {
+                Object.DestroyImmediate(atStart);
+                Object.DestroyImmediate(spawnedLater);
+                Object.DestroyImmediate(alreadyOff);
+            }
         }
 
         [Test]

@@ -102,6 +102,10 @@ namespace LabyrinthOfEndless.Maze.Runtime
         private int _objectsAtStart;
         private string _countsAtStart;
         private readonly List<MonoBehaviour> _pausedDrivers = new List<MonoBehaviour>();
+
+        // Every enemy body the march switched off, present at the start or spawned later;
+        // switched back on when the march ends.
+        private readonly List<GameObject> _hiddenEnemies = new List<GameObject>();
         private string _failure;
         private float _progressMetres = -1f;
         private double _progressAt;
@@ -207,10 +211,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
             if (!keepEnemies)
             {
-                foreach (NavMeshAgent agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
-                {
-                    agent.gameObject.SetActive(false);
-                }
+                HideAllEnemiesNow();
             }
 
             _region = _world.PlayerRegion;
@@ -232,6 +233,52 @@ namespace LabyrinthOfEndless.Maze.Runtime
             IsRunning = true;
             Checkpoint("start");
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "[WorldMarch] Marching through {0} regions at {1:F1} m/s.", _regionsWanted, _speed));
+        }
+
+        // Switches off every enemy body that stands now; LateUpdate keeps sweeping, because
+        // spawning does not stop for the march: a Lost, a hunter or a lookout placed after the
+        // start would otherwise hunt the walker (at a slow march speed it would even catch it).
+        private void HideAllEnemiesNow()
+        {
+            foreach (NavMeshAgent agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
+            {
+                HideEnemyForMarch(agent.gameObject, _hiddenEnemies);
+            }
+        }
+
+        /// <summary>
+        /// Switches an enemy body off for a march and remembers it for the restore. False for
+        /// a missing or already inactive body: what was off before the march stays off.
+        /// </summary>
+        public static bool HideEnemyForMarch(GameObject enemy, List<GameObject> tracked)
+        {
+            if (enemy == null || tracked == null || !enemy.activeSelf || tracked.Contains(enemy))
+            {
+                return false;
+            }
+
+            enemy.SetActive(false);
+            tracked.Add(enemy);
+            return true;
+        }
+
+        /// <summary>Switches every body a march hid back on and forgets them.</summary>
+        public static void RestoreEnemiesAfterMarch(List<GameObject> tracked)
+        {
+            if (tracked == null)
+            {
+                return;
+            }
+
+            foreach (GameObject enemy in tracked)
+            {
+                if (enemy != null)
+                {
+                    enemy.SetActive(true);
+                }
+            }
+
+            tracked.Clear();
         }
 
         // The march starts once the surroundings of the spawn point have been built in full:
@@ -429,6 +476,14 @@ namespace LabyrinthOfEndless.Maze.Runtime
                 return;
             }
 
+            // Enemies keep being placed during the march; sweep them off again a few times a
+            // second. A body placed between sweeps moves well under a metre before it stops,
+            // and every spawn stands far from the walker, so it can never reach it.
+            if (!_keepEnemies && Time.frameCount % 6 == 0)
+            {
+                HideAllEnemiesNow();
+            }
+
             if (_skipFrames > 0)
             {
                 _skipFrames--;
@@ -550,6 +605,7 @@ namespace LabyrinthOfEndless.Maze.Runtime
 
         private void ReleaseWalker()
         {
+            RestoreEnemiesAfterMarch(_hiddenEnemies);
             Application.logMessageReceived -= OnLog;
             foreach (MonoBehaviour behaviour in _pausedDrivers)
             {
