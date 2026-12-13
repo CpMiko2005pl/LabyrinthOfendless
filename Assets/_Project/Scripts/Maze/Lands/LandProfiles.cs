@@ -208,6 +208,59 @@ namespace LabyrinthOfEndless.Maze.Lands
             GreatTreeScale = 0.30f,
         };
 
+        /// <summary>
+        /// Blade Mury (docs/krainy/blade_mury.md §2): bleached white stone without its own
+        /// colour, almost no moss, pale lichen crusts and bone dust between the paving slabs.
+        /// No standing water, no trees and no forest dressing; the ossuary props come from
+        /// the pale dressing in ChamberDresser, so <see cref="LandProfile.Forest"/> stays null.
+        /// Underfoot it stays paving; the quiet chalk step belongs to the sound layer.
+        /// </summary>
+        public static readonly LandProfile BladeMury = new LandProfile(LandKind.BladeMury)
+        {
+            FloodShare = 0f,
+            IslandChance = 0f,
+
+            StoneTint = new Color(1.55f, 1.52f, 1.46f, 1f),
+            StoneSaturation = 0f,
+            StainColor = new Color(0.96f, 0.95f, 0.92f, 1f),
+            MossAmount = 0.02f,
+            MossTopReach = 0.25f,
+            WetBase = 0.30f,
+            TideHeight = 0f,
+            MossColor = new Color(0.45f, 0.44f, 0.40f, 1f),
+            LichenColor = new Color(0.82f, 0.81f, 0.76f, 1f),
+            LichenAmount = 0.55f,
+            MossSaturation = 0f,
+            StreakAmount = 0.45f,
+
+            UsesDryGround = false,
+            MudAmount = 0.04f,
+            PuddleLevel = 0.05f,
+            LeavesAtWalls = 0f,
+            LeavesScatter = 0f,
+            LeavesCover = 0f,
+            DirtAmount = 0.55f,
+            DirtColor = new Color(0.62f, 0.60f, 0.56f, 1f),
+            JointMoss = 0.02f,
+            SoilMoss = 0f,
+            SoilEdge = 0.7f,
+            LitterDrift = 0.05f,
+            Underfoot = GroundCover.Paving,
+            ShoreStones = 0f,
+
+            GrassAmount = 0.06f,
+            IvyThresholdShift = 0.55f,
+            ReedRate = 0f,
+            FernAmount = 0f,
+            IvyLeafShare = 0.05f,
+            IvyStemScale = 1.2f,
+            FoliageDryness = 0.85f,
+            FoliageDryColor = new Color(0.68f, 0.66f, 0.60f, 1f),
+
+            EnemySpotScale = 0.5f,
+            GreatTreeScale = 0f,
+        };
+
         /// <summary>The profile of a land.</summary>
         public static LandProfile Of(LandKind land)
         {
@@ -219,6 +272,8 @@ namespace LabyrinthOfEndless.Maze.Lands
                     return HunterQuarter;
                 case LandKind.Popielisko:
                     return Popielisko;
+                case LandKind.BladeMury:
+                    return BladeMury;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

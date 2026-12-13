@@ -12,13 +12,14 @@ namespace LabyrinthOfEndless.Core
     /// about 0.4 km toward the Beacon, is mostly Misty Marshes with some columns still
     /// overgrown; rows 2 and 3 are mostly Dead Forest with pockets of marsh; rows 4 to 6 belong mostly
     /// to the hunters. Rows 7 to 9 (from about 2.7 km) are mostly Popielisko, every fourth region
-    /// staying with the hunters; deeper still the ash, the quarter and the forest mix evenly.
+    /// staying with the hunters; row 10 mixes the three deep lands evenly. From row 11 (about
+    /// 4 km) Blade Mury take most regions, the rest staying with those three deep lands.
     /// </para>
     /// </summary>
     public static class LandMap
     {
         /// <summary>Number of lands in <see cref="LandKind"/>.</summary>
-        public const int Count = 5;
+        public const int Count = 6;
 
         /// <summary>Share of the columns of row 1 that stay Overgrown Walls.</summary>
         public const float RowOneOvergrownShare = 0.25f;
@@ -66,13 +67,27 @@ namespace LabyrinthOfEndless.Core
             }
 
             // Popielisko (docs/krainy/popielisko.md §1): mostly ash from row 7, every fourth
-            // region staying with the previous land; from row 10 the three deep lands mix.
+            // region staying with the previous land; row 10 mixes the three deep lands evenly.
+            // Rows up to 10 must stay exactly as muse10 left them (regression hashes).
             if (region.y <= 9)
             {
                 return roll < 0.25f ? LandKind.HunterQuarter : LandKind.Popielisko;
             }
 
-            return roll < 1f / 3f ? LandKind.Popielisko : roll < 2f / 3f ? LandKind.HunterQuarter : LandKind.DeadForest;
+            if (region.y == 10)
+            {
+                return roll < 1f / 3f ? LandKind.Popielisko : roll < 2f / 3f ? LandKind.HunterQuarter : LandKind.DeadForest;
+            }
+
+            // Blade Mury (docs/krainy/blade_mury.md §4): from row 11 (about 4 km) the pale
+            // walls take 55% of the regions; the rest is split evenly over the three deep
+            // lands of the row-10 mix (15% each).
+            if (roll < 0.55f)
+            {
+                return LandKind.BladeMury;
+            }
+
+            return roll < 0.70f ? LandKind.Popielisko : roll < 0.85f ? LandKind.HunterQuarter : LandKind.DeadForest;
         }
 
         /// <summary>The name of a land as the player reads it.</summary>
@@ -84,6 +99,7 @@ namespace LabyrinthOfEndless.Core
                 case LandKind.HunterQuarter: return "Dzielnica Łowców";
                 case LandKind.DeadForest: return "Martwy Las";
                 case LandKind.Popielisko: return "Popielisko";
+                case LandKind.BladeMury: return "Blade Mury";
                 default: return "Zarośnięte Mury";
             }
         }

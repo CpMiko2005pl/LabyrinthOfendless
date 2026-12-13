@@ -143,6 +143,12 @@ od rzędu 11: Blade Mury z prawdopodobieństwem 0,55 na region, reszta losowana
 jak dziś spośród pozostałych. `LandMap.DisplayName`: „Blade Mury".
 Głębokość startu krainy w komunikacie krainy: pierwszy region z rzędu ≥ 11.
 
+Uwaga integratora (muse11): arkusz powstał przed wpięciem Popieliska przez muse10.
+Popielisko zajęło rzędy 7–9, a rząd 10 miesza trzy głębokie krainy po równo; te
+rzędy zostają bez zmian (hasze regresji). Blade Mury są więc szóstą krainą
+(`Count = 6`), a od rzędu 11 reszta po 0,55 dzieli się po równo między te trzy
+głębokie krainy (po 0,15), nie między wszystkie płytsze.
+
 ## 5. Wystrój: co gdzie i ile
 
 Zasada wspólna: nic twardego nie blokuje przejścia. W korytarzu zostaje wolny pas

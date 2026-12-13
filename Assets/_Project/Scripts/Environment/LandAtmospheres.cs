@@ -113,6 +113,31 @@ namespace LabyrinthOfEndless.Environment
             NightTint = new Color(0.55f, 0.52f, 0.50f, 1f),
         };
 
+        /// <summary>
+        /// Blade Mury (docs/krainy/blade_mury.md §3): almost white fog, one sees 35 to 60 m
+        /// by day and then only whiteness; flat overcast light, nearly no wind, and a pale
+        /// night in which the walls stay lighter than the ground. Nothing falls.
+        /// </summary>
+        public static readonly LandAtmosphere BladeMury = new LandAtmosphere
+        {
+            FogScale = 3.4f,
+            FogResponse = 0.7f,
+            GroundFogShare = 0.45f,
+            FogTint = new Color(0.97f, 0.97f, 0.96f, 1f),
+            FogGroundShade = 0.08f,
+            LightTint = new Color(0.96f, 0.97f, 1.00f, 1f),
+            LightIntensity = 0.78f,
+            //                    overcast clearing fog   drizzle rain  storm
+            Weather = new WeatherBias(3.0f, 0.7f, 1.2f, 0.15f, 0.08f, 0.05f),
+            WindScale = 0.12f,
+            WetnessScale = 0.25f,
+            FallingLeaves = 0f,
+            FallingAsh = 0f,
+            Dryness = 0.7f,
+            NightLift = 0.22f,
+            NightTint = new Color(0.62f, 0.66f, 0.74f, 1f),
+        };
+
         /// <summary>The atmosphere of a land.</summary>
         public static LandAtmosphere Of(LandKind land)
         {
@@ -124,6 +149,8 @@ namespace LabyrinthOfEndless.Environment
                     return HunterQuarter;
                 case LandKind.Popielisko:
                     return Popielisko;
+                case LandKind.BladeMury:
+                    return BladeMury;
                 case LandKind.DeadForest:
                     return DeadForest;
                 default:

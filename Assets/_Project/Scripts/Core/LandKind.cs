@@ -20,6 +20,9 @@ namespace LabyrinthOfEndless.Core
         HunterQuarter,
 
         /// <summary>Soot-black walls, ash falling like snow and embers in the cracks; the cultists' land.</summary>
-        Popielisko
+        Popielisko,
+
+        /// <summary>Bleached white stone, bones and pale flowers in silence; the land of Ono.</summary>
+        BladeMury
     }
 }
