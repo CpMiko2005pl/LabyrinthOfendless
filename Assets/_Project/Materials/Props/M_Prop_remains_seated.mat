@@ -43,7 +43,7 @@ Material:
     m_Floats:
     - _GlowPattern: 0
     - _Metallic: 0
-    - _MossAmount: 0.12
+    - _MossAmount: 0.05
     - _NormalStrength: 1
     - _OcclusionStrength: 1
     - _Porosity: 0.9
@@ -57,10 +57,10 @@ Material:
     - _WetDarkening: 0.7
     - _WetSmoothness: 0.45
     m_Colors:
-    - _Calibration: {r: 0.18024051, g: 0, b: 0, a: 0}
+    - _Calibration: {r: 0.18109497, g: 0, b: 0, a: 0}
     - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
     - _MossAverage: {r: 0.034, g: 0.082, b: 0.009, a: 0}
     - _MossColor: {r: 0.24, g: 0.31, b: 0.15, a: 1}
-    - _Tint: {r: 0.20727658, g: 0.2010583, b: 0.18654892, a: 1}
+    - _Tint: {r: 0.39840895, g: 0.3864567, b: 0.35856804, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

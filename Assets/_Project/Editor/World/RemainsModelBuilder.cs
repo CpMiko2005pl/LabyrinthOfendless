@@ -38,13 +38,15 @@ namespace LabyrinthOfEndless.Editor.World
         {
             new Model
             {
-                Folder = GeneratedFolder + "/remains", Name = "remains_skeleton", Brightness = 1.15f,
-                Cast = new Color(1f, 0.97f, 0.9f), Saturation = 0.55f, Moss = 0.15f, Porosity = 0.8f, Smoothness = 0.6f,
+                // Old bone as light as the scanned bones of the prop set (average about 0.55), so the
+                // remains of the vignettes still read in the shade of a dead end by day.
+                Folder = GeneratedFolder + "/remains", Name = "remains_skeleton", Brightness = 2.25f,
+                Cast = new Color(1f, 0.97f, 0.9f), Saturation = 0.55f, Moss = 0.06f, Porosity = 0.8f, Smoothness = 0.6f,
             },
             new Model
             {
-                Folder = GeneratedFolder + "/remains", Name = "remains_seated", Brightness = 1.15f,
-                Cast = new Color(1f, 0.97f, 0.9f), Saturation = 0.55f, Moss = 0.12f, Porosity = 0.9f, Smoothness = 0.55f,
+                Folder = GeneratedFolder + "/remains", Name = "remains_seated", Brightness = 2.2f,
+                Cast = new Color(1f, 0.97f, 0.9f), Saturation = 0.55f, Moss = 0.05f, Porosity = 0.9f, Smoothness = 0.55f,
             },
             new Model
             {
