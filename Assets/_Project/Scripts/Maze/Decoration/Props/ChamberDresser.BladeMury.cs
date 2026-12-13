@@ -308,7 +308,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             var right = new Vector2(inward.y, -inward.x);
             Quaternion rotation = Quaternion.Euler(0f, WallYaw(right), 0f);
             Vector2 centre = foot + inward * (size.z * 0.5f - 0.02f);
-            PropFootprint footprint = PropFootprint.FromBox(new Vector3(centre.x, ClothLift + size.y * 0.5f, centre.y), rotation, size);
+            // The footprint claims only what stands proud of the face, like the panel's.
+            float visible = size.z - 0.02f;
+            Vector2 visibleCentre = foot + inward * (visible * 0.5f);
+            var visibleSize = new Vector3(size.x, size.y, visible);
+            PropFootprint footprint = PropFootprint.FromBox(new Vector3(visibleCentre.x, ClothLift + size.y * 0.5f, visibleCentre.y), rotation, visibleSize);
             if (!PaleFaceFits(footprint, chamber))
             {
                 return false;
@@ -324,9 +328,10 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         {
             if (chamber < 0)
             {
-                var margin = new Vector2(WallGap, WallGap);
-                Vector2 min = _cellCentre - new Vector2(HalfCell, HalfCell) + margin;
-                Vector2 max = _cellCentre + new Vector2(HalfCell, HalfCell) - margin;
+                // No margin: a wall-face footprint ends exactly at the face, which is
+                // the node's cell boundary.
+                Vector2 min = _cellCentre - new Vector2(HalfCell, HalfCell);
+                Vector2 max = _cellCentre + new Vector2(HalfCell, HalfCell);
                 if (!footprint.IsInside(min, max))
                 {
                     return false;

@@ -48,6 +48,21 @@ namespace LabyrinthOfEndless.Tests.Editor.Environment
         }
 
         [Test]
+        public void NothingFalls_InBladeMury_AndTheFogIsWhite()
+        {
+            LandAtmosphere air = LandAtmospheres.Of(LandKind.BladeMury);
+            Assert.That(air.FallingLeaves, Is.EqualTo(0f), "nothing falls (sheet §3)");
+            Assert.That(air.FallingAsh, Is.EqualTo(0f), "nothing falls (sheet §3)");
+            Assert.That(air.FogScale, Is.EqualTo(3.4f).Within(1e-6f), "sheet §3: 35-60 m by day, then whiteness");
+            Assert.That(air.FogTint, Is.EqualTo(new Color(0.97f, 0.97f, 0.96f, 1f)));
+            Assert.That(air.WindScale, Is.EqualTo(0.12f).Within(1e-6f), "windless");
+            Assert.That(air.NightLift, Is.EqualTo(0.22f).Within(1e-6f), "a pale night");
+
+            LandAtmosphere half = LandAtmosphere.Lerp(LandAtmospheres.Of(LandKind.Popielisko), air, 0.5f);
+            Assert.That(half.FallingAsh, Is.EqualTo(0.5f).Within(1e-4f), "the ash fades out on the way into the silence");
+        }
+
+        [Test]
         public void TheMesh_HoldsEveryLeafOnceInTheBox()
         {
             Mesh mesh = LeafFallRenderer.BuildMesh(100, 3u);
