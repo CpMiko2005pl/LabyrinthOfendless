@@ -104,6 +104,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [x] Etap 7 — labirynt dnia ze wspólnym ziarnem UTC i rekordem głębokości oraz tryb spaceru bez wrogów i bez zmian zapisu lub dziennika.
 - [x] Etap 7 — [wieczorna próba całej gry](docs/proba-gry-2026-12-12-wieczor.md) z pomiarem marszu przez dwa regiony.
 - [x] Etap 7 — [trzecia próba całej gry, 13 grudnia](docs/proba-gry-2026-12-13.md). Klatki, kładki, Wyznawcy, dźwięk, noc i marsz przez dwa regiony.
+- [x] Etap 7 — [czwarta próba, 13 grudnia](docs/proba-gry-2026-12-13.md). Głębokie krainy, limit przeciwników i walka przy kładce.
 - [x] Ikona aplikacji Standalone i logo Latarni na ekranie powitalnym.
 - [ ] Etap 7 — optymalizacja
 

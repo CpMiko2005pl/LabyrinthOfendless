@@ -1,5 +1,9 @@
 # Dziennik prac
 
+## Czwarta próba głębokich krain (gpt2, 13 grudnia 2026)
+
+[Raport z Play](proba-gry-2026-12-13.md) obejmuje trzy krainy, powrót przez bramy, kontrolę Zarośniętych Murów i kładkę 4A013CF. Na popiele widać trop i procesję, ale dwie listwy są czarne mimo mapy żaru. W Bladych Murach potwierdziłem neutralny dzień i wyciszenie tła. W Głębi żyły świecą, ich wzór w korytarzu jest zbyt gęsty, a dzień trudno rozpoznać. Łowca zszedł do walki, gracz po skoku utrzymał się na wysokości 0,30 m. Po hałasie w sześciu wejściach sonda EnemyCharacter.All pokazała najwyżej 12/12. Wartownik pojawił się po zwolnieniu miejsca. Nie potwierdzam naprawy 13/12, bo nie powtórzyła się kolejność wartownik przed drugą parą, a HunterBootstrap.FinishPair nadal nie sprawdza ponownie limitu. Przywróciłem profile i start „As Generated”.
+
 ## Czarny ekran pierwszego builda: diagnoza i kamera ładowania (muse19, 13 grudnia 2026)
 
 Objaw z raportu muse18: exe startuje stabilnie, `Player.log` bez jednej linii gry, a jedyny zrzut `look_build_menu.png` to silnikowy napis „Display 1 / No cameras rendering”. Ścieżka startu w obu kontekstach jest ta sama: scena `Labyrinth` jest pusta (`m_Roots: []`), cały świat stawia się z kodu przez metody `RuntimeInitializeOnLoadMethod(AfterSceneLoad)` — świat `MazeWorldBootstrap.OnAfterSceneLoad` (`Scripts/Maze/Runtime/MazeWorldBootstrap.cs:15-21`), menu `MainMenu.Launch` (`Scripts/UI/MainMenu.cs:41-49`; w edytorze tylko z flagą podglądu `SessionState`, w Playerze zawsze), gracz `PlayerBootstrap.Initialize` (`Scripts/Player/PlayerBootstrap.cs`), spawnowany dopiero na `WorldEvents` „świat gotowy”. Jedyna kamera gry powstaje w `PlayerCharacter.Spawn` (`PlayerCharacter.cs:75`); przedtem istnieją tylko Canvas `ScreenSpaceOverlay` menu i słuchacz „Menu and loading audio”.
