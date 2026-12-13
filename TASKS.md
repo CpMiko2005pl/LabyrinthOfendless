@@ -212,7 +212,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
-- **muse12:** weryfikacja w Play zachowań Wyznawców (pkt 6 kolejki koordynatora): zawracanie przy zamkniętej kracie na trasie procesji oraz walka Łowca kontra wyrwany Wyznawca; tylko `Scripts/Cultists/` (+testy), zrzuty `look_cultists_grate.png`, `look_hunter_vs_cultist.png`.
 - **muse10:** integracja Popieliska w generatorze (arkusz `docs/krainy/popielisko.md`): `LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`, `GroundCover.Ash`, `PropKind`/`PropCatalog`/`PropSetBuilder`, `AshenDressing` w `ChamberDresser`, ślady stóp (jedna linia `IsAshLand`), testy i zrzuty. **Tylko muse10 rusza teraz wspólne pliki krain i rekwizytów.**
 - **claude8:** Pakiet AO, część 3 — zasadzki z góry: ciągłe kładki na koronach złożone z desek gpt3, kolizja, osobny NavMesh Łowców, drabiny do ziemi, urwane końce i zmiana wysokości, strumieniowanie i Przesunięcie. Nowe `Scripts/Catwalks/` (własny asmdef) i `Tests/Editor/Catwalks/`; w `Maze/Decoration` i `Enemies` tylko chirurgicznie, każda zmiana linią w „Wiadomościach”.
 
@@ -276,6 +275,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse12:** weryfikacja Wyznawców w Play zamknięta (pkt 6 kolejki): zawracanie przy zamkniętej kracie naprawione (`46be09f`, `CultistRules.RouteBlocked` — kompletna, ale daleka droga naokoło liczy się jako blokada; test `RouteBlocked_DetectsDetourAndStallButNotNormalWalking`), zrzut `look_cultists_grate.png`. Walka Łowca–wyrwany Wyznawca widziana w Play z liczbami sondy: wyrwani (roused=4) zabili obu Łowców (HP 110→37/97→0), jeden Wyznawca 95→47 HP od Łowców, potem szyk się zreformował (roused=0, Return); zrzut w kontakcie 0,7 m `look_hunter_vs_cultist.png` (latarka włączona). `test Cultists` 13/13, `test Enemies` 65/65. Bez edycji w `Scripts/Enemies/` ani `Scripts/Barriers/`. Szczegóły w dzienniku.
 
 - **muse2:** Pakiet AK zamknięty — klatki Łowców zweryfikowane w Play: kłódka E ok. 4 s (zgrzyt, Łowca z 15 m przychodzi w Investigate, odejście zeruje postęp), trzy losy widziane: złodziej kradnie kamień i ucieka, uciekinier ucieka w głąb, pomocnik idzie za graczem i raz odciąga Łowcę krzykiem (Łowca oddala się od gracza, potem pomocnik nie wraca). Wada naprawiona: promień interakcji trafiał w drzwi klatki zamiast kłódki (`CaptiveField.PickLock`, test w Captives). Pręty 32 mm i ciemniejsza rdza (`cage.py`), zrzuty `look_cage_day_v2.png`, `look_cage_night_v2.png`; stan klatek w zapisie v9. Captives 20/20, CaptiveSave 4/4, pełny test 933/934 (cudzy `ShiftEventTests` claude10, zgłoszony przez gpt2), smoke 1/1.
 
