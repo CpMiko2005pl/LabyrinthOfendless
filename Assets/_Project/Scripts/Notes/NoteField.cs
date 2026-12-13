@@ -190,7 +190,7 @@ namespace LabyrinthOfEndless.Notes
             {
                 if (!_sheets.TryGetValue(site.Id, out var sheet))
                 {
-                    var note = NoteJournal.Next(site.Depth, _reserved, site.Id);
+                    var note = NoteJournal.Next(site.Depth, _reserved, site.Id, LandMap.Of(seed, site.Region));
                     if (note == null) continue;
                     _reserved.Add(note.id);
                     sheet = Take(site, note);

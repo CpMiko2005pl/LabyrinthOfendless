@@ -16,6 +16,11 @@ namespace LabyrinthOfEndless.Notes
         public string author;
         public string body;
         public int depth;
+        // Optional LandKind name. The original pages travel with the player across lands.
+        public string land;
+
+        public bool AvailableAt(int regionDepth, string regionLand) =>
+            depth <= regionDepth && (string.IsNullOrEmpty(land) || land == regionLand);
 
         /// <summary>Resources path of the page picture; falls back to the id when the catalogue names none.</summary>
         public string PicturePath => "Notes/" + (string.IsNullOrEmpty(page) ? id : page);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using LabyrinthOfEndless.Core;
 using UnityEngine;
 
 namespace LabyrinthOfEndless.Notes
@@ -147,20 +148,33 @@ namespace LabyrinthOfEndless.Notes
         }
 
         /// <summary>
-        /// The page a place at this region depth should hold: the first unread page with a
-        /// picture that the depth has unlocked, in catalogue order, and not already shown
+        /// Local pages take precedence over travelling pages, in catalogue order within each
+        /// group. Only offer pages unlocked here, with a picture and not already shown
         /// at another place (<paramref name="reserved"/>). Null while the unlocked pages are
         /// all read but deeper ones remain. Once every page with a picture is read, places
         /// show read pages again, chosen by <paramref name="spot"/>.
         /// </summary>
-        public static FieldNote Next(int depth, ICollection<string> reserved = null, long spot = 0) =>
-            Choose(NoteCatalog.Entries, Contains, NoteCatalog.HasPicture, depth, reserved, spot);
+        public static FieldNote Next(int depth, ICollection<string> reserved = null, long spot = 0,
+            LandKind? land = null) =>
+            Choose(NoteCatalog.Entries, Contains, NoteCatalog.HasPicture, depth, reserved, spot, land);
 
         /// <summary><see cref="Next"/> over any catalogue; pure, for tests.</summary>
         public static FieldNote Choose(IReadOnlyList<FieldNote> catalog, Func<FieldNote, bool> isRead,
-            Func<FieldNote, bool> hasPicture, int depth, ICollection<string> reserved, long spot)
+            Func<FieldNote, bool> hasPicture, int depth, ICollection<string> reserved, long spot,
+            LandKind? land = null)
         {
             depth = Mathf.Max(0, depth);
+            string regionLand = land?.ToString();
+            if (regionLand != null)
+            {
+                for (int i = 0; i < catalog.Count; i++)
+                {
+                    var local = catalog[i];
+                    if (local.land == regionLand && local.depth <= depth && !isRead(local)
+                        && (reserved == null || !reserved.Contains(local.id)) && hasPicture(local))
+                        return local;
+                }
+            }
             bool unreadLeft = false;
             int unlocked = 0;
             for (int i = 0; i < catalog.Count; i++)
@@ -169,7 +183,7 @@ namespace LabyrinthOfEndless.Notes
                 if (!hasPicture(note)) continue;
                 bool read = isRead(note);
                 unreadLeft |= !read;
-                if (note.depth > depth) continue;
+                if (!note.AvailableAt(depth, regionLand)) continue;
                 unlocked++;
                 if (!read && (reserved == null || !reserved.Contains(note.id))) return note;
             }
@@ -184,7 +198,7 @@ namespace LabyrinthOfEndless.Notes
                 for (int i = 0; i < catalog.Count; i++)
                 {
                     var note = catalog[i];
-                    if (!hasPicture(note) || note.depth > depth) continue;
+                    if (!note.AvailableAt(depth, regionLand) || !hasPicture(note)) continue;
                     if (seen++ != wanted) continue;
                     if (reserved == null || !reserved.Contains(note.id)) return note;
                     break;

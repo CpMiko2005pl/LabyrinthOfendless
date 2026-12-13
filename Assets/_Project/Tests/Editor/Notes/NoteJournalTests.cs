@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using LabyrinthOfEndless.Core;
 using LabyrinthOfEndless.Notes;
 using NUnit.Framework;
 using UnityEngine;
@@ -38,23 +39,25 @@ namespace LabyrinthOfEndless.Tests.Editor.Notes
             var ids = new HashSet<string>();
             var voices = new HashSet<string>();
             int previous = 0, pictures = 0;
-            Assert.That(NoteCatalog.Count, Is.InRange(30, 40));
+            Assert.That(NoteCatalog.Count, Is.EqualTo(46));
             foreach (var page in NoteCatalog.Entries)
             {
                 Assert.That(ids.Add(page.id), Is.True, page.id);
-                Assert.That(page.page, Is.Not.Empty, page.id);
+                Assert.That(page.page, Is.EqualTo(page.id));
+                Assert.That(page.title, Is.Not.Empty, page.id);
+                Assert.That(page.author, Is.Not.Empty, page.id);
                 voices.Add(page.author);
                 Assert.That(page.body.Length, Is.GreaterThan(60), page.id);
                 Assert.That(page.depth, Is.GreaterThanOrEqualTo(previous), page.id);
                 previous = page.depth;
                 var art = NoteCatalog.Picture(page);
-                if (art == null) continue;
+                Assert.That(art, Is.Not.Null, page.id);
                 pictures++;
                 Assert.That(art.width, Is.GreaterThan(700), page.id);
                 Assert.That(NoteCatalog.Aspect(page), Is.InRange(1.3f, 1.7f), page.id + " was stretched on import");
             }
-            Assert.That(pictures, Is.GreaterThanOrEqualTo(21));
-            Assert.That(voices.Count, Is.GreaterThanOrEqualTo(3));
+            Assert.That(pictures, Is.EqualTo(NoteCatalog.Count));
+            Assert.That(voices.Count, Is.GreaterThanOrEqualTo(7));
         }
 
         [Test]
@@ -94,19 +97,61 @@ namespace LabyrinthOfEndless.Tests.Editor.Notes
             var chosen = NoteJournal.Choose(catalog, _ => false, n => n.id != "missing", 0, new[] { "drawn" }, 0);
             Assert.That(chosen, Is.Null);
 
-            // Over the real catalogue: reading everything the world offers never yields a page without a picture.
+        }
+
+        [Test]
+        public void EveryPageIsOfferedInGeneratedLands_WithoutRepeats()
+        {
             var read = new HashSet<string>();
-            int withPicture = 0;
-            foreach (var note in NoteCatalog.Entries)
-                if (NoteCatalog.HasPicture(note)) withPicture++;
-            for (int guard = 0; guard < 100; guard++)
+            for (int y = 0; y <= 20; y++)
+            for (int x = 1; x <= 16 && read.Count < NoteCatalog.Count; x++)
             {
-                var next = NoteJournal.Choose(NoteCatalog.Entries, n => read.Contains(n.id), NoteCatalog.HasPicture, 99, null, 0);
-                if (next == null || read.Contains(next.id)) break;
+                var land = LandMap.Of(90210, new Vector2Int(x, y));
+                var next = NoteJournal.Choose(NoteCatalog.Entries, n => read.Contains(n.id), NoteCatalog.HasPicture, y, null, x, land);
+                if (next == null) continue;
                 Assert.That(NoteCatalog.HasPicture(next), Is.True, next.id);
-                read.Add(next.id);
+                Assert.That(next.depth, Is.LessThanOrEqualTo(y));
+                if (!string.IsNullOrEmpty(next.land)) Assert.That(next.land, Is.EqualTo(land.ToString()));
+                Assert.That(read.Add(next.id), Is.True, next.id);
             }
-            Assert.That(read.Count, Is.EqualTo(withPicture));
+            Assert.That(read.Count, Is.EqualTo(NoteCatalog.Count));
+        }
+
+        [TestCase(LandKind.HunterQuarter, 4, 31)]
+        [TestCase(LandKind.Popielisko, 7, 35)]
+        [TestCase(LandKind.BladeMury, 11, 39)]
+        [TestCase(LandKind.Glebia, 16, 43)]
+        public void LocalPagesComeFirst_AndStayLocalEvenOnRereading(LandKind land, int depth, int first)
+        {
+            var reserved = new HashSet<string>();
+            for (int i = 0; i < 4; i++)
+            {
+                string id = $"leaf-{first + i}";
+                Assert.That(NoteJournal.Next(depth + i / 2, reserved, 0, land).id, Is.EqualTo(id));
+                reserved.Add(id);
+                var page = new[] { NoteCatalog.Find(id) };
+                Assert.That(NoteJournal.Choose(page, _ => false, _ => true, depth + i / 2 - 1, null, 0, land), Is.Null);
+                Assert.That(NoteJournal.Choose(page, _ => true, _ => true, 99, null, 0, LandKind.DeadForest), Is.Null);
+            }
+            Assert.That(NoteJournal.Next(99, reserved, 0, land).id, Is.EqualTo("leaf-01"));
+        }
+
+        [Test]
+        public void VersionOneJournalKeepsOrderAndEmptiedPlacesAfterANewPage()
+        {
+            File.WriteAllText(_path, @"{""version"":1,""found"":[""leaf-30"",""leaf-01"",""leaf-18""],
+                ""runs"":[{""seed"":37,""spots"":[4294967297]}]}");
+            NoteJournal.BeginRun(37);
+            Assert.That(NoteJournal.FoundThisRun, Is.EqualTo(1));
+            NoteJournal.Collect(37, 42, NoteJournal.Next(7, land: LandKind.Popielisko));
+            NoteJournal.Reload();
+            Assert.That(NoteJournal.IsTaken(37, 4294967297L), Is.True);
+            Assert.That(NoteJournal.FoundThisRun, Is.EqualTo(2));
+            Assert.That(NoteJournal.Collected, Has.Count.EqualTo(4));
+            Assert.That(NoteJournal.Collected[0].title, Is.EqualTo("Margines"));
+            Assert.That(NoteJournal.Collected[1].title, Is.EqualTo("Guzik"));
+            Assert.That(NoteJournal.Collected[2].id, Is.EqualTo("leaf-18"));
+            Assert.That(NoteJournal.Collected[3].id, Is.EqualTo("leaf-35"));
         }
 
         [Test]
