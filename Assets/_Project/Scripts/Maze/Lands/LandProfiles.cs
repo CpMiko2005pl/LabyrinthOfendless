@@ -221,11 +221,13 @@ namespace LabyrinthOfEndless.Maze.Lands
             IslandChance = 0f,
 
             // The sheet's 1.55 read dark brown in game (muse11, day screenshots):
-            // the tint multiplies the wall scan's dark, warm base colour (about
-            // (0.17, 0.14, 0.11)), it does not replace it as the part-1 preview did,
-            // so the channels are scaled against that base to land on neutral pale
-            // stone of about the sheet's brightness instead of on its ratio.
-            StoneTint = new Color(3.1f, 3.8f, 5.0f, 1f),
+            // the tint multiplies the wall scan's base colour, it does not replace
+            // it as the part-1 preview did. muse11 calibrated against a polluted
+            // shared material (base about (0.17, 0.14, 0.11), product about
+            // (0.53, 0.53, 0.55)); muse13 restored the shared material to the clean
+            // builder base (0.47, 0.49, 0.51), so the tint is now scaled against
+            // that base to land on the same neutral pale product (muse17).
+            StoneTint = new Color(1.12f, 1.09f, 1.08f, 1f),
             StoneSaturation = 0f,
             StainColor = new Color(0.96f, 0.95f, 0.92f, 1f),
             MossAmount = 0.02f,

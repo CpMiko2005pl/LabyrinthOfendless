@@ -46,7 +46,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(profile.HasStandingWater, Is.False);
             Assert.That(profile.UsesDryGround, Is.False, "pale paving with bone dust, not litter (sheet §2)");
             Assert.That(profile.Underfoot, Is.EqualTo(GroundCover.Paving));
-            Assert.That(profile.StoneTint, Is.EqualTo(new Color(3.1f, 3.8f, 5.0f, 1f)), "the sheet's 1.55 read dark brown in game; the tint multiplies a dark warm base (sheet §2 note)");
+            Assert.That(profile.StoneTint, Is.EqualTo(new Color(1.12f, 1.09f, 1.08f, 1f)), "the sheet's 1.55 read dark brown in game; the tint multiplies the clean scan base (0.47, 0.49, 0.51) to the same product muse11 calibrated on the polluted base (sheet §2 note)");
             Assert.That(profile.StoneSaturation, Is.EqualTo(0f).Within(1e-6f));
             Assert.That(profile.MossAmount, Is.EqualTo(0.02f).Within(1e-6f), "almost no moss");
             Assert.That(profile.LichenAmount, Is.EqualTo(0.55f).Within(1e-6f));
