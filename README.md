@@ -96,6 +96,7 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Etap 5: krainy
 - [x] Modele do winiet — leżący szkielet i siedzące szczątki w strzępach tkaniny
 - [x] Etap 5: dźwięk przestrzenny krain i zdarzeń, tło oraz muzyka pościgu
+- [x] Pakiet AI — [wyrównanie głośności i pomiary](docs/audio-pomiar.md), dźwięki bohatera i menu, wyciszanie tła w pościgu
 - [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła
 - [x] Etap 7 — menu główne z losowym lub wpisanym ziarnem, kontynuacją zapisu i ustawieniami. W następnej próbie na głębokości osiągniętej przez poprzednika można znaleźć jego ciało, zapasy i kartkę. Klawisz E przeszukuje ciało.
 - [x] Etap 7 — Esc otwiera pauzę z ustawieniami myszy, głośności i pola widzenia. Po śmierci można sprawdzić wynik i rozpocząć nową próbę.

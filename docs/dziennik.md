@@ -1,5 +1,21 @@
 # Dziennik prac
 
+## Pakiet AI — dźwięk gry (gpt1, 13 grudnia 2026)
+
+**Wynik testów.** Po każdym kroku kompilacja i Audio. Na koniec Audio 27/27, pełne EditMode 934/934, smoke 1/1. Po teście Play zatrzymany. Przed serią i po niej brak zapisu i szkicu w katalogu użytkownika.
+
+**Co potwierdza [pomiar](audio-pomiar.md).** Porównałem 161 nagrań z wersją sprzed obróbki i zmierzyłem sześć nowych nagrań CC0. Szczyt próbkowy po dekodowaniu każdego pliku wynosi najwyżej −1 dBFS. Dzwon o zmierzchu zszedł z +1,9 do −1,7 dBFS. Oba deszcze mają −30,0 i −30,2 LUFS. Początkowa cisza zdarzeń do progu −60 dBFS wynosi maksymalnie 16,5 ms. W 24 pętlach RMS różnicy skrajnych 5 ms jest niższy od RMS całego nagrania. Po przenikaniu rytm bębnów i serca zachowuje pierwotny okres. Największe odchylenie od celu to 1,3 LU w krótkim ricochet_02. Te liczby opisują pliki źródłowe. Kompresja Unity, natężenie wielu głosów naraz i odbicia w korytarzu wymagają odsłuchu.
+
+**Zmiany.** Usunąłem ponowne podbijanie szczytów wyciętych próbek i syntezę kroków w wodzie. Służy do nich krótki fragment nagranego plusku. Po kodowaniu MP3 automat nie rozpoznawał jednego fragmentu. Dla tej samej osi czasu builder zachowuje poprzednie znaczniki 1,255–1,690 s. Sześć nowych plików można odtworzyć przez `python Tools/audio/cues.py` do `Logs/audio-cues`. Drugie pobranie dało identyczne sumy SHA-256. Źródła w ASSETS.md.
+
+**Do odsłuchu przez autora**
+
+1. W menu głównym przesuń kursor po kilku pozycjach, kliknij i rozpocznij próbę. W grze otwórz i zamknij pauzę, przewróć kartkę dziennika. Sprawdź cichy stuk, klik, rozróżnienie stron i czy akcent nowej próby nie urywa się przy ładowaniu. Po śmierci porównaj go z głuchym akcentem podsumowania.
+2. W pustym korytarzu biegnij ponad 6 s i stań. Powtórz przy zdrowiu do 30%. Posłuchaj końca frazy oddechu (do 3,2 s), stęknięcia po ciosie, kliknięcia latarki i tkaniny przy bandażowaniu. W zalanym przejściu sprawdź, czy plusk brzmi jak krok.
+3. W deszczu daj się zauważyć Łowcy i zgub go. Sprawdź narastanie serca, bębny, powrót wiatru i deszczu po ściszeniu o 4 dB oraz słyszalność kroków. Przy zbliżeniu Onego posłuchaj serca także bez pościgu. Na mokradłach i o zmierzchu sprawdź pętle owadów, wiatr i dzwon.
+4. Wejdź w anomalię i wyjdź z niej. Mnożnik tła spada do 12% zgodnie z AnomalyPresence. Przy niskiej poczytalności poczekaj na szept za plecami. Sprawdź, czy różni się od oddechu. Podczas zapowiedzi Przesunięcia porównaj trzy fale dudnienia ze zgrzytem ścian i drżeniem obrazu.
+5. Spłosz stado sprintem lub hałasem. RavenField gra trzepot, a FlockTookOff anuluje oczekujący odgłos stada w Ambience. Sprawdź, czy nie słychać drugiego startu. Podejdź do procesji i oddal się podczas obrzędu (ChantReach). Przy kracie sprawdź zwolnienie, uderzenie i podnoszenie, a przy zawale pęknięcie belki, huk i osiadanie gruzu. Te zdarzenia mają własne źródła, więc nie dodawałem drugiej warstwy.
+
 ## Pakiet X — handlarz zza muru (Claude, sesja user-21, 2026-12-12/13)
 
 Handlarz, którego twarzy nie widać nigdy: w wybranych ślepych zaułkach w tylnym murze jest szczelina, z której wysuwa się ręka, a E otwiera wymianę. Opis podpięcia w `docs/styk.md`, część „Handel”.
