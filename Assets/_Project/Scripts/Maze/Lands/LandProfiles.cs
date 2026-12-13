@@ -291,16 +291,21 @@ namespace LabyrinthOfEndless.Maze.Lands
             // (about 0.47) down to near black and the day read as night in game
             // (muse13, day screenshot; the same trap muse11 hit on Blade Mury), so
             // the tint is lifted until the day reads as a dim, wrong day (sheet §2).
-            StoneTint = new Color(0.42f, 0.48f, 0.60f, 1f),
+            // The second look (muse26): muse13's lift (0.42, 0.48, 0.60) under the
+            // land's blue light read as flat saturated blue paint, not stone: the
+            // tint is now almost neutral, only a breath colder than grey, and a
+            // little brighter, so the day wall is black wet stone under a cold
+            // light (look_glebia_day_v2 judged by the coordinator).
+            StoneTint = new Color(0.50f, 0.53f, 0.57f, 1f),
             StoneSaturation = 0.05f,
             StainColor = new Color(0.07f, 0.10f, 0.14f, 1f),
-            MossAmount = 0.05f,
+            MossAmount = 0f,
             MossTopReach = 0.30f,
             WetBase = 1.80f,
             TideHeight = 0f,
             MossColor = new Color(0.05f, 0.08f, 0.07f, 1f),
             LichenColor = new Color(0.30f, 0.38f, 0.40f, 1f),
-            LichenAmount = 0.06f,
+            LichenAmount = 0f,
             MossSaturation = 0f,
             StreakAmount = 0.35f,
             // At the sheet's 3 m tile and 1.35 the veins covered every wall in a
@@ -314,19 +319,35 @@ namespace LabyrinthOfEndless.Maze.Lands
             // night only the brightest cores of the veins stay above the black
             // stone (map coverage above a quarter of full white is ~15%, above
             // 60/255 only ~3%) and most of a wall stays black (sheet §1).
-            VeinIntensity = 0.30f,
+            // The second look (muse26): the vein map itself is sparser now
+            // (glebia.py v2: fewer walks, gaps, breathing width) and the shader
+            // gates it with macro noise and a rotated second sample, so the
+            // branching no longer visibly repeats; the intensity rises a little
+            // to keep the surviving cores readable at night.
+            VeinIntensity = 0.38f,
             VeinColor = new Color(0.55f, 1.5f, 1.7f, 1f),
             VeinTile = 5f,
 
             UsesDryGround = false,
-            MudAmount = 0.15f,
+            // No earth at all (muse26): the first look still had the ground
+            // shader's soil layer (its _SoilCover was never written by any
+            // profile) with leaf litter on it (_SoilLeaves, material's 0.45),
+            // brown mud and dirt, so the floor read as autumn forest floor
+            // (look_glebia_day_v2). Now: bare slabs darkened cold by
+            // GroundTint, near-black gravel in the joints (the dirt layer at
+            // a low amount in an almost black colour), still puddles, no mud,
+            // no soil, no leaves anywhere.
+            MudAmount = 0f,
             PuddleLevel = 0.60f,
             LeavesAtWalls = 0f,
             LeavesScatter = 0f,
             LeavesCover = 0f,
-            DirtAmount = 0.25f,
+            SoilCover = 0f,
+            SoilLeaves = 0f,
+            GroundTint = new Color(0.38f, 0.41f, 0.46f, 1f),
+            DirtAmount = 0.12f,
             DirtColor = new Color(0.030f, 0.035f, 0.042f, 1f),
-            JointMoss = 0.02f,
+            JointMoss = 0f,
             SoilMoss = 0f,
             SoilEdge = 0.6f,
             LitterDrift = 0f,

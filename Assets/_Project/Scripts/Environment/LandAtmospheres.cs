@@ -151,9 +151,12 @@ namespace LabyrinthOfEndless.Environment
             FogScale = 3.4f,
             FogResponse = 0.70f,
             GroundFogShare = 0.50f,
-            FogTint = new Color(0.88f, 0.93f, 1.00f, 1f),
+            FogTint = new Color(0.90f, 0.93f, 0.97f, 1f),
             FogGroundShade = 0.35f,
-            LightTint = new Color(0.82f, 0.88f, 1.00f, 1f),
+            // Second look (muse26): the old (0.82, 0.88, 1.00) over the old blue
+            // stone tint saturated the whole day frame blue; the light stays cold
+            // and wrong, but almost neutral, so the wet black stone reads as stone.
+            LightTint = new Color(0.90f, 0.94f, 1.00f, 1f),
             // The sheet's 0.72 left the day as dark as the night against the black
             // stone (muse13, day screenshot); 0.95 still read as night in a corridor
             // (gpt2's fourth trial): lifted with a paler fog so the day reads as a

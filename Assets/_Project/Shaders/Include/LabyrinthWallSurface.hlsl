@@ -197,8 +197,16 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half3 emission = half3(0.0, 0.0, 0.0);
     if (_VeinIntensity > 0.0h)
     {
-        emission = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_StoneAAlbedo, uv / _VeinTile).rgb
-            * _VeinColor.rgb * (_VeinIntensity * LabyrinthVeinPulse()) * (1.0h - moss);
+        // Two reads of the one map, the second rotated and at a period that shares
+        // nothing with the first, so the branching never repeats visibly at one
+        // scale (gpt2's report); the macro noise then gates whole stretches bare,
+        // so veins come in rare groups with gaps of plain black stone between.
+        half3 veinA = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_StoneAAlbedo, uv / _VeinTile).rgb;
+        float2 uvVeinB = float2(uv.x * 0.80 - uv.y * 0.60, uv.x * 0.60 + uv.y * 0.80) / (_VeinTile * 2.63) + float2(0.37, 0.71);
+        half3 veinB = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_StoneAAlbedo, uvVeinB).rgb;
+        half gate = smoothstep(0.38, 0.78, macro.g * 0.55 + macro.a * 0.45);
+        half3 vein = max(veinA, veinB * 0.8h) * (0.12h + 0.88h * gate);
+        emission = vein * _VeinColor.rgb * (_VeinIntensity * LabyrinthVeinPulse()) * (1.0h - moss);
     }
 
     LabyrinthSurfaceOutput output;

@@ -140,6 +140,15 @@ namespace LabyrinthOfEndless.Maze.Lands
 
         public float SoilMoss { get; set; } = -1f;
 
+        /// <summary>How far the soil layer closes over the paving (Labyrinth/Ground _SoilCover); below 0 the material's own. 0 in Głębia: bare black slabs, no earth at all.</summary>
+        public float SoilCover { get; set; } = -1f;
+
+        /// <summary>Leaf litter lying on the soil (Labyrinth/Ground _SoilLeaves); below 0 the material's own. 0 in Głębia: nothing has ever grown there to fall.</summary>
+        public float SoilLeaves { get; set; } = -1f;
+
+        /// <summary>Multiplies the average colour of the ground slabs and cobbles; white (the default) leaves them exactly as they are.</summary>
+        public Color GroundTint { get; set; } = Color.white;
+
         /// <summary>
         /// Height of the leaf drifts against the walls, metres: the ground lattice points at a
         /// wall foot are raised by up to this much (more in inside corners), so the litter has
@@ -326,6 +335,10 @@ namespace LabyrinthOfEndless.Maze.Lands
             Set(material, "_DirtAmount", DirtAmount);
             Set(material, "_JointMoss", JointMoss);
             Set(material, "_SoilMoss", SoilMoss);
+            Set(material, "_SoilCover", SoilCover);
+            Set(material, "_SoilLeaves", SoilLeaves);
+            Multiply(material, "_SlabColor", GroundTint);
+            Multiply(material, "_CobbleColor", GroundTint);
             SetColor(material, "_LeavesColor", LeavesColor);
             Set(material, "_LeavesSaturation", LeavesSaturation);
             SetColor(material, "_DirtColor", DirtColor);

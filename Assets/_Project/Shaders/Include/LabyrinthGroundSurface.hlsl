@@ -263,8 +263,14 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half3 emission = half3(0.0, 0.0, 0.0);
     if (_VeinIntensity > 0.0h)
     {
-        emission = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_CobbleAlbedo, uv / _VeinTile).rgb
-            * _VeinColor.rgb * (_VeinIntensity * LabyrinthVeinPulse()) * (1.0h - puddle);
+        // As on the walls: a rotated second read breaks the tile's repetition and
+        // the macro noise leaves whole stretches of paving bare.
+        half3 veinA = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_CobbleAlbedo, uv / _VeinTile).rgb;
+        float2 uvVeinB = float2(uv.x * 0.80 - uv.y * 0.60, uv.x * 0.60 + uv.y * 0.80) / (_VeinTile * 2.63) + float2(0.37, 0.71);
+        half3 veinB = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_CobbleAlbedo, uvVeinB).rgb;
+        half gate = smoothstep(0.38, 0.78, macro.g * 0.55 + macro.a * 0.45);
+        half3 vein = max(veinA, veinB * 0.8h) * (0.12h + 0.88h * gate);
+        emission = vein * _VeinColor.rgb * (_VeinIntensity * LabyrinthVeinPulse()) * (1.0h - puddle);
     }
 
     LabyrinthSurfaceOutput output;
