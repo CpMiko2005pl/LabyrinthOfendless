@@ -122,7 +122,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.AshDriftSmall: return new Entry(new Vector3(1.26f, 0.20f, 1.00f), 0.2f, false, false, s_fullBox, 0.02f);
                 case PropKind.AshDriftMedium: return new Entry(new Vector3(2.17f, 0.34f, 1.67f), 0.2f, false, false, s_fullBox, 0.015f);
                 case PropKind.AshDriftLarge: return new Entry(new Vector3(3.54f, 0.52f, 2.59f), 0.2f, false, false, s_fullBox, 0.01f);
-                case PropKind.AshEmberStrip: return new Entry(new Vector3(2.31f, 0.10f, 0.56f), 0.1f, false, false, s_fullBox, 0.015f);
+                case PropKind.AshEmberStrip: return new Entry(new Vector3(2.45f, 0.13f, 0.80f), 0.1f, false, false, s_fullBox, 0.015f);
+                case PropKind.AshEmberPile: return new Entry(new Vector3(1.27f, 0.33f, 1.22f), 0.1f, false, false, s_fullBox, 0.015f);
+                case PropKind.AshEmberFissure: return new Entry(new Vector3(1.79f, 0.15f, 1.15f), 0.1f, false, false, s_fullBox, 0.015f);
                 case PropKind.AshBurntCart: return new Entry(new Vector3(3.16f, 1.20f, 1.66f), 0f, true, true, new Vector2(0.85f, 0.9f), 0.005f);
                 case PropKind.AshBurntFurniture: return new Entry(new Vector3(2.39f, 0.88f, 1.65f), 0f, true, true, new Vector2(0.85f, 0.9f), 0.008f);
                 case PropKind.AshScorchedStump: return new Entry(new Vector3(1.27f, 1.24f, 1.21f), 0.03f, true, true, new Vector2(0.6f, 1f), 0.01f);
@@ -137,12 +139,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 case PropKind.BladeBonePileSmall: return new Entry(new Vector3(0.91f, 0.21f, 0.62f), 0.05f, false, false, s_fullBox, 0.02f);
                 case PropKind.BladeBonePileMedium: return new Entry(new Vector3(1.45f, 0.24f, 1.31f), 0.05f, false, false, s_fullBox, 0.015f);
                 case PropKind.BladeBonePileLarge: return new Entry(new Vector3(1.59f, 0.27f, 1.74f), 0.05f, false, false, s_fullBox, 0.01f);
-                case PropKind.BladeOssuaryPanel: return new Entry(new Vector3(2.40f, 2.30f, 0.36f), 0f, false, true, s_fullBox, 0.005f);
-                case PropKind.BladePaleFlowers: return new Entry(new Vector3(0.49f, 0.67f, 0.51f), 0f, false, false, s_fullBox, 0.02f);
+                // The remade panels (muse27) are 0.42 m of frame plus a skull fallen
+                // at the foot, so the depth below runs to that skull; placement sinks
+                // only the back plate (ChamberDresser.PanelInWall).
+                case PropKind.BladeOssuaryPanel: return new Entry(new Vector3(2.46f, 2.37f, 0.84f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.BladeOssuaryPanelB: return new Entry(new Vector3(2.47f, 2.37f, 0.83f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.BladeOssuaryPanelC: return new Entry(new Vector3(2.47f, 2.36f, 0.67f), 0f, false, true, s_fullBox, 0.005f);
+                case PropKind.BladePaleFlowers: return new Entry(new Vector3(0.78f, 0.95f, 0.55f), 0f, false, false, s_fullBox, 0.02f);
                 case PropKind.BladeSarcophagusClosed: return new Entry(new Vector3(2.35f, 1.14f, 1.10f), 0f, true, true, new Vector2(0.92f, 1f), 0.005f);
                 case PropKind.BladeSarcophagusOpen: return new Entry(new Vector3(2.90f, 1.05f, 2.22f), 0f, true, true, new Vector2(0.92f, 1f), 0.005f);
                 case PropKind.BladeShrineStele: return new Entry(new Vector3(1.15f, 2.02f, 0.55f), 0f, true, true, new Vector2(0.85f, 1f), 0.005f);
-                case PropKind.BladeDustDrift: return new Entry(new Vector3(1.70f, 0.36f, 1.10f), 0.2f, false, false, s_fullBox, 0.015f);
+                case PropKind.BladeDustDrift: return new Entry(new Vector3(2.39f, 0.18f, 1.29f), 0.2f, false, false, s_fullBox, 0.015f);
                 // The beam was modelled at 1.92 m with the hems at about 0.6 m; the built
                 // bounds stand on the ground (1.33 m tall), so the dressing lifts it back.
                 case PropKind.BladeClothStrips: return new Entry(new Vector3(1.50f, 1.33f, 0.29f), 0f, false, true, s_fullBox, 0.008f);

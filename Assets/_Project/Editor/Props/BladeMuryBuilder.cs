@@ -30,10 +30,22 @@ namespace LabyrinthOfEndless.Editor.Props
                 // the other lands keep their darker bones.
                 ["white_stone"] = Surface("white_stone", Tex + "white_stone_diff_1k.jpg",
                     Tex + "white_stone_nor_gl_1k.jpg", Tex + "white_stone_arm_1k.jpg",
-                    new Color(1.08f, 1.06f, 1.02f), .16f, .5f),
+                    new Color(1.20f, 1.17f, 1.11f), .16f, .5f),
                 ["chalk"] = Surface("chalk", Tex + "chalk_diff_1k.jpg",
                     Tex + "chalk_nor_gl_1k.jpg", Tex + "chalk_arm_1k.jpg",
                     new Color(1.02f, 1.01f, .98f), .07f, .38f),
+                // The dust drifts (muse27): the same scan blurred until its block
+                // joints are gone, matte enough to read as settled bone dust.
+                ["chalkdust"] = Surface("chalkdust", Tex + "chalkdust_diff_1k.jpg",
+                    Tex + "chalkdust_nor_gl_1k.jpg", Tex + "chalkdust_arm_1k.jpg",
+                    new Color(1.04f, 1.02f, .97f), .05f, .25f),
+                // The generated skeleton in the loculus of OssuaryPanelC keeps its
+                // own atlas from Models/Props/Generated/remains.
+                ["remains_skeleton"] = Surface("remains_skeleton",
+                    PropSetBuilder.PropFolder + "/Generated/remains/textures/remains_skeleton_diff_1k.png",
+                    PropSetBuilder.PropFolder + "/Generated/remains/textures/remains_skeleton_nor_gl_1k.png",
+                    PropSetBuilder.PropFolder + "/Generated/remains/textures/remains_skeleton_arm_1k.png",
+                    new Color(1.02f, .99f, .92f), .20f, .45f),
                 ["pale_cloth"] = Surface("pale_cloth",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_diff_1k.jpg",
                     PropSetBuilder.PropFolder + "/HunterQuarter/textures/rough_linen_nor_gl_1k.jpg",

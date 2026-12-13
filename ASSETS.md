@@ -18,8 +18,8 @@ Pliki w `Assets/_Project/Models/Characters/Resources/People/`
 | `Textures/Cultists/Cultist0.jpg` … `Cultist3.jpg` | Własne: ciemnoczerwone szaty 1K przemalowane skryptem `Tools/cultists/make_robes.py` z `Hunter0.jpg` … `Hunter3.jpg` (wyżej; splot, fałdy i brud zostają jako jasność, kolor to cztery odcienie czerwieni z plamami barwnika i sadzy). |
 | `Resources/Cultists/M_Cultist0.mat` … `M_Cultist3.mat`, `CultistTorch.prefab` | Własne, z menu `Tools/Labyrinth/Cultists/Build Cultist Assets`: kopie `M_Hunter*.mat` z czerwonymi mapami; pochodnia z materiałami `M_Prop_wet_wood` i `M_Prop_torch_head`. |
 | `Models/Characters/Resources/Cultists/Cultist_Male.fbx`, `Cultist_Female.fbx` | Własne (claude22), skrypt Blendera 5.1 `Tools/blender/characters/cultist_robe.py`: szata do kostek z kapturem, szerokimi rękawami i sznurem, osobne siatki `Hood`, `Hood_Leader` (szpiczasty kaptur prowadzącego) i `Mantle_Leader` (jasna chusta), skórowane do szkieletu postaci Quaterniusa (CC0, wiersz `QuaterniusPeasant` niżej); z ciała Quaterniusa zostają głowa, dłonie i buty. |
-| `Models/Characters/Cultists/Textures/T_CultistRobe0.jpg`, `T_CultistRobe1.jpg`, `T_CultistRobe_Normal.png`, `T_CultistMantle.jpg`, `T_CultistMantle_Normal.png` | Własne 1K złożone skryptem `Tools/blender/characters/cultist_textures.py` ze skanów CC0: [Poly Haven, Caban](https://polyhaven.com/a/caban) (wełna szaty), [Poly Haven, Rough Linen](https://polyhaven.com/a/rough_linen) (chusta i sznur), [Poly Haven, Brown Mud 03](https://polyhaven.com/a/brown_mud_03) (błoto przy rąbku, przetarcia). |
-| `Resources/Cultists/M_CultistRobe0.mat`, `M_CultistRobe1.mat`, `M_CultistMantle.mat` | Własne (muse1), z menu `Tools/Labyrinth/Cultists/Build Robed Bodies`: materiał wełny z mapami szat wyżej. |
+| `Models/Characters/Cultists/Textures/T_CultistRobe0.jpg`, `T_CultistRobe1.jpg`, `T_CultistRobe_Normal.png`, `T_CultistRobe_SpecGloss.png`, `T_CultistMantle.jpg`, `T_CultistMantle_Normal.png`, `T_CultistMantle_SpecGloss.png`, `T_CultistCloth_Detail.png`, `T_CultistCloth_DetailNormal.png` | Własne 1K złożone skryptem `Tools/blender/characters/cultist_textures.py` (tylko barwienie i mieszanie skanów, bez malowania) ze skanów CC0: [Poly Haven, Caban](https://polyhaven.com/a/caban) (wełna szaty), [Poly Haven, Rough Linen](https://polyhaven.com/a/rough_linen) (chusta i sznur), [Poly Haven, Hessian 230](https://polyhaven.com/a/hessian_230) (gruby splot jutowy w mapach detalu `T_CultistCloth_Detail*`, kafelkowany 8 razy), [Poly Haven, Brown Mud 03](https://polyhaven.com/a/brown_mud_03) (błoto przy rąbku, przetarcia) oraz plamy krwi `Resources/Blood/blood_drops.png` (Screaming Brain Studios, CC0, wiersz wyżej w tej tabeli) jako zaschnięta krew przy rąbku i mankietach (claude7, wykończenie claude25). `*_SpecGloss.png` to mapy połysku złożone z tych samych skanów: matowa wełna, sztywniejszy połysk zaschniętej krwi. |
+| `Resources/Cultists/M_CultistRobe0.mat`, `M_CultistRobe1.mat`, `M_CultistMantle.mat` | Własne (muse1), z menu `Tools/Labyrinth/Cultists/Build Robed Bodies`: materiał wełny (URP Lit, układ specular, mapa połysku, mapy detalu splotu) z mapami szat wyżej; budowane w `CultistAssetBuilder`. |
 | `Models/Props/hand_torch/hand_torch.fbx` | Własny model z Blendera 5.1 (`Tools/blender/props/hand_torch.py`): drzewce i owinięta głowica pochodni ściennej (`torch.py`) bez żelaznego uchwytu, na tej samej teksturze skanu `wet_wood` (CC0). |
 
 # Zapasy w labiryncie
@@ -49,6 +49,7 @@ Pliki w `Assets/_Project/Resources/Supplies/`
 | Ścieżka | Motyw | Źródło i prawa |
 | --- | --- | --- |
 | `Assets/_Project/Resources/Notes/leaf-01.jpg` … `leaf-30.jpg` | Zapisane kartki z `catalog.json` (883 × 585 px): tekst kartki po polsku pismem odręcznym albo maszynowym, zależnie od autora, z drobnymi rysunkami na marginesach | Własne grafiki wygenerowane dla gry w OpenAI ImageGen przez astra1, bez zewnętrznych materiałów |
+| `Assets/_Project/Resources/Notes/leaf-31.jpg` … `leaf-46.jpg` | Kartki Gwizdka, Salomei, Leona i Witka z czterech głębokich krain (883 × 585 px) | Własne teksty i ilustracje wygenerowane w OpenAI ImageGen przez gpt1, bez materiałów zewnętrznych |
 
 # Modele dziedzińca
 
@@ -316,6 +317,7 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 - `Assets/_Project/Models/Props/BladeMury/textures/flower_diff_1k.png` (oraz płaskie `flower_nor_gl_1k.png`, `flower_arm_1k.png`) — karta bladej rośliny z okazu `flower_source.png` wygenerowanego w tej sesji generatorem obrazów (muse5); czarne tło zamienione na alfę w skrypcie `blade_mury.py`. Własne.
 - Pasy tkaniny używają skanu CC0 [rough_linen](https://polyhaven.com/a/rough_linen) z `Models/Props/HunterQuarter/textures/`.
 - Materiały `M_Prop_BM_{white_stone,chalk,pale_cloth,flower}.mat` tworzy menu `Tools/Labyrinth/Build Blade Mury Models` (`Editor/Props/BladeMuryBuilder.cs`).
+- Drugie spojrzenie (muse27): `OssuaryPanel{,B,C}.fbx` przebudowane na nisze 0,37 m z kośćmi z `bones/` i `skull/`; wariant C niesie cały szkielet `Models/Props/Generated/remains/remains_skeleton.fbx` (własny, obraz→3D) z jego teksturami 1K. `textures/chalkdust_{diff,nor_gl,arm}_1k.jpg` — ten sam skan CC0 co `white_stone`, rozmyty w skrypcie do pyłu bez spoin. Materiały dopisane: `M_Prop_BM_{chalkdust,remains_skeleton}.mat`.
 
 ## Głębia (muse6)
 

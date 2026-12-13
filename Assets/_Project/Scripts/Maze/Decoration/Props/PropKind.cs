@@ -196,8 +196,14 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         AshDriftLarge = 62,
 
-        /// <summary>A bed of glowing embers in a crack (EmberStrip); emissive, never a light.</summary>
+        /// <summary>A wandering fissure of embers under an ash crust (EmberStrip); emissive, never a light.</summary>
         AshEmberStrip = 63,
+
+        /// <summary>A smouldering ash mound with crack branches from a hot centre (EmberPile); emissive, never a light. Added in the second look pass, hence the number after Głębia's.</summary>
+        AshEmberPile = 90,
+
+        /// <summary>A cracked hearth patch: two crossing ember fissures under tilted crust plates (EmberFissure); emissive, never a light.</summary>
+        AshEmberFissure = 91,
 
         /// <summary>A burnt handcart, its bed full of ash (BurntCart). Solid.</summary>
         AshBurntCart = 64,
@@ -293,5 +299,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
 
         /// <summary>A drum of a fallen column, lying along its x axis; merged like the rubble blocks.</summary>
         RubbleDrum = 82,
+
+        // ---- Blade Mury ossuary variants (muse27) ----
+        // Appended after every existing number so no kind renumbers. Same worn
+        // frame and footprint rules as BladeOssuaryPanel (73), different niches.
+
+        /// <summary>Ossuary variant of wide shelves of long bones with a skull row on top (OssuaryPanelB).</summary>
+        BladeOssuaryPanelB = 90,
+
+        /// <summary>Ossuary variant with a full skeleton lying in the wide bottom loculus (OssuaryPanelC).</summary>
+        BladeOssuaryPanelC = 91,
     }
 }

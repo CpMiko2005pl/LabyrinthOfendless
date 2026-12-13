@@ -23,9 +23,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         /// <summary>Width of the lane a straight corridor of Blade Mury keeps free of solid props, metres (sheet §5).</summary>
         public const float PaleLane = 1.6f;
 
-        // How far the ossuary panel reaches behind the wall face, metres (sheet §5): of
-        // the model's 0.36 m depth, 0.20 m sits in the wall and the skulls stand proud.
-        private const float PanelInWall = 0.20f;
+        // How far the ossuary panel reaches behind the wall face, metres: the remade
+        // models (muse27) carry real niches 0.37 m deep in a 0.42 m frame, so only
+        // the 0.05 m back plate (plus a margin) sits in the wall and the frame
+        // stands proud with the bones in shadow behind its front.
+        private const float PanelInWall = 0.07f;
 
         // The cloth beam was modelled at 1.92 m; the built bounds stand on the ground
         // (1.33 m), so the strips are lifted until the beam is back where it was made.
@@ -48,7 +50,9 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             int large = (_rng.Chance(0.5f) ? 1 : 0) + (_rng.Chance(0.5f) ? 1 : 0);
             AtWalls(PropKind.BladeBonePileLarge, large, 0.85f, 1.1f);
             AtWalls(PropKind.BladeBonePileMedium, _rng.Range(1, 4), 0.85f, 1.15f);
-            AtWalls(PropKind.BladePaleFlowers, _rng.Range(4, 9), 0.85f, 1.2f);
+            // The pale flowers are the land's motif (second look, muse27): nearly
+            // twice the first-pass count, and more again around a sarcophagus.
+            AtWalls(PropKind.BladePaleFlowers, _rng.Range(8, 15), 0.85f, 1.2f);
             AtWalls(PropKind.BladeDustDrift, _rng.Range(2, 5), 0.85f, 1.15f);
             if (_rng.Chance(0.5f))
             {
@@ -63,14 +67,17 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 return;
             }
 
-            // One sarcophagus at most, never open and closed together (sheet §5).
+            // One sarcophagus at most, never open and closed together (sheet §5);
+            // a sarcophagus draws its own ring of flowers along the same walls.
             if (_rng.Chance(0.35f))
             {
                 AtWalls(PropKind.BladeSarcophagusClosed, 1, 0.95f, 1.05f);
+                AtWalls(PropKind.BladePaleFlowers, _rng.Range(3, 6), 0.85f, 1.15f);
             }
             else if (_rng.Chance(0.25f))
             {
                 AtWalls(PropKind.BladeSarcophagusOpen, 1, 0.95f, 1.05f);
+                AtWalls(PropKind.BladePaleFlowers, _rng.Range(3, 6), 0.85f, 1.15f);
             }
 
             if (_rng.Chance(0.30f))
@@ -184,7 +191,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                     PaleAgainstClosedWall(_rng.Chance(0.5f) ? PropKind.BladeBonePileMedium : PropKind.BladeBonePileLarge, x, y, openMask);
                 }
 
-                int flowers = _rng.Range(0, 3);
+                int flowers = _rng.Range(1, 4);
                 for (int i = 0; i < flowers; i++)
                 {
                     PaleAgainstClosedWall(PropKind.BladePaleFlowers, x, y, openMask);
@@ -213,7 +220,11 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
                 PaleAgainstClosedWall(PropKind.BladeBonePileMedium, x, y, openMask);
             }
 
-            if (_rng.Chance(0.18f)) PaleAgainstClosedWall(PropKind.BladePaleFlowers, x, y, openMask);
+            // Flowers out of the bones: a pile in this node usually carries a
+            // clump, and clumps also stand on their own a few to a corridor.
+            if (smallPile && _rng.Chance(0.55f)) PaleAgainstClosedWall(PropKind.BladePaleFlowers, x, y, openMask);
+            if (_rng.Chance(0.30f)) PaleAgainstClosedWall(PropKind.BladePaleFlowers, x, y, openMask);
+            if (_rng.Chance(0.12f)) PaleAgainstClosedWall(PropKind.BladePaleFlowers, x, y, openMask);
             if (_rng.Chance(0.22f)) PaleAgainstClosedWall(PropKind.BladeDustDrift, x, y, openMask);
             if (_rng.Chance(0.10f)) PalePanelOnClosedWall(x, y, openMask);
             if (_rng.Chance(0.06f)) PaleClothOnClosedWall(x, y, openMask);
@@ -272,7 +283,15 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
         // visible part claims ground, so the wall itself gives the collision.
         private bool PalePanelOnFace(Vector2 foot, Vector2 inward, int chamber)
         {
-            Vector3 size = PropCatalog.Get(PropKind.BladeOssuaryPanel).Size;
+            // Three ossuary variants share the frame size (muse27); the kind is
+            // drawn here so chambers and corridors mix them in equal shares.
+            PropKind kind = _rng.Range(0, 3) switch
+            {
+                0 => PropKind.BladeOssuaryPanel,
+                1 => PropKind.BladeOssuaryPanelB,
+                _ => PropKind.BladeOssuaryPanelC,
+            };
+            Vector3 size = PropCatalog.Get(kind).Size;
             if (chamber >= 0 && !WallBehind(foot, inward, size.x, size.y))
             {
                 return false;
@@ -290,7 +309,7 @@ namespace LabyrinthOfEndless.Maze.Decoration.Props
             }
 
             Vector2 centre = foot + inward * (size.z * 0.5f - PanelInWall);
-            Place(PropKind.BladeOssuaryPanel, chamber, new Vector3(centre.x, 0f, centre.y), rotation, Vector3.one, size, footprint, false);
+            Place(kind, chamber, new Vector3(centre.x, 0f, centre.y), rotation, Vector3.one, size, footprint, false);
             return true;
         }
 

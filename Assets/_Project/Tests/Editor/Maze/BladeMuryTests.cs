@@ -46,10 +46,10 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             Assert.That(profile.HasStandingWater, Is.False);
             Assert.That(profile.UsesDryGround, Is.False, "pale paving with bone dust, not litter (sheet §2)");
             Assert.That(profile.Underfoot, Is.EqualTo(GroundCover.Paving));
-            Assert.That(profile.StoneTint, Is.EqualTo(new Color(1.12f, 1.09f, 1.08f, 1f)), "the sheet's 1.55 read dark brown in game; the tint multiplies the clean scan base (0.47, 0.49, 0.51) to the same product muse11 calibrated on the polluted base (sheet §2 note)");
+            Assert.That(profile.StoneTint, Is.EqualTo(new Color(1.75f, 1.63f, 1.47f, 1f)), "second look (muse27): the product with the clean scan base (0.47, 0.49, 0.51) lands near (0.82, 0.80, 0.75), bleached limestone with the scan's joints left darker (sheet §2 note)");
             Assert.That(profile.StoneSaturation, Is.EqualTo(0f).Within(1e-6f));
-            Assert.That(profile.MossAmount, Is.EqualTo(0.02f).Within(1e-6f), "almost no moss");
-            Assert.That(profile.LichenAmount, Is.EqualTo(0.55f).Within(1e-6f));
+            Assert.That(profile.MossAmount, Is.EqualTo(0f).Within(1e-6f), "no moss at all, so no dark moss film stains the chalk");
+            Assert.That(profile.LichenAmount, Is.EqualTo(0.45f).Within(1e-6f));
             Assert.That(profile.GrassAmount, Is.EqualTo(0.06f).Within(1e-6f));
             Assert.That(profile.Forest, Is.Null, "the dressing is the pale dressing, not the forest's");
             Assert.That(profile.EnemySpotScale, Is.EqualTo(0.5f).Within(1e-6f), "empty: the land of Ono");
@@ -61,7 +61,11 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
         {
             PropSet set = Resources.Load<PropSet>(PropSet.ResourcePath);
             Assert.That(set, Is.Not.Null, "run Tools/Labyrinth/Build Prop Set");
-            for (PropKind kind = PropKind.BladeBonePileSmall; kind <= PropKind.BladeClothStrips; kind++)
+            var kinds = new List<PropKind>();
+            for (PropKind kind = PropKind.BladeBonePileSmall; kind <= PropKind.BladeClothStrips; kind++) kinds.Add(kind);
+            kinds.Add(PropKind.BladeOssuaryPanelB);
+            kinds.Add(PropKind.BladeOssuaryPanelC);
+            foreach (PropKind kind in kinds)
             {
                 PropModel model = set.GetModel(kind);
                 Assert.That(model, Is.Not.Null, kind.ToString());
@@ -82,7 +86,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
             foreach (PropKind kind in new[]
             {
                 PropKind.BladeBonePileSmall, PropKind.BladeBonePileMedium, PropKind.BladeBonePileLarge,
-                PropKind.BladeOssuaryPanel, PropKind.BladePaleFlowers, PropKind.BladeDustDrift, PropKind.BladeClothStrips,
+                PropKind.BladeOssuaryPanel, PropKind.BladeOssuaryPanelB, PropKind.BladeOssuaryPanelC,
+                PropKind.BladePaleFlowers, PropKind.BladeDustDrift, PropKind.BladeClothStrips,
             })
             {
                 Assert.That(PropCatalog.Get(kind).Solid, Is.False, kind.ToString());
@@ -115,6 +120,8 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
                 // checked over the three seeds below.
                 Assert.That(plan.Count(PropKind.BladeBonePileSmall), Is.Positive, "seed " + seed);
                 Assert.That(plan.Count(PropKind.BladeOssuaryPanel), Is.Positive, "seed " + seed);
+                Assert.That(plan.Count(PropKind.BladeOssuaryPanelB), Is.Positive, "seed " + seed);
+                Assert.That(plan.Count(PropKind.BladeOssuaryPanelC), Is.Positive, "seed " + seed);
                 Assert.That(plan.Count(PropKind.BladePaleFlowers), Is.Positive, "seed " + seed);
                 Assert.That(plan.Count(PropKind.BladeDustDrift), Is.Positive, "seed " + seed);
                 Assert.That(plan.Count(PropKind.BladeClothStrips), Is.Positive, "seed " + seed);
@@ -140,13 +147,16 @@ namespace LabyrinthOfEndless.Tests.Editor.Maze
 
             foreach (PropPlacement prop in bundle.Dressing.Props)
             {
-                if (prop.Chamber >= 0 || prop.Kind < PropKind.BladeBonePileSmall || prop.Kind > PropKind.BladeClothStrips)
+                bool paleKind = (prop.Kind >= PropKind.BladeBonePileSmall && prop.Kind <= PropKind.BladeClothStrips)
+                    || prop.Kind == PropKind.BladeOssuaryPanelB || prop.Kind == PropKind.BladeOssuaryPanelC;
+                if (prop.Chamber >= 0 || !paleKind)
                 {
                     continue;
                 }
 
                 corridorPale++;
-                if (prop.Kind == PropKind.BladeOssuaryPanel) corridorPanels++;
+                if (prop.Kind == PropKind.BladeOssuaryPanel || prop.Kind == PropKind.BladeOssuaryPanelB
+                    || prop.Kind == PropKind.BladeOssuaryPanelC) corridorPanels++;
                 if (prop.Kind == PropKind.BladeClothStrips) corridorCloth++;
 
                 // Nothing pale in a corridor is solid (sheet §5): the sarcophagi and
