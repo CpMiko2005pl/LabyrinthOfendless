@@ -239,6 +239,8 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse24:** diagnoza i naprawa przegrzewania shaderów w buildzie: kolekcja `GlebiaVariants` zgłasza w Playerze 0/0, mimo 16 wariantów w edytorze.
+
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
