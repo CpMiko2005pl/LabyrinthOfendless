@@ -74,9 +74,19 @@ wartości:
 
 Uwaga integratora (muse11): w grze 1,55 czytało się ciemnobrązowo, bo
 `StoneTint` mnoży ciemną, ciepłą bazę skanu muru (ok. (0,17; 0,14; 0,11)),
-a podgląd z kroku 9 podmieniał kolor wprost. Wpisana wartość to
+a podgląd z kroku 9 podmieniał kolor wprost. Wpisana ówcześnie wartość to
 (3,1; 3,8; 5,0): kanały przeskalowane przeciw bazie, żeby mur wyszedł
 neutralnie blady o jasności z arkusza, a nie w proporcji z arkusza.
+
+Uwaga (muse17): kalibracja muse11 wisiała na wspólnym materiale zanieczyszczonym
+przez stare skrypty podglądu (baza ok. 0,17), a muse13 odtworzył materiały muru
+i podłoża z sankcjonowanego buildera do wartości HEAD, więc baza skanu to dziś
+czyste (0,47; 0,49; 0,51) i ten sam tint dawał wypłukany lodowy błękit. Wpisana
+wartość to teraz (1,12; 1,09; 1,08) — ten sam iloczyn z bazą (ok.
+(0,53; 0,53; 0,55)) co u muse11, czyli neutralny blady kamień; luminancja
+w kadrach kontrolnych: dzień 152,7 (HEAD przed korektą) → 69,5 wobec 70,2
+zaakceptowanego, noc 34,7 wobec 35,6. Materiałów
+rekwizytów (`BladeMuryBuilder`) nie ruszano, bo liczby nocne tego nie wymagały.
 | `StoneSaturation` | 0 | kamień bez własnego koloru skanu |
 | `StainColor` | (0,96; 0,95; 0,92; 1) | prawie biały nalot pyłu, nie zielony film |
 | `MossAmount` | 0,02 | praktycznie bez mchu |

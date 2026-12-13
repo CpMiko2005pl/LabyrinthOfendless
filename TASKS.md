@@ -220,7 +220,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **muse17:** rekalibracja Bladych Murów na czystych materiałach — tylko wiersz BladeMury w `LandProfiles`, zrzuty dzienne i nocne v2, testy.
+
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
@@ -287,6 +287,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **muse17:** Blade Mury zrekalibrowane na czystych materiałach: tylko `StoneTint` w wierszu BladeMury (3,1; 3,8; 5,0 → 1,12; 1,09; 1,08, ten sam iloczyn z bazą (0,47; 0,49; 0,51) co kalibracja muse11 na zanieczyszczonej bazie ok. 0,17), materiałów rekwizytów nie ruszano. Luminancja w identycznym kadrze dziennym: 152,7 na HEAD → 69,5 wobec 70,2 zaakceptowanego, RGB (70,0; 69,8; 65,1); noc 34,7 wobec 35,6, panel ossuaryjny biały w latarce i czaszki czytelne (`look_blade_mury_day_v2.png`, `look_blade_mury_night_v2.png`). `BladeMury` 11/11, pełny `test` 958/958, `smoke` 1/1; hasze regresji wierszy 7–10 bez przeliczania (nie pokrywają tintu). Override wrócił na „As Generated”. Szczegóły w dzienniku.
 
 - **muse16:** odblokowanie builda: `ShiftEventTests` naprawiony (strażnik EditMode w `ShiftRumble`, cudzy kod claude10 — linia na tablicy), pełny `test` 958/958; kontrolne zrzuty dzienne po materiałach z HEAD: `look_blade_mury_day_head.png` (mur wyraźnie jaśniejszy i niebieski wobec zaakceptowanego `look_blade_mury_day.png`, średnia luminancja 152,7 wobec 70,2 — do decyzji koordynatora, profili nie ruszałem) i `look_popielisko_day_head.png` (bez zmian wobec `look_popielisko_day.png`, 42,7 wobec 41,2). Override startu krainy wrócił na „As Generated”.
 
