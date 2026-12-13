@@ -220,6 +220,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse17:** rekalibracja Bladych Murów na czystych materiałach — tylko wiersz BladeMury w `LandProfiles`, zrzuty dzienne i nocne v2, testy.
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
