@@ -1196,7 +1196,7 @@ MonoBehaviour:
       - {fileID: 8253491743616979483, guid: fd21d37c389943c4cb5708a8c26d8b83, type: 3}
       - {fileID: -3465922018191294994, guid: fd21d37c389943c4cb5708a8c26d8b83, type: 3}
       _materials:
-      - {fileID: -6598409457655776291, guid: fd21d37c389943c4cb5708a8c26d8b83, type: 3}
+      - {fileID: 2100000, guid: 1fbf282c4d843d845a358e2b02efe15d, type: 2}
       _position: {x: 0.00053322315, y: 0.05935669, z: -0.1957835}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}
@@ -1211,7 +1211,7 @@ MonoBehaviour:
       - {fileID: -1346384525324158029, guid: b933ba3ab183c7d449ce06d3bf4ea7a6, type: 3}
       - {fileID: 8140792789506091384, guid: b933ba3ab183c7d449ce06d3bf4ea7a6, type: 3}
       _materials:
-      - {fileID: -6598409457655776291, guid: b933ba3ab183c7d449ce06d3bf4ea7a6, type: 3}
+      - {fileID: 2100000, guid: 1fbf282c4d843d845a358e2b02efe15d, type: 2}
       _position: {x: 0.000077843666, y: 0.05935669, z: -0.11594966}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}
@@ -1286,7 +1286,7 @@ MonoBehaviour:
       - {fileID: 6544567955914024161, guid: e94cfa85cb7480a4793092532d73c7e3, type: 3}
       - {fileID: 4914336890576480248, guid: e94cfa85cb7480a4793092532d73c7e3, type: 3}
       _materials:
-      - {fileID: 8780420358183935194, guid: e94cfa85cb7480a4793092532d73c7e3, type: 3}
+      - {fileID: 2100000, guid: df234a710f7cf7846b18a2fd9a354744, type: 2}
       _position: {x: -0.004041195, y: 0.000057011843, z: -0.00025236607}
       _rotation: {x: 0, y: 0, z: 0, w: 1}
       _scale: {x: 1, y: 1, z: 1}

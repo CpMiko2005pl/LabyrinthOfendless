@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: chalk
     second: {fileID: 2100000, guid: a9061944023e7ae42bdedc6df9a1e737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: chalkdust
+    second: {fileID: 2100000, guid: df234a710f7cf7846b18a2fd9a354744, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
