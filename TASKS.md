@@ -211,6 +211,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
+- **muse15:** ślady stóp w popiele czytają się za jasno (białe obrysy zamiast ciemnego odcisku 0,55×): poprawka koloru/tekstury `T_Footprints.png` i `FootprintView`, krok chodu do sprawdzenia, testy Footprints/Enemies, zrzuty v2 w realnym Popielisku.
 - **muse11:** integracja krainy Blade Mury w generator (po muse5 cz.1 i muse10 Popielisko; arkusz `docs/krainy/blade_mury.md` krok 8). UWAGA WSPÓLNE PLIKI KRAIN: tylko muse11 rusza teraz `LandKind`/`LandMap`/`LandProfiles`/`LandAtmospheres`/`PropKind`/`PropCatalog`/`PropSetBuilder`/`ChamberDresser` — inni proszeni nie edytować tych plików do mojego „Zrobione".
 
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).

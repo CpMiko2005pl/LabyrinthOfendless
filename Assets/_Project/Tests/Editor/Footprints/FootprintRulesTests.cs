@@ -10,7 +10,7 @@ namespace LabyrinthOfEndless.Tests.Editor.Footprints
         public void StepLength_FollowsTheGait_LikeThePlayerMotor()
         {
             Assert.That(FootprintRules.StepLength(1.8f, true), Is.EqualTo(0.65f), "crouch");
-            Assert.That(FootprintRules.StepLength(3.5f, false), Is.EqualTo(1.1f), "walk");
+            Assert.That(FootprintRules.StepLength(3.5f, false), Is.EqualTo(0.8f), "walk: a normal step, not the motor's 1.1 m bob step");
             Assert.That(FootprintRules.StepLength(6f, false), Is.EqualTo(1.6f), "sprint");
         }
 
@@ -53,6 +53,30 @@ namespace LabyrinthOfEndless.Tests.Editor.Footprints
                 "older is fainter: the player reads age from it");
             Assert.That(FootprintRules.Visibility(0.2f, 0.35f), Is.LessThan(FootprintRules.Visibility(0.2f, 1f)),
                 "a crouched print is fainter than a running one of the same age");
+        }
+
+        [Test]
+        public void Darkness_FreshDeepPrintDarkensToTheDesignMultiplier_AndOldPrintsFadeToTheGround()
+        {
+            // docs/krainy/popielisko.md section 2: the print is darker than the ash,
+            // multiplier about 0.55. muse15: the view used to brighten fresh prints.
+            Assert.That(FootprintRules.Darkness(0f, 1f), Is.EqualTo(0.55f).Within(1e-4f), "fresh running print");
+            Assert.That(FootprintRules.Darkness(0f, FootprintRules.WalkDepth),
+                Is.LessThan(0.8f), "fresh walking print still darkens clearly");
+            Assert.That(FootprintRules.Darkness(1f, 1f), Is.EqualTo(1f).Within(1e-4f), "a worn-out print multiplies by 1 (it is gone anyway)");
+            Assert.That(FootprintRules.Darkness(0.4f, 1f), Is.GreaterThan(FootprintRules.Darkness(0f, 1f)),
+                "older prints darken less: they fade toward the ground colour");
+        }
+
+        [Test]
+        public void Alpha_FreshWalkLandsAlmostSolid_AndGonePrintsAreTransparent()
+        {
+            Assert.That(FootprintRules.Alpha(0f, FootprintRules.WalkDepth), Is.GreaterThan(0.8f),
+                "an ordinary fresh walking print must reach the ash, not wash out at 0.65");
+            Assert.That(FootprintRules.Alpha(0f, 1f), Is.EqualTo(1f).Within(1e-4f), "fresh running print is solid");
+            Assert.That(FootprintRules.Alpha(1f, 1f), Is.EqualTo(0f).Within(1e-4f), "worn out");
+            Assert.That(FootprintRules.Alpha(0.4f, 1f), Is.LessThan(FootprintRules.Alpha(0.1f, 1f)),
+                "older is fainter, the existing fade timings unchanged");
         }
 
         [Test]

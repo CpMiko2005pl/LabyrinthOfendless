@@ -135,9 +135,13 @@ namespace LabyrinthOfEndless.Footprints
             for (int i = 0; i < _trail.Count; i++)
             {
                 int sequence = _trail.FirstSequence + i;
-                float visible = FootprintRules.Visibility(_trail.WearOf(sequence), _trail.DepthOf(sequence));
-                byte shade = (byte)(255f * Mathf.Lerp(0.75f, 1f, visible));
-                byte alpha = (byte)(255f * visible);
+                float wear = _trail.WearOf(sequence);
+                float depth = _trail.DepthOf(sequence);
+                // Fresh and deep presses DARKER (0.55 multiplier at a run, the
+                // design's number for ash); as a print wears the multiplier climbs
+                // back to 1 and the alpha falls away, so it fades into the ground.
+                byte shade = (byte)(255f * FootprintRules.Darkness(wear, depth));
+                byte alpha = (byte)(255f * FootprintRules.Alpha(wear, depth));
                 var colour = new Color32(shade, shade, shade, alpha);
                 int v = i * 4;
                 _colours[v] = colour;

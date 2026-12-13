@@ -11,11 +11,17 @@ image up (+v) is the walker's right, matching FootprintView.
 
 A print is flat shapes rendered top-down with emission materials whose grey is
 broken up by noise, so the look is exact and light-independent but grainy like
-ash: a pale rim of pushed-up ash under a darker compressed sole, the silhouettes
-roughened by a noise displacement, loose specks scattered round the edge. The
-rim keeps a print readable on the pale ash of Popielisko and, with the debug
-override on, on dark stone elsewhere. Seeded randomness only, so the atlas is
-the same on every run.
+ash: a rim of pushed-up ash round a darker compressed sole, the silhouettes
+roughened by a noise displacement, loose specks scattered round the edge.
+The design (docs/krainy/popielisko.md section 2) wants the print DARKER than
+the ash ground (sRGB about 0.62, 0.60, 0.57), a multiplier of about 0.55:
+muse15 measured the first atlas at sole sRGB about 0.58 and rim about 0.87,
+which read as pale white outlines on the ash, so the emission greys here are
+now well below the ground and the alpha edge is feathered after the render,
+so a print reads as pressed-in ash and not as a sticker. (The numbers below
+are linear emission values; the Standard view transform turns them into
+roughly their square root in the saved sRGB PNG.) Seeded randomness only, so
+the atlas is the same on every run.
 """
 
 import math
@@ -143,12 +149,43 @@ def bare(cx, cy, side, tag):
     specks(cx, cy, tag)
 
 
+def feather_alpha(path, radius=5):
+    """Box-blur the alpha channel (two passes) so the print's edge melts into
+    the ash instead of ending in a hard sticker line; RGB is left alone, the
+    ground shows through the softened rim."""
+    import numpy as np
+
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    alpha = px[:, :, 3]
+
+    def blur(a, r):
+        # Separable running-sum box blur, edge-clamped.
+        pad = np.pad(a, ((0, 0), (r, r)), mode="edge")
+        c = np.cumsum(pad, axis=1)
+        c = np.pad(c, ((0, 0), (1, 0)))
+        a = (c[:, 2 * r + 1:] - c[:, :-(2 * r + 1)]) / (2 * r + 1)
+        pad = np.pad(a, ((r, r), (0, 0)), mode="edge")
+        c = np.cumsum(pad, axis=0)
+        c = np.pad(c, ((1, 0), (0, 0)))
+        return (c[2 * r + 1:, :] - c[:-(2 * r + 1), :]) / (2 * r + 1)
+
+    px[:, :, 3] = blur(blur(alpha, radius), radius)
+    img.pixels[:] = px.ravel().tolist()
+    img.filepath_raw = path
+    img.save()
+    bpy.data.images.remove(img)
+
+
 def main():
     global RIM, SOLE, TREAD, ROCK_TEX
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    RIM = grainy("AshRim", 0.55, 0.90)
-    SOLE = grainy("AshSole", 0.14, 0.44)
-    TREAD = grainy("AshTread", 0.06, 0.22)
+    # Linear emission; saved as sRGB these come out near rim 0.50, sole 0.38,
+    # tread 0.25 -- every part of the print darker than the ash ground.
+    RIM = grainy("AshRim", 0.19, 0.34)
+    SOLE = grainy("AshSole", 0.06, 0.22)
+    TREAD = grainy("AshTread", 0.02, 0.10)
 
     ROCK_TEX = bpy.data.textures.new("AshRoughTex", type="CLOUDS")
     ROCK_TEX.noise_scale = 0.09
@@ -180,6 +217,7 @@ def main():
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     bpy.ops.render.render(write_still=True)
+    feather_alpha(OUT)
     print("FOOTPRINTS_WROTE", OUT)
 
 

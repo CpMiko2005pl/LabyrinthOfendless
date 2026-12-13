@@ -7,9 +7,11 @@ namespace LabyrinthOfEndless.Footprints
     /// pin them (DESIGN 3.5: prints in the ash give everyone away).
     /// <para>
     /// The decisions the design leaves open, taken here:
-    /// a print is laid at every footfall, spaced by the gait's step length — the same
-    /// lengths the player's motor steps with (crouch 0.65 m, walk 1.1 m, sprint 1.6 m),
-    /// enemies by their speed on the same scale. Running presses deeper than walking,
+    /// a print is laid at every footfall, spaced by the gait's step length (crouch
+    /// 0.65 m, walk 0.8 m, sprint 1.6 m), enemies by their speed on the same scale.
+    /// The walk length was 1.1 m (the player motor's bob step); on real ash the
+    /// prints then sat too sparse to read as a stride (muse10/muse-koord, Popielisko
+    /// look), so walking now prints at a normal step of about 0.8 m. Running presses deeper than walking,
     /// walking deeper than crouching. A careful crouch-creep — crouching and moving
     /// slower than <see cref="CarefulSpeed"/> — lays no print at all: the foot is placed
     /// so softly that the ash springs back and keeps no readable mark. That is the one
@@ -55,7 +57,7 @@ namespace LabyrinthOfEndless.Footprints
                 return 0.65f;
             }
 
-            return speed >= RunSpeed ? 1.6f : 1.1f;
+            return speed >= RunSpeed ? 1.6f : 0.8f;
         }
 
         /// <summary>How deep a step at this gait presses, 0 to 1.</summary>
@@ -94,6 +96,31 @@ namespace LabyrinthOfEndless.Footprints
             float dim = Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(worn / FadeFrom));
             float fade = 1f - Mathf.Clamp01((worn - FadeFrom) / (1f - FadeFrom));
             return Mathf.Clamp01(depth) * dim * fade;
+        }
+
+        /// <summary>
+        /// How much a print darkens the ground under it (a vertex-colour multiplier,
+        /// 1 leaves the atlas colour alone). The design wants a fresh print clearly
+        /// darker than the ash it sits in — about a 0.55 multiplier at the deepest
+        /// (running) press — fading back to 1 as the print wears, so an old print
+        /// melts into the ground colour instead of staying a dark decal. muse15:
+        /// the view used to multiply by 0.75..1 with the FRESHEST print brightest,
+        /// and with the pale first atlas the prints read as white outlines.
+        /// </summary>
+        public static float Darkness(float wear, float depth)
+        {
+            return 1f - 0.45f * Visibility(wear, depth);
+        }
+
+        /// <summary>
+        /// Opacity of a print (0 gone, 1 solid). The raw visibility is scaled up so
+        /// an ordinary walking print (depth 0.65) lands almost solid when fresh and
+        /// the 0.55 darkness multiplier actually reaches the ash; the fade-out over
+        /// the last stretch of life is unchanged.
+        /// </summary>
+        public static float Alpha(float wear, float depth)
+        {
+            return Mathf.Clamp01(Visibility(wear, depth) * 1.35f);
         }
     }
 
