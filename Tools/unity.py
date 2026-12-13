@@ -99,11 +99,20 @@ def refuse_race():
     return 1
 
 
+def remove_file(path):
+    """Delete a shared file; Windows refuses while another agent is reading it, so try again."""
+    for _ in range(40):
+        try:
+            os.remove(path)
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(0.05)
+
+
 def clear_lock():
-    try:
-        os.remove(LOCK_FILE)
-    except OSError:
-        pass
+    remove_file(LOCK_FILE)
 
 
 def busy_with_other(play_mode):
@@ -130,6 +139,91 @@ def busy_with_other(play_mode):
     if not lock and play_mode != "stopped" and AGENT != "anon":
         return "Play Mode is '%s', started outside this tool (another agent or the user)" % play_mode
     return ""
+
+
+QUEUE_DIR = os.path.join(os.path.dirname(LOCK_FILE), "agent-editor-queue")
+QUEUE_WAIT = 75.0      # seconds one command waits for its turn before it says BUSY
+QUEUE_GAP = 45.0       # an agent that asks again within this time keeps its place
+QUEUE_RUNNING = 300.0  # a command that started keeps the others waiting this long at most
+QUEUED = ("check", "test", "smoke", "play", "march", "run")
+
+
+def ticket_path(agent):
+    return os.path.join(QUEUE_DIR, "".join(c if c.isalnum() else "_" for c in agent) + ".json")
+
+
+def write_ticket(since, running):
+    os.makedirs(QUEUE_DIR, exist_ok=True)
+    temporary = ticket_path(AGENT) + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as stream:
+        json.dump({"owner": AGENT, "since": since, "seen": time.time(), "running": running}, stream)
+    for _ in range(40):
+        try:
+            os.replace(temporary, ticket_path(AGENT))
+            return
+        except PermissionError:
+            time.sleep(0.05)  # another agent is reading it
+
+
+def drop_ticket():
+    remove_file(ticket_path(AGENT))
+
+
+def read_tickets():
+    """Live tickets, the longest waiting first."""
+    tickets = []
+    try:
+        names = os.listdir(QUEUE_DIR)
+    except OSError:
+        return tickets
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(QUEUE_DIR, name), encoding="utf-8") as stream:
+                ticket = json.load(stream)
+            age = time.time() - ticket["seen"]
+            if age < (QUEUE_RUNNING if ticket.get("running") else QUEUE_GAP):
+                tickets.append(ticket)
+        except (OSError, ValueError, KeyError):
+            continue
+    return sorted(tickets, key=lambda t: (not t.get("running"), t["since"], t["owner"]))
+
+
+def wait_turn():
+    """Stand in line for the Editor; '' when it is this agent's turn, else who is in front."""
+    lock = read_lock()
+    if lock and lock.get("owner") == AGENT:
+        return ""  # inside our own session
+    since = time.time()
+    for ticket in read_tickets():
+        if ticket["owner"] == AGENT:
+            since = ticket["since"]
+    deadline = time.time() + QUEUE_WAIT
+    while True:
+        write_ticket(since, False)
+        front = ""
+        for ticket in read_tickets():
+            if ticket["owner"] == AGENT:
+                break
+            front = front or ticket["owner"]
+        if not front:
+            front = busy_with_other_quick()
+            if not front:
+                write_ticket(since, True)
+                return ""
+        if time.time() > deadline:
+            return front
+        time.sleep(2.0)
+
+
+def busy_with_other_quick():
+    """Ask the Editor only when no live lock already answers the question."""
+    lock = read_lock()
+    if lock and lock.get("owner") != AGENT and not (
+            lock.get("what") == "play" and lock["minutes"] > 1.0):
+        return "'%s' is running %s" % (lock.get("owner"), lock.get("what"))
+    return busy_with_other(status().get("playMode"))
 
 
 def cli():
@@ -548,6 +642,22 @@ def main(argv):
         print(__doc__)
         return 0
     command, rest = argv[0], argv[1:]
+    if command not in QUEUED:
+        return dispatch(command, rest, force)
+    front = wait_turn()
+    if front:
+        waiting = [t["owner"] for t in read_tickets()]
+        place = waiting.index(AGENT) + 1 if AGENT in waiting else len(waiting) + 1
+        print("BUSY: %s; you are number %d in line and keep your place if you ask again within %d s"
+              % (front, place, int(QUEUE_GAP)))
+        return 1
+    try:
+        return dispatch(command, rest, force)
+    finally:
+        drop_ticket()
+
+
+def dispatch(command, rest, force):
     if command == "check":
         return cmd_check()
     if command == "test":
