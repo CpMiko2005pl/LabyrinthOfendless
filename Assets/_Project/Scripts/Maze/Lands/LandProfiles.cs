@@ -220,19 +220,20 @@ namespace LabyrinthOfEndless.Maze.Lands
             FloodShare = 0f,
             IslandChance = 0f,
 
-            // The sheet's 1.55 read dark brown in game (muse11, day screenshots):
-            // the tint multiplies the wall scan's base colour, it does not replace
-            // it as the part-1 preview did. muse11 calibrated against a polluted
-            // shared material (base about (0.17, 0.14, 0.11), product about
-            // (0.53, 0.53, 0.55)); muse13 restored the shared material to the clean
-            // builder base (0.47, 0.49, 0.51), so the tint is now scaled against
-            // that base to land on the same neutral pale product (muse17).
-            StoneTint = new Color(1.12f, 1.09f, 1.08f, 1f),
+            // Second look (muse27): on muse17's (1.12, 1.09, 1.08) the day walls
+            // read the same mid-grey as every other land (coordinator, v2 shots),
+            // because the product with the clean base (0.47, 0.49, 0.51) is only
+            // about 0.53 and the scan's dark mottling scales with it. Bleached
+            // limestone needs the product near (0.82, 0.80, 0.75): the faces go
+            // chalky while the scan's own joints stay the darker grey the sheet
+            // asks for, and the warm channel order keeps it chalk, not blue ice.
+            // Moss is now exactly 0, so no dark moss film can stain the stone.
+            StoneTint = new Color(1.75f, 1.63f, 1.47f, 1f),
             StoneSaturation = 0f,
             StainColor = new Color(0.96f, 0.95f, 0.92f, 1f),
-            MossAmount = 0.02f,
+            MossAmount = 0f,
             MossTopReach = 0.25f,
-            WetBase = 0.30f,
+            WetBase = 0.15f,
             TideHeight = 0f,
             MossColor = new Color(0.45f, 0.44f, 0.40f, 1f),
             // The sheet's pale crust (0.82, 0.81, 0.76) read olive in game: the wall
@@ -240,9 +241,10 @@ namespace LabyrinthOfEndless.Maze.Lands
             // so the colour is half-compensated against it, muse10's Popielisko way
             // (full compensation read lavender where the factor is low; sheet §2).
             LichenColor = new Color(0.84f, 0.81f, 0.83f, 1f),
-            LichenAmount = 0.55f,
+            LichenAmount = 0.45f,
             MossSaturation = 0f,
-            StreakAmount = 0.45f,
+            // Grey water streaks stay (sheet §2 asks for them on the chalk).
+            StreakAmount = 0.55f,
 
             UsesDryGround = false,
             MudAmount = 0.04f,
@@ -250,9 +252,9 @@ namespace LabyrinthOfEndless.Maze.Lands
             LeavesAtWalls = 0f,
             LeavesScatter = 0f,
             LeavesCover = 0f,
-            DirtAmount = 0.55f,
-            DirtColor = new Color(0.62f, 0.60f, 0.56f, 1f),
-            JointMoss = 0.02f,
+            DirtAmount = 0.70f,
+            DirtColor = new Color(0.76f, 0.74f, 0.68f, 1f),
+            JointMoss = 0f,
             SoilMoss = 0f,
             SoilEdge = 0.7f,
             LitterDrift = 0.05f,

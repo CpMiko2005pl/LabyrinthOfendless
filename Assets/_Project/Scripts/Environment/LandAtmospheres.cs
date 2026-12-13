@@ -125,8 +125,11 @@ namespace LabyrinthOfEndless.Environment
             GroundFogShare = 0.45f,
             FogTint = new Color(0.97f, 0.97f, 0.96f, 1f),
             FogGroundShade = 0.08f,
-            LightTint = new Color(0.96f, 0.97f, 1.00f, 1f),
-            LightIntensity = 0.78f,
+            // Second look (muse27): the flat 0.78 under a cool tint left the day
+            // as grey as the other lands; a brighter, warm-neutral overcast makes
+            // the bleached stone read palest at first glance without blue ice.
+            LightTint = new Color(1.00f, 0.98f, 0.94f, 1f),
+            LightIntensity = 1.02f,
             //                    overcast clearing fog   drizzle rain  storm
             Weather = new WeatherBias(3.0f, 0.7f, 1.2f, 0.15f, 0.08f, 0.05f),
             WindScale = 0.12f,
@@ -135,7 +138,7 @@ namespace LabyrinthOfEndless.Environment
             FallingAsh = 0f,
             Dryness = 0.7f,
             NightLift = 0.22f,
-            NightTint = new Color(0.62f, 0.66f, 0.74f, 1f),
+            NightTint = new Color(0.60f, 0.63f, 0.68f, 1f),
         };
 
         /// <summary>
