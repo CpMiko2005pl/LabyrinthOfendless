@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Ikona i logo Latarni (gpt3, 13 grudnia 2026)
+
+Na arkuszu `Screenshots/gpt3_app_icon.png` (1024, 256, 64 i 32 px) nawet przy 32 px widać pion Latarni i załamania murów. Przezroczysty wariant na ciemnym tle widać w `Screenshots/gpt3_dark.png`.
+
+Sonda po dwukrotnym użyciu `Tools/Labyrinth/Build/Apply App Icon` potwierdziła jedno źródło dla 1024, 512, 256, 128, 64, 48, 32 i 16 px oraz jedno logo gry na 2 s przy włączonym logo Unity (`Screenshots/gpt3_probe.txt`). Suma SHA-256 pliku PlayerSettings po drugim wywołaniu bez zmian. Kompilacja OK, testy Build 46/46. Wygląd w EXE do sprawdzenia przy pierwszym buildzie.
+
 ## Drobiazgi UI po claude20 (muse7, 13 grudnia 2026)
 
 Kod w commicie 072a170 (wykonany przed przerwaniem sesji limitem); po wznowieniu tylko weryfikacja i domknięcie. Trzy rzeczy: etykiety suwaków i przełączników na stronach ustawień w kroju Georgia zamiast Ariala, jak reszta menu (`RunMenuPages`); pusty pas ok. 40 jednostek nad „Wznów grę” w pauzie bez ostrzeżenia domknięty bez skoku układu, gdy ostrzeżenie się pojawia (`RunMenu`); podpowiedzi dla początkujących biorą nazwy klawiszy z `ControlsTable` z tego samego źródła co tabela sterowania, z testem `FirstTimeHintsTests`, że żaden hint nie nazywa nieistniejącego klawisza.

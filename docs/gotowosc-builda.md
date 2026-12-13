@@ -21,7 +21,7 @@ Bez uruchamiania prawdziwego builda Playera. Stan po krokach 1–5.
 | Firma / produkt | `CpMiko2005pl` / `LabyrinthOfendless` (dec. 2, muse14) |
 | Wersja | `0.1.0` |
 | Backend skryptowy | Mono2x (Standalone), API .NET Standard 2.0, Linear, MT Rendering wł. |
-| Ikona / splash | brak ikon aplikacji (0), brak logo splash (`m_SplashScreenLogos: []`) |
+| Ikona / splash | Standalone 8/8 rozmiarów, przezroczyste logo gry przez 2 s, logo Unity włączone |
 
 Żadnych ustawień nie zmieniono: zmiana firmy/produktu zmienia ścieżki zapisu (PlayerPrefs i profile), a backend IL2CPP wydłuża build i wymaga toolchainu — to decyzje na pierwszy build, nie poprawki po cichu.
 
@@ -35,7 +35,7 @@ Zastosowane kodem edytora (`Editor/Build/FirstBuildSettings.cs`, menu `Tools/Lab
 
 ## Czego brakuje przed pierwszym buildem
 
-4. **Ikona i splash**: brak. Nie blokuje builda technicznego, blokuje wydanie.
+4. **Ikona i splash gotowe** (gpt3, 13 grudnia). Menu `Tools/Labyrinth/Build/Apply App Icon` przypisuje `Textures/UI/app_icon_1024.png` do wszystkich rozmiarów Standalone i dodaje `Textures/UI/splash_logo_1024.png` bez zmiany ustawień logo Unity. Sonda potwierdziła oba przypisania. Przy pierwszym buildzie na Windows pozostaje obejrzeć ikonę pliku EXE i ekran powitalny po uruchomieniu.
 5. **Pełny `test` nie jest zielony** (patrz niżej) — właściciele cudzych testów muszą je domknąć przed buildem nocnym, bo build.py nie sprawdza testów.
 
 ## Testy i Play (12 grudnia, muse9)

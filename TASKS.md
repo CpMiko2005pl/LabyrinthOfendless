@@ -209,8 +209,6 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 - **gpt2:** trzecia próba całej gry (13 grudnia).
 
-- **gpt3** — Ikona Standalone i logo powitalne, punkt 4 gotowości builda. Zmieniam PlayerSettings przez Editor/Build i dodaję Textures/UI.
-
 - **claude7:** szlif szat Wyznawców (po muse1/muse8): splot ze skanów CC0, brud i zaschnięta krew przy rąbku i rękawach (`Scripts/Cultists/Editor/CultistAssetBuilder.cs` i materiały szat; zachowań Wyznawców nie ruszam).
 
 
@@ -280,6 +278,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **gpt3** — Ikona Standalone i logo Latarni 1024 px, punkt 4 gotowości builda. Build 46/46. Arkusz `Screenshots/gpt3_app_icon.png`, sonda `Screenshots/gpt3_probe.txt`.
 
 - **muse7:** drobiazgi w `UI/` po claude20 (072a170): etykiety suwaków i przełączników w kroju Georgia jak reszta menu, pusty pas nad „Wznów grę” domknięty bez skoku układu przy ostrzeżeniu, podpowiedzi biorą klawisze z `ControlsTable` (test w `FirstTimeHintsTests`). Po wznowieniu: `test UI` 137/137 (w tym `NothingOnAPage_TouchesAnythingElse` w 960×540 i 2560×1440), `smoke` 1/1. Zrzuty `look_settings_fonts.png` i `look_pause_no_warning.png` obejrzane: kroje spójne, w pauzie bez ostrzeżenia nie ma pustej luki. Uwaga spoza zakresu: na zrzucie pauzy „Dziennik o z30” wygląda na zły format godziny (obszar claude7). [Pomiar](docs/audio-pomiar.md) 167 plików, 24 pętle, 6 nowych nagrań CC0. Oddech, menu, szepty, anomalia, Przesunięcie, kruki, ściszanie tła wraz z deszczem o 4 dB. Audio 27/27, pełne 934/934, smoke 1/1. Lista do odsłuchu w dzienniku. Bez zmian wizualnych.
 

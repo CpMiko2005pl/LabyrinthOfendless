@@ -340,3 +340,8 @@ Pozostałe modele AO w tym samym katalogu to sztandar `Standard`, płachta `Drap
 - `Assets/_Project/Audio/Interactions/ui_hover_01.wav` i `ui_click_01.wav` — [51 UI sound effects, Kenney](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks), CC0. Źródła `rollover2.wav` i `click1.wav`.
 
 Skrypt `python Tools/audio/cues.py` odtwarza sześć plików w `Logs/audio-cues`. Pozostałe 161 nagrań zachowuje dotychczasowe źródła i licencje. Obróbkę opisuje [raport pomiarów](docs/audio-pomiar.md).
+
+## Ikona aplikacji i logo powitalne
+
+- `Assets/_Project/Textures/UI/app_icon_1024.png` — wygenerowane w ImageGen (gpt3).
+- `Assets/_Project/Textures/UI/splash_logo_1024.png` — wygenerowane w ImageGen (gpt3) na podstawie ikony aplikacji.
