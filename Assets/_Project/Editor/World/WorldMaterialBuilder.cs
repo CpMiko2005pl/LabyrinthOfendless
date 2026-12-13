@@ -38,6 +38,11 @@ namespace LabyrinthOfEndless.Editor.World
         public const string WetGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Wet.mat";
         public const string DryGroundMaterialPath = MaterialFolder + "/M_LabyrinthGround_Dry.mat";
         public const string NoisePath = TextureFolder + "/" + WorldNoiseTexture.AssetName + ".png";
+
+        // The emissive veins of Glebia (docs/krainy/glebia.md §1): the same map serves the
+        // walls and the ground. It is bound on every world material, but _VeinIntensity
+        // defaults to 0 and only the Glebia profile raises it, so it shows nowhere else.
+        public const string VeinEmissivePath = ScanRoot + "/Stone/glebia_black/T_Glebia_black_stone_emissive_1k.png";
         public const string SettingsPath = SettingsFolder + "/" + MazeVisualSettings.ResourceName + ".asset";
 
         // A healthy tangent-space normal map has vectors of length 1; one saved with a gamma
@@ -138,6 +143,11 @@ namespace LabyrinthOfEndless.Editor.World
             report.Append($"Textures: {written} written, {reimported} import settings changed.\n");
 
             Texture2D noise = AssetDatabase.LoadAssetAtPath<Texture2D>(NoisePath);
+            Texture2D veins = AssetDatabase.LoadAssetAtPath<Texture2D>(VeinEmissivePath);
+            if (veins == null)
+            {
+                report.Append($"Vein emissive map not found at {VeinEmissivePath}: Glebia's veins will not glow.\n");
+            }
 
             Material wall = LoadOrCreateMaterial(WallMaterialPath, wallShader);
             ResetToShaderDefaults(wall);
@@ -147,6 +157,7 @@ namespace LabyrinthOfEndless.Editor.World
             }
 
             wall.SetTexture("_NoiseMap", noise);
+            wall.SetTexture("_VeinEmissive", veins);
             EditorUtility.SetDirty(wall);
 
             Material ground = LoadOrCreateMaterial(GroundMaterialPath, groundShader);
@@ -157,6 +168,7 @@ namespace LabyrinthOfEndless.Editor.World
             }
 
             ground.SetTexture("_NoiseMap", noise);
+            ground.SetTexture("_VeinEmissive", veins);
             EditorUtility.SetDirty(ground);
 
             Material wetGround = LoadOrCreateMaterial(WetGroundMaterialPath, groundShader);
@@ -167,6 +179,7 @@ namespace LabyrinthOfEndless.Editor.World
             }
 
             wetGround.SetTexture("_NoiseMap", noise);
+            wetGround.SetTexture("_VeinEmissive", veins);
             EditorUtility.SetDirty(wetGround);
 
             Material dryGround = LoadOrCreateMaterial(DryGroundMaterialPath, groundShader);
@@ -177,6 +190,7 @@ namespace LabyrinthOfEndless.Editor.World
             }
 
             dryGround.SetTexture("_NoiseMap", noise);
+            dryGround.SetTexture("_VeinEmissive", veins);
             EditorUtility.SetDirty(dryGround);
 
             // The standing water of the lands: the shader's defaults; each land's profile

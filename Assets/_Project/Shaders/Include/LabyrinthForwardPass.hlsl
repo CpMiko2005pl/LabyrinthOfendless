@@ -113,7 +113,7 @@ void LabyrinthForwardFragment(
     surfaceData.smoothness = surface.smoothness;
     surfaceData.normalTS = surface.normalTS;
     surfaceData.occlusion = surface.occlusion;
-    surfaceData.emission = half3(0.0, 0.0, 0.0);
+    surfaceData.emission = surface.emission;
     surfaceData.alpha = 1.0;
     surfaceData.clearCoatMask = 0.0;
     surfaceData.clearCoatSmoothness = 0.0;

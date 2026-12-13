@@ -63,6 +63,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 391749c8e8e42a047a4ceda82b1826c1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _VeinEmissive:
+        m_Texture: {fileID: 2800000, guid: 234b039ababccbd4da15642dd21354d5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _FarVariation: 0.5
@@ -88,6 +92,8 @@ Material:
     - _StreakAmount: 0.5
     - _StreakLength: 6
     - _TideHeight: 0
+    - _VeinIntensity: 0
+    - _VeinTile: 3
     - _WetBaseHeight: 1.3
     - _WetDarkening: 0.55
     - _WetSmoothness: 0.7
@@ -96,11 +102,13 @@ Material:
     - _MossAverage: {r: 0.036525235, g: 0.085485294, b: 0.01014882, a: 1}
     - _MossCalibration: {r: 0.0068838987, g: -0.007029867, b: 0.06963709, a: 0}
     - _MossColor: {r: 0.31, g: 0.42, b: 0.2, a: 1}
+    - _StainColor: {r: 0.72, g: 0.95, b: 0.58, a: 1}
     - _StoneACalibration: {r: 0.05518659, g: 0.023017833, b: 0.25135547, a: 0}
     - _StoneAColor: {r: 0.47, g: 0.49, b: 0.51, a: 1}
     - _StoneBCalibration: {r: -0.00091693504, g: -0.034297075, b: 0.16436747, a: 0}
     - _StoneBColor: {r: 0.43, g: 0.44, b: 0.44, a: 1}
     - _StreakColor: {r: 0.62, g: 0.63, b: 0.58, a: 1}
     - _TideColor: {r: 0.42, g: 0.46, b: 0.3, a: 1}
+    - _VeinColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

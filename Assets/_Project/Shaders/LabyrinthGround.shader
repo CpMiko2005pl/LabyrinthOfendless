@@ -102,6 +102,12 @@ Shader "Labyrinth/Ground"
         _WaterLineBand("Height of the soaked band above it (m)", Range(0.01, 0.5)) = 0.12
         _ShoreStones("Stony, littered mud around the waterline", Range(0, 1)) = 0
 
+        [Header(Glowing veins (Glebia only))]
+        [NoScaleOffset] _VeinEmissive("Vein emissive map", 2D) = "black" {}
+        _VeinTile("Metres per tile", Float) = 3.0
+        [HDR] _VeinColor("Glow colour (multiplied)", Color) = (0, 0, 0, 1)
+        _VeinIntensity("Intensity (0 = none)", Range(0, 4)) = 0
+
         [Header(Variation and light)]
         _NormalStrength("Normal strength", Range(0, 3)) = 1.0
         _MacroVariation("Large-scale brightness variation", Range(0, 0.5)) = 0.15

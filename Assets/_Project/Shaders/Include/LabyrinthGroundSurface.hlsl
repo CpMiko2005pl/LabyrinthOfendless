@@ -6,6 +6,7 @@ float4 _PristineRoom;
 // Surface of Labyrinth/Ground. At most 17 texture reads per pixel: 2 noise (macro, detail)
 // and 3 for each of the five layers (albedo, normal, mask). Slabs and cobbles are read in
 // branches, so only the doorways between corridor and chamber read both: elsewhere 14.
+// In Glebia only, one more read: the vein emissive map (skipped where intensity is 0).
 // No read depends on another one and there are no loops.
 
 // Noise scales in metres per tile of the 4-channel noise map. Its channels hold patterns
@@ -256,6 +257,16 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     half skyOcclusion = lerp(_SkyOcclusionFloor, 1.0, openness);
     skyOcclusion = lerp(skyOcclusion, max(skyOcclusion, 0.85), max(puddle, gloss * 0.6));
 
+    // The veins of Glebia run through the paving too (emission only, never a light).
+    // Outside that land _VeinIntensity is 0 and the map is not even read, so every other
+    // land renders exactly as before. A puddle drowns the glow.
+    half3 emission = half3(0.0, 0.0, 0.0);
+    if (_VeinIntensity > 0.0h)
+    {
+        emission = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_CobbleAlbedo, uv / _VeinTile).rgb
+            * _VeinColor.rgb * (_VeinIntensity * LabyrinthVeinPulse()) * (1.0h - puddle);
+    }
+
     LabyrinthSurfaceOutput output;
     output.albedo = albedo;
     output.normalTS = normalTS;
@@ -264,6 +275,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     output.skyOcclusion = skyOcclusion;
     output.tangentWS = projection.tangentWS;
     output.bitangentWS = projection.bitangentWS;
+    output.emission = emission;
     return output;
 }
 

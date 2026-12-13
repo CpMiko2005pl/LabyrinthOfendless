@@ -65,6 +65,12 @@ Shader "Labyrinth/Stone Wall"
         _TideHeight("Height of the algae band (m, 0 = none)", Range(0, 2)) = 0
         _TideColor("Colour of the band (multiplied)", Color) = (0.42, 0.46, 0.30, 1)
 
+        [Header(Glowing veins (Glebia only))]
+        [NoScaleOffset] _VeinEmissive("Vein emissive map", 2D) = "black" {}
+        _VeinTile("Metres per tile", Float) = 3.0
+        [HDR] _VeinColor("Glow colour (multiplied)", Color) = (0, 0, 0, 1)
+        _VeinIntensity("Intensity (0 = none)", Range(0, 4)) = 0
+
         [Header(Streaks)]
         _StreakColor("Colour (multiplied)", Color) = (0.62, 0.63, 0.58, 1)
         _StreakAmount("Amount", Range(0, 1)) = 0.5

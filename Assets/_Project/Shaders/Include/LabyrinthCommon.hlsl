@@ -50,7 +50,17 @@ struct LabyrinthSurfaceOutput
     half skyOcclusion;    // how much ambient light and sky reflection reach the point
     half3 tangentWS;      // direction of +u of the projection
     half3 bitangentWS;    // direction of +v of the projection
+    half3 emission;       // the glowing veins of Glebia; zero in every other land
 };
+
+// The veins of Glebia breathe very slowly (docs/krainy/glebia.md §1): one pulse of
+// about seven seconds, never going fully dark. Read off the usual shader clock, so no
+// code has to feed it; it only ever multiplies _VeinIntensity, which is zero outside
+// Glebia, so the other lands neither pay for it nor change.
+half LabyrinthVeinPulse()
+{
+    return 0.78h + 0.22h * sin(_Time.y * 0.8976h);
+}
 
 // -----------------------------------------------------------------------------------------
 // Projection. Every face of the maze is axis-aligned, so one planar projection chosen from

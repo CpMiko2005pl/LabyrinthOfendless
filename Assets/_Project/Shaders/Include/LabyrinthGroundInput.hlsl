@@ -20,6 +20,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _WetSmoothness;       // x: cobbles, y: dirt, z: mud, w: leaves
     half4 _SoilColor;
     half4 _BasinTint;
+    half4 _VeinColor;           // rgb: glow of the veins (Glebia); black elsewhere
     half _SlabTile;
     half _SlabSaturation;
     half _SlabWetSmoothness;
@@ -54,6 +55,8 @@ CBUFFER_START(UnityPerMaterial)
     half _WaterLine;
     half _WaterLineBand;
     half _ShoreStones;
+    half _VeinIntensity;        // 0 in every land but Glebia: no veins, no emission
+    half _VeinTile;
 CBUFFER_END
 
 TEXTURE2D(_SlabAlbedo);
@@ -72,6 +75,7 @@ TEXTURE2D(_MudAlbedo);
 TEXTURE2D(_MudNormal);
 TEXTURE2D(_MudMask);
 TEXTURE2D(_NoiseMap);       // four tiling noises of rising frequency, each spread evenly over 0..1
+TEXTURE2D(_VeinEmissive);   // the glowing veins of Glebia on black; read only where _VeinIntensity > 0
 
 // Two samplers serve all sixteen textures, see LabyrinthWallInput.hlsl.
 SAMPLER(sampler_CobbleAlbedo);

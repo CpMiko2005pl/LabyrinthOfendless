@@ -5,6 +5,7 @@ float4 _PristineRoom;
 
 // Surface of Labyrinth/Stone Wall. 13 texture reads per pixel:
 //   3 noise (macro, detail, streaks), 3 + 3 for the two stones, 1 far albedo, 3 moss.
+//   In Glebia only, one more read: the vein emissive map (skipped where intensity is 0).
 // Measured in the Editor at 2560 x 1440 on an RTX 2080 Ti with walls and ground filling the
 // screen: about 0.5 ms of frame time more than URP Lit without textures.
 // No read depends on another one and there are no loops.
@@ -190,6 +191,16 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     // The foot of a wall never sees much sky.
     half footOcclusion = lerp(0.8, 1.0, saturate(heightAboveGround * 2.0 + (1.0 - side)));
 
+    // The veins of Glebia glow out of the stone itself (emission only, never a light).
+    // Outside that land _VeinIntensity is 0 and the map is not even read, so every other
+    // land renders exactly as before. Veins do not grow on moss.
+    half3 emission = half3(0.0, 0.0, 0.0);
+    if (_VeinIntensity > 0.0h)
+    {
+        emission = SAMPLE_TEXTURE2D(_VeinEmissive, sampler_StoneAAlbedo, uv / _VeinTile).rgb
+            * _VeinColor.rgb * (_VeinIntensity * LabyrinthVeinPulse()) * (1.0h - moss);
+    }
+
     LabyrinthSurfaceOutput output;
     output.albedo = albedo;
     output.normalTS = normalTS;
@@ -198,6 +209,7 @@ LabyrinthSurfaceOutput LabyrinthEvaluateSurface(LabyrinthSurfaceInput input)
     output.skyOcclusion = lerp(_SkyOcclusionFloor, 1.0, openness);
     output.tangentWS = projection.tangentWS;
     output.bitangentWS = projection.bitangentWS;
+    output.emission = emission;
     return output;
 }
 

@@ -16,6 +16,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _StreakColor;
     half4 _TideColor;
     half4 _StainColor;          // rgb: film tint, a: transmission at full soot (1 disables soot)
+    half4 _VeinColor;           // rgb: glow of the veins (Glebia); black elsewhere
     half _StoneATile;
     half _StoneASaturation;
     half _StoneANormalStrength;
@@ -42,6 +43,8 @@ CBUFFER_START(UnityPerMaterial)
     half _SkyOcclusionFloor;
     half _OcclusionStrength;
     half _TideHeight;
+    half _VeinIntensity;        // 0 in every land but Glebia: no veins, no emission
+    half _VeinTile;
 CBUFFER_END
 
 TEXTURE2D(_StoneAAlbedo);
@@ -54,6 +57,7 @@ TEXTURE2D(_MossAlbedo);
 TEXTURE2D(_MossNormal);
 TEXTURE2D(_MossMask);
 TEXTURE2D(_NoiseMap);       // four tiling noises of rising frequency, each spread evenly over 0..1
+TEXTURE2D(_VeinEmissive);   // the glowing veins of Glebia on black; read only where _VeinIntensity > 0
 
 // Two samplers serve all ten textures; a sampler per texture would run out of slots once
 // URP adds its own (shadow maps, SSAO, reflection probes, cookies).
