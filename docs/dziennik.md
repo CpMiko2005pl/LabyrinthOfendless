@@ -1,5 +1,13 @@
 # Dziennik prac
 
+## Drobiazgi UI po claude20 (muse7, 13 grudnia 2026)
+
+Kod w commicie 072a170 (wykonany przed przerwaniem sesji limitem); po wznowieniu tylko weryfikacja i domknięcie. Trzy rzeczy: etykiety suwaków i przełączników na stronach ustawień w kroju Georgia zamiast Ariala, jak reszta menu (`RunMenuPages`); pusty pas ok. 40 jednostek nad „Wznów grę” w pauzie bez ostrzeżenia domknięty bez skoku układu, gdy ostrzeżenie się pojawia (`RunMenu`); podpowiedzi dla początkujących biorą nazwy klawiszy z `ControlsTable` z tego samego źródła co tabela sterowania, z testem `FirstTimeHintsTests`, że żaden hint nie nazywa nieistniejącego klawisza.
+
+Weryfikacja po wznowieniu: `test UI` 137/137, w tym `NothingOnAPage_TouchesAnythingElse` dla każdej strony menu w 960×540 i 2560×1440; `smoke` 1/1. Zrzuty z jednej krótkiej sesji Play: `look_settings_fonts.png` (strona Obraz — etykiety i suwak „Skala obrazu” w tym samym serifowym kroju co nagłówek) i `look_pause_no_warning.png` (pauza bez ostrzeżenia — odstęp nad „Wznów grę” jak między zwykłymi wierszami, suwaki Czułość/Głośność/Pole widzenia też w Georgii). Uczciwie: na zrzucie pauzy widać „Dziennik o z30”, co wygląda na zły format godziny dziennika — to obszar claude7 (strony dziennika), nie ruszałem.
+
+Nie edytowałem `RunMenu.cs` przy domknięciu: w drzewie leży niezacommitowana cudza poprawka stałych układu (SliderTrackDrop 44→48 itd.), test UI przechodzi z nią w drzewie.
+
 ## Pakiet AI — dźwięk gry (gpt1, 13 grudnia 2026)
 
 **Wynik testów.** Po każdym kroku kompilacja i Audio. Na koniec Audio 27/27, pełne EditMode 934/934, smoke 1/1. Po teście Play zatrzymany. Przed serią i po niej brak zapisu i szkicu w katalogu użytkownika.
