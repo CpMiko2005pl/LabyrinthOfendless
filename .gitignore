@@ -117,3 +117,9 @@ InitTestScene*.unity*
 /Screenshots/
 /AgentScripts/
 /.claude/skills/
+
+# Python bytecode caches; Codex image output; Unity crash-recovery scenes (leftovers of 12 Dec, not part of the game)
+__pycache__/
+/generated_images/
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
