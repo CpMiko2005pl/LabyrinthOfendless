@@ -31,6 +31,14 @@ namespace LabyrinthOfEndless.Tests.Editor.Audio
         }
 
         [Test]
+        public void GlebiaMutesOutdoorLayersAndTheStillAirOfBladeMury()
+        {
+            Assert.That(LandAmbience.WeightsFor(LandKind.Glebia), Is.EqualTo(Vector3.zero));
+            Assert.That(LandAmbience.StillAirWeightFor(LandKind.Glebia), Is.Zero);
+            Assert.That(LandAmbience.StillAirWeightFor(LandKind.BladeMury), Is.EqualTo(1f));
+        }
+
+        [Test]
         public void BladeMuryUseQuietAirInsteadOfGusts()
         {
             var air = Resources.Load<StillAir>("Audio/StillAir");
