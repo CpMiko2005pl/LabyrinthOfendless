@@ -96,6 +96,8 @@ Etapy są opisane w rozdziale 11 pliku [DESIGN.md](DESIGN.md).
 - [ ] Etap 5: krainy
 - [x] Modele do winiet — leżący szkielet i siedzące szczątki w strzępach tkaniny
 - [x] Etap 5: dźwięk przestrzenny krain i zdarzeń, tło oraz muzyka pościgu
+- [x] Dźwięki nowych krain, kładek i klatek oraz kroki postaci zdalnych (gpt1)
+- [ ] [Pomiar miksu siedmiu krain w Play](docs/audio-pomiar.md)
 - [x] Pakiet AI — [wyrównanie głośności i pomiary](docs/audio-pomiar.md), dźwięki bohatera i menu, wyciszanie tła w pościgu
 - [x] Pakiet AK — klatki Łowców przy ogniskach: kłódka wyrywana przytrzymaniem E (hałas wabi Łowców), a uwolniony więzień pomaga i raz odciąga Łowców, ucieka albo okrada gracza; stan klatek trafia do zapisu
 - [ ] Etap 6: Ono, poczytalność, Przesunięcie, notatki i fabuła

@@ -1,5 +1,11 @@
 # Dziennik prac
 
+## Dźwięki siedmiu krain (gpt1, 13 grudnia 2026)
+
+58 plików CC0, kroki postaci lokalnych i zdalnych, kładki, klatki, osypka podczas wstrząsu, żar, monolity i oddech. Kompilacja OK, Audio 40/40. [Przegląd i bilans z plików](audio-pomiar.md). Autor zatrzymał pracę przed Play, więc brak pomiaru na słuchaczu i odsłuchu.
+
+Do odsłuchu przejść z bruku przez wodę Mokradeł i ściółkę Lasu, stanąć pod Łowcą na kładce i przy klatce, podejść do żaru, zaczekać na oddech w Bladych Murach, wejść z brzegu do czarnej wody i podejść do monolitu. Porównać wroga z 10 m wprost i za murem. Podczas wstrząsu posłuchać korony nad głową.
+
 ## Balans zapasów 0-6 km: symulacja, raport, wagi łupu i rundy handlarza (muse30, 13 grudnia 2026)
 
 Tools/balance/supplies.py (800 seedów x 3 archetypy, ziarno 20261213) czyta liczby z kodu/assetów z file:line. Werdykt: ostrożny nie głoduje nigdzie (bateria mediana 4,3 min), przeciętny głodował w naboje (mediana 1 i P(0)=50% przy 2 km), agresywny umiera w 1 km w modelu (wrażliwe na założenia walki). Zmiany tylko liczb: wagi łupu 18/17/17/24/9/15 -> 25/17/19/18/9/12 (LootTable.cs) i rundy handlarza 2 -> 4 (TradeOffers.cs); test rankingu kamienie-najczęstsze zaktualizowany na naboje-najczęstsze + docs/styk.md. Po: przeciętny przy 2 km mediana 5 naboi, P(0)=36%. Śmiertelności modelu nie leczono liczbami wrogów - wrażliwość i założenia do ludzkiej próby w docs/balans-2026-12-13.md. Zapałek ani rzemiosła w grze nie ma (flara to ogień, handlarz to jedyna konwersja); z trupów nic nie wypada. Bez Play i zrzutów (zadanie bez edytora poza check/test).

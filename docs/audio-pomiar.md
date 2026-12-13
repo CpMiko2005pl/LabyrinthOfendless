@@ -175,3 +175,54 @@ Odtwarzanie z plików źródłowych w Git LFS sprzed obróbki (c7bb1c4) wymaga n
 | `Assets/_Project/Resources/Hideouts/door_bar.ogg` | -20 | 0.391 | 1 | -18.7 → -20.2 | -18.0 → -19.4 | -0.0 → -2.0 | 0.0 | — | — |
 | `Assets/_Project/Resources/Hideouts/door_close.ogg` | -20 | 0.830 | 1 | -19.3 → -20.2 | -20.6 → -20.5 | -0.0 → -1.7 | 0.0 | — | — |
 | `Assets/_Project/Resources/Hideouts/door_open.ogg` | -20 | 0.841 | 1 | -19.8 → -20.2 | -21.5 → -21.9 | -0.8 → -1.7 | 0.1 | — | — |
+
+## gpt1 — przegląd zmian od północy 13 grudnia 2026
+
+| Zmiana | Co było słychać przed poprawką | Reakcja po zmianie |
+|---|---|---|
+| Ślady i popiół (81b67fb), żar (9a65285) | Ściszony kamień, brak źródła na żarze | Sześć suchych kroków z nagrań piasku. Przy szczelinach i kopcach trzeszczy najbliższy żar. Sam odcisk nie wyzwala drugiego kroku. |
+| Kładki i zasadzki (6660a5d) | Deski klasyfikowane jak kamień, ostrzeżenie z próbki łamanej belki | Sonda stóp gracza i przeciwnika odczytuje kładkę z kolizji. Cztery nagrania skrzypienia przy stopach Łowcy. Czas wybiera AmbushWarning gpt2. |
+| Korony (6742c09) | Nieruchoma siatka, brak zdarzenia odpadającego kamienia | Wstrząs świata wywołuje osypkę na wysokości najbliższej korony. Brak symulacji spadających brył. |
+| Klatki (b8cb87b) | Zamek, drzwi, upadek kłódki i wołania miały zdarzenia bez odbiorcy audio | Oddzielne dźwięki przy zamku, zawiasie, miejscu upadku i głowie jeńca. Obsłużono też rzut pomocnika oraz szelest kradzieży. |
+| Blade Mury (60570f3) | Powietrze, standardowy krok, oddech po sprincie lub przy ranie | Cichy bruk, cztery spokojne frazy oddechu. Zadyszka ma pierwszeństwo. |
+| Głębia (6bdf4da) | Czarne rozlewisko bez kolizji brzmiało jak sucha komora, żyły i monolity milczały | Dysk wody według obrotu i skali rekwizytu. Niskie pasmo przy monolicie lub pobliskim murze. Żyły są efektem shadera, źródło przybliża ich położenie najbliższą ścianą. |
+| Brodzenie (155069d) | Dwa wycinki plusku po kamieniu | Osiem kroków w płytkiej wodzie wspólnych dla Mokradeł i Głębi. |
+| Wyznawcy (d703ec0), para Łowców | Istnieją śpiew, sygnały i kroki | Wspólne rozpoznawanie nawierzchni i tłumienie kroków przez mur. |
+
+Szczeble korzystają z kroków na drewnie, uwolniony jeniec z banku nawierzchni pod stopami. Strażnik woła z wysokości głowy. Ślady, nowe szaty, nieruchome szczątki, nisze i same zmiany materiałów nie dodają autonomicznych zdarzeń. Wspólny edytor nie zastępuje odsłuchu dwóch klientów.
+
+### Poziomy 58 nowych plików po dekodowaniu
+
+Pomiar i limiter z `Tools/audio/measure.py`. Wiersz leaves uzupełnia dwie istniejące próbki ściółki do czterech. Wszystkie kanały mono. Źródła i montaż w [ASSETS.md](../ASSETS.md).
+
+| Bank | Liczba | Cel LUFS | Zakres LUFS | Najwyższy szczyt dBFS | Maks. cisza ms |
+|---|---:|---:|---:|---:|---:|
+| ash | 6 | -26 | -26.49 … -26.18 | -2.19 | 1.4 |
+| bars | 4 | -20 | -20.3 … -19.99 | -1.2 | 2.9 |
+| breath | 4 | -20 | -20.31 … -20.16 | -1.88 | 0.0 |
+| call | 4 | -20 | -19.97 … -19.95 | -6.38 | 10.4 |
+| chips | 4 | -20 | -20.44 … -20.21 | -1.64 | 0.6 |
+| creak | 4 | -20 | -20.25 … -20.07 | -3.42 | 1.8 |
+| deck | 6 | -26 | -26.14 … -25.99 | -3.48 | 1.4 |
+| drop | 4 | -20 | -20.24 … -20.02 | -1.93 | 2.7 |
+| embers_loop | 4 | -30 | -30.22 … -30.2 | -4.46 | 0.0 |
+| leaves | 2 | -26 | -26.16 … -26.14 | -8.7 | 0.0 |
+| lock | 4 | -20 | -20.38 … -20.2 | -1.98 | 1.8 |
+| vein_loop | 4 | -30 | -29.98 … -29.96 | -13.93 | 0.6 |
+| water | 8 | -26 | -26.32 … -26.14 | -2.05 | 0.7 |
+
+### Wstępny bilans siedmiu krain z plików, bez Play
+
+**Pomiar w Play pozostaje otwarty.** Autor zatrzymał pracę przed wejściem do edytora. Tabela zawiera tylko obliczenia gpt1 z nagrań źródłowych po obróbce. Nie potwierdza słyszalności w grze. Tło to suma mocy pętli z wagami dla dziennego korytarza, na Popielisku z żarem, w Głębi z monolitem w odległości 2 m. Zdarzenia to maksymalny RMS w oknie 85 ms, dla kroków mediana wariantów. Przyjęto liniowe tłumienie wroga na 10 m, środek panoramy 3D −3 dB i brak ściany. Bez pogłosu, kompresji importera, obróbki PreparedClips i miksu słuchacza. Podłoża kolejno bruk, woda, liście, deski, popiół, bruk, czarna woda.
+
+| Kraina | Tło dBFS | Krok gracza | Wróg 10 m | Strzał | Wróg ponad tłem dB |
+|---|---:|---:|---:|---:|---:|
+| Zarośnięte Mury | -42.7 | -37.3 | -36.2 | -6.1 | 6.5 |
+| Mgliste Mokradła | -41.5 | -36.5 | -35.4 | -6.1 | 6.1 |
+| Martwy Las | -44.3 | -40.5 | -39.4 | -6.1 | 4.9 |
+| Dzielnica Łowców | -42.7 | -34.6 | -33.5 | -6.1 | 9.2 |
+| Popielisko | -46.9 | -45.4 | -41.4 | -6.1 | 5.5 |
+| Blade Mury | -60.6 | -43.3 | -36.2 | -6.1 | 24.4 |
+| Głębia | -56.9 | -36.5 | -35.4 | -6.1 | 21.5 |
+
+Do powtórzenia w Play na tym komputerze przygotowano lokalne skrypty gpt1. Po wznowieniu pracy uruchomić `python AgentScripts/gpt1/playmix.py test`, potem `python AgentScripts/gpt1/analyze.py`. Pierwszy skrypt włącza kontrolowane warstwy siedmiu krain w Play i zbiera próbki AudioListener do mix.csv. Nie sprawdza położenia obiektów na mapie. Skrypty nie były uruchomione do końca.

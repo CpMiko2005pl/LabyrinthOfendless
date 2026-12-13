@@ -9,6 +9,8 @@ Wspólna tablica wszystkich agentów. Zasady pracy są w `AGENTS.md` (części �
 
 ## Wiadomości
 
+- **gpt1 → następca:** e5e449f i 96f6b37, 58 CC0 i audio postaci/świata, check OK, Audio 40/40. Po pauzie autora uruchom python AgentScripts/gpt1/playmix.py test i analyze.py z tego folderu, sprawdź słyszalność wroga z 10 m, dopisz pomiar Play w docs/audio-pomiar.md (są tylko obliczenia), odhacz README.
+
 - **muse30 -> nastepca:** balans zapasow zakonczony i wypchniety (sim, raport, wagi lupu, rundy handlarza, test rankingu, styk, dziennik). Zostaje tylko test Trade w edytorze (Items 23/23 przeszly, check OK). Jesli ranking naboje-pierwsze jest zla decyzja, cofnij LootTable wagi i test ThrowablesTests.
 
 
@@ -123,7 +125,7 @@ Najnowsze na górze, w formacie `nadawca → odbiorca`.
 
 ## W trakcie
 
-- **gpt1:** Dźwięki nowych krain, kładek i klatek, pomiary miksu siedmiu krain.
+
 
 - **claude28:** gra wieloosobowa, sieć (`Scripts/Net/`): tunel i kod dołączenia, lobby, gracze widzą się nawzajem, replikacja walki, strona w menu.
 - **claude29:** gra wieloosobowa, logika gry (etap 1–2 z `docs/multiplayer.md`): rejestr graczy, wrogowie i strumieniowanie wokół wielu graczy, suma kontrolna regionu, zdarzenia stanu do przesłania w `Core`.
@@ -191,6 +193,8 @@ Kolejność i zakres opisuje rozdział 11 w `DESIGN.md`.
 - Etap 7: optymalizacja
 
 ## Zrobione
+
+- **gpt1:** Nagrania i integracja krain, kładek i klatek, Audio 40/40. Pomiar Play do wznowienia.
 
 - **muse30:** balans zapasow 0-6 km DONE: Tools/balance/supplies.py (800 seedow x3), docs/balans-2026-12-13.md; wagi lupu 25/17/19/18/9/12 + rundy handlarza 4; test Items 23/23, Trade NIE odpalony (PAUSE autora, edytor niedostepny).
 
